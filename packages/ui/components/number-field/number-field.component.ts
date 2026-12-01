@@ -7,6 +7,7 @@ import {
   ElementRef,
   inject,
   input,
+  linkedSignal,
   model,
   output,
   signal,
@@ -20,7 +21,14 @@ import {
   type WritableSignal,
 } from '@angular/core';
 import { _IdGenerator } from '@angular/cdk/a11y';
-import { AbstractControl, type ControlValueAccessor, NgControl } from '@angular/forms';
+import {
+  AbstractControl,
+  type ControlEvent,
+  type ControlValueAccessor,
+  NgControl,
+  PristineChangeEvent,
+  TouchedChangeEvent,
+} from '@angular/forms';
 import type { FormValueControl } from '@angular/forms/signals';
 import { CwButton } from '@cadenway/ui/components/button';
 import type { CwButtonSize } from '@cadenway/ui/components/button';
@@ -110,10 +118,22 @@ function toBound(value: unknown): number | undefined {
 }
 
 /**
+ * Constant MAX_DECIMALS
+ *
+ * @description
+ * Most decimal places a step can have: values are rounded with `toFixed`, which writes at most
+ * this many reliably, so a finer step (below 1e-20) would round every value to 0.
+ *
+ * @type {number}
+ */
+const MAX_DECIMALS: number = 20;
+
+/**
  * Function toStep
  *
  * @description
- * Transforms a `step` binding: a positive finite number, 1 otherwise.
+ * Transforms a `step` binding: a positive finite number of at most `MAX_DECIMALS` decimal places,
+ * 1 otherwise.
  *
  * @param {unknown} value - Step value from the template.
  *
@@ -121,7 +141,7 @@ function toBound(value: unknown): number | undefined {
  */
 function toStep(value: unknown): number {
   const parsed: number = typeof value === 'number' ? value : Number(value);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+  return Number.isFinite(parsed) && parsed > 0 && decimalsOf(parsed) <= MAX_DECIMALS ? parsed : 1;
 }
 
 /**
@@ -268,8 +288,9 @@ export class CwNumberField implements FormValueControl<number | null>, ControlVa
    * @readonly
    *
    * @description
-   * Amount added or removed by a step, and the grid committed values snap to; positive, 1 by
-   * default.
+   * Amount added or removed by a step, and the grid committed values snap to; 1 by default.
+   * Supported range: a positive number of at most 20 decimal places (1e-20 or more, such as 0.5,
+   * 0.001 or 1e-7); any other value, 1e-21 included, falls back to 1.
    *
    * @type {InputSignalWithTransform<number, unknown>}
    */
@@ -529,11 +550,16 @@ export class CwNumberField implements FormValueControl<number | null>, ControlVa
    * @readonly
    *
    * @description
-   * Text typed since the last commit, or null when the input shows the value.
+   * Text typed since the last commit, or null when the input shows the value. Linked to `value`:
+   * a value set from outside (`[(value)]`, Signal Forms) discards the draft, as `writeValue` does
+   * for Reactive and template-driven forms, so a later blur does not overwrite it.
    *
    * @type {WritableSignal<string | null>}
    */
-  private readonly draft: WritableSignal<string | null> = signal<string | null>(null);
+  private readonly draft: WritableSignal<string | null> = linkedSignal<
+    number | null,
+    string | null
+  >({ source: this.value, computation: (): null => null });
 
   /**
    * Property onChange
@@ -970,7 +996,7 @@ export class CwNumberField implements FormValueControl<number | null>, ControlVa
     if (max !== undefined && next > max) next = max;
     if (min !== undefined && next < min) next = min;
     const decimals: number = Math.max(decimalsOf(step), decimalsOf(min), decimalsOf(max));
-    return Number(next.toFixed(Math.min(decimals, 20)));
+    return Number(next.toFixed(Math.min(decimals, MAX_DECIMALS)));
   }
 
   /**
@@ -997,16 +1023,24 @@ export class CwNumberField implements FormValueControl<number | null>, ControlVa
    * @method watchControl
    *
    * @description
-   * Counts the bound form control's events in `controlEvents`, once the control exists. Does
-   * nothing without a Reactive or template-driven control, when it is already followed, or under
-   * Signal Forms, whose state is already made of signals.
+   * Counts the bound form control's events in `controlEvents`, once the control exists. A control
+   * made untouched or pristine again (`reset()`, `markAsUntouched()`, `markAsPristine()`) also
+   * forgets the field's own interaction, so a reset value is not shown invalid before the user acts.
+   * Does nothing without a Reactive or template-driven control, when it is already followed, or
+   * under Signal Forms, whose state is already made of signals.
    */
   private watchControl(): void {
     const control: AbstractControl | null = this.ngControl?.control ?? null;
     if (!(control instanceof AbstractControl) || control === this.watched) return;
     this.watching?.unsubscribe();
     this.watched = control;
-    this.watching = control.events.subscribe(() => {
+    this.watching = control.events.subscribe((event: ControlEvent) => {
+      if (event instanceof TouchedChangeEvent && !event.touched) {
+        this.accessorTouched.set(false);
+        this.changed.set(false);
+      } else if (event instanceof PristineChangeEvent && event.pristine) {
+        this.changed.set(false);
+      }
       this.controlEvents.update((count: number) => count + 1);
     });
     this.controlEvents.update((count: number) => count + 1);
