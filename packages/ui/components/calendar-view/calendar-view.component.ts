@@ -1622,7 +1622,7 @@ export class CwCalendarView<T> implements CalendarViewHost {
    * @description
    * Localized date formatters for calendar labels.
    *
-   * @type {Signal<{ month: Intl.DateTimeFormat; full: Intl.DateTimeFormat; dayMonth: Intl.DateTimeFormat; dayLong: Intl.DateTimeFormat; dayShort: Intl.DateTimeFormat; monthShort: Intl.DateTimeFormat; weekdayShort: Intl.DateTimeFormat; weekdayLong: Intl.DateTimeFormat; }>}
+   * @type {Signal<{ month: Intl.DateTimeFormat; full: Intl.DateTimeFormat; dayMonth: Intl.DateTimeFormat; dayLong: Intl.DateTimeFormat; dayYear: Intl.DateTimeFormat; dayShort: Intl.DateTimeFormat; monthShort: Intl.DateTimeFormat; weekdayShort: Intl.DateTimeFormat; weekdayLong: Intl.DateTimeFormat; }>}
    * @readonly
    */
   private readonly formats: Signal<{
@@ -1630,6 +1630,7 @@ export class CwCalendarView<T> implements CalendarViewHost {
     full: Intl.DateTimeFormat;
     dayMonth: Intl.DateTimeFormat;
     dayLong: Intl.DateTimeFormat;
+    dayYear: Intl.DateTimeFormat;
     dayShort: Intl.DateTimeFormat;
     monthShort: Intl.DateTimeFormat;
     weekdayShort: Intl.DateTimeFormat;
@@ -1646,6 +1647,7 @@ export class CwCalendarView<T> implements CalendarViewHost {
       }),
       dayMonth: new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }),
       dayLong: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long' }),
+      dayYear: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' }),
       dayShort: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }),
       monthShort: new Intl.DateTimeFormat(locale, { month: 'short' }),
       weekdayShort: new Intl.DateTimeFormat(locale, { weekday: 'short' }),
@@ -1778,7 +1780,10 @@ export class CwCalendarView<T> implements CalendarViewHost {
    * Property gridLabel
    *
    * @description
-   * Accessible label for the current grid.
+   * Accessible label for the current grid. In the week view, `{to}` is the last day with its
+   * month and year; `{from}` is the first day alone within one month, with its month when the
+   * week crosses months, and with its year too when it crosses years, so the name never puts a
+   * day in the wrong month (« Semaine du 28 novembre au 4 décembre 2026 »).
    *
    * @type {Signal<string>}
    * @readonly
@@ -1788,10 +1793,15 @@ export class CwCalendarView<T> implements CalendarViewHost {
     const days: Date[] = this.daysOfWeek(this.shown());
     const first: Date = days.at(0) ?? this.shown();
     const last: Date = days.at(-1) ?? first;
-    return this.format(this.texts().weekGrid, {
-      from: String(first.getDate()),
-      to: `${this.formats().dayLong.format(last)} ${String(last.getFullYear())}`,
-    });
+    const formats: {
+      dayLong: Intl.DateTimeFormat;
+      dayYear: Intl.DateTimeFormat;
+    } = this.formats();
+    let from: string;
+    if (first.getFullYear() !== last.getFullYear()) from = formats.dayYear.format(first);
+    else if (!ɵsameMonth(first, last)) from = formats.dayLong.format(first);
+    else from = String(first.getDate());
+    return this.format(this.texts().weekGrid, { from, to: formats.dayYear.format(last) });
   });
 
   /**

@@ -15,5 +15,10 @@ Start the calendar weeks on any day, so an application can follow an account's w
 - `cw-calendar` with `showWeekNumbers` names each row by the ISO week that holds most of its days
   (its middle day). Monday and Sunday rows show the same numbers as before; a row starting on
   Thursday no longer shows the following week's number.
+- `cw-calendar-view`: the name of a week grid that crosses months gives the first day its month
+  (« Semaine du 28 novembre au 4 décembre 2026 », was « Semaine du 28 au 4 décembre 2026 »), and
+  its year too across the new year (« Semaine du 26 décembre 2026 au 1 janvier 2027 »). `{to}` of
+  `weekGrid` is now formatted by the locale with its year (« November 15, 2026 » in `en-US`, was
+  « November 15 2026 »); French names within one month are unchanged.
 - `cw-date-picker`: new `weekStartsOn` input (`CwWeekStart`, Monday by default), passed to the
   calendar of its panel.

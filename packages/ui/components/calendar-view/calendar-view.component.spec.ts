@@ -810,7 +810,15 @@ describe('CwCalendarView', () => {
     await fixture.whenStable();
     expect(headerTexts()[1]).toBe('sam.28');
     expect(headerTexts().at(-1)).toBe('ven.4');
-    expect(grid().getAttribute('aria-label')).toBe('Semaine du 28 au 4 décembre 2026');
+    expect(grid().getAttribute('aria-label')).toBe('Semaine du 28 novembre au 4 décembre 2026');
+  });
+
+  it('names both years in the label of a week across the new year', async () => {
+    component.weekStartsOn.set(6);
+    component.view.set('week');
+    component.date.set(new Date(2026, 11, 30));
+    await fixture.whenStable();
+    expect(grid().getAttribute('aria-label')).toBe('Semaine du 26 décembre 2026 au 1 janvier 2027');
   });
 
   it('keeps the Saturday-first order without the weekends', async () => {
@@ -884,6 +892,22 @@ describe('provideCwLocale', () => {
     expect(cell(host, 'Thursday, November 12, 2026, 4 tâches').getAttribute('aria-current')).toBe(
       'date',
     );
+  });
+
+  it('names a week across months in English with English labels', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideCwCalendarViewLabels({ weekGrid: 'Week of {from} to {to}' })],
+    });
+    const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
+    fixture.componentInstance.view.set('week');
+    fixture.componentInstance.date.set(day(30));
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const grid: Element | null = (fixture.nativeElement as HTMLElement).querySelector(
+      '[role="grid"]',
+    );
+    expect(grid?.getAttribute('aria-label')).toBe('Week of November 30 to December 6, 2026');
+    fixture.destroy();
   });
 });
 

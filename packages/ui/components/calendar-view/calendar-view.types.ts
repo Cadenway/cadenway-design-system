@@ -547,7 +547,9 @@ export interface CwCalendarViewLabels {
    * Property weekGrid
    *
    * @description
-   * Name of the week grid: « Semaine du 9 au 15 novembre 2026 ».
+   * Name of the week grid: « Semaine du 9 au 15 novembre 2026 ». `{to}` is the last day with its
+   * month and year; `{from}` is the first day, with its month when the week crosses months
+   * (« Semaine du 28 novembre au 4 décembre 2026 ») and its year too when it crosses years.
    *
    * @type {string}
    * @readonly
