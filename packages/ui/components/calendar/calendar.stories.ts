@@ -159,6 +159,56 @@ export const Keyboard: Story = {
   },
 };
 
+/**
+ * `weekStartsOn` 6: weeks from Saturday to Friday, with their ISO week numbers (the week holding
+ * most of a row's days). Home and End go to that Saturday and that Friday.
+ */
+export const SaturdayFirst: Story = {
+  render: () => ({
+    props: { november, due: new Date(2026, 10, 18) },
+    template: `
+      <div class="w-fit rounded-lg border">
+        <cw-calendar [month]="november" [selected]="due" [weekStartsOn]="6" showWeekNumbers />
+      </div>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: {
+      getByRole: (role: string, options: { name: string }) => HTMLElement;
+      getAllByRole: (role: string) => HTMLElement[];
+    } = within(light(canvasElement));
+    // The first column header is the week-number column.
+    const weekdays: (string | null)[] = scope
+      .getAllByRole('columnheader')
+      .slice(1)
+      .map((header: HTMLElement) => header.getAttribute('aria-label'));
+    await expect(weekdays).toEqual([
+      'samedi',
+      'dimanche',
+      'lundi',
+      'mardi',
+      'mercredi',
+      'jeudi',
+      'vendredi',
+    ]);
+    scope.getByRole('button', { name: '18 novembre 2026' }).focus();
+    await userEvent.keyboard('{Home}');
+    await expect(scope.getByRole('button', { name: '14 novembre 2026' })).toHaveFocus();
+    await userEvent.keyboard('{End}');
+    await expect(scope.getByRole('button', { name: '20 novembre 2026' })).toHaveFocus();
+  },
+};
+
+/** `weekStartsOn` 0: weeks from Sunday to Saturday; November 2026 opens on its first day. */
+export const SundayFirst: Story = {
+  render: () => ({
+    props: { november, due: new Date(2026, 10, 18) },
+    template: `
+      <div class="w-fit rounded-lg border">
+        <cw-calendar [month]="november" [selected]="due" [weekStartsOn]="0" />
+      </div>`,
+  }),
+};
+
 /** `provideCwLocale('en-US')` around the calendar: English month, weekdays and day names. */
 export const ProvidedLocale: Story = {
   decorators: [applicationConfig({ providers: [provideCwLocale('en-US')] })],

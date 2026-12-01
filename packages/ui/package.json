@@ -19,11 +19,11 @@
     "@angular/common": "^22.2.0",
     "@angular/core": "^22.2.0",
     "@angular/forms": "^22.2.0",
-    "@ng-icons/core": "^36.0.0"
+    "@ng-icons/core": "^36.1.0"
   },
   "dependencies": {
     "@floating-ui/dom": "^1.8.0",
-    "@ng-icons/phosphor-icons": "^36.0.0",
+    "@ng-icons/phosphor-icons": "~36.1.0",
     "@tiptap/core": "^3.33.1",
     "@tiptap/extension-list": "^3.33.1",
     "@tiptap/extensions": "^3.33.1",

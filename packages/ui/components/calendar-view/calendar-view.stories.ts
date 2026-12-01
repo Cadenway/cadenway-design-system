@@ -374,6 +374,42 @@ export const WithoutWeekends: Story = {
   }),
 };
 
+/**
+ * `weekStartsOn` 6: six weeks from Saturday 31 October; Home and End go to the Saturday and the
+ * Friday of the focused day.
+ */
+export const SaturdayFirst: Story = {
+  render: () => ({
+    props,
+    template: `<cw-calendar-view ${VIEW} [date]="november" [weekStartsOn]="6">${ITEM}</cw-calendar-view>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: {
+      getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
+      getAllByRole: (role: string) => HTMLElement[];
+    } = within(light(canvasElement));
+    await expect(scope.getAllByRole('columnheader')[0]).toHaveTextContent('sam.');
+    await expect(scope.getAllByRole('gridcell')[0]).toHaveAccessibleName(/^samedi 31 octobre 2026/);
+    scope.getByRole('gridcell', { name: /^jeudi 12 novembre 2026, 4 tâches/ }).focus();
+    await userEvent.keyboard('{Home}');
+    await waitFor(() =>
+      expect(scope.getByRole('gridcell', { name: /^samedi 7 novembre 2026/ })).toHaveFocus(),
+    );
+    await userEvent.keyboard('{End}');
+    await waitFor(() =>
+      expect(scope.getByRole('gridcell', { name: /^vendredi 13 novembre 2026/ })).toHaveFocus(),
+    );
+  },
+};
+
+/** `weekStartsOn` 0: the week view from Sunday 8 to Saturday 14 November. */
+export const SundayFirstWeek: Story = {
+  render: () => ({
+    props: { ...props, hours: [9, 13] },
+    template: `<cw-calendar-view ${VIEW} view="week" [date]="november" [hours]="hours" [weekStartsOn]="0">${ITEM}</cw-calendar-view>`,
+  }),
+};
+
 /** Read-only: no « + », no dragging. */
 export const ReadOnly: Story = {
   render: () => ({

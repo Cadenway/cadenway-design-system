@@ -7,7 +7,12 @@ import { provideCwLocale } from '@cadenway/ui/core';
 
 import { provideCwCalendarLabels } from './calendar.providers';
 import { CwCalendar } from './calendar.component';
-import type { CwCalendarMode, CwCalendarSelection, CwDateDisabledFn } from './calendar.types';
+import type {
+  CwCalendarMode,
+  CwCalendarSelection,
+  CwDateDisabledFn,
+  CwWeekday,
+} from './calendar.types';
 
 /**
  * Function day
@@ -437,6 +442,160 @@ describe('provideCwLocale', () => {
     expect(grid(fixture.nativeElement as HTMLElement).getAttribute('aria-label')).toBe(
       'novembre 2026',
     );
+  });
+});
+
+/**
+ * Function startingOn
+ *
+ * @description
+ * Renders a bare calendar on a month with its week starting on the given day.
+ *
+ * @param {CwWeekday} weekStartsOn - First day of the week.
+ * @param {Date} month - Month shown.
+ * @returns {Promise<ComponentFixture<CwCalendar>>} Stable fixture of the calendar.
+ */
+async function startingOn(
+  weekStartsOn: CwWeekday,
+  month: Date,
+): Promise<ComponentFixture<CwCalendar>> {
+  const fixture: ComponentFixture<CwCalendar> = TestBed.createComponent(CwCalendar);
+  fixture.componentRef.setInput('weekStartsOn', weekStartsOn);
+  fixture.componentRef.setInput('month', month);
+  fixture.autoDetectChanges();
+  await fixture.whenStable();
+  return fixture;
+}
+
+/**
+ * Function headers
+ *
+ * @description
+ * Reads the column headers of the calendar grid in order.
+ *
+ * @param {HTMLElement} host - Fixture containing the calendar.
+ * @returns {string[]} Header texts.
+ */
+function headers(host: HTMLElement): string[] {
+  return Array.from(grid(host).querySelectorAll('th')).map((th: HTMLTableCellElement) =>
+    th.textContent.trim(),
+  );
+}
+
+/**
+ * Function visibleDays
+ *
+ * @description
+ * Reads the accessible names of the first and last day of the grid.
+ *
+ * @param {HTMLElement} host - Fixture containing the calendar.
+ * @returns {(string | null | undefined)[]} Names of the first and last visible days.
+ */
+function visibleDays(host: HTMLElement): (string | null | undefined)[] {
+  const days: HTMLButtonElement[] = Array.from(
+    grid(host).querySelectorAll<HTMLButtonElement>('tbody button'),
+  );
+  return [days.at(0)?.getAttribute('aria-label'), days.at(-1)?.getAttribute('aria-label')];
+}
+
+describe('CwCalendar weekStartsOn', () => {
+  it('starts the grid and the headers on Saturday', async () => {
+    const fixture: ComponentFixture<CwCalendar> = await startingOn(6, new Date(2026, 10, 1));
+    const host: HTMLElement = fixture.nativeElement as HTMLElement;
+
+    expect(headers(host)).toEqual(['sa', 'di', 'lu', 'ma', 'me', 'je', 've']);
+    // 1 November 2026 is a Sunday: one leading day, Saturday 31 October; six rows end on a Friday.
+    expect(visibleDays(host)).toEqual(['31 octobre 2026', '11 décembre 2026']);
+    expect(grid(host).querySelectorAll('tbody tr')).toHaveLength(6);
+    const firstRow: (string | null)[] = Array.from(
+      grid(host).querySelectorAll('tbody tr:first-child button'),
+    ).map((button: Element) => button.getAttribute('aria-label'));
+    expect(firstRow).toEqual([
+      '31 octobre 2026',
+      '1 novembre 2026',
+      '2 novembre 2026',
+      '3 novembre 2026',
+      '4 novembre 2026',
+      '5 novembre 2026',
+      '6 novembre 2026',
+    ]);
+  });
+
+  it('opens on the first of the month when it falls on the first day of the week', async () => {
+    // 1 August 2026 is a Saturday: no leading day with a Saturday start, five with Monday.
+    const saturday: ComponentFixture<CwCalendar> = await startingOn(6, new Date(2026, 7, 1));
+    expect(visibleDays(saturday.nativeElement as HTMLElement)).toEqual([
+      '1 août 2026',
+      '11 septembre 2026',
+    ]);
+
+    const monday: ComponentFixture<CwCalendar> = await startingOn(1, new Date(2026, 7, 1));
+    expect(visibleDays(monday.nativeElement as HTMLElement)).toEqual([
+      '27 juillet 2026',
+      '6 septembre 2026',
+    ]);
+  });
+
+  it('starts the grid and the headers on Sunday', async () => {
+    const fixture: ComponentFixture<CwCalendar> = await startingOn(0, new Date(2026, 10, 1));
+    const host: HTMLElement = fixture.nativeElement as HTMLElement;
+
+    expect(headers(host)).toEqual(['di', 'lu', 'ma', 'me', 'je', 've', 'sa']);
+    expect(visibleDays(host)).toEqual(['1 novembre 2026', '12 décembre 2026']);
+  });
+
+  it('names each row by the ISO week holding most of its days', async () => {
+    const saturday: ComponentFixture<CwCalendar> = await startingOn(6, new Date(2026, 10, 1));
+    saturday.componentRef.setInput('showWeekNumbers', true);
+    await saturday.whenStable();
+    const weeks: (fixture: ComponentFixture<CwCalendar>) => (string | undefined)[] = (
+      fixture: ComponentFixture<CwCalendar>,
+    ) =>
+      Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('tbody tr')).map(
+        (row: Element) => row.querySelector('td')?.textContent.trim(),
+      );
+    // Saturday 31 October to Friday 6 November: five days in week 45.
+    expect(weeks(saturday)).toEqual(['45', '46', '47', '48', '49', '50']);
+
+    // Thursday 29 October to Wednesday 4 November: four days in week 44, three in week 45.
+    const thursday: ComponentFixture<CwCalendar> = await startingOn(4, new Date(2026, 10, 1));
+    thursday.componentRef.setInput('showWeekNumbers', true);
+    await thursday.whenStable();
+    expect(weeks(thursday)).toEqual(['44', '45', '46', '47', '48', '49']);
+  });
+
+  it('moves the keyboard focus through Saturday-first weeks and across months', async () => {
+    const fixture: ComponentFixture<CwCalendar> = await startingOn(6, new Date(2026, 10, 1));
+    const host: HTMLElement = fixture.nativeElement as HTMLElement;
+    day(host, '18 novembre 2026').click();
+    await fixture.whenStable();
+    day(host, '18 novembre 2026').focus();
+    const focused: () => string | null | undefined = () =>
+      document.activeElement?.getAttribute('aria-label');
+
+    press(document.activeElement as HTMLElement, 'Home');
+    await fixture.whenStable();
+    expect(focused()).toBe('14 novembre 2026');
+
+    press(document.activeElement as HTMLElement, 'End');
+    await fixture.whenStable();
+    expect(focused()).toBe('20 novembre 2026');
+
+    press(document.activeElement as HTMLElement, 'ArrowDown');
+    await fixture.whenStable();
+    expect(focused()).toBe('27 novembre 2026');
+
+    press(document.activeElement as HTMLElement, 'ArrowDown');
+    await fixture.whenStable();
+    expect(focused()).toBe('4 décembre 2026');
+    expect(grid(host).getAttribute('aria-label')).toBe('décembre 2026');
+    // 1 December 2026 is a Tuesday: the grid opens on Saturday 28 November.
+    expect(visibleDays(host)[0]).toBe('28 novembre 2026');
+
+    press(document.activeElement as HTMLElement, 'ArrowUp');
+    await fixture.whenStable();
+    expect(focused()).toBe('27 novembre 2026');
+    expect(grid(host).getAttribute('aria-label')).toBe('novembre 2026');
   });
 });
 

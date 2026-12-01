@@ -38,6 +38,7 @@ import {
   type CwCalendarMode,
   type CwCalendarSelection,
   type CwDateDisabledFn,
+  type CwWeekStart,
 } from '@cadenway/ui/components/calendar';
 import {
   CwRipple,
@@ -576,6 +577,18 @@ export class CwDatePicker implements FormValueControl<CwDatePickerValue>, Contro
    */
   public readonly disabledDates: InputSignal<CwDateDisabledFn | null> =
     input<CwDateDisabledFn | null>(null);
+
+  /**
+   * Property weekStartsOn
+   *
+   * @description
+   * First day of the week of the calendar in the panel, any `CwWeekday` (0 Sunday … 6 Saturday),
+   * passed to its `weekStartsOn`. Monday (1) by default, the French week.
+   *
+   * @type {InputSignal<CwWeekStart>}
+   * @readonly
+   */
+  public readonly weekStartsOn: InputSignal<CwWeekStart> = input<CwWeekStart>(1);
 
   /**
    * Property size

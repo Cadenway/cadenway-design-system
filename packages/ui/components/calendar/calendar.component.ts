@@ -435,7 +435,7 @@ function sameSelection(a: CwCalendarSelection, b: CwCalendarSelection): boolean 
  * Component CwCalendar
  *
  * @description
- * The month calendar, week on Monday: pick a day or a range (Calendar sheet of the Design System artifact). It sits in a Date Picker, a card or the sidebar, which frame it: it has no border. `[(selected)]` holds a `Date` (`mode="single"`) or a `{ start, end }` range (`mode="range"`, `end` is `null` after the first pick); `[(month)]` is the month shown (by default the month of the selection, else the current one). The calendar is a Signal Forms value control (`[formField]` binds its `value`, which mirrors `selected`) and the value accessor of a Reactive or template-driven form control. `min`, `max` and the `disabledDates` predicate disable days (struck through, skipped by the arrows); `disabled` disables the whole calendar. Today is marked by `aria-current="date"` and a bold amethyst figure. Keyboard (`role="grid"`, one focusable day): arrows move by a day or a week, Home and End go to the start and end of the week, Page Up and Page Down change month (with Shift, year), Enter and Space pick. Names come from `Intl.DateTimeFormat` in `locale` (« 18 novembre 2026 »).
+ * The month calendar, week on Monday unless `weekStartsOn` names another day: pick a day or a range (Calendar sheet of the Design System artifact). It sits in a Date Picker, a card or the sidebar, which frame it: it has no border. `[(selected)]` holds a `Date` (`mode="single"`) or a `{ start, end }` range (`mode="range"`, `end` is `null` after the first pick); `[(month)]` is the month shown (by default the month of the selection, else the current one). The calendar is a Signal Forms value control (`[formField]` binds its `value`, which mirrors `selected`) and the value accessor of a Reactive or template-driven form control. `min`, `max` and the `disabledDates` predicate disable days (struck through, skipped by the arrows); `disabled` disables the whole calendar. Today is marked by `aria-current="date"` and a bold amethyst figure. Keyboard (`role="grid"`, one focusable day): arrows move by a day or a week, Home and End go to the start and end of the week, Page Up and Page Down change month (with Shift, year), Enter and Space pick. Names come from `Intl.DateTimeFormat` in `locale` (« 18 novembre 2026 »).
  */
 @Component({
   selector: 'cw-calendar',
@@ -546,7 +546,8 @@ export class CwCalendar implements FormValueControl<CwCalendarSelection>, Contro
    * Property weekStartsOn
    *
    * @description
-   * First day of the week: Monday (1) in French.
+   * First day of the week, any `CwWeekday` (0 Sunday … 6 Saturday): the weekday headers, the six
+   * rows of the grid and Home and End follow it. Monday (1) by default, the French week.
    *
    * @type {InputSignal<CwWeekStart>}
    * @readonly
@@ -969,9 +970,9 @@ export class CwCalendar implements FormValueControl<CwCalendarSelection>, Contro
       weekdayLong: Intl.DateTimeFormat;
       monthShort: Intl.DateTimeFormat;
     } = this.formats();
-    // 2026-11-16 is a Monday: the seven days from the first day of the week.
-    const monday: Date = new Date(2026, 10, 16);
-    const first: Date = ɵaddDays(monday, this.weekStartsOn() - 1);
+    // 2026-11-15 is a Sunday (`getDay()` 0): adding the first weekday's number lands on that day.
+    const sunday: Date = new Date(2026, 10, 15);
+    const first: Date = ɵaddDays(sunday, this.weekStartsOn());
     return Array.from({ length: 7 }, (_, index) => {
       const date: Date = ɵaddDays(first, index);
       // The sheet's two-letter headers (« lu ma me je ve sa di ») from the short names (« lun. »).
@@ -1055,8 +1056,9 @@ export class CwCalendar implements FormValueControl<CwCalendarSelection>, Contro
             dayClass: `${DAY} ${DAY_TONES[tone]}`,
           };
         });
-        // ISO weeks start on Monday; with a Sunday start the row's Thursday still names the week.
-        return { number: ɵisoWeek(days[4]?.date ?? first), days };
+        // ISO weeks start on Monday, so a row starting on another day straddles two of them; its
+        // middle day always lies in the one holding at least four of its days, which names it.
+        return { number: ɵisoWeek(days[3]?.date ?? first), days };
       });
     },
   );

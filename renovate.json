@@ -24,6 +24,11 @@
       "groupName": "angular cdk and aria"
     },
     {
+      "description": "An @ng-icons icon set requires the @ng-icons/core of its own minor: they are updated together, with the @ng-icons/core peer floor of the packages.",
+      "matchPackageNames": ["@ng-icons/**"],
+      "groupName": "ng-icons"
+    },
+    {
       "description": "TypeScript stays on 6.0 until Angular (compiler-cli, build, ng-packagr) accepts a newer line.",
       "matchPackageNames": ["typescript"],
       "allowedVersions": "<6.1.0"

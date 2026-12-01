@@ -11,6 +11,7 @@ export type {
   CwCalendarSelection,
   CwDateDisabledFn,
   CwDateRange,
+  CwWeekday,
   CwWeekStart,
 } from './calendar.types';
 

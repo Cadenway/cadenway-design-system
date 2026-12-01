@@ -3,7 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { FormField, form, type FieldTree } from '@angular/forms/signals';
-import type { CwCalendarMode } from '@cadenway/ui/components/calendar';
+import type { CwCalendarMode, CwWeekStart } from '@cadenway/ui/components/calendar';
 import { provideCwLocale } from '@cadenway/ui/core';
 
 import { provideCwDatePickerLabels } from './date-picker.providers';
@@ -90,6 +90,7 @@ function press(target: Element, key: string): void {
       [mode]="mode()"
       [presets]="presets"
       [withTime]="withTime()"
+      [weekStartsOn]="weekStartsOn()"
       [(value)]="value"
       [(open)]="open"
     />
@@ -130,6 +131,17 @@ class Host {
    * @readonly
    */
   public readonly withTime: WritableSignal<boolean> = signal(false);
+
+  /**
+   * Property weekStartsOn
+   *
+   * @description
+   * First day of the week of the panel's calendar; Monday, the default, unless a test changes it.
+   *
+   * @type {WritableSignal<CwWeekStart>}
+   * @readonly
+   */
+  public readonly weekStartsOn: WritableSignal<CwWeekStart> = signal<CwWeekStart>(1);
 
   /**
    * Property value
@@ -213,6 +225,26 @@ describe('CwDatePicker', () => {
     expect(dialog()).toBeNull();
     expect(component.open()).toBe(false);
     expect(document.activeElement).toBe(named(host, 'Échéance, ven. 20 nov. 2026'));
+  });
+
+  it('starts the weeks of its calendar on Monday, or on the day given', async () => {
+    component.value.set(new Date(2026, 10, 18));
+    component.open.set(true);
+    await fixture.whenStable();
+    const headers: () => string[] = () =>
+      Array.from(dialog()?.querySelectorAll('[role="grid"] th') ?? []).map((th) =>
+        th.textContent.trim(),
+      );
+    expect(headers()).toEqual(['lu', 'ma', 'me', 'je', 've', 'sa', 'di']);
+
+    component.weekStartsOn.set(6);
+    await fixture.whenStable();
+    expect(headers()).toEqual(['sa', 'di', 'lu', 'ma', 'me', 'je', 've']);
+    const panel: HTMLElement | null = dialog();
+    if (!panel) throw new Error('No panel');
+    expect(panel.querySelector('[role="grid"] tbody button')?.getAttribute('aria-label')).toBe(
+      '31 octobre 2026',
+    );
   });
 
   it('opens with ArrowDown and closes on Escape without changing the value', async () => {

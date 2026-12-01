@@ -157,6 +157,35 @@ export const OpenAndClose: Story = {
   },
 };
 
+/** `weekStartsOn` 6 and 0: the panel's calendar starts its weeks on Saturday, then on Sunday. */
+export const WeekStart: Story = {
+  render: () => ({
+    props: { due },
+    template: `
+      <div class="flex gap-3">
+        <cw-date-picker ariaLabel="Échéance (samedi)" [value]="due" [weekStartsOn]="6" />
+        <cw-date-picker ariaLabel="Échéance (dimanche)" [value]="due" [weekStartsOn]="0" />
+      </div>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const trigger: HTMLElement = within(light(canvasElement)).getByRole('button', {
+      name: 'Échéance (samedi), mer. 18 nov. 2026',
+    });
+    await userEvent.click(trigger);
+    const panel: HTMLElement = await within(document.body).findByRole('dialog');
+    const headers: HTMLElement[] = within(panel).getAllByRole('columnheader');
+    await expect(headers[0]).toHaveAccessibleName('samedi');
+    await expect(headers[6]).toHaveAccessibleName('vendredi');
+    await waitFor(() =>
+      expect(within(panel).getByRole('button', { name: '18 novembre 2026' })).toHaveFocus(),
+    );
+    await userEvent.keyboard('{Home}');
+    await expect(within(panel).getByRole('button', { name: '14 novembre 2026' })).toHaveFocus();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(within(document.body).queryByRole('dialog')).toBeNull());
+  },
+};
+
 /** Arrows and Enter pick a day: the panel closes and the trigger shows the new date. */
 export const KeyboardPick: Story = {
   render: () => ({

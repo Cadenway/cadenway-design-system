@@ -24,6 +24,13 @@ const packages = {
   '@cadenway/tokens': { directory: 'packages/tokens', version: '0.2.0' },
 };
 const storybook = join(root, 'apps/storybook/node_modules');
+// The @ng-icons packages, published in lockstep: an icon set requires the core of its minor.
+const NG_ICONS = [
+  '@ng-icons/core',
+  '@ng-icons/flag-icons',
+  '@ng-icons/phosphor-icons',
+  '@ng-icons/svgl',
+];
 
 function json(path) {
   return JSON.parse(readFileSync(path, 'utf8'));
@@ -118,9 +125,16 @@ function prepareConsumer(directory, designPackages, { build = false, minimum = {
     devDependencies,
   });
   writeFileSync(join(directory, '.npmrc'), '@cadenway:registry=https://npm.pkg.github.com\n');
+  // Each @ng-icons icon set requires the @ng-icons/core of its own minor (36.2.0 wants ^36.2.0),
+  // and the released packages float their icon sets on caret ranges: the whole family is held to
+  // the workspace lockfile, like @ng-icons/core above, so a new upstream minor cannot fail this
+  // install against the tested core.
+  const workspace = readFileSync(join(root, 'pnpm-workspace.yaml'), 'utf8');
+  assert.match(workspace, /^overrides:\n/mu, 'pnpm-workspace.yaml lost its overrides block.');
+  const iconOverrides = NG_ICONS.map((name) => `  '${name}': ${localVersion(name)}\n`).join('');
   writeFileSync(
     join(directory, 'pnpm-workspace.yaml'),
-    `${readFileSync(join(root, 'pnpm-workspace.yaml'), 'utf8').trimEnd()}\nautoInstallPeers: false\nstrictPeerDependencies: true\n`,
+    `${workspace.replace(/^overrides:\n/mu, `overrides:\n${iconOverrides}`).trimEnd()}\nautoInstallPeers: false\nstrictPeerDependencies: true\n`,
   );
   pnpm(directory, 'install', '--no-frozen-lockfile', '--ignore-scripts');
 }
@@ -295,6 +309,26 @@ function buildButton(directory) {
     'The consumer build did not emit the token fonts.',
   );
 }
+
+test('icon sets stay on the minor of the @ng-icons/core the packages require', () => {
+  for (const [name, { directory }] of Object.entries(packages)) {
+    const manifest = json(join(root, directory, 'package.json'));
+    const sets = Object.entries(manifest.dependencies ?? {}).filter(([dependency]) =>
+      NG_ICONS.includes(dependency),
+    );
+    if (sets.length === 0) continue;
+    const core = /^\^(\d+\.\d+)\.\d+$/u.exec(manifest.peerDependencies?.['@ng-icons/core'] ?? '');
+    assert(core, `${name} must require @ng-icons/core as a caret peer.`);
+    for (const [dependency, range] of sets) {
+      // A caret icon set floats to the next minor, which requires a newer core than the peer.
+      assert.match(
+        range,
+        new RegExp(`^~${core[1].replace('.', '\\.')}\\.\\d+$`, 'u'),
+        `${name} must pin ${dependency} to ~${core[1]}.x, the minor of its @ng-icons/core peer.`,
+      );
+    }
+  }
+});
 
 test('the published design system APIs work from isolated package installations', (context) => {
   const parent = realpathSync(tmpdir());
