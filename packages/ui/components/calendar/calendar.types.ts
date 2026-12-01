@@ -61,14 +61,27 @@ export type CwCalendarSelection = Date | CwDateRange | null;
 export type CwCalendarCaptionLayout = 'label' | 'dropdown';
 
 /**
+ * Type CwWeekday
+ *
+ * @description
+ * A day of the week as `Date.getDay()` numbers it: 0 for Sunday, 1 for Monday … 6 for Saturday.
+ * The calendar bricks take it as the first day of their weeks, so an application can follow an
+ * account preference (Monday, Sunday or Saturday) or any other day.
+ *
+ * @type {0 | 1 | 2 | 3 | 4 | 5 | 6}
+ */
+export type CwWeekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+
+/**
  * Type CwWeekStart
  *
  * @description
- * First day of the week: zero for Sunday or one for Monday.
+ * First day of the week of `cw-calendar` and `cw-date-picker`, any `CwWeekday`: 1 for Monday
+ * (the default), 0 for Sunday, 6 for Saturday.
  *
- * @type {0 | 1}
+ * @type {CwWeekday}
  */
-export type CwWeekStart = 0 | 1;
+export type CwWeekStart = CwWeekday;
 
 /**
  * Type CwDateDisabledFn

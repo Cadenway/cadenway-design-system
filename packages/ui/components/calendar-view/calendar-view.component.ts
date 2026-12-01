@@ -1082,7 +1082,10 @@ export class CwCalendarView<T> implements CalendarViewHost {
    * Property weekStartsOn
    *
    * @description
-   * First day of the week: Monday (1) in French.
+   * First day of the week, any `CwWeekday` (0 Sunday … 6 Saturday): the weekday headers, the rows
+   * of the month grid, the days of the week view and Home and End follow it. Monday (1) by
+   * default, the French week. With `showWeekends=false` the week keeps this order without
+   * Saturday and Sunday.
    *
    * @type {InputSignal<CwCalendarWeekStart>}
    * @readonly

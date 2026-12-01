@@ -1,3 +1,5 @@
+import type { CwWeekday } from '@cadenway/ui/components/calendar';
+
 /**
  * Type CwCalendarViewMode
  *
@@ -37,11 +39,12 @@ export type CwCalendarViewToolbar = 'default' | 'title';
  * Type CwCalendarWeekStart
  *
  * @description
- * First day of the week: 1 for Monday (the French week), 0 for Sunday.
+ * First day of the week of the calendar view, any `CwWeekday` (0 Sunday … 6 Saturday): 1 for
+ * Monday (the French week, the default), 0 for Sunday, 6 for Saturday.
  *
- * @type {0 | 1}
+ * @type {CwWeekday}
  */
-export type CwCalendarWeekStart = 0 | 1;
+export type CwCalendarWeekStart = CwWeekday;
 
 /**
  * Type CwCalendarSlotMinutes

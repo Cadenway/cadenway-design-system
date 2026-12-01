@@ -17,6 +17,7 @@ import type {
   CwCalendarItemSchedule,
   CwCalendarSpan,
   CwCalendarViewMode,
+  CwCalendarWeekStart,
 } from './calendar-view.types';
 
 /**
@@ -134,6 +135,7 @@ const TASKS: Task[] = [
       [itemSpan]="span"
       [today]="today"
       [showWeekends]="weekends()"
+      [weekStartsOn]="weekStartsOn()"
       [maxPerDay]="maxPerDay()"
       [readonly]="readonly()"
       [unscheduledCount]="1"
@@ -206,6 +208,18 @@ class Host {
    * @readonly
    */
   public readonly weekends: WritableSignal<boolean> = signal(true);
+
+  /**
+   * Property weekStartsOn
+   *
+   * @description
+   * First day of the week given to the calendar; Monday, its default, unless a test changes it.
+   *
+   * @type {WritableSignal<CwCalendarWeekStart>}
+   * @readonly
+   */
+  public readonly weekStartsOn: WritableSignal<CwCalendarWeekStart> =
+    signal<CwCalendarWeekStart>(1);
 
   /**
    * Property maxPerDay
@@ -724,6 +738,112 @@ describe('CwCalendarView', () => {
     await fixture.whenStable();
     expect(grid().querySelectorAll('[role="columnheader"]').length).toBe(5);
     expect(grid().querySelectorAll('[role="gridcell"]').length).toBe(30);
+  });
+
+  /**
+   * Function headerTexts
+   *
+   * @description
+   * Reads the column headers of the grid, whitespace removed.
+   * @returns {string[]} Header texts in order.
+   */
+  function headerTexts(): string[] {
+    return Array.from(grid().querySelectorAll('[role="columnheader"]')).map((header) =>
+      header.textContent.replace(/\s+/g, ''),
+    );
+  }
+
+  /**
+   * Function cellDates
+   *
+   * @description
+   * Reads the full dates naming the grid's cells, in order.
+   * @returns {string[]} Dates of the cells.
+   */
+  function cellDates(): string[] {
+    return Array.from(grid().querySelectorAll('[role="gridcell"]')).map(
+      (element) => element.firstElementChild?.textContent.trim().split(',')[0] ?? '',
+    );
+  }
+
+  it('starts the month grid and its headers on Saturday', async () => {
+    component.weekStartsOn.set(6);
+    await fixture.whenStable();
+    expect(headerTexts()).toEqual(['sam.', 'dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.']);
+    const dates: string[] = cellDates();
+    expect(dates).toHaveLength(42);
+    // 1 November 2026 is a Sunday: one leading day, Saturday 31 October; six rows end on a Friday.
+    expect(dates.slice(0, 2)).toEqual(['samedi 31 octobre 2026', 'dimanche 1 novembre 2026']);
+    expect(dates.at(-1)).toBe('vendredi 11 décembre 2026');
+    expect(cell(host, 'samedi 31 octobre 2026').hasAttribute('data-outside')).toBe(true);
+  });
+
+  it('starts the month grid on Sunday', async () => {
+    component.weekStartsOn.set(0);
+    await fixture.whenStable();
+    expect(headerTexts()[0]).toBe('dim.');
+    const dates: string[] = cellDates();
+    expect([dates[0], dates.at(-1)]).toEqual([
+      'dimanche 1 novembre 2026',
+      'samedi 12 décembre 2026',
+    ]);
+  });
+
+  it('shows the Saturday-first week of the date, across a month boundary', async () => {
+    component.weekStartsOn.set(6);
+    component.view.set('week');
+    await fixture.whenStable();
+    expect(grid().getAttribute('aria-label')).toBe('Semaine du 7 au 13 novembre 2026');
+    // The week view heads its hour column first.
+    expect(headerTexts()).toEqual([
+      'Heure',
+      'sam.7',
+      'dim.8',
+      'lun.9',
+      'mar.10',
+      'mer.11',
+      'jeu.12',
+      'ven.13',
+    ]);
+
+    component.date.set(day(30));
+    await fixture.whenStable();
+    expect(headerTexts()[1]).toBe('sam.28');
+    expect(headerTexts().at(-1)).toBe('ven.4');
+    expect(grid().getAttribute('aria-label')).toBe('Semaine du 28 au 4 décembre 2026');
+  });
+
+  it('keeps the Saturday-first order without the weekends', async () => {
+    component.weekStartsOn.set(6);
+    component.weekends.set(false);
+    await fixture.whenStable();
+    expect(headerTexts()).toEqual(['lun.', 'mar.', 'mer.', 'jeu.', 'ven.']);
+    expect(cellDates()[0]).toBe('lundi 2 novembre 2026');
+  });
+
+  it('moves the keyboard focus through Saturday-first weeks', async () => {
+    component.weekStartsOn.set(6);
+    await fixture.whenStable();
+    const focused: () => string | undefined = () =>
+      document.activeElement?.firstElementChild?.textContent.trim().split(',')[0];
+    const today: HTMLElement = cell(host, 'jeudi 12 novembre 2026, 4 tâches');
+    today.focus();
+
+    press(today, 'Home');
+    await fixture.whenStable();
+    expect(focused()).toBe('samedi 7 novembre 2026');
+
+    press(document.activeElement as HTMLElement, 'End');
+    await fixture.whenStable();
+    expect(focused()).toBe('vendredi 13 novembre 2026');
+
+    press(document.activeElement as HTMLElement, 'ArrowDown');
+    await fixture.whenStable();
+    expect(focused()).toBe('vendredi 20 novembre 2026');
+
+    press(document.activeElement as HTMLElement, 'ArrowRight');
+    await fixture.whenStable();
+    expect(focused()).toBe('samedi 21 novembre 2026');
   });
 
   it('turns off creation and dragging when read-only', async () => {
