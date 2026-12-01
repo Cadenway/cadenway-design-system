@@ -297,6 +297,26 @@ describe('CwNumberField', () => {
       expect(component.seats()).toBe(9);
     });
 
+    it('disables the step buttons from the typed text before it is committed', async () => {
+      const seats: HTMLInputElement = spinbutton(host, 'Seats');
+
+      type(seats, '10');
+      await fixture.whenStable();
+      expect(component.seats()).toBe(5);
+      expect(button(host, 'Increase').disabled).toBe(true);
+      expect(button(host, 'Decrease').disabled).toBe(false);
+
+      type(seats, '42');
+      press(seats, 'ArrowUp');
+      await fixture.whenStable();
+      expect(component.seats()).toBe(10);
+
+      type(seats, '3');
+      await fixture.whenStable();
+      expect(button(host, 'Decrease').disabled).toBe(true);
+      expect(button(host, 'Increase').disabled).toBe(false);
+    });
+
     it('changes nothing while disabled or read-only', async () => {
       const seats: HTMLInputElement = spinbutton(host, 'Seats');
 
@@ -398,6 +418,53 @@ describe('CwNumberField', () => {
     expect(button(host, 'Increase').disabled).toBe(true);
   });
 
+  it('shows a reactive control becoming invalid or valid without a new value', async () => {
+    /**
+     * Class StatusHost
+     *
+     * @description
+     * Hosts a field whose reactive control changes validity from outside.
+     */
+    @Component({
+      imports: [CwNumberField, ReactiveFormsModule],
+      template: `<cw-number-field ariaLabel="Seats" [formControl]="seats" />`,
+    })
+    class StatusHost {
+      // #region Properties
+      /**
+       * Property seats
+       * @readonly
+       *
+       * @description
+       * Reactive seat count control without validators.
+       *
+       * @type {FormControl<number | null>}
+       */
+      public readonly seats: FormControl<number | null> = new FormControl<number | null>(4);
+      // #endregion
+    }
+
+    const fixture: ComponentFixture<StatusHost> = TestBed.createComponent(StatusHost);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const seats: HTMLInputElement = spinbutton(fixture.nativeElement as HTMLElement, 'Seats');
+    const control: FormControl<number | null> = fixture.componentInstance.seats;
+
+    control.markAsTouched();
+    control.setErrors({ seatsInUse: true });
+    await fixture.whenStable();
+    expect(seats.getAttribute('aria-invalid')).toBe('true');
+
+    control.setErrors(null);
+    await fixture.whenStable();
+    expect(seats.hasAttribute('aria-invalid')).toBe(false);
+
+    control.setValidators((current) => Validators.min(5)(current));
+    control.updateValueAndValidity();
+    await fixture.whenStable();
+    expect(seats.getAttribute('aria-invalid')).toBe('true');
+  });
+
   it('works with ngModel', async () => {
     /**
      * Class NgModelHost
@@ -494,6 +561,80 @@ describe('CwNumberField', () => {
     fixture.componentInstance.model.set({ seats: 2 });
     await fixture.whenStable();
     expect(seats.value).toBe('2');
+  });
+});
+
+/**
+ * Component SmallStepHost
+ *
+ * @description
+ * Hosts fields stepping by a thousandth and by 1e-7, written in exponential notation by JavaScript.
+ */
+@Component({
+  imports: [CwNumberField],
+  template: `
+    <cw-number-field ariaLabel="Thousandths" step="0.001" [(value)]="thousandths" />
+    <cw-number-field ariaLabel="Tiny" [step]="1e-7" [(value)]="tiny" />
+  `,
+})
+class SmallStepHost {
+  // #region Properties
+  /**
+   * Property thousandths
+   * @readonly
+   *
+   * @description
+   * Value stepping by 0.001.
+   *
+   * @type {WritableSignal<number | null>}
+   */
+  public readonly thousandths: WritableSignal<number | null> = signal<number | null>(null);
+
+  /**
+   * Property tiny
+   * @readonly
+   *
+   * @description
+   * Value stepping by 1e-7.
+   *
+   * @type {WritableSignal<number | null>}
+   */
+  public readonly tiny: WritableSignal<number | null> = signal<number | null>(null);
+  // #endregion
+}
+
+describe('CwNumberField with small steps', () => {
+  it('keeps a step of 0.001 instead of rounding to integers', async () => {
+    const fixture: ComponentFixture<SmallStepHost> = TestBed.createComponent(SmallStepHost);
+    fixture.autoDetectChanges();
+    const field: HTMLInputElement = spinbutton(fixture.nativeElement as HTMLElement, 'Thousandths');
+
+    type(field, '0,0024');
+    field.dispatchEvent(new FocusEvent('blur'));
+    await fixture.whenStable();
+    expect(fixture.componentInstance.thousandths()).toBe(0.002);
+    expect(field.value).toBe('0,002');
+
+    press(field, 'ArrowUp');
+    await fixture.whenStable();
+    expect(fixture.componentInstance.thousandths()).toBe(0.003);
+  });
+
+  it('keeps a step of 1e-7 and writes it without exponential notation', async () => {
+    const fixture: ComponentFixture<SmallStepHost> = TestBed.createComponent(SmallStepHost);
+    fixture.autoDetectChanges();
+    const field: HTMLInputElement = spinbutton(fixture.nativeElement as HTMLElement, 'Tiny');
+    expect(field.getAttribute('inputmode')).toBe('decimal');
+
+    type(field, '0,00000026');
+    field.dispatchEvent(new FocusEvent('blur'));
+    await fixture.whenStable();
+    expect(fixture.componentInstance.tiny()).toBe(3e-7);
+    expect(field.value).toBe('0,0000003');
+
+    press(field, 'ArrowUp');
+    await fixture.whenStable();
+    expect(fixture.componentInstance.tiny()).toBe(4e-7);
   });
 });
 

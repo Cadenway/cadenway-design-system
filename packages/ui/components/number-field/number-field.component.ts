@@ -3,6 +3,7 @@ import {
   booleanAttribute,
   Component,
   computed,
+  DestroyRef,
   ElementRef,
   inject,
   input,
@@ -19,13 +20,14 @@ import {
   type WritableSignal,
 } from '@angular/core';
 import { _IdGenerator } from '@angular/cdk/a11y';
-import { type ControlValueAccessor, NgControl } from '@angular/forms';
+import { AbstractControl, type ControlValueAccessor, NgControl } from '@angular/forms';
 import type { FormValueControl } from '@angular/forms/signals';
 import { CwButton } from '@cadenway/ui/components/button';
 import type { CwButtonSize } from '@cadenway/ui/components/button';
 import { ɵFOCUS_FIELD, ɵLOCALE, ɵperLocale } from '@cadenway/ui/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { phosphorMinusBold, phosphorPlusBold } from '@ng-icons/phosphor-icons/bold';
+import type { Subscription } from 'rxjs';
 
 import { NUMBER_FIELD_LABELS } from './number-field-labels.token';
 import type { CwNumberFieldLabels, CwNumberFieldSize } from './number-field.types';
@@ -127,16 +129,38 @@ function toStep(value: unknown): number {
  *
  * @description
  * Counts the decimals of a number, so stepping by 0.1 yields 0.3 rather than 0.30000000000000004.
+ * JavaScript writes numbers below 1e-6 in exponential notation (`1e-7`, `2.5e-8`): the exponent
+ * adds to the decimals of the mantissa.
  *
  * @param {number | undefined} value - Number to inspect; undefined counts as zero decimals.
  *
  * @returns {number} Number of decimals in its shortest representation.
  */
 function decimalsOf(value: number | undefined): number {
-  if (value === undefined) return 0;
+  if (value === undefined || !Number.isFinite(value)) return 0;
+  const text: string = String(Math.abs(value));
+  const at: number = text.indexOf('e');
+  const mantissa: string = at < 0 ? text : text.slice(0, at);
+  const exponent: number = at < 0 ? 0 : Number(text.slice(at + 1));
+  const dot: number = mantissa.indexOf('.');
+  const fraction: number = dot < 0 ? 0 : mantissa.length - dot - 1;
+  return Math.max(0, fraction - exponent);
+}
+
+/**
+ * Function plain
+ *
+ * @description
+ * Writes a number without exponential notation (`0.0000003`, not `3e-7`), so the input shows text
+ * the user can edit and the field accepts.
+ *
+ * @param {number} value - Number to write.
+ *
+ * @returns {string} Its decimal notation, with `.` as the separator.
+ */
+function plain(value: number): string {
   const text: string = String(value);
-  const dot: number = text.indexOf('.');
-  return dot < 0 ? 0 : text.length - dot - 1;
+  return text.includes('e') ? value.toFixed(Math.min(decimalsOf(value), 100)) : text;
 }
 
 /**
@@ -532,6 +556,39 @@ export class CwNumberField implements FormValueControl<number | null>, ControlVa
   private onTouched: () => void = () => undefined;
 
   /**
+   * Property controlEvents
+   * @readonly
+   *
+   * @description
+   * Counts the events of the bound Reactive or template-driven control. Its status and touched
+   * state are not signals: reading this counter makes a validator, `setErrors` or `markAsTouched`
+   * change without a new value reach the view.
+   *
+   * @type {WritableSignal<number>}
+   */
+  private readonly controlEvents: WritableSignal<number> = signal(0);
+
+  /**
+   * Property watched
+   *
+   * @description
+   * The control whose events are followed, so a replaced control is followed in its place.
+   *
+   * @type {AbstractControl | null}
+   */
+  private watched: AbstractControl | null = null;
+
+  /**
+   * Property watching
+   *
+   * @description
+   * Subscription to the watched control's events, closed on destroy or replacement.
+   *
+   * @type {Subscription | null}
+   */
+  private watching: Subscription | null = null;
+
+  /**
    * Property isDisabled
    * @readonly
    *
@@ -556,16 +613,32 @@ export class CwNumberField implements FormValueControl<number | null>, ControlVa
   private readonly locked: Signal<boolean> = computed(() => this.isDisabled() || this.readonly());
 
   /**
+   * Property current
+   * @readonly
+   *
+   * @description
+   * The number the next step starts from: the typed draft once parsed, otherwise the value. The
+   * buttons read it, so typing the maximum disables the increment button before the commit.
+   *
+   * @type {Signal<number | null>}
+   */
+  private readonly current: Signal<number | null> = computed(() => {
+    const draft: string | null = this.draft();
+    return draft === null ? this.value() : parse(draft);
+  });
+
+  /**
    * Property canDecrement
    * @readonly
    *
    * @description
-   * Whether the decrement button is enabled: the field is editable and the value is above `min`.
+   * Whether the decrement button is enabled: the field is editable and the typed or committed value
+   * is above `min`.
    *
    * @type {Signal<boolean>}
    */
   protected readonly canDecrement: Signal<boolean> = computed(() => {
-    const value: number | null = this.value();
+    const value: number | null = this.current();
     const min: number | undefined = this.min();
     return !this.locked() && !(value !== null && min !== undefined && value <= min);
   });
@@ -575,12 +648,13 @@ export class CwNumberField implements FormValueControl<number | null>, ControlVa
    * @readonly
    *
    * @description
-   * Whether the increment button is enabled: the field is editable and the value is below `max`.
+   * Whether the increment button is enabled: the field is editable and the typed or committed value
+   * is below `max`.
    *
    * @type {Signal<boolean>}
    */
   protected readonly canIncrement: Signal<boolean> = computed(() => {
-    const value: number | null = this.value();
+    const value: number | null = this.current();
     const max: number | undefined = this.max();
     return !this.locked() && !(value !== null && max !== undefined && value >= max);
   });
@@ -611,7 +685,7 @@ export class CwNumberField implements FormValueControl<number | null>, ControlVa
     const draft: string | null = this.draft();
     if (draft !== null) return draft;
     const value: number | null = this.value();
-    return value === null ? '' : String(value).replace('.', this.separator);
+    return value === null ? '' : plain(value).replace('.', this.separator);
   });
 
   /**
@@ -650,6 +724,7 @@ export class CwNumberField implements FormValueControl<number | null>, ControlVa
   public readonly showInvalid: Signal<boolean> = computed(() => {
     const shown: boolean = this.touched() || this.accessorTouched() || this.changed();
     if (this.invalid() && shown) return true;
+    this.controlEvents();
     const control: NgControl | null = this.ngControl;
     return !!control && control.invalid === true && (shown || control.touched === true);
   });
@@ -672,6 +747,11 @@ export class CwNumberField implements FormValueControl<number | null>, ControlVa
     // would remove a template attribute, but leaves a property it never changes on a `<button>`.
     afterNextRender(() => {
       for (const button of this.stepButtons()) button.nativeElement.tabIndex = -1;
+      // `formControlName` assigns its control after registering the accessor: follow it now.
+      this.watchControl();
+    });
+    inject(DestroyRef).onDestroy(() => {
+      this.watching?.unsubscribe();
     });
   }
   // #endregion
@@ -716,6 +796,7 @@ export class CwNumberField implements FormValueControl<number | null>, ControlVa
    */
   public registerOnChange(fn: (value: number | null) => void): void {
     this.onChange = fn;
+    this.watchControl();
   }
 
   /**
@@ -909,6 +990,26 @@ export class CwNumberField implements FormValueControl<number | null>, ControlVa
     const sign: string = min === undefined || min < 0 ? '-?' : '';
     const decimals: string = this.fractional() ? '(?:[.,]\\d*)?' : '';
     return new RegExp(`^${sign}\\d*${decimals}$`).test(text);
+  }
+
+  /**
+   * Method watchControl
+   * @method watchControl
+   *
+   * @description
+   * Counts the bound form control's events in `controlEvents`, once the control exists. Does
+   * nothing without a Reactive or template-driven control, when it is already followed, or under
+   * Signal Forms, whose state is already made of signals.
+   */
+  private watchControl(): void {
+    const control: AbstractControl | null = this.ngControl?.control ?? null;
+    if (!(control instanceof AbstractControl) || control === this.watched) return;
+    this.watching?.unsubscribe();
+    this.watched = control;
+    this.watching = control.events.subscribe(() => {
+      this.controlEvents.update((count: number) => count + 1);
+    });
+    this.controlEvents.update((count: number) => count + 1);
   }
 
   /**
