@@ -1,0 +1,50 @@
+<button
+  #stepButton
+  cwButton
+  variant="outline"
+  [size]="buttonSize()"
+  [disabled]="!canDecrement()"
+  [attr.aria-label]="decrementLabel()"
+  [attr.aria-controls]="id()"
+  (mousedown)="$event.preventDefault()"
+  (click)="stepBy(-1)"
+>
+  <ng-icon name="phosphorMinusBold" aria-hidden="true" />
+</button>
+<input
+  #field
+  type="text"
+  role="spinbutton"
+  autocomplete="off"
+  spellcheck="false"
+  [id]="id()"
+  [class]="inputClasses()"
+  [value]="text()"
+  [readOnly]="readonly()"
+  [disabled]="isDisabled()"
+  [attr.inputmode]="fractional() ? 'decimal' : 'numeric'"
+  [attr.aria-valuenow]="value()"
+  [attr.aria-valuemin]="min() ?? null"
+  [attr.aria-valuemax]="max() ?? null"
+  [attr.aria-label]="ariaLabel() || null"
+  [attr.aria-labelledby]="ariaLabelledBy() || null"
+  [attr.aria-describedby]="ariaDescribedBy() || null"
+  [attr.aria-invalid]="showInvalid() ? 'true' : null"
+  [attr.aria-required]="required() ? 'true' : null"
+  (input)="onInput()"
+  (keydown)="onKeydown($event)"
+  (blur)="onBlur()"
+/>
+<button
+  #stepButton
+  cwButton
+  variant="outline"
+  [size]="buttonSize()"
+  [disabled]="!canIncrement()"
+  [attr.aria-label]="incrementLabel()"
+  [attr.aria-controls]="id()"
+  (mousedown)="$event.preventDefault()"
+  (click)="stepBy(1)"
+>
+  <ng-icon name="phosphorPlusBold" aria-hidden="true" />
+</button>
