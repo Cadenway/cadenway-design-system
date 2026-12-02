@@ -19,6 +19,7 @@ import {
 } from '@cadenway/ui/components/priority-icon';
 
 import { CwKanban } from './kanban.component';
+import { CwKanbanCardActionsDef } from './kanban-card-actions-def/kanban-card-actions-def.directive';
 import { CwKanbanCardDef } from './kanban-card-def/kanban-card-def.directive';
 import { CwKanbanColumnMenuDef } from './kanban-column-menu-def/kanban-column-menu-def.directive';
 import { CwKanbanEmptyDef } from './kanban-empty-def/kanban-empty-def.directive';
@@ -43,6 +44,7 @@ const meta: Meta = {
         CwBadge,
         CwButton,
         CwKanban,
+        CwKanbanCardActionsDef,
         CwKanbanCardDef,
         CwKanbanColumnMenuDef,
         CwKanbanEmptyDef,
@@ -647,5 +649,48 @@ export const ContextMenus: Story = {
     await waitFor(() => expect(open).toHaveFocus());
     await userEvent.keyboard('{Enter}');
     await waitFor(() => expect(scope.getByText('Last action: Ouvrir CAD-482')).toBeVisible());
+  },
+};
+
+/**
+ * Card actions slot (`cwKanbanCardActions`): a « … » button over each card's top right corner,
+ * shown on hover or focus and always on a touch screen, that opens the card menu on its card
+ * (`openMenu`). It sits beside the focusable card, so it is not a nested control and its click
+ * does not open the card; only the card holding the tab stop puts it in the tab order.
+ */
+export const CardActions: Story = {
+  render: () => ({
+    props: { ...props, picked: '' },
+    template: `
+      <cw-kanban ${NAME} [columns]="columns.slice(0, 3)" [items]="tasks" [trackBy]="id"
+        [groupBy]="status" [itemLabel]="label" [cardMenu]="cardMenu" class="w-full">
+        <p cwKanbanToolbar class="text-sm text-muted-foreground" aria-live="polite">Last action: {{ picked || '—' }}</p>
+        ${CARD}
+        <ng-template cwKanbanCardActions let-task let-openMenu="openMenu" let-tabIndex="tabIndex">
+          <button #trigger cwButton variant="ghost" size="icon-xs" class="text-muted-foreground"
+            aria-haspopup="menu" [tabindex]="tabIndex" [attr.aria-label]="'Actions de ' + task.id"
+            (click)="openMenu(trigger)" (keydown.enter)="$event.preventDefault(); openMenu(trigger, true)">
+            <ng-icon name="phosphorDotsThreeBold" aria-hidden="true" />
+          </button>
+        </ng-template>
+      </cw-kanban>
+      <cw-menu #cardMenu ariaLabel="Actions de la tâche">
+        <button cwMenuItem (triggered)="picked = 'Ouvrir ' + cardMenu.data()?.id">Ouvrir</button>
+        <button cwMenuItem (triggered)="picked = 'Copier le lien ' + cardMenu.data()?.id">Copier le lien</button>
+      </cw-menu>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: {
+      getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
+      getByText: (text: string) => HTMLElement;
+    } = within(light(canvasElement));
+    const page: {
+      findByRole: (role: string, options?: { name?: string }) => Promise<HTMLElement>;
+    } = within(document.body);
+    await userEvent.click(scope.getByRole('button', { name: 'Actions de CAD-482' }));
+    await userEvent.click(await page.findByRole('menuitem', { name: 'Copier le lien' }));
+    await waitFor(() =>
+      expect(scope.getByText('Last action: Copier le lien CAD-482')).toBeVisible(),
+    );
   },
 };

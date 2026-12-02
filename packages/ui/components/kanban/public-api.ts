@@ -6,6 +6,7 @@
  */
 
 export { CwKanban } from './kanban.component';
+export { CwKanbanCardActionsDef } from './kanban-card-actions-def/kanban-card-actions-def.directive';
 export { CwKanbanCardDef } from './kanban-card-def/kanban-card-def.directive';
 export { CwKanbanColumnMenuDef } from './kanban-column-menu-def/kanban-column-menu-def.directive';
 export { CW_KANBAN_LABELS } from './kanban.constants';
@@ -14,6 +15,7 @@ export { CwKanbanEmptyDef } from './kanban-empty-def/kanban-empty-def.directive'
 export { CwKanbanLaneMarkerDef } from './kanban-lane-marker-def/kanban-lane-marker-def.directive';
 export type {
   CwKanbanAddRequest,
+  CwKanbanCardActionsContext,
   CwKanbanCardContext,
   CwKanbanColumn,
   CwKanbanColumnCollapse,

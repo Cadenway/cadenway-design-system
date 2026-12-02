@@ -7,6 +7,7 @@ describe('@cadenway/ui/kanban public API', () => {
     expect(Object.keys(publicApi).sort()).toEqual([
       'CW_KANBAN_LABELS',
       'CwKanban',
+      'CwKanbanCardActionsDef',
       'CwKanbanCardDef',
       'CwKanbanColumnMenuDef',
       'CwKanbanEmptyDef',
