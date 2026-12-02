@@ -1,5 +1,16 @@
 # @cadenway/ui
 
+## 0.20.0
+
+### Minor Changes
+
+- d67eab6: Allow consumers to choose which heat grid items can move.
+
+### Patch Changes
+
+- d67eab6: Preserve the accessible name of a custom date picker trigger.
+- d67eab6: Document touch behavior when focused icon options refresh.
+
 ## 0.19.1
 
 ### Patch Changes
