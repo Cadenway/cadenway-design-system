@@ -1,7 +1,9 @@
+import { CwAvatar } from '@cadenway/ui/components/avatar';
 import { type Meta, type StoryObj, moduleMetadata } from '@storybook/angular-vite';
 import { expect, userEvent, within } from 'storybook/test';
 
 import { CwMeter } from './meter.component';
+import { CwMeterLeadingDef } from './meter-leading/meter-leading.directive';
 import type { CwMeterFormat, CwMeterZone } from './meter.types';
 
 /**
@@ -16,7 +18,7 @@ import type { CwMeterFormat, CwMeterZone } from './meter.types';
  */
 const meta: Meta = {
   title: 'UI/Meter',
-  decorators: [moduleMetadata({ imports: [CwMeter] })],
+  decorators: [moduleMetadata({ imports: [CwMeter, CwMeterLeadingDef, CwAvatar] })],
 };
 
 export default meta;
@@ -347,4 +349,63 @@ export const States: Story = {
       'Aucune mesure',
     );
   },
+};
+
+/**
+ * The dashboards' workload of the mockup: an avatar before each name (`ng-template[cwMeterLeading]`), the note
+ * beside the name (`notePlacement="header"`), and an overloaded person whose `aria-valuenow` stays
+ * at the maximum while the value text reads « 7 / 6 ».
+ */
+export const Workload: Story = {
+  render: () => ({
+    props: {
+      ratio: ((value: number, max: number): string =>
+        `${String(value)} / ${String(max)}`) as CwMeterFormat,
+    },
+    template: `
+      <section class="flex w-80 flex-col gap-4">
+        <cw-meter label="Camille Martin" [value]="3" [max]="6" [high]="5" [critical]="6.5" [format]="ratio">
+          <ng-template cwMeterLeading><cw-avatar size="xs" name="Camille Martin" aria-hidden="true" /></ng-template>
+        </cw-meter>
+        <cw-meter label="Inès Roux" [value]="5" [max]="6" [high]="5" [critical]="6.5" [format]="ratio" note="Charge élevée" notePlacement="header">
+          <ng-template cwMeterLeading><cw-avatar size="xs" name="Inès Roux" aria-hidden="true" /></ng-template>
+        </cw-meter>
+        <cw-meter label="Hugo Durand" [value]="7" [max]="6" [high]="5" [critical]="6.5" [format]="ratio" note="Surchargé" notePlacement="header">
+          <ng-template cwMeterLeading><cw-avatar size="xs" name="Hugo Durand" aria-hidden="true" /></ng-template>
+        </cw-meter>
+      </section>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const meter: HTMLElement = within(light(canvasElement)).getByRole('meter', {
+      name: 'Hugo Durand',
+    });
+    await expect(meter).toHaveAttribute('aria-valuenow', '6');
+    await expect(meter).toHaveAttribute('aria-valuetext', '7 / 6');
+  },
+};
+
+/**
+ * The timesheet breakdown of the mockup: each person's gauge in that person's data color
+ * (`tone`), and a stacked gauge whose parts take data colors (`series[].tone`).
+ */
+export const Tones: Story = {
+  render: () => ({
+    template: `
+      <section class="flex w-80 flex-col gap-4">
+        <cw-meter label="Camille Martin" [value]="38" tone="chart-1" />
+        <cw-meter label="Inès Roux" [value]="27" tone="chart-2" />
+        <cw-meter label="Hugo Durand" [value]="21" tone="chart-3" />
+        <cw-meter
+          label="Temps par personne"
+          variant="stacked"
+          [value]="null"
+          [max]="40"
+          [series]="[
+            { label: 'Camille', value: 15, tone: 'chart-1' },
+            { label: 'Inès', value: 11, tone: 'chart-2' },
+            { label: 'Hugo', value: 8, tone: 'chart-3' },
+          ]"
+        />
+      </section>`,
+  }),
 };

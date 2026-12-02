@@ -5,10 +5,13 @@
  */
 
 export { CwMeter } from './meter.component';
+export { CwMeterLeadingDef } from './meter-leading/meter-leading.directive';
 export type {
   CwMeterFormat,
+  CwMeterNotePlacement,
   CwMeterSeries,
   CwMeterSize,
+  CwMeterTone,
   CwMeterVariant,
   CwMeterZone,
 } from './meter.types';

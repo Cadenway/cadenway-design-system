@@ -4,6 +4,7 @@ import { provideCwLocale } from '@cadenway/ui/core';
 
 import { provideCwMeterLabels } from './meter.providers';
 import { CwMeter } from './meter.component';
+import { CwMeterLeadingDef } from './meter-leading/meter-leading.directive';
 import type { CwMeterFormat, CwMeterSeries } from './meter.types';
 
 /**
@@ -275,5 +276,126 @@ describe('provideCwMeterLabels', () => {
     expect(meterNamed(host, 'Charge de Léa Martin').getAttribute('aria-valuetext')).toBe(
       'Not measured',
     );
+  });
+});
+
+/**
+ * Class PersonHost
+ *
+ * @description
+ * Hosts the gauges of a workload and a timesheet breakdown: an overloaded person with an avatar
+ * and the note in the header, a gauge in a person's color, and stacked parts in data colors.
+ */
+@Component({
+  imports: [CwMeter, CwMeterLeadingDef],
+  template: `
+    <cw-meter
+      label="Léa Martin"
+      [value]="load()"
+      [max]="6"
+      [threshold]="null"
+      note="Surchargé"
+      notePlacement="header"
+      [format]="ratio"
+    >
+      <ng-template cwMeterLeading><span data-leading aria-hidden="true">LM</span></ng-template>
+    </cw-meter>
+    <cw-meter label="Hugo Durand" [value]="38" tone="chart-3" />
+    <cw-meter
+      label="Temps par personne"
+      variant="stacked"
+      [value]="null"
+      [max]="10"
+      [series]="parts"
+    />
+  `,
+})
+class PersonHost {
+  // #region Properties
+  /**
+   * Property load
+   * @readonly
+   *
+   * @description
+   * Open tasks of the overloaded person.
+   *
+   * @type {WritableSignal<number>}
+   */
+  public readonly load: WritableSignal<number> = signal(7);
+
+  /**
+   * Property parts
+   * @readonly
+   *
+   * @description
+   * Stacked parts in data colors.
+   *
+   * @type {CwMeterSeries[]}
+   */
+  public readonly parts: CwMeterSeries[] = [
+    { label: 'Camille', value: 4, tone: 'chart-1' },
+    { label: 'Inès', value: 3, tone: 'chart-2' },
+  ];
+
+  /**
+   * Property ratio
+   * @readonly
+   *
+   * @description
+   * Writes « 7 / 6 ».
+   *
+   * @type {CwMeterFormat}
+   */
+  public readonly ratio: CwMeterFormat = (value: number, max: number): string =>
+    `${String(value)} / ${String(max)}`;
+  // #endregion
+}
+
+describe('CwMeter header, tones and range', () => {
+  let fixture: ComponentFixture<PersonHost>;
+  let host: HTMLElement;
+
+  beforeEach(async () => {
+    fixture = TestBed.createComponent(PersonHost);
+    host = fixture.nativeElement as HTMLElement;
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+  });
+
+  it('holds aria-valuenow within the range and keeps the real amount in the value text', async () => {
+    const meter: HTMLElement = meterNamed(host, 'Léa Martin');
+    expect(meter.getAttribute('aria-valuenow')).toBe('6');
+    expect(meter.getAttribute('aria-valuemax')).toBe('6');
+    expect(meter.getAttribute('aria-valuetext')).toBe('7 / 6');
+    fixture.componentInstance.load.set(-2);
+    await fixture.whenStable();
+    expect(meter.getAttribute('aria-valuenow')).toBe('0');
+  });
+
+  it('writes the note after the label, still describing the meter', () => {
+    const meter: HTMLElement = meterNamed(host, 'Léa Martin');
+    const note: Element | null = host.querySelector(
+      `[id="${meter.getAttribute('aria-describedby') ?? ''}"]`,
+    );
+    expect(note?.textContent.trim()).toBe('Surchargé');
+    expect(note?.tagName).toBe('SPAN');
+    expect(gauge(meter).querySelectorAll('p')).toHaveLength(0);
+  });
+
+  it('puts the leading element before the label, outside the accessible name', () => {
+    const meter: HTMLElement = meterNamed(host, 'Léa Martin');
+    const leading: Element | null = gauge(meter).querySelector('[data-leading]');
+    expect(leading?.nextElementSibling?.id).toBe(meter.getAttribute('aria-labelledby'));
+  });
+
+  it('paints the fill and the stacked parts with data tones, keeping the zone', () => {
+    const toned: HTMLElement = meterNamed(host, 'Hugo Durand');
+    expect(toned.querySelector('span')?.className).toContain('bg-chart-3');
+    expect(gauge(toned).getAttribute('data-zone')).toBe('normal');
+    const stacked: HTMLElement = meterNamed(host, 'Temps par personne');
+    expect(Array.from(stacked.querySelectorAll('span')).map((part) => part.className)).toEqual([
+      expect.stringContaining('bg-chart-1'),
+      expect.stringContaining('bg-chart-2'),
+    ]);
   });
 });
