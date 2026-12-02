@@ -1,0 +1,80 @@
+@if (variant() === 'popup') {
+  <button
+    #trigger
+    cwButton
+    type="button"
+    variant="ghost"
+    aria-haspopup="listbox"
+    class="text-muted-foreground aria-expanded:bg-selected aria-expanded:text-foreground"
+    [size]="size()"
+    [title]="labels.choose"
+    [disabled]="isDisabled()"
+    [attr.aria-label]="triggerLabel()"
+    [attr.aria-expanded]="open()"
+    [attr.aria-controls]="open() ? panelId : null"
+    [attr.aria-invalid]="isInvalid() ? 'true' : null"
+    (click)="toggle()"
+    (keydown)="onTriggerKeydown($event)"
+  >
+    @if (current(); as option) {
+      @if (option.text) {
+        <span class="text-xs font-semibold" aria-hidden="true">{{ option.text }}</span>
+      } @else if (glyphOf(option)) {
+        <ng-icon [name]="glyphOf(option)" aria-hidden="true" />
+      }
+    } @else {
+      <ng-icon [name]="placeholderIcon" aria-hidden="true" />
+    }
+  </button>
+} @else {
+  <div
+    #grid
+    role="listbox"
+    [id]="panelId"
+    [class]="inlineClass"
+    [style.grid-template-columns]="gridColumns()"
+    [attr.aria-label]="ariaLabelledBy() ? null : listName()"
+    [attr.aria-labelledby]="ariaLabelledBy() || null"
+    [attr.aria-disabled]="isDisabled() ? 'true' : null"
+    [attr.aria-invalid]="isInvalid() ? 'true' : null"
+  >
+    <ng-container [ngTemplateOutlet]="cells" />
+  </div>
+}
+
+<ng-template #panel>
+  <div
+    role="listbox"
+    [id]="panelId"
+    [class]="panelClass"
+    [style.grid-template-columns]="gridColumns()"
+    [attr.aria-label]="listName()"
+    [attr.data-state]="overlay.closing() ? 'closed' : 'open'"
+    (focusout)="onFocusOut($event)"
+  >
+    <ng-container [ngTemplateOutlet]="cells" />
+  </div>
+</ng-template>
+
+<ng-template #cells>
+  @for (option of options(); track option.value; let index = $index) {
+    <div
+      role="option"
+      [class]="optionClass"
+      [title]="option.label"
+      [attr.aria-label]="option.label"
+      [attr.aria-selected]="index === selectedIndex() ? 'true' : 'false'"
+      [attr.aria-disabled]="isDisabled() ? 'true' : null"
+      [attr.tabindex]="!isDisabled() && index === activeIndex() ? 0 : -1"
+      (click)="pick(index)"
+      (keydown)="onGridKeydown($event)"
+      (focus)="activeIndex.set(index)"
+    >
+      @if (option.text) {
+        <span class="text-xs font-semibold" aria-hidden="true">{{ option.text }}</span>
+      } @else if (glyphOf(option)) {
+        <ng-icon [name]="glyphOf(option)" aria-hidden="true" />
+      }
+    </div>
+  }
+</ng-template>
