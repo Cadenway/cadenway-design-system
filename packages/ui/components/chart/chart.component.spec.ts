@@ -1314,6 +1314,11 @@ describe('CwChart bar colors and table view', () => {
       ['S13', '31'],
       ['S14', '19'],
     ]);
+    expect(
+      Array.from(table?.querySelectorAll('tbody th[scope="row"]') ?? []).map((cell) =>
+        cell.textContent.trim(),
+      ),
+    ).toEqual(['S12', 'S13', 'S14']);
 
     const back: HTMLButtonElement | undefined = Array.from(host.querySelectorAll('button')).find(
       (element) => element.textContent.trim() === 'Afficher le graphique',

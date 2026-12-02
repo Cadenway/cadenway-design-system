@@ -49,7 +49,7 @@
         <tbody cwTableBody>
           @for (row of table(); track $index) {
             <tr cwTableRow>
-              <td cwTableCell>{{ row.label }}</td>
+              <th scope="row" class="px-3 text-left align-middle font-normal">{{ row.label }}</th>
               @for (cell of row.cells; track cell.key) {
                 <td cwTableCell align="end" class="tabular-nums">{{ cell.value }}</td>
               }
