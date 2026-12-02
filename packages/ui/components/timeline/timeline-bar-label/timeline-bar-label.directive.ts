@@ -14,9 +14,11 @@ import type { CwTimelineBarLabelContext } from '../timeline.types';
  * cwTimelineBarLabel let-item let-dates="dates">`, for example the assignees' avatars of a task
  * (mockup `App.dc.html`, Gantt).
  *
- * The label is decorative (hidden from assistive technologies, not a pointer target): what it
- * shows must also be in the row's name cell or the item's name. It registers with the enclosing
- * timeline, so it must be a direct child of `cw-timeline`'s content.
+ * The label is decorative: the timeline hides it from assistive technologies and it is not a
+ * pointer target, so nothing in it is announced. Every piece of information it shows (an assignee,
+ * a count) must also be available elsewhere in the row, in an accessible part: the item's name or
+ * the name cell of a `cwTimelineName` template (visible, or visually hidden with `sr-only`). It
+ * registers with the enclosing timeline, so it must be a direct child of `cw-timeline`'s content.
  */
 @Directive({ selector: 'ng-template[cwTimelineBarLabel]' })
 export class CwTimelineBarLabelDef {

@@ -1,3 +1,4 @@
+import { signal, type WritableSignal } from '@angular/core';
 import {
   CwInputGroup,
   CwInputGroupAddon,
@@ -260,6 +261,94 @@ export const KeyboardPick: Story = {
     await waitFor(() => expect(within(document.body).queryByRole('listbox')).toBeNull());
     await expect(trigger).toHaveFocus();
     await expect(trigger).toHaveAccessibleName('Icône du message : Développement. Changer');
+  },
+};
+
+/**
+ * Constant changingOptions
+ *
+ * @description
+ * Options the next two stories hand to the picker and their play functions change while the grid
+ * holds the focus, as a consumer filtering or reloading its list would.
+ *
+ * @type {WritableSignal<readonly CwIconPickerOption[]>}
+ */
+const changingOptions: WritableSignal<readonly CwIconPickerOption[]> =
+  signal<readonly CwIconPickerOption[]>(STATUS_ICONS);
+
+/**
+ * Function openOnLast
+ *
+ * @description
+ * Opens the light theme picker and moves the focus to its last option, « Repos ».
+ *
+ * @param {HTMLElement} canvasElement - Story canvas containing the themed examples.
+ * @returns {Promise<HTMLElement>} The open grid.
+ */
+async function openOnLast(canvasElement: HTMLElement): Promise<HTMLElement> {
+  await userEvent.click(
+    within(light(canvasElement)).getByRole('button', {
+      name: 'Icône du message : Message. Changer',
+    }),
+  );
+  const grid: HTMLElement = await within(document.body).findByRole('listbox', {
+    name: 'Icône du message',
+  });
+  await waitFor(() => expect(within(grid).getByRole('option', { name: 'Message' })).toHaveFocus());
+  await userEvent.keyboard('{End}');
+  await expect(within(grid).getByRole('option', { name: 'Repos' })).toHaveFocus();
+  return grid;
+}
+
+/**
+ * The options shrink while the grid is open and the removed « Repos » has the focus: the focus
+ * moves to the current option, the only Tab stop, and the arrows go on from there.
+ */
+export const OptionsShrinkWhileOpen: Story = {
+  render: () => {
+    changingOptions.set(STATUS_ICONS);
+    return {
+      props: { options: changingOptions },
+      template: `<cw-icon-picker ariaLabel="Icône du message" value="phosphorChatCircleBold" [options]="options()" />`,
+    };
+  },
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const grid: HTMLElement = await openOnLast(canvasElement);
+    changingOptions.set(STATUS_ICONS.slice(0, 12));
+    await waitFor(() => expect(within(grid).queryByRole('option', { name: 'Repos' })).toBeNull());
+    const current: HTMLElement = within(grid).getByRole('option', { name: 'Message' });
+    await waitFor(() => expect(current).toHaveFocus());
+    await expect(current).toHaveAttribute('tabindex', '0');
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(within(grid).getByRole('option', { name: 'Réunion' })).toHaveFocus();
+    await userEvent.keyboard('{Escape}');
+  },
+};
+
+/**
+ * The options are reordered while the grid is open: the focused « Repos » moves to the first cell
+ * and keeps the focus and the Tab stop.
+ */
+export const OptionsReorderWhileOpen: Story = {
+  render: () => {
+    changingOptions.set(STATUS_ICONS);
+    return {
+      props: { options: changingOptions },
+      template: `<cw-icon-picker ariaLabel="Icône du message" value="phosphorChatCircleBold" [options]="options()" />`,
+    };
+  },
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const grid: HTMLElement = await openOnLast(canvasElement);
+    changingOptions.set([...STATUS_ICONS].reverse());
+    await waitFor(() =>
+      expect(within(grid).getAllByRole('option')[0]).toHaveAccessibleName('Repos'),
+    );
+    const moved: HTMLElement = within(grid).getByRole('option', { name: 'Repos' });
+    await waitFor(() => expect(moved).toHaveFocus());
+    await expect(moved).toHaveAttribute('tabindex', '0');
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(within(grid).getByRole('option', { name: 'Congé' })).toHaveFocus();
+    await userEvent.keyboard('{Escape}');
   },
 };
 

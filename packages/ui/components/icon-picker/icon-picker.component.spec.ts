@@ -1,7 +1,7 @@
 import { Component, signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { FormField, form, type FieldTree } from '@angular/forms/signals';
+import { disabled, FormField, form, type FieldTree } from '@angular/forms/signals';
 import { provideIcons } from '@ng-icons/core';
 import {
   phosphorAirplaneBold,
@@ -168,7 +168,7 @@ function focusedName(): string | null {
   template: `
     <cw-icon-picker
       ariaLabel="Icône du message"
-      [options]="options"
+      [options]="options()"
       [disabled]="disabled()"
       [(value)]="value"
       [(open)]="open"
@@ -184,10 +184,11 @@ class Host {
    * @description
    * Pictograms offered.
    *
-   * @type {readonly CwIconPickerOption[]}
+   * @type {WritableSignal<readonly CwIconPickerOption[]>}
    * @readonly
    */
-  public readonly options: readonly CwIconPickerOption[] = ICONS;
+  public readonly options: WritableSignal<readonly CwIconPickerOption[]> =
+    signal<readonly CwIconPickerOption[]>(ICONS);
 
   /**
    * Property value
@@ -418,6 +419,66 @@ describe('CwIconPicker', () => {
     await fixture.whenStable();
     expect(byName(host, 'button', 'Choisir l’icône')).toBeTruthy();
   });
+
+  it('keeps one Tab stop and the focus when the options shrink under the focused option', async () => {
+    component.value.set(null);
+    await fixture.whenStable();
+    byName(host, 'button', 'Choisir l’icône').click();
+    await fixture.whenStable();
+    expect(focusedName()).toBe('Message');
+    press('End');
+    expect(focusedName()).toBe('Pause');
+
+    component.options.set(ICONS.slice(0, 4));
+    await fixture.whenStable();
+
+    const grid: HTMLElement | null = listbox();
+    if (!grid) throw new Error('No grid');
+    const stops: string[] = Array.from(grid.querySelectorAll('[role="option"][tabindex="0"]')).map(
+      (option) => option.getAttribute('aria-label') ?? '',
+    );
+    expect(stops).toEqual(['Message']);
+    expect(focusedName()).toBe('Message');
+    press('ArrowRight');
+    expect(focusedName()).toBe('Réunion');
+    press('End');
+    expect(focusedName()).toBe('Trajet');
+  });
+
+  it('follows the focused option to its new position, and falls back to the selected one', async () => {
+    byName(host, 'button', 'Icône du message : Message. Changer').click();
+    await fixture.whenStable();
+    press('End');
+    expect(focusedName()).toBe('Pause');
+
+    component.options.set(ICONS.slice(4).concat(ICONS.slice(0, 1)));
+    await fixture.whenStable();
+    expect(focusedName()).toBe('Pause');
+    press('ArrowLeft');
+    expect(focusedName()).toBe('Concentration');
+
+    component.options.set([ICONS[1], ICONS[0], ICONS[2]]);
+    await fixture.whenStable();
+    expect(focusedName()).toBe('Message');
+    const grid: HTMLElement | null = listbox();
+    if (!grid) throw new Error('No grid');
+    expect(byName(grid, 'option', 'Message').getAttribute('tabindex')).toBe('0');
+    press('ArrowLeft');
+    expect(focusedName()).toBe('Réunion');
+  });
+
+  it('closes the open grid when the disabled input turns on', async () => {
+    const trigger: HTMLElement = byName(host, 'button', 'Icône du message : Message. Changer');
+    trigger.click();
+    await fixture.whenStable();
+    expect(listbox()).not.toBeNull();
+
+    component.disabled.set(true);
+    await fixture.whenStable();
+    expect(component.open()).toBe(false);
+    expect(listbox()).toBeNull();
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+  });
 });
 
 describe('CwIconPicker inline', () => {
@@ -637,5 +698,105 @@ describe('CwIconPicker texts and forms', () => {
     trigger.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
     await fixture.whenStable();
     expect(fixture.componentInstance.status.icon().touched()).toBe(true);
+  });
+
+  it('closes the open grid when its Signal Forms field becomes disabled', async () => {
+    /**
+     * Component LockedHost
+     *
+     * @description
+     * Hosts a picker whose Signal Forms field is disabled while `locked` is on.
+     */
+    @Component({
+      imports: [CwIconPicker, FormField],
+      providers: [ICON_PROVIDERS],
+      template: `<cw-icon-picker
+        ariaLabel="Icône"
+        [options]="options"
+        [formField]="status.icon"
+        [(open)]="open"
+      />`,
+    })
+    class LockedHost {
+      // #region Properties
+      /**
+       * Property options
+       *
+       * @description
+       * Pictograms offered.
+       *
+       * @type {readonly CwIconPickerOption[]}
+       * @readonly
+       */
+      public readonly options: readonly CwIconPickerOption[] = ICONS;
+
+      /**
+       * Property locked
+       *
+       * @description
+       * Whether the field is disabled.
+       *
+       * @type {WritableSignal<boolean>}
+       * @readonly
+       */
+      public readonly locked: WritableSignal<boolean> = signal(false);
+
+      /**
+       * Property open
+       *
+       * @description
+       * Whether the grid is open.
+       *
+       * @type {WritableSignal<boolean>}
+       * @readonly
+       */
+      public readonly open: WritableSignal<boolean> = signal(false);
+
+      /**
+       * Property model
+       *
+       * @description
+       * Model holding the picked pictogram.
+       *
+       * @type {WritableSignal<{ icon: string | null }>}
+       * @readonly
+       */
+      public readonly model: WritableSignal<{ icon: string | null }> = signal<{
+        icon: string | null;
+      }>({ icon: 'phosphorTrainBold' });
+
+      /**
+       * Property status
+       *
+       * @description
+       * Signal Forms tree over the model, its icon disabled while `locked` is on.
+       *
+       * @type {FieldTree<{ icon: string | null }>}
+       * @readonly
+       */
+      public readonly status: FieldTree<{ icon: string | null }> = form(this.model, (path) => {
+        disabled(path.icon, { when: () => this.locked() });
+      });
+      // #endregion
+    }
+
+    const fixture: ComponentFixture<LockedHost> = TestBed.createComponent(LockedHost);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const element: HTMLElement = fixture.nativeElement as HTMLElement;
+    const trigger: HTMLButtonElement = byName(
+      element,
+      'button',
+      'Icône : Train. Changer',
+    ) as HTMLButtonElement;
+    trigger.click();
+    await fixture.whenStable();
+    expect(listbox()).not.toBeNull();
+
+    fixture.componentInstance.locked.set(true);
+    await fixture.whenStable();
+    expect(trigger.disabled).toBe(true);
+    expect(fixture.componentInstance.open()).toBe(false);
+    expect(listbox()).toBeNull();
   });
 });

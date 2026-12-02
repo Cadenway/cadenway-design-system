@@ -123,8 +123,9 @@ export type CwChartDatum = Readonly<Record<string, number | string | null | unde
  * Type CwChartBarColor
  *
  * @description
- * Chooses the data color of one bar from its entry of `data`, its series and the entry's index in
- * `data`; `null` or `undefined` keeps the series' color (the current sprint of the mockup's
+ * Chooses the data color of one bar from its entry of `data` (the caller's own object, also past
+ * `maxSeries`, so it can be looked up by identity), its series (the « Others » series for the summed
+ * bar) and the entry's index in `data`; `null` or `undefined` keeps the series' color (the current sprint of the mockup's
  * velocity chart in `chart-1`, the others in their series' `chart-2`). The legend, the tooltip and
  * the data table keep the series' color.
  *

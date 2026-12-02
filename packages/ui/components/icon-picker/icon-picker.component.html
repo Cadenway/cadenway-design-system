@@ -68,7 +68,8 @@
       [attr.tabindex]="!isDisabled() && index === activeIndex() ? 0 : -1"
       (click)="pick(index)"
       (keydown)="onGridKeydown($event)"
-      (focus)="activeIndex.set(index)"
+      (focus)="onOptionFocus(index)"
+      (blur)="onOptionBlur($event)"
     >
       @if (option.text) {
         <span class="text-xs font-semibold" aria-hidden="true">{{ option.text }}</span>
