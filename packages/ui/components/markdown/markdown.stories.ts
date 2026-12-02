@@ -166,6 +166,40 @@ export const InteractiveTasks: Story = {
   },
 };
 
+/**
+ * A list mixing plain items and tasks, bulleted then numbered: each task keeps its box next to its
+ * bullet or number, the plain items none.
+ */
+export const MixedTaskList: Story = {
+  render: () => {
+    const source: WritableSignal<string> = signal(
+      '- Contexte : export CSV\n- [ ] Relire la spec\n- [x] Corriger l’encodage\n\n1. Préparer la démo\n2. [ ] Envoyer le compte rendu',
+    );
+    return {
+      props: {
+        source,
+        save: (toggle: CwMarkdownTaskToggle): void => {
+          source.set(toggle.source);
+        },
+      },
+      template: `<cw-markdown class="max-w-2xl" interactiveTasks [source]="source()" (taskToggle)="save($event)" />`,
+    };
+  },
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: HTMLElement = light(canvasElement);
+    await expect(within(scope).getAllByRole('checkbox')).toHaveLength(3);
+    const send: HTMLElement = within(scope).getByRole('checkbox', {
+      name: 'Envoyer le compte rendu',
+    });
+    await userEvent.click(send);
+    await waitFor(() =>
+      expect(
+        within(scope).getByRole('checkbox', { name: 'Envoyer le compte rendu' }),
+      ).toBeChecked(),
+    );
+  },
+};
+
 /** A comment: inline marks, a mention and inline code. */
 export const Comment: Story = {
   render: () => ({

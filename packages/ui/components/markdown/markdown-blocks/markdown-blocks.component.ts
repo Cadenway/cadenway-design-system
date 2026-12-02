@@ -4,7 +4,7 @@ import { CwCodeBlock } from '@cadenway/ui/components/code-block';
 
 import { CwMarkdownInline } from '../markdown-inline/markdown-inline.component';
 import { MARKDOWN_CONTEXT, type MarkdownContext } from '../markdown.token';
-import type { MarkdownBlock } from '../markdown.tree';
+import type { MarkdownBlock, MarkdownListItem } from '../markdown.tree';
 
 /* Text alignment of a table cell (GFM `:---:`), literal classes. */
 /**
@@ -92,6 +92,20 @@ export class CwMarkdownBlocks {
    */
   protected asBlocks(list: unknown): readonly MarkdownBlock[] {
     return list as readonly MarkdownBlock[];
+  }
+
+  /**
+   * Method asItem
+   *
+   * @description
+   * Types the context of the list item and task box templates.
+   *
+   * @param {unknown} item - Untyped template context.
+   *
+   * @returns {MarkdownListItem} Context interpreted as a list item.
+   */
+  protected asItem(item: unknown): MarkdownListItem {
+    return item as MarkdownListItem;
   }
 
   /**

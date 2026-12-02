@@ -48,24 +48,7 @@
           <ul class="flex flex-col gap-1">
             @for (item of block.items; track $index) {
               <li class="flex items-start gap-2">
-                @if (context.interactiveTasks() && item.taskIndex !== null) {
-                  <input
-                    type="checkbox"
-                    [checked]="item.checked"
-                    [attr.aria-label]="item.label"
-                    (change)="toggle(box, item.checked, item.taskIndex)"
-                    #box
-                    class="mt-[3px] size-4 shrink-0 cursor-pointer rounded-[4px] accent-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                  />
-                } @else {
-                  <input
-                    type="checkbox"
-                    disabled
-                    [checked]="item.checked"
-                    [attr.aria-label]="item.label"
-                    class="mt-[3px] size-4 shrink-0 accent-foreground"
-                  />
-                }
+                <ng-container *ngTemplateOutlet="taskBox; context: { $implicit: item }" />
                 <div
                   class="flex min-w-0 flex-1 flex-col gap-1"
                   [class.line-through]="item.checked"
@@ -83,9 +66,7 @@
           >
             @for (item of block.items; track $index) {
               <li class="pl-1">
-                <div class="flex min-w-0 flex-col gap-1">
-                  <ng-container *ngTemplateOutlet="list; context: { $implicit: item.children }" />
-                </div>
+                <ng-container *ngTemplateOutlet="listItem; context: { $implicit: item }" />
               </li>
             }
           </ol>
@@ -93,9 +74,7 @@
           <ul class="flex list-disc flex-col gap-1 pl-6 marker:text-muted-foreground">
             @for (item of block.items; track $index) {
               <li class="pl-1">
-                <div class="flex min-w-0 flex-col gap-1">
-                  <ng-container *ngTemplateOutlet="list; context: { $implicit: item.children }" />
-                </div>
+                <ng-container *ngTemplateOutlet="listItem; context: { $implicit: item }" />
               </li>
             }
           </ul>
@@ -144,5 +123,47 @@
         </div>
       }
     }
+  }
+</ng-template>
+
+<ng-template #listItem let-entry>
+  @let item = asItem(entry);
+  @if (item.task) {
+    <div class="flex items-start gap-2">
+      <ng-container *ngTemplateOutlet="taskBox; context: { $implicit: item }" />
+      <div
+        class="flex min-w-0 flex-1 flex-col gap-1"
+        [class.line-through]="item.checked"
+        [class.text-muted-foreground]="item.checked"
+      >
+        <ng-container *ngTemplateOutlet="list; context: { $implicit: item.children }" />
+      </div>
+    </div>
+  } @else {
+    <div class="flex min-w-0 flex-col gap-1">
+      <ng-container *ngTemplateOutlet="list; context: { $implicit: item.children }" />
+    </div>
+  }
+</ng-template>
+
+<ng-template #taskBox let-entry>
+  @let item = asItem(entry);
+  @if (context.interactiveTasks() && item.taskIndex !== null) {
+    <input
+      type="checkbox"
+      [checked]="item.checked"
+      [attr.aria-label]="item.label"
+      (change)="toggle(box, item.checked, item.taskIndex)"
+      #box
+      class="mt-[3px] size-4 shrink-0 cursor-pointer rounded-[4px] accent-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+    />
+  } @else {
+    <input
+      type="checkbox"
+      disabled
+      [checked]="item.checked"
+      [attr.aria-label]="item.label"
+      class="mt-[3px] size-4 shrink-0 accent-foreground"
+    />
   }
 </ng-template>

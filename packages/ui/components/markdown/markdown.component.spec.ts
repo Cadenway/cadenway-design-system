@@ -325,6 +325,43 @@ describe('CwMarkdown interactive tasks', () => {
     expect(boxes('Enfant')[0].checked).toBe(true);
   });
 
+  it('gives each task of a list mixing tasks and plain items its box, ordered or not', async () => {
+    const source: string = '- Note\n- [ ] Relire\n- [x] Fait\n\n1. Préparer\n2. [ ] Envoyer';
+    const boxes: (name: string) => HTMLInputElement[] = await render(source);
+    const root: HTMLElement = fixture.nativeElement as HTMLElement;
+
+    expect(root.querySelectorAll('input[type="checkbox"]')).toHaveLength(3);
+    expect(boxes('Relire')[0].checked).toBe(false);
+    expect(boxes('Fait')[0].checked).toBe(true);
+    expect(root.querySelector('ul')?.textContent).toContain('Note');
+    expect(root.querySelector('ol')?.querySelector('input[type="checkbox"]')).toBe(
+      boxes('Envoyer')[0],
+    );
+
+    boxes('Envoyer')[0].click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.toggles).toEqual([
+      {
+        source: '- Note\n- [ ] Relire\n- [x] Fait\n\n1. Préparer\n2. [x] Envoyer',
+        index: 2,
+        checked: true,
+      },
+    ]);
+    boxes('Fait')[0].click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.source()).toBe(
+      '- Note\n- [ ] Relire\n- [ ] Fait\n\n1. Préparer\n2. [x] Envoyer',
+    );
+    expect(boxes('Envoyer')[0].checked).toBe(true);
+  });
+
+  it('keeps the boxes of a mixed list disabled without interactiveTasks', async () => {
+    const boxes: (name: string) => HTMLInputElement[] = await render('- Note\n- [x] Fait', false);
+
+    expect(boxes('Fait')[0].disabled).toBe(true);
+    expect(boxes('Fait')[0].checked).toBe(true);
+  });
+
   it('toggles the clicked one of several identical tasks', async () => {
     const boxes: (name: string) => HTMLInputElement[] = await render(
       '- [ ] Tester\n- [ ] Tester\n\n> - [ ] Tester',
