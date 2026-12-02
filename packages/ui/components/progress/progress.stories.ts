@@ -203,3 +203,31 @@ export const SubtasksAndQuota: Story = {
       </div>`,
   }),
 };
+
+/**
+ * The goals of the mockup: each goal's progress with the progress expected at this date as a thin
+ * tick over the bar (`expected`), behind and ahead of it.
+ */
+export const ExpectedProgress: Story = {
+  render: () => ({
+    template: `
+      <div class="grid w-full max-w-xs gap-3" title="Trait vertical : avancement attendu à cette date">
+        <div class="flex items-center gap-2">
+          <cw-progress class="min-w-0 flex-1" variant="success" [value]="72" [expected]="55" ariaLabel="Réduire le délai de réponse" valueText="72 %, attendu 55 %" />
+          <span class="w-10 shrink-0 text-right text-sm font-medium tabular-nums">72 %</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <cw-progress class="min-w-0 flex-1" variant="destructive" [value]="20" [expected]="55" ariaLabel="Lancer l’intégration GitLab" valueText="20 %, attendu 55 %" />
+          <span class="w-10 shrink-0 text-right text-sm font-medium tabular-nums">20 %</span>
+        </div>
+      </div>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: { getByRole(role: string, options?: { name?: string }): HTMLElement } = within(
+      light(canvasElement),
+    );
+    await expect(
+      scope.getByRole('progressbar', { name: 'Lancer l’intégration GitLab' }),
+    ).toHaveAttribute('aria-valuetext', '20 %, attendu 55 %');
+  },
+};

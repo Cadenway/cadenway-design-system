@@ -20,6 +20,15 @@ import {
   type TemplateRef,
   type WritableSignal,
 } from '@angular/core';
+import { LiveAnnouncer } from '@angular/cdk/a11y';
+import {
+  CdkDrag,
+  CdkDragPlaceholder,
+  CdkDropList,
+  CdkDropListGroup,
+  type CdkDragDrop,
+  type CdkDragEnter,
+} from '@angular/cdk/drag-drop';
 import { NgTemplateOutlet } from '@angular/common';
 import { CwAvatar } from '@cadenway/ui/components/avatar';
 import { CwMeter, type CwMeterZone } from '@cadenway/ui/components/meter';
@@ -33,12 +42,14 @@ import { phosphorWarningCircleFill } from '@ng-icons/phosphor-icons/fill';
 import { CwHeatGridChipDef } from './heat-grid-chip/heat-grid-chip.directive';
 import { HEAT_GRID_LABELS } from './heat-grid-labels.token';
 import { CwHeatGridTotalDef } from './heat-grid-total/heat-grid-total.directive';
-import { CW_HEAT_GRID_HIGH } from './heat-grid.constants';
+import { CW_HEAT_GRID_HIGH, CW_HEAT_GRID_LABELS } from './heat-grid.constants';
 import type {
   CwHeatGridCell,
   CwHeatGridCellEvent,
+  CwHeatGridCellRef,
   CwHeatGridColumn,
   CwHeatGridItemContext,
+  CwHeatGridItemDrop,
   CwHeatGridLabels,
   CwHeatGridLevel,
   CwHeatGridRow,
@@ -129,6 +140,17 @@ interface CellView<T> {
    * @readonly
    */
   readonly hidden: number;
+
+  /**
+   * Property ref
+   *
+   * @description
+   * Row and column of the cell, the drop data of its target (`dragItems`).
+   *
+   * @type {CwHeatGridCellRef<T>}
+   * @readonly
+   */
+  readonly ref: CwHeatGridCellRef<T>;
 
   /**
    * Property label
@@ -429,11 +451,22 @@ const CELL: string = `border-b border-border ${ɵFOCUS_INSET}`;
  * Component CwHeatGrid
  *
  * @description
- * A load grid, rows × columns, coloured by how full each cell is: the workload of a list, person × day (mockup `App.dc.html`, workload view). Each row has a row header (avatar and name, or a dashed placeholder avatar for « Unassigned »), one cell per column and a total. A cell shows its formatted value (`valueFormat`), a load bar against `capacity` (jade, balise above the `high` share, grenat with a warning past the capacity), then up to `maxChips` items through `ng-template[cwHeatGridChip]` and a « +n » button. A click on a cell, or Enter / Space on it, opens a `cw-popover` titled « row · column » with its sum and every item (or `emptyCell`), and emits `cellOpen`. The total column sums the row and draws a `cw-meter` against the row's `capacity` with its level note; `ng-template[cwHeatGridTotal]` adds a line under the total. Accessibility: a native table with `role="grid"`, column headers, row headers and grid cells, named by `ariaLabel`; one tab stop roving over the body cells with the arrows, Home / End (row), Ctrl + Home / End (grid); the controls of the active cell are reached with Tab; each day cell starts with the `cell` label (visually hidden, so that its accessible name also holds its visible chips) and carries `aria-haspopup="dialog"` and `aria-expanded`. Texts come from `provideCwHeatGridLabels` and the `labels` input (French defaults from the mockup). `loading` draws skeleton rows with `aria-busy`; without rows the grid shows `emptyText`. Below 768 px the row header narrows and the grid scrolls horizontally, its header row and row headers sticky. Style hooks: `data-level` on day cells, `data-state="open"` on the cell whose popover is open.
+ * A load grid, rows × columns, coloured by how full each cell is: the workload of a list, person × day (mockup `App.dc.html`, workload view). Each row has a row header (avatar and name, or a dashed placeholder avatar for « Unassigned »), one cell per column and a total. A cell shows its formatted value (`valueFormat`), a load bar against `capacity` (jade, balise above the `high` share, grenat with a warning past the capacity), then up to `maxChips` items through `ng-template[cwHeatGridChip]` and a « +n » button. A click on a cell, or Enter / Space on it, opens a `cw-popover` titled « row · column » with its sum and every item (or `emptyCell`), and emits `cellOpen`. The total column sums the row and draws a `cw-meter` against the row's `capacity` with its level note; `ng-template[cwHeatGridTotal]` adds a line under the total. Accessibility: a native table with `role="grid"`, column headers, row headers and grid cells, named by `ariaLabel`; one tab stop roving over the body cells with the arrows, Home / End (row), Ctrl + Home / End (grid); the controls of the active cell are reached with Tab; each day cell starts with the `cell` label (visually hidden, so that its accessible name also holds its visible chips) and carries `aria-haspopup="dialog"` and `aria-expanded`. Texts come from `provideCwHeatGridLabels` and the `labels` input (French defaults from the mockup). `loading` draws skeleton rows with `aria-busy`; without rows the grid shows `emptyText`. Below 768 px the row header narrows and the grid scrolls horizontally, its header row and row headers sticky. `dragItems` makes each chip of a cell a CDK drag (at once with a mouse, after a 300 ms press on a touch screen) and each day cell a drop target: the cell under the dragged chip and its row header are tinted, and a drop on another cell emits `itemDrop` with the item, its cell and the target cell; a release outside every cell emits nothing, and the grid moves nothing itself. Without a pointer, the chip template's `move` (given while `dragItems` is on) starts a keyboard move: the focus goes to the chip's cell, the arrows choose the target cell (tinted, its name read on focus), Enter or Space drops it there with the same `itemDrop`, Escape or leaving the grid cancels, each step announced politely (`moveStart`, `moveDone`, `moveCancel`). The grid leaves Enter and Space on the chip to the consumer's control (a button opening the item): bind `move` to a « Déplacer » menu item or a key of the chip. Style hooks: `data-level` on day cells, `data-state="open"` on the cell whose popover is open, `data-drop-target` on the target cell of a drag or a keyboard move.
  */
 @Component({
   selector: 'cw-heat-grid',
-  imports: [CwAvatar, CwMeter, CwPopover, CwSkeleton, NgIcon, NgTemplateOutlet],
+  imports: [
+    CdkDrag,
+    CdkDragPlaceholder,
+    CdkDropList,
+    CdkDropListGroup,
+    CwAvatar,
+    CwMeter,
+    CwPopover,
+    CwSkeleton,
+    NgIcon,
+    NgTemplateOutlet,
+  ],
   providers: [provideIcons({ phosphorUserBold, phosphorWarningCircleFill })],
   host: {
     class: 'flex min-h-0 max-w-full min-w-0 flex-col',
@@ -559,6 +592,85 @@ export class CwHeatGrid<T> {
   public readonly labels: InputSignal<Partial<CwHeatGridLabels>> = input<Partial<CwHeatGridLabels>>(
     {},
   );
+
+  /**
+   * Property dragItems
+   *
+   * @description
+   * Makes the chips of the cells draggable to another cell (`itemDrop`); off by default.
+   *
+   * @type {InputSignalWithTransform<boolean, unknown>}
+   * @readonly
+   */
+  public readonly dragItems: InputSignalWithTransform<boolean, unknown> = input(false, {
+    transform: booleanAttribute,
+  });
+
+  /**
+   * Property itemDrop
+   *
+   * @description
+   * An item dragged out of a cell was dropped on another cell (`dragItems`).
+   *
+   * @type {OutputEmitterRef<CwHeatGridItemDrop<T>>}
+   * @readonly
+   */
+  public readonly itemDrop: OutputEmitterRef<CwHeatGridItemDrop<T>> =
+    output<CwHeatGridItemDrop<T>>();
+
+  /**
+   * Property dragDelay
+   *
+   * @description
+   * Press before a drag starts: none with a mouse, 300 ms on a touch screen so that a swipe still
+   * scrolls the grid.
+   *
+   * @type {{ readonly touch: number; readonly mouse: number }}
+   * @readonly
+   */
+  protected readonly dragDelay: { readonly touch: number; readonly mouse: number } = {
+    touch: 300,
+    mouse: 0,
+  };
+
+  /**
+   * Property dropTarget
+   *
+   * @description
+   * Row and column keys of the cell a dragged chip is over, other than its own, or null.
+   *
+   * @type {WritableSignal<{ readonly row: string; readonly col: string } | null>}
+   * @readonly
+   */
+  private readonly dropTarget: WritableSignal<{
+    readonly row: string;
+    readonly col: string;
+  } | null> = signal<{ readonly row: string; readonly col: string } | null>(null);
+
+  /**
+   * Property keyboardMove
+   *
+   * @description
+   * The item a keyboard move carries and the cell it left, or null outside a keyboard move.
+   *
+   * @type {WritableSignal<{ readonly item: T; readonly source: CwHeatGridCellRef<T> } | null>}
+   * @readonly
+   */
+  private readonly keyboardMove: WritableSignal<{
+    readonly item: T;
+    readonly source: CwHeatGridCellRef<T>;
+  } | null> = signal<{ readonly item: T; readonly source: CwHeatGridCellRef<T> } | null>(null);
+
+  /**
+   * Property announcer
+   *
+   * @description
+   * Announces the steps of a keyboard move politely.
+   *
+   * @type {LiveAnnouncer}
+   * @readonly
+   */
+  private readonly announcer: LiveAnnouncer = inject(LiveAnnouncer);
 
   /**
    * Property cellOpen
@@ -808,6 +920,7 @@ export class CwHeatGrid<T> {
           width: reference > 0 ? Math.min(100, Math.round((value / reference) * 100)) : 0,
           chips,
           hidden: items.length - chips.length,
+          ref: { row, column },
           label: copy.cell({
             row: row.label,
             column: column.label,
@@ -1023,7 +1136,7 @@ export class CwHeatGrid<T> {
    * @returns {string} Classes for the cell.
    */
   protected cellClasses(column: CwHeatGridColumn): string {
-    return `${CELL} w-28 min-w-28 cursor-pointer p-1.5 align-top transition-colors hover:bg-accent data-[state=open]:bg-selected motion-reduce:transition-none ${
+    return `${CELL} w-28 min-w-28 cursor-pointer p-1.5 align-top transition-colors hover:bg-accent data-[state=open]:bg-selected data-drop-target:bg-selected motion-reduce:transition-none ${
       column.groupStart ? 'border-l-2' : 'border-l'
     }${column.current ? ' bg-muted/60' : ''}`;
   }
@@ -1061,7 +1174,156 @@ export class CwHeatGrid<T> {
     column: CwHeatGridColumn,
     placement: 'cell' | 'popover',
   ): CwHeatGridItemContext<T> {
-    return { $implicit: item, item, row, column, placement };
+    const context: CwHeatGridItemContext<T> = { $implicit: item, item, row, column, placement };
+    return this.dragItems()
+      ? {
+          ...context,
+          move: (): void => {
+            this.startMove(item, row, column);
+          },
+        }
+      : context;
+  }
+
+  /**
+   * Method startMove
+   *
+   * @description
+   * Starts a keyboard move of an item out of its cell: closes the popover, focuses the item's cell
+   * and announces how to go on.
+   *
+   * @param {T} item - The item to move.
+   * @param {CwHeatGridRow<T>} row - Row of its cell.
+   * @param {CwHeatGridColumn} column - Column of its cell.
+   */
+  private startMove(item: T, row: CwHeatGridRow<T>, column: CwHeatGridColumn): void {
+    if (this.popoverOpen()) this.popover().close();
+    this.keyboardMove.set({ item, source: { row, column } });
+    this.dropTarget.set(null);
+    this.focusCell({ row: row.key, col: column.key });
+    void this.announcer.announce(
+      this.copy().moveStart ?? CW_HEAT_GRID_LABELS.moveStart ?? '',
+      'polite',
+    );
+  }
+
+  /**
+   * Method endMove
+   *
+   * @description
+   * Ends a keyboard move: drops the item on the active cell (`itemDrop`) or cancels it, then
+   * announces the outcome.
+   *
+   * @param {ActiveCell | null} target - Day cell to drop on, or null to cancel.
+   */
+  private endMove(target: ActiveCell | null): void {
+    const move: { readonly item: T; readonly source: CwHeatGridCellRef<T> } | null =
+      this.keyboardMove();
+    if (!move) return;
+    this.keyboardMove.set(null);
+    this.dropTarget.set(null);
+    const row: CwHeatGridRow<T> | undefined = this.rows().find(
+      (entry) => entry.key === target?.row,
+    );
+    const column: CwHeatGridColumn | undefined = this.columns().find(
+      (entry) => entry.key === target?.col,
+    );
+    const copy: CwHeatGridLabels = this.copy();
+    if (
+      !row ||
+      !column ||
+      (row.key === move.source.row.key && column.key === move.source.column.key)
+    ) {
+      void this.announcer.announce(
+        copy.moveCancel ?? CW_HEAT_GRID_LABELS.moveCancel ?? '',
+        'polite',
+      );
+      return;
+    }
+    this.itemDrop.emit({ item: move.item, source: move.source, target: { row, column } });
+    const done: (row: string, column: string) => string =
+      copy.moveDone ?? CW_HEAT_GRID_LABELS.moveDone ?? ((): string => '');
+    void this.announcer.announce(done(row.label, column.label), 'polite');
+  }
+
+  /**
+   * Method onFocusout
+   *
+   * @description
+   * Cancels a keyboard move when the focus leaves the grid.
+   *
+   * @param {FocusEvent} event - Focus leaving an element of the grid.
+   */
+  protected onFocusout(event: FocusEvent): void {
+    if (!this.keyboardMove()) return;
+    const next: EventTarget | null = event.relatedTarget;
+    const table: HTMLTableElement | undefined = this.tableRef()?.nativeElement;
+    if (next instanceof Node && table?.contains(next)) return;
+    this.endMove(null);
+  }
+
+  /**
+   * Method isDropTarget
+   *
+   * @description
+   * Whether a dragged chip is over this cell, which is tinted with its row header.
+   *
+   * @param {string} row - Row key.
+   * @param {string} col - Column key.
+   * @returns {boolean} Whether the cell is the current drop target.
+   */
+  protected isDropTarget(row: string, col: string): boolean {
+    const target: { readonly row: string; readonly col: string } | null = this.dropTarget();
+    return target !== null && target.row === row && target.col === col;
+  }
+
+  /**
+   * Method onDropEnter
+   *
+   * @description
+   * Marks the cell a dragged chip enters as the drop target, unless it is the chip's own cell.
+   *
+   * @param {CdkDragEnter<CwHeatGridCellRef<T>>} event - Entry of the CDK.
+   */
+  protected onDropEnter(event: CdkDragEnter<CwHeatGridCellRef<T>>): void {
+    const cell: CwHeatGridCellRef<T> = event.container.data;
+    this.dropTarget.set(
+      event.item.dropContainer === event.container
+        ? null
+        : { row: cell.row.key, col: cell.column.key },
+    );
+  }
+
+  /**
+   * Method onDropExit
+   *
+   * @description
+   * Clears the drop target when the dragged chip leaves it.
+   *
+   * @param {CwHeatGridCellRef<T>} cell - The cell left.
+   */
+  protected onDropExit(cell: CwHeatGridCellRef<T>): void {
+    if (this.isDropTarget(cell.row.key, cell.column.key)) this.dropTarget.set(null);
+  }
+
+  /**
+   * Method onDrop
+   *
+   * @description
+   * Emits `itemDrop` when a chip is dropped on another cell. A drop on its own cell, or a release
+   * outside every cell (the CDK then reports the last cell entered, with the pointer elsewhere), is
+   * ignored.
+   *
+   * @param {CdkDragDrop<CwHeatGridCellRef<T>, CwHeatGridCellRef<T>, T>} event - Drop of the CDK.
+   */
+  protected onDrop(event: CdkDragDrop<CwHeatGridCellRef<T>, CwHeatGridCellRef<T>, T>): void {
+    this.dropTarget.set(null);
+    if (!event.isPointerOverContainer || event.previousContainer === event.container) return;
+    this.itemDrop.emit({
+      item: event.item.data,
+      source: event.previousContainer.data,
+      target: event.container.data,
+    });
   }
 
   /**
@@ -1116,6 +1378,7 @@ export class CwHeatGrid<T> {
     if (target.closest(EDITABLE)) return;
     const rowKey: string = cell.closest<HTMLElement>('[data-cw-row]')?.dataset['cwRow'] ?? '';
     const colKey: string = cell.dataset['cwCol'] ?? '';
+    if (this.keyboardMove() && this.onMoveKey(event, rowKey, colKey)) return;
     if ((event.key === 'Enter' || event.key === ' ') && target === cell) {
       const row: RowView<T> | undefined = this.view().find((entry) => entry.row.key === rowKey);
       const day: CellView<T> | undefined = row?.cells.find((entry) => entry.column.key === colKey);
@@ -1127,6 +1390,56 @@ export class CwHeatGrid<T> {
     const next: ActiveCell | null = this.nextCell(event, rowKey, colKey);
     if (!next) return;
     event.preventDefault();
+    this.focusCell(next);
+    const move: { readonly item: T; readonly source: CwHeatGridCellRef<T> } | null =
+      this.keyboardMove();
+    if (move) {
+      const day: boolean = this.columns().some((column) => column.key === next.col);
+      const source: boolean =
+        next.row === move.source.row.key && next.col === move.source.column.key;
+      this.dropTarget.set(day && !source ? next : null);
+    }
+  }
+
+  /**
+   * Method onMoveKey
+   *
+   * @description
+   * Handles Enter, Space and Escape during a keyboard move: Enter or Space drops on the active day
+   * cell (on the item's own cell it cancels), Escape cancels; the arrows keep navigating.
+   *
+   * @param {KeyboardEvent} event - Keyboard event inside the grid.
+   * @param {string} rowKey - Row of the focused cell.
+   * @param {string} colKey - Column of the focused cell.
+   * @returns {boolean} Whether the key was handled.
+   */
+  private onMoveKey(event: KeyboardEvent, rowKey: string, colKey: string): boolean {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      const source: CwHeatGridCellRef<T> | undefined = this.keyboardMove()?.source;
+      this.endMove(null);
+      if (source) this.focusCell({ row: source.row.key, col: source.column.key });
+      return true;
+    }
+    if (event.key !== 'Enter' && event.key !== ' ') return false;
+    event.preventDefault();
+    event.stopPropagation();
+    // A row header or a total is not a target: the move goes on.
+    if (!this.columns().some((column) => column.key === colKey)) return true;
+    this.endMove({ row: rowKey, col: colKey });
+    return true;
+  }
+
+  /**
+   * Method focusCell
+   *
+   * @description
+   * Gives the tab stop and the focus to a cell, scrolled into view.
+   *
+   * @param {ActiveCell} next - The cell.
+   */
+  private focusCell(next: ActiveCell): void {
     this.active.set(next);
     const table: HTMLTableElement | undefined = this.tableRef()?.nativeElement;
     const element: HTMLElement | null | undefined = table?.querySelector<HTMLElement>(

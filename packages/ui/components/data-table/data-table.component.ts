@@ -120,6 +120,17 @@ interface ResolvedColumn<T> {
   readonly headerHidden: boolean;
 
   /**
+   * Property headerTitle
+   *
+   * @description
+   * Advisory `title` of the header, or null without one.
+   *
+   * @type {string | null}
+   * @readonly
+   */
+  readonly headerTitle: string | null;
+
+  /**
    * Property width
    *
    * @description
@@ -2472,7 +2483,10 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
   private readonly resolvedColumns: Signal<readonly ResolvedColumn<T>[]> = computed<
     readonly ResolvedColumn<T>[]
   >(() => {
-    const children: readonly CwDataTableColumn[] = this.columnChildren();
+    // A column the consumer just created has no `key` until its first binding (`ɵbound`).
+    const children: readonly CwDataTableColumn[] = this.columnChildren().filter((child) =>
+      child.ɵbound(),
+    );
     const byKey: Map<string, CwDataTableColumn> = new Map<string, CwDataTableColumn>(
       children.map((child) => [child.key(), child]),
     );
@@ -2490,6 +2504,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
         key,
         header: def.header ?? key,
         headerHidden: def.headerHidden ?? false,
+        headerTitle: def.headerTitle ?? null,
         width: def.width,
         minWidth: def.minWidth ?? DEFAULT_MIN_WIDTH,
         maxWidth: def.maxWidth ?? DEFAULT_MAX_WIDTH,

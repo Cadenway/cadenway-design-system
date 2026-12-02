@@ -3,6 +3,7 @@ import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideCwLocale } from '@cadenway/ui/core';
 
 import { CwStatGroup } from './stat-group/stat-group.component';
+import { CwStatIconDef } from './stat-icon/stat-icon.directive';
 import { CwStatSparkline } from './stat-sparkline/stat-sparkline.component';
 import { CwStat } from './stat.component';
 import { provideCwStatLabels } from './stat.providers';
@@ -201,5 +202,91 @@ describe('provideCwStatLabels', () => {
       '34 of 50',
     );
     expect(host.querySelector('[aria-label="Refreshing"]')).not.toBeNull();
+  });
+});
+
+/**
+ * Class ToneHost
+ *
+ * @description
+ * Hosts a responsive group whose late count is colored, and a figure with an icon.
+ */
+@Component({
+  imports: [CwStat, CwStatGroup, CwStatIconDef],
+  template: `
+    <cw-stat-group ariaLabel="Mes tâches" [layout]="layout()">
+      <cw-stat label="Assignées à moi" value="12" />
+      <cw-stat label="En retard" value="3" [valueTone]="tone()" />
+    </cw-stat-group>
+    <cw-stat label="Total de la semaine" value="31 h">
+      <ng-template cwStatIcon><span aria-hidden="true" data-testid="icon">o</span></ng-template>
+    </cw-stat>
+  `,
+})
+class ToneHost {
+  // #region Properties
+  /**
+   * Property layout
+   * @readonly
+   *
+   * @description
+   * Layout of the group.
+   *
+   * @type {WritableSignal<'row' | 'responsive'>}
+   */
+  public readonly layout: WritableSignal<'row' | 'responsive'> = signal<'row' | 'responsive'>(
+    'responsive',
+  );
+
+  /**
+   * Property tone
+   * @readonly
+   *
+   * @description
+   * Tone of the late count.
+   *
+   * @type {WritableSignal<'default' | 'positive' | 'negative'>}
+   */
+  public readonly tone: WritableSignal<'default' | 'positive' | 'negative'> = signal<
+    'default' | 'positive' | 'negative'
+  >('negative');
+  // #endregion
+}
+
+describe('CwStat value tone, icon and group layout', () => {
+  let fixture: ComponentFixture<ToneHost>;
+  let host: HTMLElement;
+
+  beforeEach(async () => {
+    fixture = TestBed.createComponent(ToneHost);
+    host = fixture.nativeElement as HTMLElement;
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+  });
+
+  it('marks the tone of the value, foreground by default', async () => {
+    const group: Element | null = host.querySelector('[role="group"]');
+    const stats: HTMLElement[] = Array.from(group?.querySelectorAll('cw-stat') ?? []);
+    expect(stats.map((stat) => stat.getAttribute('data-value-tone'))).toEqual([
+      'default',
+      'negative',
+    ]);
+    fixture.componentInstance.tone.set('default');
+    await fixture.whenStable();
+    expect(stats[1].getAttribute('data-value-tone')).toBe('default');
+  });
+
+  it('names the group and exposes its layout', async () => {
+    const group: Element | null = host.querySelector('[role="group"]');
+    expect(group?.getAttribute('aria-label')).toBe('Mes tâches');
+    expect(group?.getAttribute('data-layout')).toBe('responsive');
+    fixture.componentInstance.layout.set('row');
+    await fixture.whenStable();
+    expect(group?.getAttribute('data-layout')).toBe('row');
+  });
+
+  it('draws the icon before the label', () => {
+    const icon: Element | null = host.querySelector('[data-testid="icon"]');
+    expect(icon?.nextElementSibling?.textContent).toBe('Total de la semaine');
   });
 });

@@ -1,4 +1,9 @@
-<div class="flex items-center gap-1.5 text-xs text-muted-foreground">
+<div
+  class="flex items-center gap-1.5 text-xs text-muted-foreground [&>ng-icon]:shrink-0 [&>ng-icon]:[--ng-icon__size:0.875rem]"
+>
+  @if (iconTemplate(); as icon) {
+    <ng-container [ngTemplateOutlet]="icon" />
+  }
   <span class="truncate">{{ label() }}</span>
   @if (refreshing() && !loading()) {
     <svg cwSpinner size="sm" [label]="refreshingLabel()"></svg>

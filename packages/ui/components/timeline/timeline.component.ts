@@ -64,6 +64,7 @@ import { TIMELINE_LABELS } from './timeline-labels.token';
 import type {
   CwDependency,
   CwMilestone,
+  CwTimelineBarLabelContext,
   CwTimelineConflict,
   CwTimelineGroup,
   CwTimelineItem,
@@ -194,6 +195,15 @@ const ROW_FOCUS: string =
  */
 const NAME_CELL_BASE: string =
   'sticky left-0 z-20 flex shrink-0 items-center gap-2 border-r bg-background pr-3 group-hover/row:bg-linear-to-b group-hover/row:from-hover group-hover/row:to-hover group-aria-selected/row:bg-linear-to-b group-aria-selected/row:from-selected group-aria-selected/row:to-selected';
+/**
+ * Constant DEPTH_INDENT
+ *
+ * @description
+ * Indent of each nesting step of an item row (`CwTimelineItem.depth`), in pixels.
+ *
+ * @type {number}
+ */
+const DEPTH_INDENT: number = 20;
 /**
  * Constant NAME_CELLS
  *
@@ -1031,6 +1041,39 @@ interface ItemRow {
    * @type {CwTimelineNameContext}
    */
   readonly nameContext: CwTimelineNameContext;
+
+  /**
+   * Property depth
+   * @readonly
+   *
+   * @description
+   * Nesting depth of the row below its level (`CwTimelineItem.depth`), 0 or more.
+   *
+   * @type {number}
+   */
+  readonly depth: number;
+
+  /**
+   * Property indent
+   * @readonly
+   *
+   * @description
+   * Left padding of the name cell in pixels for a nested row, or null to keep the level's.
+   *
+   * @type {number | null}
+   */
+  readonly indent: number | null;
+
+  /**
+   * Property labelContext
+   * @readonly
+   *
+   * @description
+   * Context of the bar label template, or null for an undated item.
+   *
+   * @type {CwTimelineBarLabelContext | null}
+   */
+  readonly labelContext: CwTimelineBarLabelContext | null;
   // #endregion
 }
 
@@ -2002,6 +2045,20 @@ export class CwTimeline {
    */
   protected readonly nameTemplate: WritableSignal<TemplateRef<CwTimelineNameContext> | undefined> =
     signal<TemplateRef<CwTimelineNameContext> | undefined>(undefined);
+
+  /**
+   * Property barLabelTemplate
+   * @readonly
+   *
+   * @description
+   * Template registered by a projected `CwTimelineBarLabelDef`, drawn beside every bar; registered
+   * rather than queried, as the name slot, so the published query metadata stays as released.
+   *
+   * @type {WritableSignal<TemplateRef<CwTimelineBarLabelContext> | undefined>}
+   */
+  protected readonly barLabelTemplate: WritableSignal<
+    TemplateRef<CwTimelineBarLabelContext> | undefined
+  > = signal<TemplateRef<CwTimelineBarLabelContext> | undefined>(undefined);
 
   /**
    * Property skeletonRows
@@ -3141,23 +3198,47 @@ export class CwTimeline {
       !!drag && drag.mode !== 'link' && drag.moved && drag.ids.includes(item.id);
     const own: Dates | null = datesOf(item);
     const bar: BarView | null = dates ? this.barView(item, dates, selected, dragging, drag) : null;
+    const depth: number = Math.max(0, Math.floor(item.depth ?? 0));
     return {
       kind: 'item',
       key: `i:${item.id}`,
       level,
+      depth,
+      // Name cells start at 12 px (level 1) or 32 px (level 2); each depth step adds 20 px, the
+      // indent the webapp's Gantt gives a subtask (`ml-5`).
+      indent: depth > 0 ? (level === 1 ? 12 : 32) + depth * DEPTH_INDENT : null,
       top,
       item,
       dates,
       selected,
       bar,
       ghost: dragging && own ? this.span(own) : null,
-      duration:
-        dates && this.showDuration()
-          ? this.texts.duration(ɵdaysBetween(dates.start, dates.end) + 1)
-          : null,
+      duration: this.durationOf(item, dates),
       chip: dates && !bar && this.showOffWindow() ? this.chipOf(item, dates) : null,
-      nameContext: { $implicit: item, dates, level },
+      nameContext: { $implicit: item, dates, level, depth },
+      labelContext: dates ? { $implicit: item, dates } : null,
     };
+  }
+
+  /**
+   * Method durationOf
+   * @method durationOf
+   *
+   * @description
+   * Text of the duration column (`showDuration`): the day count of a dated item, `milestoneDuration`
+   * for a milestone, `undatedDuration` for an undated item (mockup `App.dc.html`, Gantt: « 3 j »,
+   * « Jalon », « — »).
+   *
+   * @param {CwTimelineItem} item - Item of the row.
+   * @param {Dates | null} dates - Its dates as drawn, or null when undated.
+   *
+   * @returns {string | null} Text of the column, or null without `showDuration`.
+   */
+  private durationOf(item: CwTimelineItem, dates: Dates | null): string | null {
+    if (!this.showDuration()) return null;
+    if (item.milestone) return this.texts.milestoneDuration;
+    if (!dates) return this.texts.undatedDuration;
+    return this.texts.duration(ɵdaysBetween(dates.start, dates.end) + 1);
   }
 
   /**
@@ -3217,6 +3298,22 @@ export class CwTimeline {
    */
   public registerNameTemplate(template: TemplateRef<CwTimelineNameContext> | undefined): void {
     this.nameTemplate.set(template);
+  }
+
+  /**
+   * Method registerBarLabelTemplate
+   * @method registerBarLabelTemplate
+   *
+   * @description
+   * Slot handler (`CwTimelineBarLabelDef`), not for consumers: sets the template drawn beside the
+   * bars, or clears it when the slot is destroyed.
+   *
+   * @param {TemplateRef<CwTimelineBarLabelContext> | undefined} template - Template of the slot.
+   */
+  public registerBarLabelTemplate(
+    template: TemplateRef<CwTimelineBarLabelContext> | undefined,
+  ): void {
+    this.barLabelTemplate.set(template);
   }
 
   /**
@@ -3344,7 +3441,8 @@ export class CwTimeline {
     const predecessor: string | null = this.conflicts().get(item.id) ?? null;
     const tone: Tone = toneOf(item);
     const nameInside: boolean = span.width >= NAME_INSIDE;
-    const outsideNeeded: boolean = !nameInside || lateDays > 0;
+    const outsideNeeded: boolean =
+      !nameInside || lateDays > 0 || this.barLabelTemplate() !== undefined;
     const before: boolean = span.x + span.width + 160 > axis.width && span.x > 160;
     // The percentage follows the name, as on the bar, so the accessible name starts with the
     // visible text (WCAG 2.5.3, Label in Name); the sheet puts the status before it.

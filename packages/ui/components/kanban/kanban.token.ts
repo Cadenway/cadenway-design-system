@@ -2,6 +2,7 @@ import type { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { InjectionToken, type Signal, type TemplateRef } from '@angular/core';
 
 import type {
+  CwKanbanCardActionsContext,
   CwKanbanCardContext,
   CwKanbanColumn,
   CwKanbanColumnMenuContext,
@@ -634,6 +635,19 @@ export interface KanbanBoard {
    * @readonly
    */
   readonly columnMenuTemplate: Signal<TemplateRef<CwKanbanColumnMenuContext> | undefined>;
+
+  /**
+   * Property cardActionsTemplate
+   *
+   * @description
+   * Projected template drawn over the top right corner of each card (`CwKanbanCardActionsDef`).
+   *
+   * @type {Signal<TemplateRef<CwKanbanCardActionsContext<unknown>> | undefined>}
+   * @readonly
+   */
+  readonly cardActionsTemplate: Signal<
+    TemplateRef<CwKanbanCardActionsContext<unknown>> | undefined
+  >;
   // #endregion
   // #region Methods
   /**
@@ -658,6 +672,17 @@ export interface KanbanBoard {
    * @returns {CwKanbanCardContext<unknown>} Context supplied to the card template.
    */
   cardContext(card: KanbanCardView): CwKanbanCardContext<unknown>;
+
+  /**
+   * Method cardActionsContext
+   *
+   * @description
+   * Builds the projected context of a card's actions slot.
+   *
+   * @param {KanbanCardView} card - Card involved in the operation.
+   * @returns {CwKanbanCardActionsContext<unknown>} Context supplied to the actions template.
+   */
+  cardActionsContext(card: KanbanCardView): CwKanbanCardActionsContext<unknown>;
 
   /**
    * Method cellData
@@ -813,6 +838,16 @@ export interface KanbanBoard {
    * @param {TemplateRef<CwKanbanColumnMenuContext> | undefined} template - Template of the slot.
    */
   registerColumnMenu(template: TemplateRef<CwKanbanColumnMenuContext> | undefined): void;
+
+  /**
+   * Method registerCardActions
+   *
+   * @description
+   * Sets the card actions slot template, or clears it.
+   *
+   * @param {TemplateRef<CwKanbanCardActionsContext<unknown>> | undefined} template - Template of the slot.
+   */
+  registerCardActions(template: TemplateRef<CwKanbanCardActionsContext<unknown>> | undefined): void;
 
   /**
    * Method requestAdd

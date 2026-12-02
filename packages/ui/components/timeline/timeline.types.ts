@@ -85,7 +85,9 @@ export interface CwTimelineAssignee {
  * draws the thin progress line and the percentage. `status` uses the display contract of
  * `cw-status-icon`: it draws the icon and tints the bar (En cours, Terminé, Bloqué), the other
  * statuses stay neutral. `group` is the `id` of a `CwTimelineGroup`. `late` overrides the late
- * rule (end before today with a progress under 100 %).
+ * rule (end before today with a progress under 100 %). `milestone` marks a one-day item that the
+ * duration column calls a milestone rather than counting its day; `depth` nests a row under the
+ * previous ones (a subtask), indenting its name cell and raising its `aria-level`.
  */
 export interface CwTimelineItem {
   // #region Properties
@@ -187,6 +189,31 @@ export interface CwTimelineItem {
    * @type {boolean | undefined}
    */
   readonly late?: boolean;
+
+  /**
+   * Property milestone
+   * @readonly
+   *
+   * @description
+   * Optional mark of a milestone item: with `showDuration`, its duration reads `milestoneDuration`
+   * (« Jalon », mockup `App.dc.html`, Gantt) instead of a day count. The bar itself is unchanged.
+   *
+   * @type {boolean | undefined}
+   */
+  readonly milestone?: boolean;
+
+  /**
+   * Property depth
+   * @readonly
+   *
+   * @description
+   * Optional nesting depth of the row below its level, 0 by default: 1 for a subtask, 2 for its
+   * subtask. Each step indents the name cell by 20 px and adds one to the row's `aria-level`. The
+   * order of `items` places the row; the consumer folds subtasks by leaving them out.
+   *
+   * @type {number | undefined}
+   */
+  readonly depth?: number;
   // #endregion
 }
 
@@ -568,6 +595,50 @@ export interface CwTimelineNameContext {
    * @readonly
    */
   readonly level: 1 | 2;
+
+  /**
+   * Property depth
+   *
+   * @description
+   * Nesting depth of the row below its level (`CwTimelineItem.depth`, 0 by default).
+   *
+   * @type {number | undefined}
+   * @readonly
+   */
+  readonly depth?: number;
+  // #endregion
+}
+
+/**
+ * Interface CwTimelineBarLabelContext
+ *
+ * @description
+ * Context of the `ng-template[cwTimelineBarLabel]` drawn beside a bar: the item and its dates as
+ * drawn (a drag preview included).
+ */
+export interface CwTimelineBarLabelContext {
+  // #region Properties
+  /**
+   * Property $implicit
+   *
+   * @description
+   * The item of the bar.
+   *
+   * @type {CwTimelineItem}
+   * @readonly
+   */
+  readonly $implicit: CwTimelineItem;
+
+  /**
+   * Property dates
+   *
+   * @description
+   * The item's dates as drawn.
+   *
+   * @type {CwTimelineRange}
+   * @readonly
+   */
+  readonly dates: CwTimelineRange;
   // #endregion
 }
 
@@ -779,6 +850,28 @@ export interface CwTimelineLabels {
    * @readonly
    */
   readonly duration?: (days: number) => string;
+
+  /**
+   * Property milestoneDuration
+   *
+   * @description
+   * Duration column of a milestone item (`CwTimelineItem.milestone`, `showDuration`).
+   *
+   * @type {string | undefined}
+   * @readonly
+   */
+  readonly milestoneDuration?: string;
+
+  /**
+   * Property undatedDuration
+   *
+   * @description
+   * Duration column of an undated item (`showDuration`).
+   *
+   * @type {string | undefined}
+   * @readonly
+   */
+  readonly undatedDuration?: string;
 
   /**
    * Property reveal

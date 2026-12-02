@@ -126,6 +126,19 @@ export interface CwColumnDef<T> {
   readonly headerHidden?: boolean;
 
   /**
+   * Property headerTitle
+   *
+   * @description
+   * Advisory text of the header, shown by the browser on hover as its `title` (mockup
+   * `App.dc.html`, the sheet: « Trier par Statut », « Champ personnalisé · Points »). It never names
+   * the header for assistive technologies, which read `header`.
+   *
+   * @type {string | undefined}
+   * @readonly
+   */
+  readonly headerTitle?: string;
+
+  /**
    * Property width
    *
    * @description

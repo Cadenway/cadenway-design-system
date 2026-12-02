@@ -1,8 +1,16 @@
 @if (label()) {
   <div class="mb-2 flex items-center justify-between gap-3">
-    <span [id]="labelId" class="flex min-w-0 items-center gap-1.5 text-sm font-medium">{{
-      label()
-    }}</span>
+    <div class="flex min-w-0 items-center gap-2">
+      @if (leadingTemplate(); as leading) {
+        <ng-container [ngTemplateOutlet]="leading" />
+      }
+      <span [id]="labelId" class="flex min-w-0 items-center gap-1.5 text-sm font-medium">{{
+        label()
+      }}</span>
+      @if (note() && noteInHeader() && !loading()) {
+        <span [id]="noteId" [class]="headerNoteClasses()">{{ note() }}</span>
+      }
+    </div>
     @if (loading()) {
       <span
         class="inline-block h-3 w-14 animate-pulse rounded bg-secondary align-middle motion-reduce:animate-none"
@@ -29,7 +37,7 @@
       [attr.aria-labelledby]="label() ? labelId : null"
       [attr.aria-label]="label() ? null : ariaLabel() || null"
       [attr.aria-describedby]="note() ? noteId : null"
-      [attr.aria-valuenow]="total() ?? min()"
+      [attr.aria-valuenow]="valueNow()"
       [attr.aria-valuemin]="min()"
       [attr.aria-valuemax]="max()"
       [attr.aria-valuetext]="valueText()"
@@ -99,7 +107,7 @@
   }
 }
 
-@if (note() && !loading()) {
+@if (note() && !noteInHeader() && !loading()) {
   <p [id]="noteId" [class]="noteClasses()">
     @if (noteIcon(); as icon) {
       <ng-icon [name]="icon.name" [class]="icon.tone" size="0.875rem" aria-hidden="true" />

@@ -7,6 +7,7 @@ describe('@cadenway/ui/meter public API', () => {
     expect(Object.keys(publicApi).sort()).toEqual([
       'CW_METER_LABELS',
       'CwMeter',
+      'CwMeterLeadingDef',
       'provideCwMeterLabels',
     ]);
   });

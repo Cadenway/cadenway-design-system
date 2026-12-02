@@ -7,6 +7,7 @@ import { By } from '@angular/platform-browser';
 import { CwMenu, CwMenuItem, CwMenuTriggerFor } from '@cadenway/ui/components/menu';
 
 import { CwKanban } from './kanban.component';
+import { CwKanbanCardActionsDef } from './kanban-card-actions-def/kanban-card-actions-def.directive';
 import { CwKanbanCardDef } from './kanban-card-def/kanban-card-def.directive';
 import { CwKanbanColumnMenuDef } from './kanban-column-menu-def/kanban-column-menu-def.directive';
 import { CwKanbanEmptyDef } from './kanban-empty-def/kanban-empty-def.directive';
@@ -1055,5 +1056,190 @@ describe('CwKanban planning hooks', () => {
     expect(status?.getAttribute('aria-busy')).toBe('true');
     expect(host.querySelector('[role="region"]')).toBeNull();
     expect(host.querySelectorAll('[role="status"] > div')).toHaveLength(3);
+  });
+});
+
+/**
+ * Component ActionsHost
+ *
+ * @description
+ * Hosts a board whose cards carry an actions button opening the card menu.
+ */
+@Component({
+  imports: [CwKanban, CwKanbanCardActionsDef, CwMenu, CwMenuItem],
+  template: `
+    <cw-kanban
+      ariaLabel="Tableau de Sprint 14"
+      [columns]="columns"
+      [items]="items"
+      [trackBy]="id"
+      [groupBy]="status"
+      [itemLabel]="label"
+      [cardMenu]="cardMenu"
+      [(collapsedColumns)]="collapsed"
+      (open)="opened.push($event)"
+    >
+      <ng-template
+        cwKanbanCardActions
+        [cwKanbanCardActionsOf]="items"
+        let-item
+        let-openMenu="openMenu"
+        let-tabIndex="tabIndex"
+      >
+        <button
+          #trigger
+          type="button"
+          [tabindex]="tabIndex"
+          [attr.aria-label]="'Actions de ' + item.id"
+          (click)="openMenu(trigger)"
+        >
+          ...
+        </button>
+      </ng-template>
+    </cw-kanban>
+    <cw-menu #cardMenu ariaLabel="Actions de la carte">
+      <button cwMenuItem (triggered)="picked.push(cardMenu.data())">Ouvrir</button>
+    </cw-menu>
+  `,
+})
+class ActionsHost {
+  // #region Properties
+  /**
+   * Property columns
+   *
+   * @description
+   * Columns supplied to the board.
+   *
+   * @type {CwKanbanColumn[]}
+   * @readonly
+   */
+  public readonly columns: CwKanbanColumn[] = COLUMNS;
+
+  /**
+   * Property items
+   *
+   * @description
+   * Cards displayed by the board.
+   *
+   * @type {readonly Card[]}
+   * @readonly
+   */
+  public readonly items: readonly Card[] = CARDS;
+
+  /**
+   * Property collapsed
+   *
+   * @description
+   * Folded columns.
+   *
+   * @type {WritableSignal<readonly string[]>}
+   * @readonly
+   */
+  public readonly collapsed: WritableSignal<readonly string[]> = signal<readonly string[]>([]);
+
+  /**
+   * Property picked
+   *
+   * @description
+   * Items the card menu acted on.
+   *
+   * @type {unknown[]}
+   * @readonly
+   */
+  public readonly picked: unknown[] = [];
+
+  /**
+   * Property opened
+   *
+   * @description
+   * Items opened by a card click.
+   *
+   * @type {Card[]}
+   * @readonly
+   */
+  public readonly opened: Card[] = [];
+
+  /**
+   * Property id
+   *
+   * @description
+   * Identity of a card.
+   *
+   * @type {(item: Card) => string}
+   * @readonly
+   */
+  public readonly id: (item: Card) => string = (item: Card): string => item.id;
+
+  /**
+   * Property status
+   *
+   * @description
+   * Column of a card.
+   *
+   * @type {(item: Card) => string}
+   * @readonly
+   */
+  public readonly status: (item: Card) => string = (item: Card): string => item.status;
+
+  /**
+   * Property label
+   *
+   * @description
+   * Accessible name of a card.
+   *
+   * @type {(item: Card) => string}
+   * @readonly
+   */
+  public readonly label: (item: Card) => string = (item: Card): string => `${item.id} ${item.name}`;
+  // #endregion
+}
+
+describe('CwKanban card actions', () => {
+  let fixture: ComponentFixture<ActionsHost>;
+  let host: HTMLElement;
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: LiveAnnouncer, useValue: { announce: vi.fn(() => Promise.resolve()) } },
+      ],
+    });
+    fixture = TestBed.createComponent(ActionsHost);
+    fixture.autoDetectChanges();
+    host = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+  });
+
+  afterEach(() => {
+    fixture.destroy();
+  });
+
+  it('draws the slot beside each card, not inside its focusable frame', () => {
+    const trigger: HTMLButtonElement = button(host, 'Actions de CAD-482');
+    expect(card(host, 'CAD-482').contains(trigger)).toBe(false);
+    expect(trigger.closest('[role="listitem"]')).toBe(card(host, 'CAD-482').parentElement);
+  });
+
+  it('gives the slot the tab index of its card: only the tab stop card adds a stop', () => {
+    const indexes: string[] = CARDS.map(
+      (item) => button(host, `Actions de ${item.id}`).getAttribute('tabindex') ?? '',
+    );
+    expect(indexes.filter((index) => index === '0')).toHaveLength(1);
+    const stop: string =
+      CARDS.find((item) => card(host, item.id).getAttribute('tabindex') === '0')?.id ?? '';
+    expect(button(host, `Actions de ${stop}`).getAttribute('tabindex')).toBe('0');
+  });
+
+  it('opens the card menu on its card from the slot, without opening the card', async () => {
+    button(host, 'Actions de CAD-482').click();
+    await fixture.whenStable();
+
+    expect(
+      document.querySelector('[role="menu"][aria-label="Actions de la carte"]'),
+    ).not.toBeNull();
+    menuItem('Ouvrir').click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.picked).toEqual([CARDS[2]]);
+    expect(fixture.componentInstance.opened).toEqual([]);
   });
 });

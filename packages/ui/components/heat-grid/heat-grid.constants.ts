@@ -32,6 +32,11 @@ export const CW_HEAT_GRID_LABELS: CwHeatGridLabels = {
     capacity === null ? value : `${value} sur ${capacity}`,
   meter: (row: string, total: string, capacity: string): string =>
     `Charge de ${row} : ${total} sur ${capacity}`,
+  // The mockup has no keyboard move: the three texts below follow the board's keyboard move copy.
+  moveStart:
+    'Déplacement : choisissez une case avec les flèches, Entrée pour déposer, Échap pour annuler.',
+  moveDone: (row: string, column: string): string => `Déposée dans ${row} · ${column}.`,
+  moveCancel: 'Déplacement annulé.',
 };
 
 /**

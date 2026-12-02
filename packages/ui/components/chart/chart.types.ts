@@ -120,6 +120,33 @@ export interface CwChartSeries {
 export type CwChartDatum = Readonly<Record<string, number | string | null | undefined>>;
 
 /**
+ * Type CwChartBarColor
+ *
+ * @description
+ * Chooses the data color of one bar from its entry of `data`, its series and the entry's index in
+ * `data`; `null` or `undefined` keeps the series' color (the current sprint of the mockup's
+ * velocity chart in `chart-1`, the others in their series' `chart-2`). The legend, the tooltip and
+ * the data table keep the series' color.
+ *
+ * @type {(datum: CwChartDatum, series: CwChartSeries, index: number) => CwChartColor | null | undefined}
+ */
+export type CwChartBarColor = (
+  datum: CwChartDatum,
+  series: CwChartSeries,
+  index: number,
+) => CwChartColor | null | undefined;
+
+/**
+ * Type CwChartView
+ *
+ * @description
+ * What a chart shows: its plot (`chart`) or its values as a visible table (`table`).
+ *
+ * @type {'chart' | 'table'}
+ */
+export type CwChartView = 'chart' | 'table';
+
+/**
  * Type CwChartValueFormat
  *
  * @description
@@ -233,6 +260,28 @@ export interface CwChartLabels {
    * @readonly
    */
   readonly marker?: (label: string, category: string) => string;
+
+  /**
+   * Property showTable
+   *
+   * @description
+   * Text of the toggle that shows the values as a table (`tableToggle`).
+   *
+   * @type {string | undefined}
+   * @readonly
+   */
+  readonly showTable?: string;
+
+  /**
+   * Property showChart
+   *
+   * @description
+   * Text of the toggle that shows the plot again (`tableToggle`).
+   *
+   * @type {string | undefined}
+   * @readonly
+   */
+  readonly showChart?: string;
   // #endregion
 }
 

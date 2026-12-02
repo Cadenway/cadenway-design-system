@@ -6,6 +6,7 @@
 
 export { CwChart } from './chart.component';
 export type {
+  CwChartBarColor,
   CwChartCategoryFormat,
   CwChartCategorySelect,
   CwChartColor,
@@ -17,6 +18,7 @@ export type {
   CwChartType,
   CwChartValueFormat,
   CwChartValueLabels,
+  CwChartView,
 } from './chart.types';
 
 export { CW_CHART_LABELS, CW_CHART_OTHERS_KEY } from './chart.constants';

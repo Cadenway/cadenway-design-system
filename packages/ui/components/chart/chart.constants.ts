@@ -4,7 +4,7 @@ import type { CwChartLabels } from './chart.types';
  * Constant CW_CHART_LABELS
  *
  * @description
- * French default texts from the Chart sheet of the Design System artifact; the mockup has no wording for `othersLabel` and `marker`, written in the same style.
+ * French default texts from the Chart sheet of the Design System artifact; the mockup has no wording for `othersLabel` and `marker`, written in the same style. `showTable` and `showChart` are the dashboards' toggle of the mockup (`App.dc.html`).
  *
  * @type {Required<CwChartLabels>}
  */
@@ -14,6 +14,8 @@ export const CW_CHART_LABELS: Required<CwChartLabels> = {
   capacityLabel: 'Capacité',
   othersLabel: 'Autres',
   marker: (label: string, category: string): string => `${label} : ${category}`,
+  showTable: 'Afficher le tableau',
+  showChart: 'Afficher le graphique',
 };
 
 /**

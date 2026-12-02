@@ -18,7 +18,31 @@ import type { CwProgressSize, CwProgressState, CwProgressVariant } from './progr
  *
  * @type {string}
  */
-const TRACK: string = 'relative block w-full overflow-hidden rounded-full bg-track';
+const TRACK: string = 'relative block w-full rounded-full bg-track';
+
+/**
+ * Constant CLIPPED
+ *
+ * @description
+ * Clips the fill to the rounded track; dropped while an expected-progress tick, taller than the
+ * track, is drawn (mockup `App.dc.html`, goals: a 14 px tick over a 6 px bar). The fill stays inside
+ * the track either way, since its width is clamped and it is rounded itself.
+ *
+ * @type {string}
+ */
+const CLIPPED: string = 'overflow-hidden';
+
+/**
+ * Constant MARKER
+ *
+ * @description
+ * The expected-progress tick: one pixel wide, 14 px high, centred on the track (mockup
+ * `App.dc.html`, goals, « Trait vertical : avancement attendu à cette date »).
+ *
+ * @type {string}
+ */
+const MARKER: string =
+  'pointer-events-none absolute top-1/2 h-3.5 w-px -translate-x-1/2 -translate-y-1/2 bg-foreground/50';
 
 /**
  * Constant SIZES
@@ -100,7 +124,8 @@ function nullableNumber(value: unknown): number | null {
  * `value` `null` is an unknown amount: a pulsing segment and no `aria-valuenow`. `valueText` is the
  * `aria-valuetext` (« 2 sur 5 »), « 40 % » by default. The bar never carries the information alone:
  * write the value next to it, and announce the end of a long operation once (CDK `LiveAnnouncer`),
- * not every percentage. Style hooks: `data-state`, `data-variant`, `data-size`.
+ * not every percentage. `expected` draws a decorative tick where the progress is expected by now
+ * (the goals of the mockup). Style hooks: `data-state`, `data-variant`, `data-size`.
  */
 @Component({
   selector: 'cw-progress',
@@ -197,6 +222,52 @@ export class CwProgress {
   public readonly valueText: InputSignal<string | null> = input<string | null>(null);
 
   /**
+   * Property expected
+   * @readonly
+   *
+   * @description
+   * Input carrying the amount expected by now, in the unit of `value`: a thin vertical tick over the
+   * track at that point, clamped to the range (mockup `App.dc.html`, the goals: the progress
+   * expected at this date). Null, the default, draws none. The tick is decorative: say what it means
+   * in visible text or in `valueText` (« 40 %, attendu 55 % »).
+   *
+   * @type {InputSignalWithTransform<number | null, unknown>}
+   * @default null
+   */
+  public readonly expected: InputSignalWithTransform<number | null, unknown> = input<
+    number | null,
+    unknown
+  >(null, { transform: nullableNumber });
+
+  /**
+   * Property expectedPercent
+   * @readonly
+   *
+   * @description
+   * Position of the expected-progress tick in percent of the track, or null without a tick (no
+   * `expected`, a non-numeric one, or a non-positive `max`).
+   *
+   * @type {Signal<number | null>}
+   */
+  protected readonly expectedPercent: Signal<number | null> = computed(() => {
+    const expected: number | null = this.expected();
+    const max: number = this.max();
+    if (expected === null || Number.isNaN(expected) || max <= 0) return null;
+    return (Math.min(Math.max(expected, 0), max) * 100) / max;
+  });
+
+  /**
+   * Property markerClasses
+   * @readonly
+   *
+   * @description
+   * Classes of the expected-progress tick.
+   *
+   * @type {string}
+   */
+  protected readonly markerClasses: string = MARKER;
+
+  /**
    * Property clamped
    * @readonly
    *
@@ -265,7 +336,9 @@ export class CwProgress {
    *
    * @type {Signal<string>}
    */
-  protected readonly classes: Signal<string> = computed(() => `${TRACK} ${SIZES[this.size()]}`);
+  protected readonly classes: Signal<string> = computed(
+    () => `${TRACK} ${SIZES[this.size()]}${this.expectedPercent() === null ? ` ${CLIPPED}` : ''}`,
+  );
 
   /**
    * Property determinateClasses

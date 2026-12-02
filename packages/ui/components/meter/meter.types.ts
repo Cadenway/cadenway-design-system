@@ -29,6 +29,29 @@ export type CwMeterSize = 'sm' | 'default' | 'lg';
 export type CwMeterZone = 'normal' | 'high' | 'critical' | 'optimum';
 
 /**
+ * Type CwMeterTone
+ *
+ * @description
+ * A data color for a fill that stands for a series rather than a level: the person's color of the
+ * mockup's timesheet breakdown (`App.dc.html`, « Répartition par personne »). The same five colors
+ * as `cw-chart`, so a gauge matches its series in a chart next to it.
+ *
+ * @type {'chart-1' | 'chart-2' | 'chart-3' | 'chart-4' | 'chart-5'}
+ */
+export type CwMeterTone = 'chart-1' | 'chart-2' | 'chart-3' | 'chart-4' | 'chart-5';
+
+/**
+ * Type CwMeterNotePlacement
+ *
+ * @description
+ * Where the note shows: under the track (the default), or in the header right after the label
+ * (mockup `App.dc.html`, dashboards: « Surchargé » beside the person's name).
+ *
+ * @type {'below' | 'header'}
+ */
+export type CwMeterNotePlacement = 'below' | 'header';
+
+/**
  * Interface CwMeterSeries
  *
  * @description
@@ -57,6 +80,18 @@ export interface CwMeterSeries {
    * @type {number}
    */
   readonly value: number;
+
+  /**
+   * Property tone
+   * @readonly
+   *
+   * @description
+   * Data color of this part and its legend swatch; without it the part takes the neutral fill of
+   * its position (ink, muted ink, light muted ink).
+   *
+   * @type {CwMeterTone | undefined}
+   */
+  readonly tone?: CwMeterTone;
   // #endregion
 }
 

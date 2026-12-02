@@ -265,6 +265,21 @@ export interface CwHeatGridItemContext<T> {
    * @readonly
    */
   readonly placement: 'cell' | 'popover';
+
+  /**
+   * Property move
+   *
+   * @description
+   * Starts a keyboard move of the item out of its cell, given only while `dragItems` is on: the
+   * pointer-free path of the drag. Bind it to a control of the chip (a « Déplacer » menu item, a
+   * key); the grid then takes over: the focus goes to the item's cell, ← → ↑ ↓ choose the target
+   * cell, Enter drops it there (`itemDrop`, as a drag would), Escape or leaving the grid cancels,
+   * each step announced politely.
+   *
+   * @type {(() => void) | undefined}
+   * @readonly
+   */
+  readonly move?: () => void;
   // #endregion
 }
 
@@ -373,6 +388,83 @@ export interface CwHeatGridCellEvent<T> {
    * @readonly
    */
   readonly cell: CwHeatGridCell<T>;
+  // #endregion
+}
+
+/**
+ * Interface CwHeatGridCellRef
+ *
+ * @description
+ * One cell of the grid by its row and column, the source or the target of a drop.
+ */
+export interface CwHeatGridCellRef<T> {
+  // #region Properties
+  /**
+   * Property row
+   *
+   * @description
+   * Row of the cell.
+   *
+   * @type {CwHeatGridRow<T>}
+   * @readonly
+   */
+  readonly row: CwHeatGridRow<T>;
+
+  /**
+   * Property column
+   *
+   * @description
+   * Column of the cell.
+   *
+   * @type {CwHeatGridColumn}
+   * @readonly
+   */
+  readonly column: CwHeatGridColumn;
+  // #endregion
+}
+
+/**
+ * Interface CwHeatGridItemDrop
+ *
+ * @description
+ * Emitted by `itemDrop` when an item dragged out of a cell is dropped on another cell: the item,
+ * the cell it left and the cell it was dropped on. The grid moves nothing itself: the consumer
+ * applies the change (a reassignment) and gives the new `rows`.
+ */
+export interface CwHeatGridItemDrop<T> {
+  // #region Properties
+  /**
+   * Property item
+   *
+   * @description
+   * The dragged item.
+   *
+   * @type {T}
+   * @readonly
+   */
+  readonly item: T;
+
+  /**
+   * Property source
+   *
+   * @description
+   * Cell the item was dragged from.
+   *
+   * @type {CwHeatGridCellRef<T>}
+   * @readonly
+   */
+  readonly source: CwHeatGridCellRef<T>;
+
+  /**
+   * Property target
+   *
+   * @description
+   * Cell the item was dropped on.
+   *
+   * @type {CwHeatGridCellRef<T>}
+   * @readonly
+   */
+  readonly target: CwHeatGridCellRef<T>;
   // #endregion
 }
 
@@ -624,5 +716,38 @@ export interface CwHeatGridLabels {
    * @readonly
    */
   readonly meter: (row: string, total: string, capacity: string) => string;
+
+  /**
+   * Property moveStart
+   *
+   * @description
+   * Announced when a keyboard move starts (`move` of the item context).
+   *
+   * @type {string | undefined}
+   * @readonly
+   */
+  readonly moveStart?: string;
+
+  /**
+   * Property moveDone
+   *
+   * @description
+   * Announced when a keyboard move drops the item, from the target row and full column labels.
+   *
+   * @type {((row: string, column: string) => string) | undefined}
+   * @readonly
+   */
+  readonly moveDone?: (row: string, column: string) => string;
+
+  /**
+   * Property moveCancel
+   *
+   * @description
+   * Announced when a keyboard move is cancelled.
+   *
+   * @type {string | undefined}
+   * @readonly
+   */
+  readonly moveCancel?: string;
   // #endregion
 }

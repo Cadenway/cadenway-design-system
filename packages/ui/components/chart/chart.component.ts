@@ -7,11 +7,13 @@ import {
   ElementRef,
   inject,
   input,
+  model,
   numberAttribute,
   output,
   signal,
   type InputSignalWithTransform,
   type InputSignal,
+  type ModelSignal,
   type OutputEmitterRef,
   type WritableSignal,
   type Signal,
@@ -19,9 +21,19 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { _IdGenerator } from '@angular/cdk/a11y';
 import { CwRipple, ɵFOCUS, ɵLOCALE, ɵperLocale } from '@cadenway/ui/core';
+import { CwButton } from '@cadenway/ui/components/button';
 import { CwSkeleton } from '@cadenway/ui/components/skeleton';
+import {
+  CwTable,
+  CwTableBody,
+  CwTableCell,
+  CwTableContainer,
+  CwTableHead,
+  CwTableHeader,
+  CwTableRow,
+} from '@cadenway/ui/components/table';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { phosphorChartBarBold } from '@ng-icons/phosphor-icons/bold';
+import { phosphorChartBarBold, phosphorTableBold } from '@ng-icons/phosphor-icons/bold';
 
 import { CHART_LABELS } from './chart-labels.token';
 import { CW_CHART_OTHERS_KEY } from './chart.constants';
@@ -37,6 +49,7 @@ import {
   segments,
 } from './chart.geometry';
 import type {
+  CwChartBarColor,
   CwChartCategoryFormat,
   CwChartCategorySelect,
   CwChartColor,
@@ -49,6 +62,7 @@ import type {
   CwChartType,
   CwChartValueFormat,
   CwChartValueLabels,
+  CwChartView,
 } from './chart.types';
 
 /* Literal class strings, one per data color (Chart sheet and preview of the Design System
@@ -1131,12 +1145,26 @@ interface MarkerShape {
  */
 @Component({
   selector: 'cw-chart',
-  imports: [NgIcon, NgTemplateOutlet, CwRipple, CwSkeleton],
-  providers: [provideIcons({ phosphorChartBarBold })],
+  imports: [
+    NgIcon,
+    NgTemplateOutlet,
+    CwButton,
+    CwRipple,
+    CwSkeleton,
+    CwTable,
+    CwTableBody,
+    CwTableCell,
+    CwTableContainer,
+    CwTableHead,
+    CwTableHeader,
+    CwTableRow,
+  ],
+  providers: [provideIcons({ phosphorChartBarBold, phosphorTableBold })],
   host: {
     class: 'flex min-w-0 flex-col gap-3',
     '[attr.data-type]': 'type()',
     '[attr.data-size]': 'size()',
+    '[attr.data-view]': 'view()',
     '[attr.aria-busy]': 'loading() ? "true" : null',
   },
   templateUrl: './chart.component.html',
@@ -1448,6 +1476,69 @@ export class CwChart {
    * @readonly
    */
   public readonly valueLabels: InputSignal<CwChartValueLabels> = input<CwChartValueLabels>('none');
+
+  /**
+   * Property barColor
+   *
+   * @description
+   * Data color of each bar, vertical or horizontal, from its entry, series and index; `null` (the default) or a `null` answer keeps the series' color. The legend, the tooltip and the data table keep the series' color, so say what a bar's own color means in the `ariaLabel` or next to the chart.
+   *
+   * @type {InputSignal<CwChartBarColor | null>}
+   * @readonly
+   */
+  public readonly barColor: InputSignal<CwChartBarColor | null> = input<CwChartBarColor | null>(
+    null,
+  );
+
+  /**
+   * Property view
+   *
+   * @description
+   * What the chart shows: the plot (`chart`, the default) or every value in a visible table (`table`, a `table[cwTable]` captioned by `ariaLabel`, the category column headed by `categoryHeader`). Two-way, so a toggle outside the chart (a card header) can drive it.
+   *
+   * @type {ModelSignal<CwChartView>}
+   * @readonly
+   */
+  public readonly view: ModelSignal<CwChartView> = model<CwChartView>('chart');
+
+  /**
+   * Property tableToggle
+   *
+   * @description
+   * Draws a ghost button above the chart that switches `view` between the plot and the table (« Afficher le tableau », « Afficher le graphique », the dashboards of the mockup). Off by default.
+   *
+   * @type {InputSignalWithTransform<boolean, unknown>}
+   * @readonly
+   */
+  public readonly tableToggle: InputSignalWithTransform<boolean, unknown> = input(false, {
+    transform: booleanAttribute,
+  });
+
+  /**
+   * Property showTableLabel
+   *
+   * @description
+   * Text of the toggle while the plot shows.
+   *
+   * @type {InputSignal<string>}
+   * @readonly
+   */
+  public readonly showTableLabel: InputSignal<string> = input<string>(
+    inject(CHART_LABELS).showTable,
+  );
+
+  /**
+   * Property showChartLabel
+   *
+   * @description
+   * Text of the toggle while the table shows.
+   *
+   * @type {InputSignal<string>}
+   * @readonly
+   */
+  public readonly showChartLabel: InputSignal<string> = input<string>(
+    inject(CHART_LABELS).showChart,
+  );
 
   /**
    * Property categorySelect
@@ -1938,7 +2029,7 @@ export class CwChart {
           shapes.push({
             id: `${category.key}:${item.key}`,
             path: roundedRect(x, top, width, height, radius, { topLeft: last, topRight: last }),
-            fill: FILLS[item.color] + tone,
+            fill: FILLS[this.barColorOf(row, item, category.index)] + tone,
           });
         });
       } else {
@@ -1958,7 +2049,7 @@ export class CwChart {
               topLeft: true,
               topRight: true,
             }),
-            fill: FILLS[item.color] + tone,
+            fill: FILLS[this.barColorOf(row, item, category.index)] + tone,
           });
         });
       }
@@ -2134,7 +2225,11 @@ export class CwChart {
             bottomRight: last,
           });
           x += length;
-          return { id: `${key}:${item.key}`, path, fill: FILLS[item.color] };
+          return {
+            id: `${key}:${item.key}`,
+            path,
+            fill: FILLS[this.barColorOf(data[index], item, index)],
+          };
         },
       );
       return { index, key, y: top, total: totalLabels[index], bars };
@@ -2480,6 +2575,35 @@ export class CwChart {
    */
   protected isVisible(key: string): boolean {
     return !this.hidden().has(key);
+  }
+
+  /**
+   * Method barColorOf
+   *
+   * @description
+   * Data color of one bar: `barColor`'s answer, or the series' color.
+   *
+   * @param {Readonly<Record<string, string | number | null | undefined>>} datum - Entry of the bar.
+   * @param {CwChartSeries} series - Series of the bar.
+   * @param {number} index - Index of the entry in the shown data.
+   * @returns {CwChartColor} Data color of the bar.
+   */
+  protected barColorOf(
+    datum: Readonly<Record<string, string | number | null | undefined>>,
+    series: CwChartSeries,
+    index: number,
+  ): CwChartColor {
+    return this.barColor()?.(datum, series, index) ?? series.color;
+  }
+
+  /**
+   * Method toggleView
+   *
+   * @description
+   * Switches `view` between the plot and the table (`tableToggle`).
+   */
+  protected toggleView(): void {
+    this.view.update((view) => (view === 'table' ? 'chart' : 'table'));
   }
 
   /**

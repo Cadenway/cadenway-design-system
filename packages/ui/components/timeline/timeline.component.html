@@ -273,7 +273,7 @@
                   <div
                     role="row"
                     class="group/row relative flex h-9 border-b outline-hidden"
-                    [attr.aria-level]="row.level"
+                    [attr.aria-level]="row.level + row.depth"
                     [attr.aria-selected]="row.selected"
                     [attr.data-focus-key]="row.bar ? null : row.key"
                     [attr.tabindex]="row.bar ? null : tabStop() === row.key ? 0 : -1"
@@ -282,6 +282,7 @@
                       role="gridcell"
                       [class]="nameCells[row.level]"
                       [style.width.px]="nameWidth"
+                      [style.padding-left.px]="row.indent"
                     >
                       @if (nameTemplate(); as template) {
                         <ng-container
@@ -428,6 +429,14 @@
                                 class="flex items-center gap-1 text-grenat-text [&_ng-icon]:[--ng-icon__size:0.875rem]"
                               >
                                 <ng-icon name="phosphorWarningCircleFill" />{{ bar.late }}
+                              </span>
+                            }
+                            @if (barLabelTemplate(); as label) {
+                              <span class="flex items-center gap-1.5" data-bar-label>
+                                <ng-container
+                                  [ngTemplateOutlet]="label"
+                                  [ngTemplateOutletContext]="row.labelContext"
+                                />
                               </span>
                             }
                           </span>

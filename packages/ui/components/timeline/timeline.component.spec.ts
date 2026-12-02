@@ -5,6 +5,7 @@ import { provideCwLocale } from '@cadenway/ui/core';
 
 import { provideCwTimelineLabels } from './timeline.providers';
 import { CwTimeline } from './timeline.component';
+import { CwTimelineBarLabelDef } from './timeline-bar-label/timeline-bar-label.directive';
 import { CwTimelineNameDef } from './timeline-name/timeline-name.directive';
 import type {
   CwDependency,
@@ -825,5 +826,141 @@ describe('CwTimeline planning', () => {
       'Aucune tâche ne correspond à la recherche ou aux filtres.',
     );
     expect(grid?.tabIndex).toBe(0);
+  });
+});
+
+/**
+ * Class SubtaskHost
+ *
+ * @description
+ * Hosts a Gantt with a milestone task, an undated task, a subtask one level down and the assignees'
+ * initials beside the bars.
+ */
+@Component({
+  imports: [CwTimeline, CwTimelineBarLabelDef],
+  template: `
+    <cw-timeline
+      ariaLabel="Diagramme de Gantt"
+      showDuration
+      [items]="items"
+      [today]="today"
+      [range]="{ start: start, end: end }"
+    >
+      <ng-template cwTimelineBarLabel let-item let-dates="dates">
+        <span>{{ item.id }}-{{ dates.end.getDate() }}</span>
+      </ng-template>
+    </cw-timeline>
+  `,
+})
+class SubtaskHost {
+  // #region Properties
+  /**
+   * Property items
+   * @readonly
+   *
+   * @description
+   * A parent, its subtask, a milestone and an undated task.
+   *
+   * @type {CwTimelineItem[]}
+   */
+  public readonly items: CwTimelineItem[] = [
+    { id: 'csv', name: "Corriger l'export CSV", start: day(10), end: day(13) },
+    { id: 'csv-tests', name: 'Écrire les tests', start: day(11), end: day(12), depth: 1 },
+    { id: 'release', name: 'Mise en production', end: day(16), milestone: true },
+    { id: 'shortcuts', name: 'Raccourcis de la Liste' },
+  ];
+
+  /**
+   * Property today
+   * @readonly
+   *
+   * @description
+   * Current day of the fixture.
+   *
+   * @type {Date}
+   */
+  public readonly today: Date = day(12);
+
+  /**
+   * Property start
+   * @readonly
+   *
+   * @description
+   * First day of the window.
+   *
+   * @type {Date}
+   */
+  public readonly start: Date = day(9);
+
+  /**
+   * Property end
+   * @readonly
+   *
+   * @description
+   * Last day of the window.
+   *
+   * @type {Date}
+   */
+  public readonly end: Date = day(22);
+  // #endregion
+}
+
+describe('CwTimeline subtasks, milestones and bar labels', () => {
+  let host: HTMLElement;
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: LiveAnnouncer, useValue: { announce: vi.fn(() => Promise.resolve()) } },
+      ],
+    });
+    const fixture: ComponentFixture<SubtaskHost> = TestBed.createComponent(SubtaskHost);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    host = fixture.nativeElement as HTMLElement;
+  });
+
+  /**
+   * Function rowOf
+   *
+   * @description
+   * Finds the row whose name cell holds a name.
+   *
+   * @param {string} name - Item name.
+   *
+   * @returns {HTMLElement} Matching row.
+   */
+  function rowOf(name: string): HTMLElement {
+    const found: HTMLElement | undefined = Array.from(
+      host.querySelectorAll<HTMLElement>('[role="row"]'),
+    ).find((row) => row.querySelector('[role="gridcell"]')?.textContent.includes(name));
+    if (!found) throw new Error(`No row ${name}`);
+    return found;
+  }
+
+  it('calls a milestone a milestone and marks an undated item in the duration column', () => {
+    expect(rowOf("Corriger l'export CSV").textContent).toContain('4 j');
+    expect(rowOf('Mise en production').textContent).toContain('Jalon');
+    expect(rowOf('Mise en production').textContent).not.toContain('1 j');
+    expect(rowOf('Raccourcis de la Liste').textContent).toContain('—');
+  });
+
+  it('nests a subtask one level down and indents its name', () => {
+    const parent: HTMLElement = rowOf("Corriger l'export CSV");
+    const subtask: HTMLElement = rowOf('Écrire les tests');
+    expect(parent.getAttribute('aria-level')).toBe('1');
+    expect(subtask.getAttribute('aria-level')).toBe('2');
+    expect(subtask.querySelector<HTMLElement>('[role="gridcell"]')?.style.paddingLeft).toBe('32px');
+    expect(parent.querySelector<HTMLElement>('[role="gridcell"]')?.style.paddingLeft).toBe('');
+  });
+
+  it('draws the label beside each bar, hidden from assistive technologies', () => {
+    const bar: HTMLElement | null = rowOf("Corriger l'export CSV").querySelector('[role="button"]');
+    const label: HTMLElement | null =
+      rowOf("Corriger l'export CSV").querySelector('[data-bar-label]');
+    expect(label?.textContent.trim()).toBe('csv-13');
+    expect(label?.closest('[aria-hidden="true"]')).not.toBeNull();
+    expect(bar?.contains(label ?? null)).toBe(false);
+    expect(rowOf('Raccourcis de la Liste').querySelector('[data-bar-label]')).toBeNull();
   });
 });

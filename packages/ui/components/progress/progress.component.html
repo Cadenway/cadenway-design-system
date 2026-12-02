@@ -3,3 +3,7 @@
 } @else {
   <span [class]="determinateClasses()" [style.width.%]="percent()"></span>
 }
+@let expectedAt = expectedPercent();
+@if (expectedAt !== null) {
+  <span data-expected aria-hidden="true" [class]="markerClasses" [style.left.%]="expectedAt"></span>
+}

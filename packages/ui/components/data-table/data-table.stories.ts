@@ -911,3 +911,50 @@ export const RowContextMenu: Story = {
     await expect(cell).toHaveFocus();
   },
 };
+
+/**
+ * The sheet of the mockup: header titles (`headerTitle`, « Trier par Statut », « Champ personnalisé
+ * · Points ») and custom field columns added to a virtual table after it rendered, each with a bound
+ * `key`.
+ */
+export const HeaderTitlesAndLateColumns: Story = {
+  render: () => ({
+    props: {
+      fields: [] as string[],
+      tasks: Array.from({ length: 200 }, (_, index: number) => ({
+        id: `CAD-${String(index + 1)}`,
+        name: `Préparer la tâche ${String(index + 1)}`,
+        status: 'En cours',
+        points: (index % 5) + 1,
+      })),
+    },
+    template: `
+      <div class="flex h-96 flex-col gap-2">
+        <button cwButton variant="outline" class="self-start" (click)="fields = fields.length ? [] : ['points']">
+          {{ fields.length ? 'Retirer les champs' : 'Ajouter le champ Points' }}
+        </button>
+        <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Feuille" [data]="tasks" [page]="null" virtual>
+          <cw-data-table-column key="name" header="Nom" sortable headerTitle="Trier par Nom" />
+          <cw-data-table-column key="status" header="Statut" sortable headerTitle="Trier par Statut" />
+          @for (field of fields; track field) {
+            <cw-data-table-column [key]="field" header="Points" align="end" [headerTitle]="'Champ personnalisé · Points'">
+              <ng-template cwCell let-task>{{ task.points }}</ng-template>
+            </cw-data-table-column>
+          }
+        </cw-data-table>
+      </div>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: {
+      getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
+    } = within(light(canvasElement));
+    await expect(scope.getByRole('columnheader', { name: /Statut/ })).toHaveAttribute(
+      'title',
+      'Trier par Statut',
+    );
+    await userEvent.click(scope.getByRole('button', { name: 'Ajouter le champ Points' }));
+    await expect(
+      await within(light(canvasElement)).findByRole('columnheader', { name: /^Points/ }),
+    ).toHaveAttribute('title', 'Champ personnalisé · Points');
+  },
+};

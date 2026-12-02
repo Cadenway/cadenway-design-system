@@ -5,10 +5,14 @@ import {
   inject,
   input,
   numberAttribute,
+  signal,
   type InputSignal,
   type InputSignalWithTransform,
   type Signal,
+  type TemplateRef,
+  type WritableSignal,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { _IdGenerator } from '@angular/cdk/a11y';
 import { ɵLOCALE, ɵperLocale } from '@cadenway/ui/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -21,8 +25,10 @@ import {
 import { METER_LABELS } from './meter-labels.token';
 import type {
   CwMeterFormat,
+  CwMeterNotePlacement,
   CwMeterSeries,
   CwMeterSize,
+  CwMeterTone,
   CwMeterVariant,
   CwMeterZone,
 } from './meter.types';
@@ -54,6 +60,22 @@ const ZONE_FILLS: Record<CwMeterZone, string> = {
   high: 'bg-balise',
   critical: 'bg-grenat',
   optimum: 'bg-jade',
+};
+
+/**
+ * Constant TONE_FILLS
+ *
+ * @description
+ * Fill color classes for each data tone.
+ *
+ * @type {Record<CwMeterTone, string>}
+ */
+const TONE_FILLS: Record<CwMeterTone, string> = {
+  'chart-1': 'bg-chart-1',
+  'chart-2': 'bg-chart-2',
+  'chart-3': 'bg-chart-3',
+  'chart-4': 'bg-chart-4',
+  'chart-5': 'bg-chart-5',
 };
 
 /**
@@ -216,12 +238,20 @@ const NUMBER_FORMAT: (locale: string) => (value: number) => string = ɵperLocale
  * « +N » over the threshold); it is named by the header `label`, or by `ariaLabel` without a header,
  * and described by the `note`. `value` `null` is "not measured": « — » and `unmeasuredText`.
  * `loading` replaces the track and the value by skeletons and sets `aria-busy`. Never focusable;
- * wrap it in a link to lead somewhere. Style hooks on the host: `data-zone`, `data-over`,
+ * wrap it in a link to lead somewhere. `aria-valuenow` is held within `[min, max]`, as the visible
+ * fill is; the text of an amount past `max` stays in `aria-valuetext` (« 7 / 6 »).
+ *
+ * `tone` paints the fill of a `bar` or `segmented` gauge with a data color instead of its zone's
+ * (a person's color), and a series' `tone` paints its part of a `stacked` gauge; the zone, its note
+ * and its icon are unchanged. `ng-template[cwMeterLeading]` (`CwMeterLeadingDef`: an avatar,
+ * `aria-hidden` when the label already names the person) draws before the header label;
+ * `notePlacement="header"` writes the note right after the label instead of under the track (the
+ * dashboards' workload of the mockup). Style hooks on the host: `data-zone`, `data-over`,
  * `data-variant`, `data-size`.
  */
 @Component({
   selector: 'cw-meter',
-  imports: [NgIcon],
+  imports: [NgIcon, NgTemplateOutlet],
   providers: [
     provideIcons({ phosphorCheckCircleFill, phosphorWarningCircleFill, phosphorWarningFill }),
   ],
@@ -388,6 +418,31 @@ export class CwMeter {
   >(undefined, {
     transform: optionalNumber,
   });
+
+  /**
+   * Property tone
+   * @readonly
+   *
+   * @description
+   * Data color of the fill of a `bar` or `segmented` gauge, over its zone's color; null (the
+   * default) keeps the zone's. The overrun past `threshold` stays grenat.
+   *
+   * @type {InputSignal<CwMeterTone | null>}
+   */
+  public readonly tone: InputSignal<CwMeterTone | null> = input<CwMeterTone | null>(null);
+
+  /**
+   * Property notePlacement
+   * @readonly
+   *
+   * @description
+   * Where the note shows: under the track (`below`, the default) or after the header label
+   * (`header`, only with a `label`; without one the note stays under the track).
+   *
+   * @type {InputSignal<CwMeterNotePlacement>}
+   */
+  public readonly notePlacement: InputSignal<CwMeterNotePlacement> =
+    input<CwMeterNotePlacement>('below');
 
   /**
    * Property thresholdLabel
@@ -614,6 +669,20 @@ export class CwMeter {
   protected readonly noteId: string = this.ids.getId('cw-meter-note-');
 
   /**
+   * Property leadingTemplate
+   * @readonly
+   *
+   * @description
+   * Template registered by a projected `CwMeterLeadingDef`; registered rather than projected, so
+   * the published content slots stay as released.
+   *
+   * @type {WritableSignal<TemplateRef<unknown> | undefined>}
+   */
+  protected readonly leadingTemplate: WritableSignal<TemplateRef<unknown> | undefined> = signal<
+    TemplateRef<unknown> | undefined
+  >(undefined);
+
+  /**
    * Property segmentEmpty
    * @readonly
    *
@@ -701,6 +770,53 @@ export class CwMeter {
     if (optimum !== undefined && total >= (this.low() ?? min) && total <= high) return 'optimum';
     return total >= high ? 'high' : 'normal';
   });
+
+  /**
+   * Property valueNow
+   * @readonly
+   *
+   * @description
+   * `aria-valuenow` of the gauge: the measured amount held within `[min, max]`, `min` when not
+   * measured, so that assistive technologies never read a value outside the announced range.
+   *
+   * @type {Signal<number>}
+   */
+  protected readonly valueNow: Signal<number> = computed(() => {
+    const min: number = this.min();
+    const total: number | null = this.total();
+    if (total === null) return min;
+    return Math.min(Math.max(total, min), Math.max(min, this.max()));
+  });
+
+  /**
+   * Property noteInHeader
+   * @readonly
+   *
+   * @description
+   * Whether the note shows in the header, after the label.
+   *
+   * @type {Signal<boolean>}
+   */
+  protected readonly noteInHeader: Signal<boolean> = computed(
+    () => this.notePlacement() === 'header' && this.label() !== '',
+  );
+
+  /**
+   * Property headerNoteClasses
+   * @readonly
+   *
+   * @description
+   * Classes of a note written in the header: small, muted, grenat in the critical zone (mockup
+   * `App.dc.html`, dashboards: `text-destructive` for « Surchargé »).
+   *
+   * @type {Signal<string>}
+   */
+  protected readonly headerNoteClasses: Signal<string> = computed(
+    () =>
+      `shrink-0 text-xs font-normal whitespace-nowrap ${
+        this.currentZone() === 'critical' ? 'text-destructive' : 'text-muted-foreground'
+      }`,
+  );
 
   /**
    * Property display
@@ -802,8 +918,8 @@ export class CwMeter {
       label: part.label,
       value: part.value,
       width: range > 0 ? Math.max(0, (part.value / range) * 100) : 0,
-      classes: `block h-full border-r-2 border-background ${SERIES_FILLS[index] ?? ''}`,
-      swatch: `size-2 shrink-0 rounded-[3px] ${SERIES_FILLS[index] ?? ''}`,
+      classes: `block h-full border-r-2 border-background ${part.tone ? TONE_FILLS[part.tone] : (SERIES_FILLS[index] ?? '')}`,
+      swatch: `size-2 shrink-0 rounded-[3px] ${part.tone ? TONE_FILLS[part.tone] : (SERIES_FILLS[index] ?? '')}`,
     }));
   });
 
@@ -856,9 +972,7 @@ export class CwMeter {
    *
    * @type {Signal<string>}
    */
-  protected readonly fillClasses: Signal<string> = computed(
-    () => `${FILL} ${ZONE_FILLS[this.currentZone()]}`,
-  );
+  protected readonly fillClasses: Signal<string> = computed(() => `${FILL} ${this.fillColor()}`);
 
   /**
    * Property segmentFilled
@@ -870,8 +984,22 @@ export class CwMeter {
    * @type {Signal<string>}
    */
   protected readonly segmentFilled: Signal<string> = computed(
-    () => `${SEGMENT} ${ZONE_FILLS[this.currentZone()]}`,
+    () => `${SEGMENT} ${this.fillColor()}`,
   );
+
+  /**
+   * Property fillColor
+   * @readonly
+   *
+   * @description
+   * Fill color class: the data `tone` when given, else the current zone's.
+   *
+   * @type {Signal<string>}
+   */
+  private readonly fillColor: Signal<string> = computed(() => {
+    const tone: CwMeterTone | null = this.tone();
+    return tone ? TONE_FILLS[tone] : ZONE_FILLS[this.currentZone()];
+  });
 
   /**
    * Property skeletonClasses
@@ -914,6 +1042,20 @@ export class CwMeter {
   // #endregion
 
   // #region Methods
+  /**
+   * Method registerLeading
+   * @method registerLeading
+   *
+   * @description
+   * Slot handler (`CwMeterLeadingDef`), not for consumers: sets the template drawn before the
+   * label, or clears it when the slot is destroyed.
+   *
+   * @param {TemplateRef<unknown> | undefined} template - Template of the slot.
+   */
+  public registerLeading(template: TemplateRef<unknown> | undefined): void {
+    this.leadingTemplate.set(template);
+  }
+
   /**
    * Method percent
    * @method percent

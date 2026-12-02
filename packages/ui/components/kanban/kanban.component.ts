@@ -47,6 +47,7 @@ import {
 } from './kanban.token';
 import type {
   CwKanbanAddRequest,
+  CwKanbanCardActionsContext,
   CwKanbanCardContext,
   CwKanbanColumn,
   CwKanbanColumnCollapse,
@@ -700,6 +701,33 @@ export class CwKanban<T> implements KanbanBoard {
   private readonly menuGesture: ɵContextMenuGesture = new ɵContextMenuGesture();
 
   /**
+   * Property cardActionsSlot
+   *
+   * @description
+   * Template registered by a projected `CwKanbanCardActionsDef`; registered rather than queried, as
+   * the column menu slot, so the published query metadata stays as released.
+   *
+   * @type {WritableSignal<TemplateRef<CwKanbanCardActionsContext<unknown>> | undefined>}
+   * @readonly
+   */
+  private readonly cardActionsSlot: WritableSignal<
+    TemplateRef<CwKanbanCardActionsContext<unknown>> | undefined
+  > = signal<TemplateRef<CwKanbanCardActionsContext<unknown>> | undefined>(undefined);
+
+  /**
+   * Property cardActionsTemplate
+   *
+   * @description
+   * The card actions slot template (`CwKanbanCardActionsDef`).
+   *
+   * @type {Signal<TemplateRef<CwKanbanCardActionsContext<unknown>> | undefined>}
+   * @readonly
+   */
+  public readonly cardActionsTemplate: Signal<
+    TemplateRef<CwKanbanCardActionsContext<unknown>> | undefined
+  > = this.cardActionsSlot.asReadonly();
+
+  /**
    * Property cardTemplate
    *
    * @description
@@ -1135,6 +1163,49 @@ export class CwKanban<T> implements KanbanBoard {
       selected: card.selected,
       grabbed: card.grabbed,
     };
+  }
+
+  /**
+   * Method cardActionsContext
+   *
+   * @description
+   * Part handler (`KanbanBoard`), not for consumers.
+   *
+   * @param {KanbanCardView} card - Card involved in the interaction.
+   * @returns {CwKanbanCardActionsContext<unknown>} Context supplied to the actions template.
+   */
+  public cardActionsContext(card: KanbanCardView): CwKanbanCardActionsContext<unknown> {
+    return {
+      $implicit: card.item,
+      selected: card.selected,
+      tabIndex: card.tabStop ? 0 : -1,
+      openMenu: (trigger: HTMLElement, focusFirst: boolean = false): void => {
+        const menu: CwMenu | null = this.cardMenu();
+        if (!menu) return;
+        this.active.set(card.id);
+        menu.open({
+          origin: trigger,
+          trigger,
+          focus: focusFirst ? 'first' : 'panel',
+          data: card.item,
+        });
+      },
+    };
+  }
+
+  /**
+   * Method registerCardActions
+   *
+   * @description
+   * Slot handler (`CwKanbanCardActionsDef`), not for consumers: sets the card actions template, or
+   * clears it when the slot is destroyed.
+   *
+   * @param {TemplateRef<CwKanbanCardActionsContext<unknown>> | undefined} template - Template of the slot.
+   */
+  public registerCardActions(
+    template: TemplateRef<CwKanbanCardActionsContext<unknown>> | undefined,
+  ): void {
+    this.cardActionsSlot.set(template);
   }
 
   /**

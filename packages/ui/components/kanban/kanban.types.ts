@@ -364,6 +364,65 @@ export interface CwKanbanCardContext<T> {
 }
 
 /**
+ * Interface CwKanbanCardActionsContext
+ *
+ * @description
+ * What a card actions template receives: the item, its selected state, the tab index its controls
+ * take (0 on the card that holds the board's tab stop, -1 on the others) and `openMenu`, which opens
+ * the board's `cardMenu` on this card against a trigger.
+ */
+export interface CwKanbanCardActionsContext<T> {
+  // #region Properties
+  /**
+   * Property $implicit
+   *
+   * @description
+   * Item of the card.
+   *
+   * @type {T}
+   * @readonly
+   */
+  readonly $implicit: T;
+
+  /**
+   * Property selected
+   *
+   * @description
+   * Whether the card is selected.
+   *
+   * @type {boolean}
+   * @readonly
+   */
+  readonly selected: boolean;
+
+  /**
+   * Property tabIndex
+   *
+   * @description
+   * Tab index for the controls of the slot: they follow the card in the tab order only when the card
+   * is the board's tab stop, so the board keeps one stop per card list.
+   *
+   * @type {0 | -1}
+   * @readonly
+   */
+  readonly tabIndex: 0 | -1;
+
+  /**
+   * Property openMenu
+   *
+   * @description
+   * Opens the board's `cardMenu` on this card, placed against `trigger`, which takes the focus back
+   * when the menu closes; `focusFirst` focuses its first item (a keyboard opening). Does nothing
+   * without a `cardMenu`.
+   *
+   * @type {(trigger: HTMLElement, focusFirst?: boolean) => void}
+   * @readonly
+   */
+  readonly openMenu: (trigger: HTMLElement, focusFirst?: boolean) => void;
+  // #endregion
+}
+
+/**
  * Interface CwKanbanEmptyContext
  *
  * @description

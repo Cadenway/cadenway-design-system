@@ -130,3 +130,64 @@ describe('CwProgress', () => {
     expect(bar(host, 'Avancement du sprint 14').hasAttribute('aria-valuenow')).toBe(false);
   });
 });
+
+/**
+ * Class ExpectedHost
+ * @class ExpectedHost
+ *
+ * @description
+ * Test host with a goal's progress and the progress expected at this date.
+ */
+@Component({
+  imports: [CwProgress],
+  template: `
+    <cw-progress
+      [value]="40"
+      [expected]="expected()"
+      ariaLabel="Avancement"
+      valueText="40 %, attendu 55 %"
+    />
+  `,
+})
+class ExpectedHost {
+  // #region Properties
+  /**
+   * Property expected
+   * @readonly
+   *
+   * @description
+   * Expected progress, null for none.
+   *
+   * @type {WritableSignal<number | null>}
+   */
+  public readonly expected: WritableSignal<number | null> = signal<number | null>(55);
+  // #endregion
+}
+
+describe('CwProgress expected progress', () => {
+  it('draws a decorative tick at the expected progress, clamped to the range', async () => {
+    const fixture: ComponentFixture<ExpectedHost> = TestBed.createComponent(ExpectedHost);
+    const host: HTMLElement = fixture.nativeElement as HTMLElement;
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const progress: HTMLElement = bar(host, 'Avancement');
+    const tick: HTMLElement | null = progress.querySelector('[data-expected]');
+
+    expect(tick?.getAttribute('aria-hidden')).toBe('true');
+    expect(tick?.style.left).toBe('55%');
+    expect(progress.getAttribute('aria-valuenow')).toBe('40');
+    expect(progress.getAttribute('aria-valuetext')).toBe('40 %, attendu 55 %');
+
+    fixture.componentInstance.expected.set(140);
+    await fixture.whenStable();
+    expect(progress.querySelector<HTMLElement>('[data-expected]')?.style.left).toBe('100%');
+
+    fixture.componentInstance.expected.set(0);
+    await fixture.whenStable();
+    expect(progress.querySelector<HTMLElement>('[data-expected]')?.style.left).toBe('0%');
+
+    fixture.componentInstance.expected.set(null);
+    await fixture.whenStable();
+    expect(progress.querySelector('[data-expected]')).toBeNull();
+  });
+});

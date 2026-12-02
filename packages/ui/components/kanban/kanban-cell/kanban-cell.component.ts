@@ -61,7 +61,20 @@ const LIST_GAPS: { readonly detailed: 'gap-2'; readonly compact: 'gap-1.5' } = {
  * @type {string}
  */
 const ITEM: string =
-  'block [&.cdk-drag-animating]:transition-transform [&.cdk-drag-animating]:duration-300 [&.cdk-drag-animating]:ease-snap motion-reduce:[&.cdk-drag-animating]:transition-none';
+  'group/card relative block [&.cdk-drag-animating]:transition-transform [&.cdk-drag-animating]:duration-300 [&.cdk-drag-animating]:ease-snap motion-reduce:[&.cdk-drag-animating]:transition-none';
+
+/**
+ * Constant ACTIONS
+ *
+ * @description
+ * Classes of a card's actions slot: over the top right corner of the card, shown while the card is
+ * hovered or holds the focus, and always on a coarse pointer (touch), where hovering does not exist
+ * and a long press does not reliably open the context menu.
+ *
+ * @type {string}
+ */
+const ACTIONS: string =
+  'absolute top-2 right-2 z-10 flex items-center gap-0.5 rounded-md bg-card opacity-0 transition-opacity duration-150 group-hover/card:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100 motion-reduce:transition-none';
 
 /**
  * Constant TARGET
@@ -145,6 +158,29 @@ export class KanbanCellPart {
    * @readonly
    */
   protected readonly item: string = ITEM;
+
+  /**
+   * Property actionsClass
+   *
+   * @description
+   * Classes of a card's actions slot.
+   *
+   * @type {string}
+   * @readonly
+   */
+  protected readonly actionsClass: string = ACTIONS;
+
+  /**
+   * Property actionsHidden
+   *
+   * @description
+   * Classes of the actions slot of a card held for a keyboard move: hidden, so nothing but the card
+   * moves.
+   *
+   * @type {string}
+   * @readonly
+   */
+  protected readonly actionsHidden: string = 'hidden';
 
   /**
    * Property emptyGhost

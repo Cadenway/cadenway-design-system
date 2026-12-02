@@ -45,6 +45,14 @@
           <span class="min-w-0 truncate text-sm font-medium">{{ card.name }}</span>
         }
       </article>
+      @if (board.cardActionsTemplate(); as actions) {
+        <div [class]="card.grabbed ? actionsHidden : actionsClass" data-kanban-card-actions>
+          <ng-container
+            [ngTemplateOutlet]="actions"
+            [ngTemplateOutletContext]="board.cardActionsContext(card)"
+          />
+        </div>
+      }
       <div *cdkDragPlaceholder [class]="board.placeholderClass()"></div>
       <div *cdkDragPreview matchSize aria-hidden="true" [class]="previewClass()">
         @if (board.cardTemplate(); as template) {
