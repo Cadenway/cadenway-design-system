@@ -18,6 +18,29 @@ export interface MarkdownContext {
    * @type {Signal<string>}
    */
   readonly mentionLabel: Signal<string>;
+
+  /**
+   * Property interactiveTasks
+   * @readonly
+   *
+   * @description
+   * Whether task boxes are enabled controls.
+   *
+   * @type {Signal<boolean>}
+   */
+  readonly interactiveTasks: Signal<boolean>;
+  // #endregion
+
+  // #region Methods
+  /**
+   * Method toggleTask
+   *
+   * @description
+   * Asks the enclosing `cw-markdown` to report a click on a task box.
+   *
+   * @param {number} index - `taskIndex` of the clicked task.
+   */
+  toggleTask(index: number): void;
   // #endregion
 }
 

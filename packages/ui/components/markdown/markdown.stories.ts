@@ -1,7 +1,9 @@
+import { signal, type WritableSignal } from '@angular/core';
 import { type Meta, type StoryObj, moduleMetadata } from '@storybook/angular-vite';
-import { expect, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { CwMarkdown } from './markdown.component';
+import type { CwMarkdownTaskToggle } from './markdown.types';
 
 /**
  * Constant meta
@@ -102,6 +104,65 @@ export const Document: Story = {
       'href',
       'https://cadenway.fr/docs/export',
     );
+  },
+};
+
+/**
+ * Constant TASKS
+ *
+ * @description
+ * A document with nested and duplicate tasks, ticked in reading mode.
+ *
+ * @type {string}
+ */
+const TASKS: string = [
+  '## Recette de l’export',
+  '',
+  '- [x] Forcer l’UTF-8 avec BOM',
+  '- [ ] Tester sur LibreOffice',
+  '    - [ ] Calc 24',
+  '    - [ ] Calc 7',
+  '- [ ] Tester sur LibreOffice',
+].join('\n');
+
+/**
+ * Clickable tasks in reading mode: a click or Space emits `taskToggle`, the story saves the
+ * emitted source and passes it back.
+ */
+export const InteractiveTasks: Story = {
+  render: () => {
+    const source: WritableSignal<string> = signal(TASKS);
+    return {
+      props: {
+        source,
+        save: (toggle: CwMarkdownTaskToggle): void => {
+          source.set(toggle.source);
+        },
+      },
+      template: `<cw-markdown class="max-w-2xl" interactiveTasks [source]="source()" (taskToggle)="save($event)" />`,
+    };
+  },
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: {
+      getByRole(role: string, options: { name: string }): HTMLElement;
+      getAllByRole(role: string, options: { name: string }): HTMLElement[];
+    } = within(light(canvasElement));
+    const calc: HTMLElement = scope.getByRole('checkbox', { name: 'Calc 24' });
+    await expect(calc).toBeEnabled();
+    await expect(calc).not.toBeChecked();
+    await userEvent.click(calc);
+    await waitFor(() => expect(scope.getByRole('checkbox', { name: 'Calc 24' })).toBeChecked());
+    const duplicates: HTMLElement[] = scope.getAllByRole('checkbox', {
+      name: 'Tester sur LibreOffice',
+    });
+    duplicates[1].focus();
+    await userEvent.keyboard(' ');
+    await waitFor(() =>
+      expect(scope.getAllByRole('checkbox', { name: 'Tester sur LibreOffice' })[1]).toBeChecked(),
+    );
+    await expect(
+      scope.getAllByRole('checkbox', { name: 'Tester sur LibreOffice' })[0],
+    ).not.toBeChecked();
   },
 };
 

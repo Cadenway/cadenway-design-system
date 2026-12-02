@@ -12,4 +12,4 @@ export type { ɵMentionToken, ɵUnderlineToken } from '@cadenway/ui/core';
 
 export { CW_MARKDOWN_LABELS } from './markdown.constants';
 export { provideCwMarkdownLabels } from './markdown.providers';
-export type { CwMarkdownLabels } from './markdown.types';
+export type { CwMarkdownLabels, CwMarkdownTaskToggle } from './markdown.types';

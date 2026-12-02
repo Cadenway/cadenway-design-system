@@ -4,6 +4,7 @@ import { ɵwriteMention } from '@cadenway/ui/core';
 
 import { provideCwMarkdownLabels } from './markdown.providers';
 import { CwMarkdown } from './markdown.component';
+import type { CwMarkdownTaskToggle } from './markdown.types';
 
 /**
  * Component Host
@@ -161,6 +162,212 @@ describe('CwMarkdown', () => {
     expect(root.textContent.trim()).toBe('Avant');
     root = await render('Après');
     expect(root.textContent.trim()).toBe('Après');
+  });
+});
+
+/**
+ * Component TaskHost
+ *
+ * @description
+ * Renders Markdown with clickable tasks and records what `taskToggle` emits, passing the new source
+ * back only when `accept` is on, as a consumer saving the change would.
+ */
+@Component({
+  imports: [CwMarkdown],
+  template: `<cw-markdown
+    [source]="source()"
+    [interactiveTasks]="interactive()"
+    (taskToggle)="onToggle($event)"
+  />`,
+})
+class TaskHost {
+  // #region Properties
+  /**
+   * Property source
+   * @readonly
+   *
+   * @description
+   * Markdown source rendered in the test.
+   *
+   * @type {WritableSignal<string>}
+   */
+  public readonly source: WritableSignal<string> = signal('');
+
+  /**
+   * Property interactive
+   * @readonly
+   *
+   * @description
+   * Value bound to `interactiveTasks`.
+   *
+   * @type {WritableSignal<boolean>}
+   */
+  public readonly interactive: WritableSignal<boolean> = signal(true);
+
+  /**
+   * Property accept
+   * @readonly
+   *
+   * @description
+   * Whether an emitted source is passed back as `source`.
+   *
+   * @type {WritableSignal<boolean>}
+   */
+  public readonly accept: WritableSignal<boolean> = signal(true);
+
+  /**
+   * Property toggles
+   * @readonly
+   *
+   * @description
+   * Every `taskToggle` emission, in order.
+   *
+   * @type {CwMarkdownTaskToggle[]}
+   */
+  public readonly toggles: CwMarkdownTaskToggle[] = [];
+  // #endregion
+
+  // #region Methods
+  /**
+   * Method onToggle
+   *
+   * @description
+   * Records an emission and saves its source when `accept` is on.
+   *
+   * @param {CwMarkdownTaskToggle} toggle - The emitted change.
+   */
+  public onToggle(toggle: CwMarkdownTaskToggle): void {
+    this.toggles.push(toggle);
+    if (this.accept()) this.source.set(toggle.source);
+  }
+  // #endregion
+}
+
+describe('CwMarkdown interactive tasks', () => {
+  let fixture: ComponentFixture<TaskHost>;
+
+  /**
+   * Function render
+   *
+   * @description
+   * Renders a source with the given interactivity and returns its task boxes by accessible name.
+   *
+   * @param {string} source - Markdown source to render.
+   * @param {boolean} interactive - Value of `interactiveTasks`.
+   *
+   * @returns {Promise<(name: string) => HTMLInputElement[]>} Lookup of the checkboxes named `name`.
+   */
+  async function render(
+    source: string,
+    interactive: boolean = true,
+  ): Promise<(name: string) => HTMLInputElement[]> {
+    fixture.componentInstance.source.set(source);
+    fixture.componentInstance.interactive.set(interactive);
+    await fixture.whenStable();
+    return (name: string) =>
+      Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLInputElement>(
+          'input[type="checkbox"]',
+        ),
+      ).filter((box) => box.getAttribute('aria-label') === name);
+  }
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(TaskHost);
+    fixture.autoDetectChanges();
+  });
+
+  it('keeps the boxes disabled and silent by default', async () => {
+    const boxes: (name: string) => HTMLInputElement[] = await render('- [ ] Relire', false);
+    const box: HTMLInputElement = boxes('Relire')[0];
+    expect(box.disabled).toBe(true);
+    box.click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.toggles).toEqual([]);
+    expect(fixture.componentInstance.source()).toBe('- [ ] Relire');
+  });
+
+  it('enables the boxes, named by the task text, and emits the flipped source', async () => {
+    const boxes: (name: string) => HTMLInputElement[] = await render(
+      '- [ ] Relire la **spec**\n- [x] Fait',
+    );
+    const review: HTMLInputElement = boxes('Relire la spec')[0];
+    expect(review.disabled).toBe(false);
+    review.click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.toggles).toEqual([
+      { source: '- [x] Relire la **spec**\n- [x] Fait', index: 0, checked: true },
+    ]);
+    expect(boxes('Relire la spec')[0].checked).toBe(true);
+
+    boxes('Fait')[0].click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.toggles[1]).toEqual({
+      source: '- [x] Relire la **spec**\n- [ ] Fait',
+      index: 1,
+      checked: false,
+    });
+  });
+
+  it('toggles a task of a nested list and leaves its parent and indentation alone', async () => {
+    const source: string = '- [ ] Parent\n    - [ ] Enfant\n    - [x] Autre\n- [ ] Suivant';
+    const boxes: (name: string) => HTMLInputElement[] = await render(source);
+    boxes('Enfant')[0].click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.toggles).toEqual([
+      {
+        source: '- [ ] Parent\n    - [x] Enfant\n    - [x] Autre\n- [ ] Suivant',
+        index: 1,
+        checked: true,
+      },
+    ]);
+    expect(boxes('Parent')[0].checked).toBe(false);
+    expect(boxes('Enfant')[0].checked).toBe(true);
+  });
+
+  it('toggles the clicked one of several identical tasks', async () => {
+    const boxes: (name: string) => HTMLInputElement[] = await render(
+      '- [ ] Tester\n- [ ] Tester\n\n> - [ ] Tester',
+    );
+    expect(boxes('Tester')).toHaveLength(3);
+    boxes('Tester')[1].click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.source()).toBe('- [ ] Tester\n- [x] Tester\n\n> - [ ] Tester');
+    boxes('Tester')[2].click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.source()).toBe('- [ ] Tester\n- [x] Tester\n\n> - [x] Tester');
+    expect(fixture.componentInstance.toggles.map((toggle) => toggle.index)).toEqual([1, 2]);
+  });
+
+  it('keeps CRLF line endings and skips look-alike lines in code blocks', async () => {
+    const source: string =
+      '```\r\n- [ ] Pas une tâche\r\n```\r\n\r\n- [ ] Une tâche\r\n- [X] Finie\r\n';
+    const boxes: (name: string) => HTMLInputElement[] = await render(source);
+    boxes('Une tâche')[0].click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.toggles[0].source).toBe(
+      '```\r\n- [ ] Pas une tâche\r\n```\r\n\r\n- [x] Une tâche\r\n- [X] Finie\r\n',
+    );
+    boxes('Finie')[0].click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.toggles[1]).toEqual({
+      source: '```\r\n- [ ] Pas une tâche\r\n```\r\n\r\n- [x] Une tâche\r\n- [ ] Finie\r\n',
+      index: 1,
+      checked: false,
+    });
+  });
+
+  it('shows the source it is given: a refused change leaves the box as it was', async () => {
+    fixture.componentInstance.accept.set(false);
+    const boxes: (name: string) => HTMLInputElement[] = await render('- [ ] Relire');
+    boxes('Relire')[0].click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.toggles).toHaveLength(1);
+    expect(boxes('Relire')[0].checked).toBe(false);
+
+    fixture.componentInstance.source.set(fixture.componentInstance.toggles[0].source);
+    await fixture.whenStable();
+    expect(boxes('Relire')[0].checked).toBe(true);
   });
 });
 
