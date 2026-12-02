@@ -1,5 +1,84 @@
 # @cadenway/ui
 
+## 0.18.0
+
+### Minor Changes
+
+- 753ccf8: `cw-chart`: a color per bar and a visible table.
+  
+  - `barColor` (`CwChartBarColor`): the data color of each vertical or horizontal bar from its
+    entry, series and index; a `null` answer keeps the series' color (the current sprint of the
+    velocity chart). The legend, the tooltip and the data table keep the series' color.
+  - `view` (`CwChartView`, two-way: `chart` or `table`) shows every value in a visible
+    `table[cwTable]` in place of the plot; `tableToggle` draws the « Afficher le tableau » /
+    « Afficher le graphique » ghost button above it (`showTableLabel`, `showChartLabel`, and the new
+    optional `showTable` and `showChart` of `CwChartLabels`). Style hook `data-view`.
+- 753ccf8: `cw-data-table`: header titles, and columns declared after the first rendering.
+  
+  - `headerTitle` on `cw-data-table-column` and `CwColumnDef`: the header's `title` (« Trier par
+    Statut », « Champ personnalisé · Points »), never its accessible name.
+  - Fix: a `cw-data-table-column` the consumer creates in an `@for` (custom fields) with a bound
+    `key` no longer throws NG0950 (« Input "key" is required but no value is available yet ») in a
+    virtual table or at the first rendering: the table takes a column into account once its inputs
+    are set.
+- 753ccf8: `cw-heat-grid`: move the chips of a cell to another cell, with the pointer or the keyboard.
+  
+  - `dragItems` (off by default) makes each chip a CDK drag (at once with a mouse, after a 300 ms
+    press on a touch screen) and each day cell a drop target; the cell under the chip and its row
+    header are tinted (`data-drop-target`).
+  - `itemDrop` emits `CwHeatGridItemDrop<T>`: the item, its `source` and its `target` cell
+    (`CwHeatGridCellRef<T>`, row and column). The grid moves nothing itself; a drop on the chip's own
+    cell, or a release outside every cell, emits nothing.
+  - Keyboard path: while `dragItems` is on, the chip template's context gives `move()`. Bound to a
+    control of the chip (a « Déplacer » menu item, a key), it focuses the chip's cell; the arrows
+    choose the target cell, Enter or Space drops it there with the same `itemDrop`, Escape or leaving
+    the grid cancels. Each step is announced politely with the new optional labels `moveStart`,
+    `moveDone` and `moveCancel`.
+- 753ccf8: `cw-kanban`: a card actions slot, so a card menu has a visible trigger on touch screens.
+  
+  - New `CwKanbanCardActionsDef` (`ng-template[cwKanbanCardActions]`) and its context
+    `CwKanbanCardActionsContext<T>`: `$implicit` (the item), `selected`, `tabIndex` (0 on the card
+    holding the board's tab stop, -1 elsewhere) and `openMenu(trigger, focusFirst?)`, which opens the
+    board's `cardMenu` on that card against the trigger.
+  - The slot is drawn over the card's top right corner, beside the focusable card rather than inside
+    it (no nested control; its click does not open the card), visible on hover and focus and always
+    on a coarse pointer. Boards without the slot render as before.
+- 753ccf8: `cw-meter`: data tones, a header with a leading element and its note, and a value held in range.
+  
+  - `tone` (`CwMeterTone`, `chart-1` … `chart-5`) paints the fill of a `bar` or `segmented` gauge,
+    and `CwMeterSeries.tone` a part of a `stacked` gauge and its swatch, with a data color (a
+    person's color); the zone, its note and its icon are unchanged.
+  - New `CwMeterLeadingDef` (`ng-template[cwMeterLeading]`): content before the header label (an
+    avatar); `notePlacement="header"` (`CwMeterNotePlacement`) writes the note beside the label, still
+    describing the meter.
+  - Fix: `aria-valuenow` is held within `[min, max]` (an overloaded person read `7` over a `max` of
+    `6`); `aria-valuetext` keeps the real amount.
+- 753ccf8: `cw-progress`: `expected` draws a decorative tick over the track where the progress is expected by
+  now (the goals of the mockup), clamped to the range; say what it means in `valueText` or in
+  visible text.
+- 753ccf8: `cw-stat-group`: `layout="responsive"` (`CwStatGroupLayout`) lays the stats out two by two with
+  inner borders below 1024 px and in one row from 1024 px, as the home, dashboards and goals of the
+  mockup; `row`, the default, is unchanged. Style hook `data-layout`.
+- 753ccf8: `cw-stat`: an icon before the label and a value tone.
+  
+  - New `CwStatIconDef` (`ng-template[cwStatIcon]`): a decorative icon before the label at 14 px
+    (the timesheet figures of the mockup).
+  - `valueTone` (`CwStatValueTone`: `default`, `positive`, `negative`) colors the value in jade or
+    grenat (the mockup's `En retard` count), with the `data-value-tone` style hook.
+- 753ccf8: `cw-timeline`: a label beside the bars, subtask rows, and the duration of milestones and undated
+  items.
+  
+  - New `CwTimelineBarLabelDef` (`ng-template[cwTimelineBarLabel]`, context
+    `CwTimelineBarLabelContext`: the item and its drawn dates): decorative content after a bar's end
+    (before its start near the right edge), next to the name that does not fit and the late mark,
+    such as the assignees' avatars of the mockup's Gantt.
+  - `CwTimelineItem.depth` (0 by default) nests a row: its name cell is indented by 20 px per step
+    and its `aria-level` grows by the depth. `CwTimelineNameContext` gains an optional `depth`.
+  - `CwTimelineItem.milestone`: with `showDuration`, its duration reads `milestoneDuration`
+    (« Jalon ») instead of « 1 j ». An undated item now shows `undatedDuration` (« — », the mockup's
+    Gantt) in the duration column, where nothing was written; set it to an empty string to keep the
+    column blank. Both texts are new optional members of `CwTimelineLabels`.
+
 ## 0.17.0
 
 ### Minor Changes
