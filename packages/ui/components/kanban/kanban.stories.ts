@@ -926,6 +926,37 @@ export const CardActionsTextOnly: Story = {
   },
 };
 
+/**
+ * A detailed card template whose first element is empty or short (a one-letter marker) and is
+ * followed by the long name, which then starts within the button's band: the room is kept on the
+ * whole card, so the name still ends before the button.
+ */
+export const CardActionsShortFirstRow: Story = {
+  render: () => ({
+    props: { ...props, tasks: longTasks },
+    template: `
+      <cw-kanban ${NAME} [columns]="columns.slice(0, 2)" [items]="tasks" [trackBy]="id"
+        [groupBy]="status" [itemLabel]="label" [cardMenu]="cardMenu" [columnWidth]="200"
+        class="w-full">
+        <ng-template cwKanbanCard [cwKanbanCardOf]="tasks" let-task>
+          @if (task.status === 'todo') {
+            <span class="font-mono text-xs text-muted-foreground">#</span>
+          } @else {
+            <span></span>
+          }
+          <p class="text-sm font-medium">{{ task.name }}</p>
+        </ng-template>
+        ${LONG_ACTIONS}
+      </cw-kanban>
+      <cw-menu #cardMenu ariaLabel="Actions de la tâche">
+        <button cwMenuItem>Ouvrir</button>
+      </cw-menu>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await expectActionsBesideContent(canvasElement);
+  },
+};
+
 /** The same cards in compact density: the button keeps its room at the end of the line. */
 export const CardActionsCompact: Story = {
   render: () => ({

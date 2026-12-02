@@ -22,7 +22,6 @@
       (cdkDragEnded)="board.onDragEnd()"
     >
       <article
-        #frame
         [class]="cardClass(card)"
         [style.animation-delay.ms]="card.delay"
         [attr.tabindex]="card.tabStop ? 0 : -1"
@@ -55,7 +54,7 @@
         </div>
       }
       <div *cdkDragPlaceholder [class]="board.placeholderClass()"></div>
-      <div #frame *cdkDragPreview matchSize aria-hidden="true" [class]="previewClass()">
+      <div *cdkDragPreview matchSize aria-hidden="true" [class]="previewClass()">
         @if (board.cardTemplate(); as template) {
           <ng-container
             [ngTemplateOutlet]="template"
