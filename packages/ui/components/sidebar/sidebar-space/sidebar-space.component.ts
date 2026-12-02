@@ -25,33 +25,8 @@ import { SIDEBAR_ITEM } from '../sidebar-item.token';
 import { SIDEBAR_SPACE } from '../sidebar-space.token';
 import type { CwSidebarItem } from '../sidebar-item/sidebar-item.component';
 import { CwSidebar } from '../sidebar.component';
+import { SIDEBAR_COLORS } from '../sidebar.styles';
 import type { CwSidebarSpaceColor } from '../sidebar.types';
-
-/* The space colors of the mockup palette (App.dc.html, `LOOK_COLORS`), as literal classes so
-   Tailwind finds them; the consumer gives the key, never a class. */
-/**
- * Constant COLORS
- *
- * @description
- * Literal icon and initial color classes by space color.
- *
- * @type {Record<CwSidebarSpaceColor, string>}
- */
-const COLORS: Record<CwSidebarSpaceColor, string> = {
-  neutral: 'text-muted-foreground',
-  amethyste: 'text-amethyste',
-  indigo: 'text-indigo',
-  azur: 'text-azur',
-  lagon: 'text-lagon',
-  jade: 'text-jade',
-  olive: 'text-olive',
-  balise: 'text-balise',
-  cornaline: 'text-cornaline',
-  grenat: 'text-grenat',
-  rose: 'text-rose',
-  fuchsia: 'text-fuchsia',
-  ardoise: 'text-ardoise',
-};
 
 /* Mockup App.dc.html, « Navigation des espaces »: chevron, colored mark, name, total. */
 /**
@@ -98,7 +73,7 @@ const CONTENT: string =
  * Component CwSidebarSpace
  *
  * @description
- * A folding space of the sidebar and its lists (Sidebar sheet of the Design System artifact, mockup `App.dc.html`). Put it in a `cw-sidebar-group`, its `a[cwSidebarItem]` lists inside. Its trigger shows a chevron, the space's mark (`icon`, an ng-icons name the consumer registers, or else the first letter of `name`) in `color`, the `name` and the optional `count`; actions projected with the `cwSidebarSpaceAction` attribute appear on hover in place of the count. `[(expanded)]` opens it: click, Enter and Space toggle, → opens and ← closes; the lists slide open under a rule (300 ms). Closed, they are `inert`. In the icon rail the space is one button with a tooltip, `bg-selected` when it holds the current page; pressing it expands the sidebar and opens the space.
+ * A folding space of the sidebar and its lists (Sidebar sheet of the Design System artifact, mockup `App.dc.html`). Put it in a `cw-sidebar-group`, its `a[cwSidebarItem]` lists inside. Its trigger shows a chevron, the space's mark (`icon`, an ng-icons name the consumer registers, or else the first letter of `name`) in `color`, the `name`, content projected with the `cwSidebarSpaceBadge` attribute right after it (a lock for a private space, a badge; inside the trigger, so it is part of its name: give an icon `role="img"` and an `aria-label`), and the optional `count`; actions projected with the `cwSidebarSpaceAction` attribute appear on hover in place of the count. `[(expanded)]` opens it: click, Enter and Space toggle, → opens and ← closes; the lists slide open under a rule (300 ms). Closed, they are `inert`. In the icon rail the space is one button with a tooltip, `bg-selected` when it holds the current page; pressing it expands the sidebar and opens the space.
  */
 @Component({
   selector: 'cw-sidebar-space',
@@ -320,7 +295,7 @@ export class CwSidebarSpace {
    */
   protected readonly markClasses: Signal<string> = computed(
     () =>
-      `flex size-5 shrink-0 items-center justify-center text-xs font-semibold [--ng-icon__size:1rem] ${COLORS[this.color()]}`,
+      `flex size-5 shrink-0 items-center justify-center text-xs font-semibold [--ng-icon__size:1rem] ${SIDEBAR_COLORS[this.color()]}`,
   );
 
   /**

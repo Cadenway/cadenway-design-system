@@ -33,6 +33,7 @@
       />
       <ng-container *ngTemplateOutlet="mark" />
       <span class="truncate font-medium">{{ name() }}</span>
+      <ng-content select="[cwSidebarSpaceBadge]" />
       @if (hasCount()) {
         <span
           class="ml-auto text-xs whitespace-nowrap text-muted-foreground tabular-nums transition-opacity group-hover/sprow:opacity-0"

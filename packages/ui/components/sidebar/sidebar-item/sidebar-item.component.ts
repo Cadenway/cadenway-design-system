@@ -22,6 +22,8 @@ import { SIDEBAR_ITEM } from '../sidebar-item.token';
 import { SIDEBAR_SPACE } from '../sidebar-space.token';
 import type { CwSidebarSpace } from '../sidebar-space/sidebar-space.component';
 import { CwSidebar } from '../sidebar.component';
+import { SIDEBAR_COLORS } from '../sidebar.styles';
+import type { CwSidebarSpaceColor } from '../sidebar.types';
 
 /* Literal class strings (Sidebar sheet and preview of the Design System artifact): a row of the
    sidebar with the inset focus ring. Selected is violet: the current row is a 5 % primary tint with
@@ -109,7 +111,7 @@ function registered(
  * Component CwSidebarItem
  *
  * @description
- * A link of the sidebar: icon, label, count (Sidebar sheet of the Design System artifact). Put it on an `<a>` inside a `cw-sidebar-group` or a `cw-sidebar-space` (where it is a 28 px sub-item); the label is its content. `icon` is an ng-icons name of the Bold weight; the current item shows the Fill weight in `text-primary` when it is registered (`provideIcons`) or an icon loader is provided (`provideNgIconLoader`), else the Bold one; `activeIcon` names another current icon, or `null` keeps `icon`. `count` is shown muted on the right (open tasks, unread) and read after the label as `countLabel` (« 3 non lus »), or as the number, inside the label element so a screen reader reads « Boîte de réception, 3 non lus » in one piece. `active` marks the current page: `data-active="true"`, `aria-current="page"`, a `bg-primary/5` tint with `text-primary` and `font-medium`, and the Fill icon (mockup App.dc.html: selected is violet); bind it to the router (`routerLinkActive`), which `@cadenway/ui` does not depend on. In the icon rail the item is a 32 px icon button named by its label and count, with a tooltip on the right (`tooltip`, by default the label and the count) on hover and keyboard focus; the count becomes a dot. Following the link closes the phone drawer.
+ * A link of the sidebar: icon, label, count (Sidebar sheet of the Design System artifact). Put it on an `<a>` inside a `cw-sidebar-group` or a `cw-sidebar-space` (where it is a 28 px sub-item); the label is its content. `icon` is an ng-icons name of the Bold weight; the current item shows the Fill weight in `text-primary` when it is registered (`provideIcons`) or an icon loader is provided (`provideNgIconLoader`), else the Bold one; `activeIcon` names another current icon, or `null` keeps `icon`. `color` gives the icon a hue of the palette (a list's color). Content projected with the `cwSidebarItemBadge` attribute shows right after the label, outside the rail (a lock, a badge; give an icon `role="img"` and an `aria-label`). `count` is shown muted on the right (open tasks, unread) and read after the label as `countLabel` (« 3 non lus »), or as the number, inside the label element so a screen reader reads « Boîte de réception, 3 non lus » in one piece. `active` marks the current page: `data-active="true"`, `aria-current="page"`, a `bg-primary/5` tint with `text-primary` and `font-medium`, and the Fill icon (mockup App.dc.html: selected is violet); bind it to the router (`routerLinkActive`), which `@cadenway/ui` does not depend on. In the icon rail the item is a 32 px icon button named by its label and count, with a tooltip on the right (`tooltip`, by default the label and the count) on hover and keyboard focus; the count becomes a dot. Following the link closes the phone drawer.
  */
 @Component({
   selector: 'a[cwSidebarItem]',
@@ -226,6 +228,20 @@ export class CwSidebarItem {
   public readonly active: InputSignalWithTransform<boolean, unknown> = input(false, {
     transform: booleanAttribute,
   });
+
+  /**
+   * Property color
+   *
+   * @description
+   * Hue of the icon (a list's color, mockup `App.dc.html` `listIcon`): it replaces the muted and
+   * the current violet tones, current or not; unset or `neutral` keeps them.
+   *
+   * @type {InputSignal<CwSidebarSpaceColor | undefined>}
+   * @readonly
+   */
+  public readonly color: InputSignal<CwSidebarSpaceColor | undefined> = input<
+    CwSidebarSpaceColor | undefined
+  >(undefined);
 
   /**
    * Property sidebar
@@ -354,14 +370,16 @@ export class CwSidebarItem {
    * Property iconClasses
    *
    * @description
-   * Icon color classes for the current link state.
+   * Icon color classes: the item's `color`, else the tone of the current link state.
    *
-   * @type {Signal<"text-primary" | "text-muted-foreground">}
+   * @type {Signal<string>}
    * @readonly
    */
-  protected readonly iconClasses: Signal<'text-primary' | 'text-muted-foreground'> = computed(() =>
-    this.active() ? 'text-primary' : 'text-muted-foreground',
-  );
+  protected readonly iconClasses: Signal<string> = computed(() => {
+    const color: CwSidebarSpaceColor | undefined = this.color();
+    if (color && color !== 'neutral') return SIDEBAR_COLORS[color];
+    return this.active() ? 'text-primary' : 'text-muted-foreground';
+  });
 
   /**
    * Property tooltipText

@@ -15,6 +15,9 @@
     <span class="sr-only">, {{ spokenCount() }}</span>
   }
 </span>
+@if (!rail()) {
+  <ng-content select="[cwSidebarItemBadge]" />
+}
 @if (hasCount()) {
   @if (rail()) {
     <span
