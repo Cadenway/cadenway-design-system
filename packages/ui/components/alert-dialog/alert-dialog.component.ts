@@ -33,9 +33,22 @@ import { CW_ALERT_DIALOG_MAX_ITEMS } from './alert-dialog.constants';
 import { CW_ALERT_DIALOG, type CwAlertDialogContext } from './alert-dialog.token';
 import type {
   CwAlertDialogCancelReason,
+  CwAlertDialogInitialFocus,
   CwAlertDialogSize,
   CwAlertDialogVariant,
 } from './alert-dialog.types';
+
+/**
+ * Constant TEXT_PLACEHOLDER
+ *
+ * @description
+ * Marks where `confirmText` goes inside `confirmLabel` (mockup `Organisation.dc.html` line 705,
+ * `Compte.dc.html` line 750: the name sits inside the sentence). Without it, the text follows the
+ * label.
+ *
+ * @type {string}
+ */
+const TEXT_PLACEHOLDER: string = '{text}';
 
 /* Literal class strings (Alert Dialog sheet and preview of the Design System artifact, mockup
    `App.dc.html` for the item list and the typed confirmation), so Tailwind finds them in the
@@ -116,16 +129,20 @@ const ITEMS: string = `flex max-h-36 flex-col gap-0.5 overflow-y-auto rounded-lg
  * (`destructive` or `default`, repeating the verb of the title); the parts are laid out in that
  * order. It renders in a CDK Dialog overlay only while `open`, `role="alertdialog"` named by the
  * title and described by the description; focus starts on « Annuler » (on the field when
- * `confirmText` is set), stays trapped inside and returns to the trigger on close. A backdrop click
- * never closes it.
+ * `confirmText` is set; `initialFocus` chooses), stays trapped inside and returns to the trigger on
+ * close. A backdrop click never closes it.
  *
  * `items` lists the objects concerned when there are several: the first eight, then « + n
  * autres » (`moreLabel`). `confirmText` adds the field « Pour confirmer, saisissez … »
- * (`confirmLabel`): the action stays `aria-disabled` until the typed text equals it. The action
- * (click, or Enter in the field) emits `confirm`, then the dialog closes unless `pending` became
- * true meanwhile: the consumer closes it with `[(open)]` or `close()` when the work ends (the
- * action shows its spinner through `[loading]`). « Annuler » and Escape emit `cancel` and close;
- * both are ignored while `pending`. Escape first closes a popup still open inside it.
+ * (`confirmLabel`, where a `{text}` placeholder places the text inside the sentence): the action
+ * stays `aria-disabled` until the typed text equals it. The action (click, or Enter in the field)
+ * emits `confirm`, then the dialog closes unless `pending` became true meanwhile: the consumer
+ * closes it with `[(open)]` or `close()` when the work ends (the action shows its spinner through
+ * `[loading]`). That check happens on the next render, so a refusal that resets `pending` before
+ * it would still close the dialog: an action whose answer decides set `closeOnConfirm` to false,
+ * and the dialog then closes only when the consumer closes it. « Annuler » and Escape emit
+ * `cancel` and close; both are ignored while `pending`. Escape first closes a popup still open
+ * inside it.
  */
 @Component({
   selector: 'cw-alert-dialog',
@@ -205,6 +222,33 @@ export class CwAlertDialog implements CwAlertDialogContext {
   public readonly pending: InputSignalWithTransform<boolean, unknown> = input(false, {
     transform: booleanAttribute,
   });
+
+  /**
+   * Property closeOnConfirm
+   * @readonly
+   *
+   * @description
+   * Whether confirming closes the dialog once the next render shows no `pending` (default). When
+   * false, confirming never closes it: the consumer closes it through `[(open)]` or `close()` once
+   * the action succeeded, and a refusal, however quick, leaves it open.
+   *
+   * @type {InputSignalWithTransform<boolean, unknown>}
+   */
+  public readonly closeOnConfirm: InputSignalWithTransform<boolean, unknown> = input(true, {
+    transform: booleanAttribute,
+  });
+
+  /**
+   * Property initialFocus
+   * @readonly
+   *
+   * @description
+   * Where the focus starts when the dialog opens; read at each opening.
+   *
+   * @type {InputSignal<CwAlertDialogInitialFocus>}
+   */
+  public readonly initialFocus: InputSignal<CwAlertDialogInitialFocus> =
+    input<CwAlertDialogInitialFocus>('auto');
 
   /**
    * Property items
@@ -393,6 +437,22 @@ export class CwAlertDialog implements CwAlertDialogContext {
   protected readonly moreCount: Signal<number> = computed(() =>
     Math.max(0, this.items().length - CW_ALERT_DIALOG_MAX_ITEMS),
   );
+
+  /**
+   * Property labelParts
+   * @readonly
+   *
+   * @description
+   * The confirmation label around the text: before and after the `{text}` placeholder, or the
+   * whole label before the text when it has none.
+   *
+   * @type {Signal<readonly [string, string] | null>}
+   */
+  protected readonly labelParts: Signal<readonly [string, string] | null> = computed(() => {
+    const label: string = this.confirmLabel();
+    const at: number = label.indexOf(TEXT_PLACEHOLDER);
+    return at < 0 ? null : [label.slice(0, at), label.slice(at + TEXT_PLACEHOLDER.length)];
+  });
   // Mockup App.dc.html: the field turns invalid once something is typed that does not match.
   /**
    * Property mismatch
@@ -561,6 +621,7 @@ export class CwAlertDialog implements CwAlertDialogContext {
   public requestConfirm(): void {
     if (!this.overlay.attached || this.pending() || !this.confirmed()) return;
     this.confirm.emit();
+    if (!this.closeOnConfirm()) return;
     // The consumer's `pending` binding reaches this input on the next render: decide then.
     afterNextRender(
       () => {
@@ -614,7 +675,10 @@ export class CwAlertDialog implements CwAlertDialogContext {
       describedBy: this.description() ? this.descriptionId : null,
       // The least risky choice first, never the action (sheet, Accessibilité); the field when the
       // object's name has to be typed.
-      autoFocus: this.confirmText() ? `#${this.inputId}` : '[cwAlertDialogCancel]',
+      autoFocus:
+        this.confirmText() && this.initialFocus() !== 'cancel'
+          ? `#${this.inputId}`
+          : '[cwAlertDialogCancel]',
       restoreFocus: this.origin,
       onKeydown: (event) => {
         this.onKeydown(event);
