@@ -610,12 +610,13 @@ export class CwChecklistItem implements ChecklistItemNode {
    * @readonly
    *
    * @description
-   * Whether this item can be edited.
+   * Whether this item can be edited, show its menu and handle, and move; false in a `readonly` or
+   * tick-and-add (`editable` false) checklist and for a `disabled` item.
    *
    * @type {Signal<boolean>}
    */
   protected readonly editable: Signal<boolean> = computed(
-    () => !this.checklist.readonly() && !this.disabled(),
+    () => !this.checklist.readonly() && this.checklist.editable() && !this.disabled(),
   );
 
   /**

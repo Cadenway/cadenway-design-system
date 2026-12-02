@@ -128,7 +128,8 @@ interface Place {
  * The checklist owns no data: `itemAdd`, `itemMove` (pointer drag of the first-level items through
  * the CDK, or keyboard moves of any item from its handle), `itemConvert` and `itemRemove` (the
  * items' default menu) report the change and the consumer updates its items. `sortable` shows the
- * handles; `readonly` removes addition, edition, menus and moves; `convertible` adds « Convertir en
+ * handles; `readonly` removes addition, edition, menus and moves; `editable` set to `false` keeps
+ * ticking and addition only (no edition, menus nor moves); `convertible` adds « Convertir en
  * tâche » to the menus. Keyboard moves are announced (« saisi, position 2 sur 4 », « posé »). Style
  * hooks on the host: `data-state`, `data-complete`, `data-hide-completed`.
  */
@@ -228,6 +229,24 @@ export class CwChecklist implements ChecklistHost {
    * @type {InputSignalWithTransform<boolean, unknown>}
    */
   public readonly readonly: InputSignalWithTransform<boolean, unknown> = input(false, {
+    transform: booleanAttribute,
+  });
+
+  /**
+   * Property editable
+   * @readonly
+   *
+   * @description
+   * Whether existing items can be changed. `false` is the tick-and-add mode of the mockup's task
+   * checklist (App.dc.html, « Checklist » of a task): the boxes still tick and `cw-checklist-add`
+   * still adds, but no item opens its label in a field (click, F2), shows a menu (the default one
+   * or `[cwChecklistItemMenu]`), a drag handle or a keyboard move, so no edition, sub-item,
+   * conversion, removal, nesting nor reordering. `readonly` still wins and also removes the add
+   * row. A consumer that sets an item's `[(editing)]` itself still opens its field.
+   *
+   * @type {InputSignalWithTransform<boolean, unknown>}
+   */
+  public readonly editable: InputSignalWithTransform<boolean, unknown> = input(true, {
     transform: booleanAttribute,
   });
 
@@ -573,7 +592,7 @@ export class CwChecklist implements ChecklistHost {
     this.dropList.lockAxis = 'y';
     this.dropList.elementContainerSelector = '[data-cw-checklist-items]';
     effect(() => {
-      this.dropList.disabled = this.readonly() || !this.sortable();
+      this.dropList.disabled = this.readonly() || !this.editable() || !this.sortable();
     });
     const dropped: Subscription = this.dropList.dropped.subscribe((event) => {
       if (event.previousIndex === event.currentIndex) return;
@@ -657,6 +676,7 @@ export class CwChecklist implements ChecklistHost {
    * @returns {boolean} Whether the nesting request was emitted.
    */
   public nest(item: ChecklistItemNode): boolean {
+    if (!this.editable()) return false;
     const place: Place | null = this.place(item);
     if (!place || place.parent || place.index === 0 || item.children().length > 0) return false;
     const previous: ChecklistItemNode | undefined = place.siblings.at(place.index - 1);
@@ -682,6 +702,7 @@ export class CwChecklist implements ChecklistHost {
    * @returns {boolean} Whether the unnesting request was emitted.
    */
   public unnest(item: ChecklistItemNode): boolean {
+    if (!this.editable()) return false;
     const place: Place | null = this.place(item);
     if (!place?.parent) return false;
     const index: number = this.topItems().indexOf(place.parent) + 1;
@@ -701,6 +722,7 @@ export class CwChecklist implements ChecklistHost {
    * @param {KeyboardEvent} event - Keyboard event controlling movement.
    */
   public handleKey(item: ChecklistItemNode, event: KeyboardEvent): void {
+    if (!this.editable()) return;
     const place: Place | null = this.place(item);
     if (!place) return;
     const id: string = item.itemId();
