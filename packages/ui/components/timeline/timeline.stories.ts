@@ -1,9 +1,11 @@
+import { CwAvatar } from '@cadenway/ui/components/avatar';
 import { CwButton } from '@cadenway/ui/components/button';
 import { CwToggle } from '@cadenway/ui/components/toggle';
 import { CwToggleGroup, CwToggleGroupItem } from '@cadenway/ui/components/toggle-group';
 import { type Meta, type StoryObj, moduleMetadata } from '@storybook/angular-vite';
 import { expect, userEvent, within } from 'storybook/test';
 
+import { CwTimelineBarLabelDef } from './timeline-bar-label/timeline-bar-label.directive';
 import { CwTimelineNameDef } from './timeline-name/timeline-name.directive';
 import { CwTimelineToolbar } from './timeline-toolbar/timeline-toolbar.directive';
 import { CwTimeline } from './timeline.component';
@@ -30,7 +32,9 @@ const meta: Meta = {
   decorators: [
     moduleMetadata({
       imports: [
+        CwAvatar,
         CwTimeline,
+        CwTimelineBarLabelDef,
         CwTimelineNameDef,
         CwTimelineToolbar,
         CwButton,
@@ -449,4 +453,77 @@ export const Empty: Story = {
       <cw-timeline class="w-full" ariaLabel="Diagramme de Gantt" [items]="[]" [today]="today"
                    [range]="range" />`,
   }),
+};
+
+/**
+ * The Gantt of the mockup with subtasks, a milestone task and assignees: a subtask row one level
+ * down (`depth`), « Jalon » and « — » in the duration column (`milestone`, an undated item), and
+ * the assignees' avatars beside each bar (`cwTimelineBarLabel`).
+ */
+export const SubtasksAndBarLabels: Story = {
+  render: () => ({
+    props: {
+      ...PROPS,
+      range: { start: day(9), end: day(22) },
+      items: [
+        {
+          id: 'CAD-482',
+          name: 'Corriger l’export CSV',
+          status: 'progress',
+          progress: 40,
+          start: day(10),
+          end: day(13),
+          assignee: { name: 'Camille Martin' },
+        },
+        {
+          id: 'CAD-483',
+          name: 'Écrire les tests de l’export',
+          status: 'todo',
+          start: day(12),
+          end: day(13),
+          depth: 1,
+          assignee: { name: 'Inès Roux' },
+        },
+        {
+          id: 'CAD-484',
+          name: 'Relire l’export',
+          status: 'todo',
+          start: day(14),
+          end: day(14),
+          depth: 2,
+          assignee: { name: 'Hugo Durand' },
+        },
+        {
+          id: 'CAD-490',
+          name: 'Mise en production',
+          status: 'todo',
+          end: day(18),
+          milestone: true,
+        },
+        { id: 'CAD-491', name: 'Raccourcis de la Liste', status: 'todo' },
+      ] satisfies CwTimelineItem[],
+    },
+    template: `
+      <cw-timeline class="w-full" ariaLabel="Diagramme de Gantt" showDuration [items]="items"
+                   [today]="today" [range]="range" (itemChange)="items = move(items, $event)">
+        <ng-template cwTimelineName let-item>
+          <span class="min-w-0 flex-1 truncate text-sm font-medium">{{ item.name }}</span>
+          <span class="shrink-0 font-mono text-xs text-muted-foreground">{{ item.id }}</span>
+        </ng-template>
+        <ng-template cwTimelineBarLabel let-item>
+          @if (item.assignee; as person) {
+            <cw-avatar size="xs" [name]="person.name" />
+          }
+        </ng-template>
+      </cw-timeline>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: {
+      getAllByRole: (role: string) => HTMLElement[];
+    } = within(light(canvasElement));
+    const subtask: HTMLElement | undefined = scope
+      .getAllByRole('row')
+      .find((row) => row.textContent.includes('Écrire les tests de l’export'));
+    await expect(subtask).toHaveAttribute('aria-level', '2');
+  },
 };

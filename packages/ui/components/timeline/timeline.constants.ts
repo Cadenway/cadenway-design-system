@@ -73,6 +73,10 @@ export const CW_TIMELINE_LABELS: Required<CwTimelineLabels> = {
   durationHeader: 'Durée',
   /** Duration column, from the mockup's Gantt: « 3 j ». */
   duration: (days: number): string => `${String(days)} j`,
+  /** Duration column of a milestone, from the mockup's Gantt: « Jalon ». */
+  milestoneDuration: 'Jalon',
+  /** Duration column of an undated task, from the mockup's Gantt: « — ». */
+  undatedDuration: '—',
   /** Chip of an item outside the window, from the mockup's Gantt: « Afficher CAD-485 (du 24 au 26 nov.) ». */
   reveal: (name: string, range: string): string => `Afficher ${name} (${range})`,
   /**
