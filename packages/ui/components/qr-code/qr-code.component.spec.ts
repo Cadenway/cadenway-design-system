@@ -197,15 +197,21 @@ describe('CwQrCode', () => {
     expect(root.querySelector('cw-qr-code')?.getAttribute('data-version')).toBe('2');
   });
 
-  it('keeps the light theme so the code stays dark on light in the dark theme', () => {
+  it('paints black modules on its own white ground, quiet zone included, with no theme color', () => {
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.detectChanges();
+    const code: SVGSVGElement | null = image(
+      fixture.nativeElement as HTMLElement,
+      'Code QR de configuration',
+    );
+    const ground: SVGRectElement | null | undefined = code?.querySelector('rect');
 
-    expect(
-      (fixture.nativeElement as HTMLElement)
-        .querySelector('cw-qr-code')
-        ?.getAttribute('data-theme'),
-    ).toBe('light');
+    expect(ground?.getAttribute('class')).toBe('fill-white');
+    expect([ground?.getAttribute('x'), ground?.getAttribute('y')]).toEqual(['0', '0']);
+    expect([ground?.getAttribute('width'), ground?.getAttribute('height')]).toEqual(['29', '29']);
+    expect(code?.firstElementChild).toBe(ground);
+    expect(code?.querySelector('path')?.getAttribute('class')).toBe('fill-black');
+    expect(code?.parentElement?.className).toContain('bg-white');
   });
 
   it('renders nothing for an empty value or one beyond version 40, without an error', async () => {

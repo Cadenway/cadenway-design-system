@@ -19,27 +19,28 @@ import type { CwQrCodeErrorCorrection, CwQrCodeLabels } from './qr-code.types';
  * @description
  * Draws a QR Code for a text, such as the `otpauth://` URI an authenticator app scans during the
  * two-step verification setup (mockup `Compte.dc.html`, « Scannez ce code avec votre application »).
- * The symbol is encoded in the browser by the entry point's own encoder (byte mode, UTF-8, the
- * smallest version from 1 to 40, all eight masks scored); no runtime dependency is added.
+ * The symbol is encoded in the browser by the entry point's own encoder (byte mode, UTF-8, with the
+ * UTF-8 ECI header when the text is not pure ASCII, the smallest version from 1 to 40, all eight
+ * masks scored); no runtime dependency is added.
  *
  * It is one SVG image (`role="img"`) named by `ariaLabel` (« Code QR » by default, replaceable with
  * `provideCwQrCodeLabels`); give it a name that says what scanning does when the page does not.
- * The dark modules form a single path in the ink color on the light surface, inside a quiet zone of
- * `margin` modules (4, the minimum ISO/IEC 18004 asks for), with `shape-rendering="crispEdges"`.
- * Scanners need dark modules on a light ground, so the code pins the light theme
- * (`data-theme="light"`) and stays dark on light in the dark theme too. `size` is the width and
- * height in px, quiet zone included (144 by default, the mockup's `size-36` placeholder).
+ * The dark modules form a single path inside a quiet zone of `margin` modules (4, the minimum
+ * ISO/IEC 18004 asks for), with `shape-rendering="crispEdges"`. Scanners need dark modules on a
+ * light ground: the SVG paints its own white square under the symbol and the quiet zone, and the
+ * modules in black, whatever the theme or the surface around it (theme tokens would invert them in
+ * the dark theme). `size` is the width and height in px, quiet zone included (144 by default, the
+ * mockup's `size-36` placeholder).
  *
  * An empty `value` renders nothing. A value longer than version 40 holds at the chosen level
- * (2,331 UTF-8 bytes at `M`) also renders nothing, without an error: the brick cannot shorten the
- * text, so the consumer keeps it within that limit.
+ * (2,331 UTF-8 bytes at `M`, 2,330 for non-ASCII text) also renders nothing, without an error: the
+ * brick cannot shorten the text, so the consumer keeps it within that limit.
  */
 @Component({
   selector: 'cw-qr-code',
   host: {
-    'data-theme': 'light',
     '[class]':
-      'symbol() ? "inline-block shrink-0 rounded-lg bg-background align-middle" : "hidden"',
+      'symbol() ? "inline-block shrink-0 overflow-hidden rounded-lg bg-white align-middle" : "hidden"',
     '[attr.data-version]': 'symbol()?.version ?? null',
   },
   templateUrl: './qr-code.component.html',
@@ -155,9 +156,22 @@ export class CwQrCode {
    * @type {Signal<string>}
    */
   protected readonly viewBox: Signal<string> = computed(() => {
-    const extent: number = (this.symbol()?.size ?? 0) + this.margin() * 2;
+    const extent: number = this.extent();
     return `0 0 ${String(extent)} ${String(extent)}`;
   });
+
+  /**
+   * Property extent
+   * @readonly
+   *
+   * @description
+   * Side of the drawing in modules: the symbol and its quiet zone on each side, all painted white.
+   *
+   * @type {Signal<number>}
+   */
+  protected readonly extent: Signal<number> = computed(
+    () => (this.symbol()?.size ?? 0) + this.margin() * 2,
+  );
 
   /**
    * Property path

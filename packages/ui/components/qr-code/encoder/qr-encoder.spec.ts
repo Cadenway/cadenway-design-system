@@ -149,8 +149,11 @@ describe('encodeQrCode', () => {
     expect(encodeQrCode('a'.repeat(15))).toMatchObject({ version: 2, size: 25 });
     expect(encodeQrCode('a'.repeat(180))).toMatchObject({ version: 9, size: 53 });
     expect(encodeQrCode('a'.repeat(181))).toMatchObject({ version: 10, size: 57 });
-    expect(encodeQrCode('é'.repeat(7))).toMatchObject({ version: 1 });
-    expect(encodeQrCode('é'.repeat(8))).toMatchObject({ version: 2 });
+    // Non-ASCII text adds the 12-bit UTF-8 ECI header: 12 bytes fit 1-M, where 14 ASCII bytes do.
+    expect(encodeQrCode('é'.repeat(6))).toMatchObject({ version: 1 });
+    expect(encodeQrCode('é'.repeat(7))).toMatchObject({ version: 2 });
+    expect(encodeQrCode('é' + 'a'.repeat(11))).toMatchObject({ version: 1 });
+    expect(encodeQrCode('é' + 'a'.repeat(12))).toMatchObject({ version: 2 });
     expect(encodeQrCode('a'.repeat(14), 'H')).toMatchObject({ version: 2 });
     expect(encodeQrCode('a'.repeat(15), 'H')).toMatchObject({ version: 3 });
     expect(encodeQrCode('a'.repeat(2331))).toMatchObject({ version: 40, size: 177 });
@@ -160,6 +163,39 @@ describe('encodeQrCode', () => {
     expect(() => encodeQrCode('a'.repeat(2332))).toThrow(RangeError);
     expect(() => encodeQrCode('a'.repeat(2953), 'L')).not.toThrow();
     expect(() => encodeQrCode('a'.repeat(2954), 'L')).toThrow(RangeError);
+    expect(() => encodeQrCode('é' + 'a'.repeat(2328))).not.toThrow();
+    expect(() => encodeQrCode('é' + 'a'.repeat(2329))).toThrow(RangeError);
+  });
+
+  // python-qrcode 8.2 with a pseudo segment writing the ECI mode 0111 and designator 26 before the
+  // byte segment (it has no ECI support of its own), built with mask 4, the one this encoder keeps.
+  it('starts non-ASCII text with the UTF-8 ECI header (1-M, mask 4)', () => {
+    const symbol: QrSymbol = encodeQrCode('Café');
+
+    expect(symbol).toMatchObject({ version: 1, size: 21, mask: 4 });
+    expect(rows(symbol)).toEqual([
+      '111111101101101111111',
+      '100000100000101000001',
+      '101110100111101011101',
+      '101110101001001011101',
+      '101110101000101011101',
+      '100000101101001000001',
+      '111111101010101111111',
+      '000000001001100000000',
+      '100010111101011111001',
+      '001111000111100001101',
+      '101011110001001111010',
+      '001001000010011111000',
+      '110111110010111001011',
+      '000000001100111101111',
+      '111111101100110101110',
+      '100000100101100101001',
+      '101110101111001011110',
+      '101110100101100111101',
+      '101110100101001111100',
+      '100000100110011110011',
+      '111111101110111110001',
+    ]);
   });
 
   // The two reference matrices come from python-qrcode 8.2 in byte mode, built with each of the 8

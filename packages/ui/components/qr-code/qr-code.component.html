@@ -9,6 +9,14 @@
     [attr.height]="size()"
     [attr.viewBox]="viewBox()"
   >
-    <svg:path class="fill-foreground" [attr.d]="path()" />
+    <svg:rect
+      data-quiet-zone
+      class="fill-white"
+      x="0"
+      y="0"
+      [attr.width]="extent()"
+      [attr.height]="extent()"
+    />
+    <svg:path class="fill-black" [attr.d]="path()" />
   </svg>
 }

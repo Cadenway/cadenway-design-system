@@ -66,6 +66,26 @@ export interface QrSymbol {
 const LEVEL_INDEX: Record<CwQrCodeErrorCorrection, number> = { L: 0, M: 1, Q: 2, H: 3 };
 
 /**
+ * Constant UTF8_ECI
+ *
+ * @description
+ * ECI designator of UTF-8 (AIM ECI 26), written on 8 bits (`0xxxxxxx`, designators 0 to 127).
+ *
+ * @type {number}
+ */
+const UTF8_ECI: number = 26;
+
+/**
+ * Constant ECI_HEADER_BITS
+ *
+ * @description
+ * Length of the ECI header: the 4-bit ECI mode indicator `0111` and the 8-bit designator.
+ *
+ * @type {number}
+ */
+const ECI_HEADER_BITS: number = 12;
+
+/**
  * Constant LEVEL_FORMAT_BITS
  *
  * @description
@@ -176,8 +196,10 @@ const PENALTY_BALANCE: number = 10;
  * Function encodeQrCode
  *
  * @description
- * Encodes text into a QR Code symbol in byte mode: the text is written as UTF-8, without an ECI
- * header (readers detect UTF-8, and an ECI header is not read by every scanner). Selects the
+ * Encodes text into a QR Code symbol in byte mode: the text is written as UTF-8. Text with a
+ * non-ASCII character starts with the ECI designator 26 (UTF-8, ISO/IEC 18004 section 7.4.2), so a
+ * reader that defaults to ISO-8859-1 does not garble it; pure ASCII text, the same in both
+ * encodings, carries no ECI header, which every reader handles. Selects the
  * smallest version from 1 to 40 at the given error correction level, adds the Reed-Solomon
  * codewords over GF(256), interleaves the blocks, places the finder, separator, timing and
  * alignment patterns, the format and version information, and applies the data mask with the
@@ -192,17 +214,19 @@ const PENALTY_BALANCE: number = 10;
  * @returns {QrSymbol} The symbol's module matrix and the version and mask chosen.
  *
  * @throws {RangeError} When the UTF-8 text exceeds the capacity of version 40 at that level
- * (2,953 bytes at `L`, 2,331 at `M`, 1,663 at `Q`, 1,273 at `H`).
+ * (2,953 bytes at `L`, 2,331 at `M`, 1,663 at `Q`, 1,273 at `H`; one byte fewer for non-ASCII
+ * text, whose ECI header takes 12 bits).
  */
 export function encodeQrCode(
   text: string,
   errorCorrection: CwQrCodeErrorCorrection = 'M',
 ): QrSymbol {
   const data: Uint8Array = new TextEncoder().encode(text);
+  const eci: boolean = data.some((byte: number) => byte >= 0x80);
   const level: number = LEVEL_INDEX[errorCorrection];
-  const version: number = smallestVersion(data.length, level);
+  const version: number = smallestVersion(data.length, level, eci);
   const codewords: number[] = addErrorCorrection(
-    dataCodewords(data, version, level),
+    dataCodewords(data, version, level, eci),
     version,
     level,
   );
@@ -316,17 +340,18 @@ export function dataCapacity(version: number, errorCorrection: CwQrCodeErrorCorr
  * Function smallestVersion
  *
  * @description
- * Finds the smallest version whose data codewords hold the byte-mode segment.
+ * Finds the smallest version whose data codewords hold the byte-mode segment and its ECI header.
  *
  * @param {number} length - Data length in bytes.
  * @param {number} level - Row of the error correction level in the block tables.
+ * @param {boolean} eci - Whether the segment starts with the UTF-8 ECI header.
  * @returns {number} Version from 1 to 40.
  *
  * @throws {RangeError} When version 40 is too small.
  */
-function smallestVersion(length: number, level: number): number {
+function smallestVersion(length: number, level: number, eci: boolean): number {
   for (let version: number = 1; version <= 40; version++) {
-    if (segmentBits(length, version) <= dataCodewordCount(version, level) * 8) {
+    if (segmentBits(length, version, eci) <= dataCodewordCount(version, level) * 8) {
       return version;
     }
   }
@@ -337,15 +362,17 @@ function smallestVersion(length: number, level: number): number {
  * Function segmentBits
  *
  * @description
- * Length of a byte-mode segment: the 4-bit mode indicator, the character count (8 bits up to
- * version 9, 16 bits above) and 8 bits per byte.
+ * Length of a byte-mode segment: the ECI header when present (the 4-bit ECI mode indicator and the
+ * 8-bit designator), the 4-bit mode indicator, the character count (8 bits up to version 9, 16 bits
+ * above) and 8 bits per byte.
  *
  * @param {number} length - Data length in bytes.
  * @param {number} version - Symbol version.
+ * @param {boolean} eci - Whether the segment starts with the UTF-8 ECI header.
  * @returns {number} Segment length in bits.
  */
-function segmentBits(length: number, version: number): number {
-  return 4 + countBits(version) + length * 8;
+function segmentBits(length: number, version: number, eci: boolean): number {
+  return (eci ? ECI_HEADER_BITS : 0) + 4 + countBits(version) + length * 8;
 }
 
 /**
@@ -404,15 +431,17 @@ function dataCodewordCount(version: number, level: number): number {
  * Function dataCodewords
  *
  * @description
- * Builds the data codewords: the byte-mode segment, up to four terminator bits, zero bits to the
+ * Builds the data codewords: the UTF-8 ECI header when asked, the byte-mode segment, up to four
+ * terminator bits, zero bits to the
  * byte boundary, then the pad codewords `11101100` and `00010001` in turn.
  *
  * @param {Uint8Array} data - UTF-8 bytes.
  * @param {number} version - Symbol version.
  * @param {number} level - Row of the error correction level in the block tables.
+ * @param {boolean} eci - Whether to start with the UTF-8 ECI header.
  * @returns {number[]} Data codewords filling the version's capacity.
  */
-function dataCodewords(data: Uint8Array, version: number, level: number): number[] {
+function dataCodewords(data: Uint8Array, version: number, level: number, eci: boolean): number[] {
   const capacity: number = dataCodewordCount(version, level) * 8;
   const bits: number[] = [];
   const append: (value: number, width: number) => void = (value: number, width: number): void => {
@@ -420,6 +449,10 @@ function dataCodewords(data: Uint8Array, version: number, level: number): number
       bits.push((value >>> i) & 1);
     }
   };
+  if (eci) {
+    append(0b0111, 4);
+    append(UTF8_ECI, 8);
+  }
   append(0b0100, 4);
   append(data.length, countBits(version));
   for (const byte of data) {

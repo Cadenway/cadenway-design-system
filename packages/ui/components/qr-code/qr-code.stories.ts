@@ -8,7 +8,7 @@ import { CwQrCode } from './qr-code.component';
  *
  * @description
  * QR code (no sheet in the Design System artifact): the code the two-step verification setup shows
- * in `Compte.dc.html`, in the light and the dark theme. It stays dark on a light ground in both.
+ * in `Compte.dc.html`, in the light and the dark theme. It stays black on white in both.
  *
  * @type {Meta}
  */
@@ -98,23 +98,23 @@ export const OtpauthUri: Story = {
   },
 };
 
-/** Dark theme: the code keeps the light theme, so its ground is white and its modules ink. */
+/** Dark theme: the code paints its own white ground, quiet zone included, and black modules. */
 export const OnDarkTheme: Story = {
   render: () => ({
     props: { uri: OTPAUTH_URI },
     template: `<cw-qr-code [value]="uri" />`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-    const host: HTMLElement | null = theme(canvasElement, 'Thème sombre').querySelector(
-      'cw-qr-code',
-    );
-    const light: HTMLElement | null = theme(canvasElement, 'Thème clair').querySelector(
-      'cw-qr-code',
-    );
-    await expect(host?.getAttribute('data-theme')).toBe('light');
-    await expect(host && getComputedStyle(host).backgroundColor).toBe(
-      light && getComputedStyle(light).backgroundColor,
-    );
+    for (const name of ['Thème sombre', 'Thème clair']) {
+      const code: HTMLElement = within(theme(canvasElement, name)).getByRole('img', {
+        name: 'Code QR',
+      });
+      const ground: Element | null = code.querySelector('rect');
+      const modules: Element | null = code.querySelector('path');
+      await expect(ground && getComputedStyle(ground).fill).toBe('rgb(255, 255, 255)');
+      await expect(ground?.getAttribute('width')).toBe(code.getAttribute('viewBox')?.split(' ')[2]);
+      await expect(modules && getComputedStyle(modules).fill).toBe('rgb(0, 0, 0)');
+    }
   },
 };
 
