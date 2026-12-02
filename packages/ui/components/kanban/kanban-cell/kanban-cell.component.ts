@@ -23,6 +23,7 @@ import {
   type KanbanCardView,
   type KanbanCellView,
 } from '../kanban.token';
+import type { CwKanbanDensity } from '../kanban.types';
 
 /* Literal class strings (Kanban sheet, "Mouvement"): the neighbours make room in 300 ms while a
    card is dragged, and a dropped card glides to its place; nothing moves under reduced motion. */
@@ -64,17 +65,47 @@ const ITEM: string =
   'group/card relative block [&.cdk-drag-animating]:transition-transform [&.cdk-drag-animating]:duration-300 [&.cdk-drag-animating]:ease-snap motion-reduce:[&.cdk-drag-animating]:transition-none';
 
 /**
- * Constant ACTIONS
+ * Constant ACTIONS_BASE
  *
  * @description
- * Classes of a card's actions slot: over the top right corner of the card, shown while the card is
- * hovered or holds the focus, and always on a coarse pointer (touch), where hovering does not exist
- * and a long press does not reliably open the context menu.
+ * Classes of a card's actions slot shared by both densities.
  *
  * @type {string}
  */
-const ACTIONS: string =
-  'absolute top-2 right-2 z-10 flex items-center gap-0.5 rounded-md bg-card opacity-0 transition-opacity duration-150 group-hover/card:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100 motion-reduce:transition-none';
+const ACTIONS_BASE: string =
+  'absolute right-1.5 z-10 flex items-center gap-0.5 opacity-0 transition-opacity duration-150 group-hover/card:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100 motion-reduce:transition-none';
+
+/**
+ * Constant ACTIONS
+ *
+ * @description
+ * Classes of a card's actions slot at each density: in the top right corner of the card, centred on
+ * the first row of a detailed card and on the single line of a compact one, shown while the card is
+ * hovered or holds the focus, and always on a coarse pointer (touch), where hovering does not exist
+ * and a long press does not reliably open the context menu. It sits in the room `ACTIONS_ROOM`
+ * keeps free, so it never covers the card's content.
+ *
+ * @type {Record<CwKanbanDensity, string>}
+ */
+const ACTIONS: Record<CwKanbanDensity, string> = {
+  detailed: `top-2 ${ACTIONS_BASE}`,
+  compact: `inset-y-0 ${ACTIONS_BASE}`,
+};
+
+/* The room kept for one `icon-xs` button (24 px at `right-1.5`, plus a 6 px gap) on the whole right
+   side of the card content, in both densities, at rest too so nothing shifts when the button shows
+   on hover. It does not depend on the card template's markup: whatever starts the template (an
+   element, text, an empty or short first row), nothing can run under the button. Like the
+   mockup's list rows, where the « … » button has its own cell, it never sits over a field. */
+/**
+ * Constant ACTIONS_ROOM
+ *
+ * @description
+ * Classes keeping room for the actions slot on a card and its lifted preview.
+ *
+ * @type {string}
+ */
+const ACTIONS_ROOM: string = 'pr-9';
 
 /**
  * Constant TARGET
@@ -163,12 +194,12 @@ export class KanbanCellPart {
    * Property actionsClass
    *
    * @description
-   * Classes of a card's actions slot.
+   * Classes of a card's actions slot at the board's density.
    *
-   * @type {string}
+   * @type {Signal<string>}
    * @readonly
    */
-  protected readonly actionsClass: string = ACTIONS;
+  protected readonly actionsClass: Signal<string> = computed(() => ACTIONS[this.board.density()]);
 
   /**
    * Property actionsHidden
@@ -235,7 +266,21 @@ export class KanbanCellPart {
    * @readonly
    */
   protected readonly previewClass: Signal<string> = computed(
-    () => `${PREVIEW} ${CARD_DENSITIES[this.board.density()]}`,
+    () => `${PREVIEW} ${CARD_DENSITIES[this.board.density()]} ${this.actionsRoom()}`,
+  );
+
+  /**
+   * Property actionsRoom
+   *
+   * @description
+   * Classes keeping room for the actions slot on a card and its preview, empty without a slot. The
+   * preview keeps it too, so the fields do not move when the card is lifted.
+   *
+   * @type {Signal<string>}
+   * @readonly
+   */
+  private readonly actionsRoom: Signal<string> = computed(() =>
+    this.board.cardActionsTemplate() ? ACTIONS_ROOM : '',
   );
   // #endregion
 
@@ -257,7 +302,7 @@ export class KanbanCellPart {
         : card.dimmed
           ? 'dimmed'
           : 'rest';
-    return `${CARD_BASE} ${CARD_DENSITIES[this.board.density()]} ${CARD_TONES[tone]}`;
+    return `${CARD_BASE} ${CARD_DENSITIES[this.board.density()]} ${CARD_TONES[tone]} ${this.actionsRoom()}`;
   }
   // #endregion
 }

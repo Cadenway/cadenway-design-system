@@ -363,8 +363,8 @@ const CARD: string = `
       @if (task.assignees[0]; as person) { <cw-avatar size="xs" [name]="person" /> }
     } @else {
       <div class="flex items-center justify-between gap-2">
-        <span class="font-mono text-xs text-muted-foreground">{{ task.id }}</span>
-        <span class="flex items-center gap-1.5 text-xs text-muted-foreground"><cw-priority-icon [priority]="task.priority" size="3.5" />{{ priorityLabels[task.priority] }}</span>
+        <span class="font-mono text-xs whitespace-nowrap text-muted-foreground">{{ task.id }}</span>
+        <span class="flex items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground"><cw-priority-icon [priority]="task.priority" size="3.5" />{{ priorityLabels[task.priority] }}</span>
       </div>
       <p class="line-clamp-2 text-sm font-medium" [class.text-muted-foreground]="task.status === 'done'">{{ task.name }}</p>
       @if (task.tags.length) {
@@ -692,5 +692,287 @@ export const CardActions: Story = {
     await waitFor(() =>
       expect(scope.getByText('Last action: Copier le lien CAD-482')).toBeVisible(),
     );
+  },
+};
+
+/**
+ * Constant longTasks
+ *
+ * @description
+ * Tasks with names long enough to wrap and the longest priority words, for the card actions slot.
+ *
+ * @type {StoryTask[]}
+ */
+const longTasks: StoryTask[] = [
+  {
+    id: 'CAD-471',
+    name: 'Migrer les pièces jointes vers un stockage compatible S3 et reprendre les envois interrompus',
+    status: 'progress',
+    priority: 'urgente',
+    tags: ['API'],
+    due: '9 nov.',
+    assignees: ['Karim Benali', 'Léa Martin'],
+  },
+  {
+    id: 'CAD-488',
+    name: 'Importer les espaces, les listes et les tâches depuis un export JSON',
+    status: 'todo',
+    priority: 'moyenne',
+    tags: ['Import'],
+    due: '26 nov.',
+    assignees: ['Inès Duval'],
+  },
+  {
+    id: 'CAD-1482',
+    name: "Corriger l'export CSV des tâches quand le nom contient un point-virgule",
+    status: 'progress',
+    priority: 'haute',
+    tags: [],
+    due: '28 nov.',
+    assignees: [],
+  },
+];
+
+/**
+ * Function clipped
+ *
+ * @description
+ * Cuts a box to the boxes of the ancestors, up to the card, that hide their overflow: a truncated
+ * name (`truncate`) or a visually hidden text (`sr-only`) only draws inside them.
+ *
+ * @param {DOMRect} rect - Box of a text run or a graphic.
+ * @param {Element} from - Element holding that text run or graphic.
+ * @param {HTMLElement} card - Card frame where the walk up stops.
+ * @returns {DOMRect} The part of the box that can be drawn, possibly empty.
+ */
+function clipped(rect: DOMRect, from: Element, card: HTMLElement): DOMRect {
+  let left: number = rect.left;
+  let top: number = rect.top;
+  let right: number = rect.right;
+  let bottom: number = rect.bottom;
+  for (let element: Element | null = from; element && element !== card;) {
+    if (getComputedStyle(element).overflowX !== 'visible') {
+      const box: DOMRect = element.getBoundingClientRect();
+      left = Math.max(left, box.left);
+      top = Math.max(top, box.top);
+      right = Math.min(right, box.right);
+      bottom = Math.min(bottom, box.bottom);
+    }
+    element = element.parentElement;
+  }
+  return new DOMRect(left, top, Math.max(0, right - left), Math.max(0, bottom - top));
+}
+
+/**
+ * Function contentRects
+ *
+ * @description
+ * Collects the boxes a reader sees on a card: each run of text and each icon or image, without the
+ * padding of the elements around them.
+ *
+ * @param {HTMLElement} card - Card frame (`article`) whose content is measured.
+ * @returns {DOMRect[]} Boxes of the visible text and graphics of the card.
+ */
+function contentRects(card: HTMLElement): DOMRect[] {
+  const rects: DOMRect[] = [];
+  const walker: TreeWalker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+  for (let node: Node | null = walker.nextNode(); node; node = walker.nextNode()) {
+    const parent: Element | null = node.parentElement;
+    if (!node.textContent?.trim() || !parent) continue;
+    const range: Range = document.createRange();
+    range.selectNodeContents(node);
+    for (const rect of Array.from(range.getClientRects())) rects.push(clipped(rect, parent, card));
+  }
+  card.querySelectorAll('svg, img').forEach((graphic) => {
+    rects.push(clipped(graphic.getBoundingClientRect(), graphic, card));
+  });
+  // Visually hidden text (`sr-only`) is clipped to a 1 px box: nothing is drawn there.
+  return rects.filter((rect) => rect.width > 1 && rect.height > 1);
+}
+
+/**
+ * Function roomOverflows
+ *
+ * @description
+ * Lists the parts of a card that sit on the actions button's band and may lay their content out
+ * under the button: each direct child element whose content box, or each direct run of text whose
+ * line box (the card's content box), reaches past the button's left edge. It catches what the
+ * drawn text alone can miss, a line that happens to wrap before the button but could fill it.
+ *
+ * @param {HTMLElement} card - Card frame (`article`) holding the card template.
+ * @param {DOMRect} button - Box of the actions button.
+ * @returns {string[]} Descriptions of the parts without room, empty when every part keeps it.
+ */
+function roomOverflows(card: HTMLElement, button: DOMRect): string[] {
+  const cardBox: DOMRect = card.getBoundingClientRect();
+  const cardStyle: CSSStyleDeclaration = getComputedStyle(card);
+  const cardRight: number =
+    cardBox.right - parseFloat(cardStyle.paddingRight) - parseFloat(cardStyle.borderRightWidth);
+  const overflows: string[] = [];
+  for (const node of Array.from(card.childNodes)) {
+    let band: DOMRect | null = null;
+    let right: number = cardRight;
+    if (node instanceof HTMLElement) {
+      band = node.getBoundingClientRect();
+      right = band.right - parseFloat(getComputedStyle(node).paddingRight);
+    } else if (node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) {
+      const range: Range = document.createRange();
+      range.selectNodeContents(node);
+      band = range.getBoundingClientRect();
+    }
+    if (!band || band.height === 0 || band.top >= button.bottom || band.bottom <= button.top) {
+      continue;
+    }
+    if (right > button.left)
+      overflows.push(`${node.nodeName} ends at ${String(right)}, button at ${String(button.left)}`);
+  }
+  return overflows;
+}
+
+/**
+ * Function expectActionsBesideContent
+ *
+ * @description
+ * Asserts that the actions button of every card in the canvas, in both themes, is drawn, covers
+ * none of the card's text or icons, and that the card keeps room for it on the button's band.
+ *
+ * @param {HTMLElement} canvasElement - Canvas containing the themed boards.
+ * @returns {Promise<void>} Resolves once every card has been checked.
+ */
+async function expectActionsBesideContent(canvasElement: HTMLElement): Promise<void> {
+  const items: HTMLElement[] = Array.from(
+    canvasElement.querySelectorAll<HTMLElement>('[role="listitem"]'),
+  );
+  await expect(items.length).toBe(longTasks.length * 2);
+  for (const item of items) {
+    const card: HTMLElement = within(item).getByRole('article');
+    // The card slides in (`animate-item-in`) while its actions slot does not: measure at rest.
+    await Promise.all(card.getAnimations().map((animation) => animation.finished));
+    const button: DOMRect = within(item).getByRole('button').getBoundingClientRect();
+    await expect(button.width).toBeGreaterThan(0);
+    const covered: DOMRect[] = contentRects(card).filter(
+      (rect) =>
+        rect.left < button.right &&
+        rect.right > button.left &&
+        rect.top < button.bottom &&
+        rect.bottom > button.top,
+    );
+    await expect(covered).toEqual([]);
+    await expect(roomOverflows(card, button)).toEqual([]);
+  }
+}
+
+/* The card actions template of the long-name stories. */
+/**
+ * Constant LONG_ACTIONS
+ *
+ * @description
+ * Card actions slot with one ghost « … » button.
+ *
+ * @type {string}
+ */
+const LONG_ACTIONS: string = `
+  <ng-template cwKanbanCardActions let-task let-openMenu="openMenu" let-tabIndex="tabIndex">
+    <button #trigger cwButton variant="ghost" size="icon-xs" class="text-muted-foreground"
+      aria-haspopup="menu" [tabindex]="tabIndex" [attr.aria-label]="'Actions de ' + task.id"
+      (click)="openMenu(trigger)">
+      <ng-icon name="phosphorDotsThreeBold" aria-hidden="true" />
+    </button>
+  </ng-template>`;
+
+/**
+ * Long names and the widest priority words in the narrowest columns (200 px) with the card actions
+ * slot: the « … » button keeps its own room at the end of the first row, beside the priority.
+ */
+export const CardActionsLongNames: Story = {
+  render: () => ({
+    props: { ...props, tasks: longTasks },
+    template: `
+      <cw-kanban ${NAME} [columns]="columns.slice(0, 2)" [items]="tasks" [trackBy]="id"
+        [groupBy]="status" [itemLabel]="label" [cardMenu]="cardMenu" [columnWidth]="200"
+        class="w-full">
+        ${CARD}
+        ${LONG_ACTIONS}
+      </cw-kanban>
+      <cw-menu #cardMenu ariaLabel="Actions de la tâche">
+        <button cwMenuItem>Ouvrir</button>
+      </cw-menu>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await expectActionsBesideContent(canvasElement);
+  },
+};
+
+/**
+ * A detailed card template that is only text (`{{ task.name }}`), without an element to hold a
+ * first row: the card keeps the button's room on its whole right side.
+ */
+export const CardActionsTextOnly: Story = {
+  render: () => ({
+    props: { ...props, tasks: longTasks },
+    template: `
+      <cw-kanban ${NAME} [columns]="columns.slice(0, 2)" [items]="tasks" [trackBy]="id"
+        [groupBy]="status" [itemLabel]="label" [cardMenu]="cardMenu" [columnWidth]="200"
+        class="w-full">
+        <ng-template cwKanbanCard [cwKanbanCardOf]="tasks" let-task>{{ task.name }}</ng-template>
+        ${LONG_ACTIONS}
+      </cw-kanban>
+      <cw-menu #cardMenu ariaLabel="Actions de la tâche">
+        <button cwMenuItem>Ouvrir</button>
+      </cw-menu>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await expectActionsBesideContent(canvasElement);
+  },
+};
+
+/**
+ * A detailed card template whose first element is empty or short (a one-letter marker) and is
+ * followed by the long name, which then starts within the button's band: the room is kept on the
+ * whole card, so the name still ends before the button.
+ */
+export const CardActionsShortFirstRow: Story = {
+  render: () => ({
+    props: { ...props, tasks: longTasks },
+    template: `
+      <cw-kanban ${NAME} [columns]="columns.slice(0, 2)" [items]="tasks" [trackBy]="id"
+        [groupBy]="status" [itemLabel]="label" [cardMenu]="cardMenu" [columnWidth]="200"
+        class="w-full">
+        <ng-template cwKanbanCard [cwKanbanCardOf]="tasks" let-task>
+          @if (task.status === 'todo') {
+            <span class="font-mono text-xs text-muted-foreground">#</span>
+          } @else {
+            <span></span>
+          }
+          <p class="text-sm font-medium">{{ task.name }}</p>
+        </ng-template>
+        ${LONG_ACTIONS}
+      </cw-kanban>
+      <cw-menu #cardMenu ariaLabel="Actions de la tâche">
+        <button cwMenuItem>Ouvrir</button>
+      </cw-menu>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await expectActionsBesideContent(canvasElement);
+  },
+};
+
+/** The same cards in compact density: the button keeps its room at the end of the line. */
+export const CardActionsCompact: Story = {
+  render: () => ({
+    props: { ...props, tasks: longTasks },
+    template: `
+      <cw-kanban ${NAME} density="compact" [columns]="columns.slice(0, 2)" [items]="tasks"
+        [trackBy]="id" [groupBy]="status" [itemLabel]="label" [cardMenu]="cardMenu"
+        [columnWidth]="200" class="w-full">
+        ${CARD}
+        ${LONG_ACTIONS}
+      </cw-kanban>
+      <cw-menu #cardMenu ariaLabel="Actions de la tâche">
+        <button cwMenuItem>Ouvrir</button>
+      </cw-menu>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await expectActionsBesideContent(canvasElement);
   },
 };
