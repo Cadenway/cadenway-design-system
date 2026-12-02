@@ -5,6 +5,7 @@ import {
   type CdkDragEnter,
   type CdkDragExit,
 } from '@angular/cdk/drag-drop';
+import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { Component, signal, type DebugElement, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -523,8 +524,13 @@ describe('provideCwHeatGridLabels', () => {
       [dragItems]="drag()"
       (itemDrop)="drops.push($event)"
     >
-      <ng-template cwHeatGridChip let-item>
+      <ng-template cwHeatGridChip let-item let-move="move">
         <button type="button">{{ item.key }}</button>
+        @if (move) {
+          <button type="button" [attr.aria-label]="'Déplacer ' + item.key" (click)="move()">
+            …
+          </button>
+        }
       </ng-template>
     </cw-heat-grid>
   `,
@@ -581,8 +587,13 @@ describe('CwHeatGrid drag and drop', () => {
   let fixture: ComponentFixture<DragHost>;
   let host: HTMLElement;
   let lists: CdkDropList<CwHeatGridCellRef<Item>>[];
+  let announce: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
+    announce = vi.fn(() => Promise.resolve());
+    TestBed.configureTestingModule({
+      providers: [{ provide: LiveAnnouncer, useValue: { announce } }],
+    });
     fixture = TestBed.createComponent(DragHost);
     fixture.autoDetectChanges();
     await fixture.whenStable();
@@ -657,6 +668,7 @@ describe('CwHeatGrid drag and drop', () => {
       container: target,
       previousIndex: 0,
       currentIndex: 0,
+      isPointerOverContainer: true,
       item,
     } as unknown as CdkDragDrop<CwHeatGridCellRef<Item>, CwHeatGridCellRef<Item>, Item>);
     await fixture.whenStable();
@@ -695,9 +707,95 @@ describe('CwHeatGrid drag and drop', () => {
     expect(fixture.componentInstance.drops).toEqual([]);
   });
 
+  it('emits nothing when a chip entered another cell but is released outside every cell', async () => {
+    const source: CdkDropList<CwHeatGridCellRef<Item>> = listOf('ana', 'mon');
+    const target: CdkDropList<CwHeatGridCellRef<Item>> = listOf('ben', 'tue');
+    const item: CdkDrag<Item> | undefined = source.getSortedItems().at(0) as
+      CdkDrag<Item> | undefined;
+    if (!item) throw new Error('Drag missing');
+    target.entered.emit({ container: target, item, currentIndex: 0 } as unknown as CdkDragEnter<
+      CwHeatGridCellRef<Item>
+    >);
+    await fixture.whenStable();
+    expect(cellOf('Ben Roux', 1).hasAttribute('data-drop-target')).toBe(true);
+
+    // The CDK reports the drop on the last cell entered, with the pointer outside it.
+    target.dropped.emit({
+      previousContainer: source,
+      container: target,
+      previousIndex: 0,
+      currentIndex: 0,
+      isPointerOverContainer: false,
+      item,
+    } as unknown as CdkDragDrop<CwHeatGridCellRef<Item>, CwHeatGridCellRef<Item>, Item>);
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.drops).toEqual([]);
+    expect(cellOf('Ben Roux', 1).hasAttribute('data-drop-target')).toBe(false);
+  });
+
+  it('moves a chip with the keyboard: arrows to the target cell, Enter to drop', async () => {
+    const start: HTMLButtonElement | null = cellOf('Ana Martin', 0).querySelector(
+      'button[aria-label="Déplacer CAD-1"]',
+    );
+    start?.focus();
+    start?.click();
+    await fixture.whenStable();
+
+    expect(document.activeElement).toBe(cellOf('Ana Martin', 0));
+    expect(announce).toHaveBeenLastCalledWith(
+      'Déplacement : choisissez une case avec les flèches, Entrée pour déposer, Échap pour annuler.',
+      'polite',
+    );
+    key(cellOf('Ana Martin', 0), { key: 'ArrowDown' });
+    key(cellOf('Ben Roux', 0), { key: 'ArrowRight' });
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(cellOf('Ben Roux', 1));
+    expect(cellOf('Ben Roux', 1).hasAttribute('data-drop-target')).toBe(true);
+
+    key(cellOf('Ben Roux', 1), { key: 'Enter' });
+    await fixture.whenStable();
+    expect(fixture.componentInstance.drops).toEqual([
+      {
+        item: { key: 'CAD-1' },
+        source: { row: ROWS[0], column: COLUMNS[0] },
+        target: { row: ROWS[1], column: COLUMNS[1] },
+      },
+    ]);
+    expect(announce).toHaveBeenLastCalledWith('Déposée dans Ben Roux · Tuesday 24.', 'polite');
+    expect(cellOf('Ben Roux', 1).hasAttribute('data-drop-target')).toBe(false);
+    expect(cellOf('Ben Roux', 1).getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('cancels a keyboard move with Escape, back on the chip cell, and with Enter on its own cell', async () => {
+    cellOf('Ana Martin', 0)
+      .querySelector<HTMLButtonElement>('button[aria-label="Déplacer CAD-1"]')
+      ?.click();
+    await fixture.whenStable();
+    key(cellOf('Ana Martin', 0), { key: 'ArrowDown' });
+    await fixture.whenStable();
+    key(cellOf('Ben Roux', 0), { key: 'Escape' });
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.drops).toEqual([]);
+    expect(document.activeElement).toBe(cellOf('Ana Martin', 0));
+    expect(announce).toHaveBeenLastCalledWith('Déplacement annulé.', 'polite');
+    expect(cellOf('Ben Roux', 0).hasAttribute('data-drop-target')).toBe(false);
+
+    cellOf('Ana Martin', 0)
+      .querySelector<HTMLButtonElement>('button[aria-label="Déplacer CAD-1"]')
+      ?.click();
+    await fixture.whenStable();
+    key(cellOf('Ana Martin', 0), { key: 'Enter' });
+    await fixture.whenStable();
+    expect(fixture.componentInstance.drops).toEqual([]);
+    expect(announce).toHaveBeenLastCalledWith('Déplacement annulé.', 'polite');
+  });
+
   it('keeps the chips still without dragItems', async () => {
     fixture.componentInstance.drag.set(false);
     await fixture.whenStable();
+    expect(host.querySelector('button[aria-label="Déplacer CAD-1"]')).toBeNull();
     expect(listOf('ana', 'tue').disabled).toBe(true);
     expect(
       listOf('ana', 'tue')

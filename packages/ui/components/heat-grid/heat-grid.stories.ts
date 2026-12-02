@@ -349,7 +349,9 @@ export const Empty: Story = {
 /**
  * The workload's reassignment: `dragItems` makes each chip a drag (at once with a mouse, after a
  * 300 ms press on a touch screen). The cell under the chip and its row header are tinted; a drop on
- * another cell emits `itemDrop`, which the story applies by moving the task to the target row.
+ * another cell emits `itemDrop`, which the story applies by moving the task to the target row. The
+ * « … » button of each chip calls the context's `move`: the keyboard path, where the arrows choose
+ * the target cell, Enter drops and Escape cancels.
  */
 export const DragToReassign: Story = {
   render: () => ({
@@ -385,7 +387,31 @@ export const DragToReassign: Story = {
       <cw-heat-grid class="h-[28rem] w-full" ariaLabel="Charge de travail" [rows]="people" [columns]="days"
                     [capacity]="6" [valueFormat]="hours" [labels]="total" dragItems
                     (itemDrop)="reassign($event)">
-        ${CHIP}
+        <ng-template cwHeatGridChip let-task let-placement="placement" let-move="move">
+          <span class="flex min-w-0 items-center gap-0.5">
+            <button type="button"
+                    class="flex min-w-0 flex-1 items-center gap-1 rounded-md border bg-card px-1.5 py-0.5 text-left text-[11px] hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
+              <cw-status-icon [status]="task.status" size="3" />
+              <span class="min-w-0 truncate font-mono">{{ task.id }}</span>
+            </button>
+            @if (move && placement === 'cell') {
+              <button type="button" class="shrink-0 rounded-md px-1 text-[11px] text-muted-foreground hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                      [attr.aria-label]="'Déplacer ' + task.id" (click)="move()">…</button>
+            }
+          </span>
+        </ng-template>
       </cw-heat-grid>`,
   }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: {
+      getAllByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement[];
+      getByText: (text: string) => HTMLElement;
+    } = within(light(canvasElement));
+    const [move]: HTMLElement[] = scope.getAllByRole('button', { name: 'Déplacer CAD-482' });
+    await userEvent.click(move);
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    await expect(
+      scope.getByText('Dernière réaffectation : CAD-482 : Camille Martin → Inès Roux'),
+    ).toBeVisible();
+  },
 };

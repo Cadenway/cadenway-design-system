@@ -265,6 +265,21 @@ export interface CwHeatGridItemContext<T> {
    * @readonly
    */
   readonly placement: 'cell' | 'popover';
+
+  /**
+   * Property move
+   *
+   * @description
+   * Starts a keyboard move of the item out of its cell, given only while `dragItems` is on: the
+   * pointer-free path of the drag. Bind it to a control of the chip (a « Déplacer » menu item, a
+   * key); the grid then takes over: the focus goes to the item's cell, ← → ↑ ↓ choose the target
+   * cell, Enter drops it there (`itemDrop`, as a drag would), Escape or leaving the grid cancels,
+   * each step announced politely.
+   *
+   * @type {(() => void) | undefined}
+   * @readonly
+   */
+  readonly move?: () => void;
   // #endregion
 }
 
@@ -701,5 +716,38 @@ export interface CwHeatGridLabels {
    * @readonly
    */
   readonly meter: (row: string, total: string, capacity: string) => string;
+
+  /**
+   * Property moveStart
+   *
+   * @description
+   * Announced when a keyboard move starts (`move` of the item context).
+   *
+   * @type {string | undefined}
+   * @readonly
+   */
+  readonly moveStart?: string;
+
+  /**
+   * Property moveDone
+   *
+   * @description
+   * Announced when a keyboard move drops the item, from the target row and full column labels.
+   *
+   * @type {((row: string, column: string) => string) | undefined}
+   * @readonly
+   */
+  readonly moveDone?: (row: string, column: string) => string;
+
+  /**
+   * Property moveCancel
+   *
+   * @description
+   * Announced when a keyboard move is cancelled.
+   *
+   * @type {string | undefined}
+   * @readonly
+   */
+  readonly moveCancel?: string;
   // #endregion
 }
