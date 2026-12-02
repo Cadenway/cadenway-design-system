@@ -2,7 +2,7 @@ import { type Meta, type StoryObj, moduleMetadata } from '@storybook/angular-vit
 import { expect, userEvent, within } from 'storybook/test';
 
 import { CwChart } from './chart.component';
-import type { CwChartDatum, CwChartSeries } from './chart.types';
+import type { CwChartColor, CwChartDatum, CwChartSeries } from './chart.types';
 
 /**
  * Constant meta
@@ -496,5 +496,47 @@ export const GroupedValueLabels: Story = {
     const labels: Element[] = Array.from(plot.querySelectorAll('svg text.font-medium'));
     await expect(labels.length).toBeGreaterThan(0);
     await expect(labels.length).toBeLessThanOrEqual(WEEKS.length);
+  },
+};
+
+/**
+ * The sprint report's velocity of the mockup: the current sprint's bar in `chart-1`, the others in
+ * their series' jade (`barColor`), and the dashboards' toggle between the plot and a visible table
+ * (`tableToggle`, `view`).
+ */
+export const BarColorsAndTable: Story = {
+  render: () => ({
+    props: {
+      data: [
+        { sprint: 'S10', done: 24 },
+        { sprint: 'S11', done: 30 },
+        { sprint: 'S12', done: 28 },
+        { sprint: 'S13', done: 31 },
+        { sprint: 'S14', done: 19 },
+      ] satisfies CwChartDatum[],
+      series: [{ key: 'done', label: 'Points livrés', color: 'chart-2' }] satisfies CwChartSeries[],
+      barColor: (datum: CwChartDatum): CwChartColor | null =>
+        datum['sprint'] === 'S14' ? 'chart-1' : null,
+    },
+    template: `
+      <section class="flex w-[34rem] max-w-full flex-col gap-3 rounded-xl border bg-card p-4 text-card-foreground">
+        <h3 class="text-sm font-semibold">Vélocité</h3>
+        <cw-chart [data]="data" x="sprint" [series]="series" [barColor]="barColor" tableToggle
+                  categoryHeader="Sprint" [legend]="false"
+                  ariaLabel="Points livrés par sprint, de S10 à S14 ; S14, en cours, en violet" />
+      </section>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: {
+      getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
+    } = within(light(canvasElement));
+    await userEvent.click(scope.getByRole('button', { name: 'Afficher le tableau' }));
+    await expect(scope.getByRole('table')).toHaveTextContent('S14');
+    await userEvent.click(scope.getByRole('button', { name: 'Afficher le graphique' }));
+    await expect(
+      scope.getByRole('img', {
+        name: 'Points livrés par sprint, de S10 à S14 ; S14, en cours, en violet',
+      }),
+    ).toBeVisible();
   },
 };

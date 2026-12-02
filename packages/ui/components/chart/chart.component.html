@@ -19,7 +19,46 @@
     }
   </div>
 } @else {
-  @if (ring(); as ring) {
+  @if (tableToggle()) {
+    <div class="flex justify-end">
+      <button cwButton type="button" variant="ghost" size="sm" (click)="toggleView()">
+        <ng-icon
+          [name]="view() === 'table' ? 'phosphorChartBarBold' : 'phosphorTableBold'"
+          aria-hidden="true"
+        />
+        {{ view() === 'table' ? showChartLabel() : showTableLabel() }}
+      </button>
+    </div>
+  }
+  @if (view() === 'table') {
+    <cw-table-container>
+      <table cwTable size="sm">
+        <caption class="sr-only">
+          {{
+            ariaLabel()
+          }}
+        </caption>
+        <thead cwTableHeader>
+          <tr cwTableRow>
+            <th cwTableHead scope="col">{{ categoryHeader() }}</th>
+            @for (item of shownSeries(); track item.key) {
+              <th cwTableHead scope="col" align="end">{{ item.label }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody cwTableBody>
+          @for (row of table(); track $index) {
+            <tr cwTableRow>
+              <td cwTableCell>{{ row.label }}</td>
+              @for (cell of row.cells; track cell.key) {
+                <td cwTableCell align="end" class="tabular-nums">{{ cell.value }}</td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </cw-table-container>
+  } @else if (ring(); as ring) {
     <div class="flex items-center gap-4">
       <div
         role="img"
@@ -303,31 +342,33 @@
     </div>
   }
   <div class="sr-only" aria-live="polite">{{ announcement() }}</div>
-  <table class="sr-only">
-    <caption>
-      {{
-        ariaLabel()
-      }}
-    </caption>
-    <thead>
-      <tr>
-        <th scope="col">{{ categoryHeader() }}</th>
-        @for (item of shownSeries(); track item.key) {
-          <th scope="col">{{ item.label }}</th>
-        }
-      </tr>
-    </thead>
-    <tbody>
-      @for (row of table(); track $index) {
+  @if (view() !== 'table') {
+    <table class="sr-only">
+      <caption>
+        {{
+          ariaLabel()
+        }}
+      </caption>
+      <thead>
         <tr>
-          <th scope="row">{{ row.label }}</th>
-          @for (cell of row.cells; track cell.key) {
-            <td>{{ cell.value }}</td>
+          <th scope="col">{{ categoryHeader() }}</th>
+          @for (item of shownSeries(); track item.key) {
+            <th scope="col">{{ item.label }}</th>
           }
         </tr>
-      }
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        @for (row of table(); track $index) {
+          <tr>
+            <th scope="row">{{ row.label }}</th>
+            @for (cell of row.cells; track cell.key) {
+              <td>{{ cell.value }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
 }
 
 <ng-template #tooltipBox let-tip>

@@ -6,6 +6,7 @@ import { provideCwChartLabels } from './chart.providers';
 import { CwChart } from './chart.component';
 import { CW_CHART_OTHERS_KEY } from './chart.constants';
 import type {
+  CwChartBarColor,
   CwChartCategorySelect,
   CwChartDatum,
   CwChartMarker,
@@ -14,6 +15,7 @@ import type {
   CwChartType,
   CwChartValueFormat,
   CwChartValueLabels,
+  CwChartView,
 } from './chart.types';
 
 /**
@@ -1191,5 +1193,142 @@ describe('CwChart value labels', () => {
     const count: number = tags().length;
     expect(count).toBeGreaterThan(0);
     expect(count).toBeLessThan(40);
+  });
+});
+
+/**
+ * Component VelocityHost
+ *
+ * @description
+ * Hosts the sprint report's velocity: delivered points per sprint, the current sprint in its own
+ * color, with the table toggle.
+ */
+@Component({
+  imports: [CwChart],
+  template: `
+    <cw-chart
+      type="bar"
+      x="sprint"
+      ariaLabel="Vélocité des cinq derniers sprints"
+      categoryHeader="Sprint"
+      tableToggle
+      [legend]="false"
+      [data]="data"
+      [series]="series"
+      [barColor]="barColor"
+      [(view)]="view"
+    />
+  `,
+})
+class VelocityHost {
+  // #region Properties
+  /**
+   * Property data
+   *
+   * @description
+   * Delivered points per sprint.
+   *
+   * @type {CwChartDatum[]}
+   * @readonly
+   */
+  public readonly data: CwChartDatum[] = [
+    { sprint: 'S12', done: 28 },
+    { sprint: 'S13', done: 31 },
+    { sprint: 'S14', done: 19 },
+  ];
+
+  /**
+   * Property series
+   *
+   * @description
+   * The delivered series, in jade.
+   *
+   * @type {CwChartSeries[]}
+   * @readonly
+   */
+  public readonly series: CwChartSeries[] = [{ key: 'done', label: 'Livrés', color: 'chart-2' }];
+
+  /**
+   * Property barColor
+   *
+   * @description
+   * The current sprint in `chart-1`.
+   *
+   * @type {CwChartBarColor}
+   * @readonly
+   */
+  public readonly barColor: CwChartBarColor = (datum: CwChartDatum) =>
+    datum['sprint'] === 'S14' ? 'chart-1' : null;
+
+  /**
+   * Property view
+   *
+   * @description
+   * Plot or table, two-way bound.
+   *
+   * @type {WritableSignal<CwChartView>}
+   * @readonly
+   */
+  public readonly view: WritableSignal<CwChartView> = signal<CwChartView>('chart');
+  // #endregion
+}
+
+describe('CwChart bar colors and table view', () => {
+  let fixture: ComponentFixture<VelocityHost>;
+  let host: HTMLElement;
+
+  beforeEach(async () => {
+    fixture = TestBed.createComponent(VelocityHost);
+    host = fixture.nativeElement as HTMLElement;
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+  });
+
+  it('colors one bar on its own and keeps the series color for the others', () => {
+    const fills: string[] = Array.from(host.querySelectorAll('div[role="img"] svg path')).map(
+      (path) => path.getAttribute('class') ?? '',
+    );
+    expect(fills).toEqual(['fill-chart-2', 'fill-chart-2', 'fill-chart-1']);
+  });
+
+  it('switches to a visible table with its toggle, and back', async () => {
+    const toggle: HTMLButtonElement | undefined = Array.from(host.querySelectorAll('button')).find(
+      (element) => element.textContent.trim() === 'Afficher le tableau',
+    );
+    expect(toggle).toBeDefined();
+    toggle?.click();
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.view()).toBe('table');
+    expect(host.querySelector('div[role="img"]')).toBeNull();
+    const table: HTMLTableElement | null = host.querySelector('table');
+    expect(host.querySelectorAll('table')).toHaveLength(1);
+    expect(table?.classList.contains('sr-only')).toBe(false);
+    expect(table?.caption?.textContent.trim()).toBe('Vélocité des cinq derniers sprints');
+    expect(
+      Array.from(table?.querySelectorAll('tbody tr') ?? []).map((row) =>
+        Array.from(row.children).map((cell) => cell.textContent.trim()),
+      ),
+    ).toEqual([
+      ['S12', '28'],
+      ['S13', '31'],
+      ['S14', '19'],
+    ]);
+
+    const back: HTMLButtonElement | undefined = Array.from(host.querySelectorAll('button')).find(
+      (element) => element.textContent.trim() === 'Afficher le graphique',
+    );
+    back?.click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.view()).toBe('chart');
+    expect(host.querySelector('div[role="img"]')).not.toBeNull();
+  });
+
+  it('follows a view set from outside', async () => {
+    fixture.componentInstance.view.set('table');
+    await fixture.whenStable();
+    expect(host.querySelector('div[role="img"]')).toBeNull();
+
+    expect(host.querySelector('cw-chart')?.getAttribute('data-view')).toBe('table');
   });
 });
