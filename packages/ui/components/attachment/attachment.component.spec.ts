@@ -184,6 +184,110 @@ describe('CwAttachment', () => {
   });
 });
 
+/**
+ * Component UploaderHost
+ *
+ * @description
+ * Exercises the uploader and the upload time on the second line.
+ */
+@Component({
+  imports: [CwAttachment],
+  template: `
+    <cw-attachment
+      orientation="vertical"
+      name="maquette-connexion.png"
+      [fileSize]="319488"
+      [uploadedBy]="uploadedBy()"
+      [uploadedAt]="uploadedAt()"
+    />
+    <cw-attachment
+      size="sm"
+      name="parcours-sso.pdf"
+      [fileSize]="2516582"
+      uploadedBy="Camille"
+      uploadedAt="5 nov."
+    />
+  `,
+})
+class UploaderHost {
+  // #region Properties
+  /**
+   * Property uploadedBy
+   * @readonly
+   *
+   * @description
+   * Uploader shown by the thumbnail.
+   *
+   * @type {WritableSignal<string>}
+   */
+  public readonly uploadedBy: WritableSignal<string> = signal('Inès');
+
+  /**
+   * Property uploadedAt
+   * @readonly
+   *
+   * @description
+   * Upload time shown by the thumbnail.
+   *
+   * @type {WritableSignal<Date | string | null>}
+   */
+  public readonly uploadedAt: WritableSignal<Date | string | null> = signal<Date | string | null>(
+    null,
+  );
+  // #endregion
+}
+
+describe('CwAttachment uploader and upload time', () => {
+  let fixture: ComponentFixture<UploaderHost>;
+  let host: HTMLElement;
+  let component: UploaderHost;
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(UploaderHost);
+    fixture.autoDetectChanges();
+    host = fixture.nativeElement as HTMLElement;
+    component = fixture.componentInstance;
+  });
+
+  it('shows the uploader after the size instead of the type', () => {
+    expect(host.textContent).toContain('312 Ko · Inès');
+    expect(host.textContent).not.toContain('312 Ko · Image');
+  });
+
+  it('words a Date upload time in the provided locale', async () => {
+    component.uploadedAt.set(new Date(Date.now() - 5 * 60_000));
+    await fixture.whenStable();
+    // ICU separates the number from its unit with a no-break space, which `\s` matches.
+    expect(host.textContent.replace(/\s+/g, ' ')).toContain('312 Ko · Inès · il y a 5 min');
+
+    component.uploadedAt.set(new Date());
+    await fixture.whenStable();
+    expect(host.textContent).toContain('312 Ko · Inès · à l’instant');
+
+    const yesterday: Date = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    yesterday.setHours(12, 0, 0, 0);
+    component.uploadedAt.set(yesterday);
+    await fixture.whenStable();
+    expect(host.textContent).toContain('312 Ko · Inès · hier');
+  });
+
+  it('shows a string upload time as it is, with or without an uploader', async () => {
+    component.uploadedBy.set('');
+    component.uploadedAt.set('6 nov.');
+    await fixture.whenStable();
+
+    expect(host.textContent).toContain('312 Ko · 6 nov.');
+  });
+
+  it('keeps the compact chip to its size', () => {
+    const chip: Element = host.querySelectorAll('cw-attachment').item(1);
+
+    expect(chip.textContent).toContain('2,4 Mo');
+    expect(chip.textContent).not.toContain('Camille');
+  });
+});
+
 describe('provideCwLocale', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ providers: [provideCwLocale('en-US')] });

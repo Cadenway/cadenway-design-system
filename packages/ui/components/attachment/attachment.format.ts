@@ -1,11 +1,161 @@
 /*
- * Type detection and icons of an attachment. Internal to the entry point; the size wording and the
- * extension come from `@cadenway/ui/core`.
+ * Type detection, icons and upload times of an attachment. Internal to the entry point; the size
+ * wording and the extension come from `@cadenway/ui/core`.
  */
 
-import { ɵextensionOf } from '@cadenway/ui/core';
+import { ɵextensionOf, ɵperLocale, ɵsameDay } from '@cadenway/ui/core';
 
 import type { CwAttachmentType } from './attachment.types';
+
+/**
+ * Constant MINUTE
+ *
+ * @description
+ * Duration of a minute in milliseconds.
+ *
+ * @type {number}
+ */
+const MINUTE: number = 60_000;
+
+/**
+ * Constant HOUR
+ *
+ * @description
+ * Duration of an hour in milliseconds.
+ *
+ * @type {number}
+ */
+const HOUR: number = 60 * MINUTE;
+
+/**
+ * Interface UploadFormats
+ *
+ * @description
+ * The `Intl` formatters of the upload times in one locale.
+ */
+interface UploadFormats {
+  // #region Properties
+  /**
+   * Property relative
+   *
+   * @description
+   * Short relative time for recent minutes and hours (« il y a 5 min » in French).
+   *
+   * @type {Intl.RelativeTimeFormat}
+   * @readonly
+   */
+  readonly relative: Intl.RelativeTimeFormat;
+
+  /**
+   * Property relativeDay
+   *
+   * @description
+   * Relative time with calendar words (« hier » in French).
+   *
+   * @type {Intl.RelativeTimeFormat}
+   * @readonly
+   */
+  readonly relativeDay: Intl.RelativeTimeFormat;
+
+  /**
+   * Property day
+   *
+   * @description
+   * Day and abbreviated month (« 6 nov. » in French).
+   *
+   * @type {Intl.DateTimeFormat}
+   * @readonly
+   */
+  readonly day: Intl.DateTimeFormat;
+
+  /**
+   * Property dayYear
+   *
+   * @description
+   * Day, abbreviated month and year, for a file uploaded another year.
+   *
+   * @type {Intl.DateTimeFormat}
+   * @readonly
+   */
+  readonly dayYear: Intl.DateTimeFormat;
+  // #endregion
+}
+
+/**
+ * Constant FORMATS
+ *
+ * @description
+ * Formatters of a locale, built once per locale for every attachment of the page.
+ *
+ * @type {(locale: string) => UploadFormats}
+ */
+const FORMATS: (locale: string) => UploadFormats = ɵperLocale((locale: string): UploadFormats => ({
+  relative: new Intl.RelativeTimeFormat(locale, { style: 'short' }),
+  relativeDay: new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }),
+  day: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }),
+  dayYear: new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }),
+}));
+
+/**
+ * Function uploadTime
+ *
+ * @description
+ * When a file was uploaded, as the mockup writes it after the uploader (`App.dc.html`, attachments:
+ * « à l’instant », « hier », « 6 nov. »): `justNow` under a minute, « il y a 5 min » under an
+ * hour, « il y a 2 h » the same day, « hier » the day before, the day and month before that (with
+ * the year when it differs) and for a future time; words and formats are those of `locale`.
+ *
+ * @param {Date} time - Upload time.
+ * @param {Date} now - Reference time of the relative wording.
+ * @param {string} justNow - Text shown for an upload less than one minute old.
+ * @param {string} locale - BCP 47 language tag of the relative and calendar times.
+ * @returns {string} Relative or calendar upload time.
+ */
+export function uploadTime(time: Date, now: Date, justNow: string, locale: string): string {
+  const formats: UploadFormats = FORMATS(locale);
+  const elapsed: number = now.getTime() - time.getTime();
+  if (elapsed >= 0 && elapsed < MINUTE) return justNow;
+  if (elapsed >= 0 && elapsed < HOUR) {
+    return formats.relative.format(-Math.floor(elapsed / MINUTE), 'minute');
+  }
+  if (elapsed >= 0 && ɵsameDay(time, now)) {
+    return formats.relative.format(-Math.floor(elapsed / HOUR), 'hour');
+  }
+  const yesterday: Date = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  if (ɵsameDay(time, yesterday)) return formats.relativeDay.format(-1, 'day');
+  const day: Intl.DateTimeFormat =
+    time.getFullYear() === now.getFullYear() ? formats.day : formats.dayYear;
+  return day.format(time);
+}
+
+/**
+ * Function uploadDetails
+ *
+ * @description
+ * The uploader and the upload time of an attachment, in that order, leaving out the empty ones. A
+ * `Date` is worded by `uploadTime`; a string is already worded by the caller and kept as it is.
+ *
+ * @param {string} uploadedBy - Who uploaded the file, as displayed, or an empty string.
+ * @param {Date | string | null} uploadedAt - Upload time, its wording, or null when unknown.
+ * @param {string} justNow - Text shown for an upload less than one minute old.
+ * @param {string} locale - BCP 47 language tag of the upload time.
+ * @returns {string[]} Non-empty parts to show after the size.
+ */
+export function uploadDetails(
+  uploadedBy: string,
+  uploadedAt: Date | string | null,
+  justNow: string,
+  locale: string,
+): string[] {
+  const when: string =
+    uploadedAt instanceof Date && !Number.isNaN(uploadedAt.getTime())
+      ? uploadTime(uploadedAt, new Date(), justNow, locale)
+      : typeof uploadedAt === 'string'
+        ? uploadedAt
+        : '';
+  return [uploadedBy.trim(), when.trim()].filter((part: string) => part !== '');
+}
 
 /**
  * Constant IMAGES
@@ -75,6 +225,47 @@ export function typeIcon(type: CwAttachmentType, name: string): string {
     default:
       return FILE_ICONS[ɵextensionOf(name)] ?? 'phosphorFileBold';
   }
+}
+
+/**
+ * Function attachmentMeta
+ *
+ * @description
+ * The second line of an attachment at rest: the domain of a link; otherwise the size, then either
+ * the uploader and the upload time when one of them is known (mockup `App.dc.html`, attachments:
+ * « 2,4 Mo · Inès · hier ») or the type word (« 2,4 Mo · PDF »). Empty parts are left out.
+ *
+ * @param {CwAttachmentType} type - Explicit or detected media type.
+ * @param {string} name - File name, whose extension names a file type.
+ * @param {string} href - Address of a link, or an empty string.
+ * @param {string} size - Formatted file size, or an empty string.
+ * @param {readonly string[]} details - Uploader and upload time from `uploadDetails`.
+ * @param {{ readonly image: string; readonly file: string }} words - Type words of an image and of a file without extension.
+ * @returns {string} Parts joined by a middle dot.
+ */
+export function attachmentMeta(
+  type: CwAttachmentType,
+  name: string,
+  href: string,
+  size: string,
+  details: readonly string[],
+  words: { readonly image: string; readonly file: string },
+): string {
+  let parts: string[];
+  if (type === 'link') {
+    parts = [href ? domainOf(href) : '', ...details];
+  } else if (details.length > 0) {
+    parts = [size, ...details];
+  } else {
+    const word: string =
+      type === 'image'
+        ? words.image
+        : type === 'pdf'
+          ? 'PDF'
+          : ɵextensionOf(name).toUpperCase() || words.file;
+    parts = [size, word];
+  }
+  return parts.filter((part: string) => part !== '').join(' · ');
 }
 
 /**

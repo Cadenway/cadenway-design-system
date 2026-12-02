@@ -4,11 +4,12 @@ import type { CwAttachmentProvidedLabels } from './attachment.types';
  * Constant CW_ATTACHMENT_LABELS
  *
  * @description
- * Default texts from the Attachment sheet of the Design System artifact.
+ * Default texts from the Attachment sheet of the Design System artifact, and those of the viewer
+ * and the upload time from the mockup (`App.dc.html`, attachments and their preview).
  *
- * @type {CwAttachmentProvidedLabels}
+ * @type {Required<CwAttachmentProvidedLabels>}
  */
-export const CW_ATTACHMENT_LABELS: CwAttachmentProvidedLabels = {
+export const CW_ATTACHMENT_LABELS: Required<CwAttachmentProvidedLabels> = {
   image: 'Image',
   file: 'Fichier',
   download: 'Télécharger',
@@ -24,4 +25,10 @@ export const CW_ATTACHMENT_LABELS: CwAttachmentProvidedLabels = {
   working: 'Traitement en cours',
   done: 'joint',
   remove: 'Retirer',
+  justNow: 'à l’instant',
+  preview: 'Aperçu :',
+  closePreview: 'Fermer l’aperçu',
+  previous: 'Fichier précédent',
+  next: 'Fichier suivant',
+  unavailable: 'Aperçu indisponible pour ce type de fichier.',
 };
