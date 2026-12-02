@@ -458,7 +458,8 @@ export const Empty: Story = {
 /**
  * The Gantt of the mockup with subtasks, a milestone task and assignees: a subtask row one level
  * down (`depth`), « Jalon » and « — » in the duration column (`milestone`, an undated item), and
- * the assignees' avatars beside each bar (`cwTimelineBarLabel`).
+ * the assignees' avatars beside each bar (`cwTimelineBarLabel`). The bar label is decorative, so the
+ * name template also gives the assignee to assistive technologies (`sr-only`), in the row's name cell.
  */
 export const SubtasksAndBarLabels: Story = {
   render: () => ({
@@ -509,6 +510,9 @@ export const SubtasksAndBarLabels: Story = {
         <ng-template cwTimelineName let-item>
           <span class="min-w-0 flex-1 truncate text-sm font-medium">{{ item.name }}</span>
           <span class="shrink-0 font-mono text-xs text-muted-foreground">{{ item.id }}</span>
+          @if (item.assignee; as person) {
+            <span class="sr-only">, {{ person.name }}</span>
+          }
         </ng-template>
         <ng-template cwTimelineBarLabel let-item>
           @if (item.assignee; as person) {
@@ -521,9 +525,19 @@ export const SubtasksAndBarLabels: Story = {
     const scope: {
       getAllByRole: (role: string) => HTMLElement[];
     } = within(light(canvasElement));
-    const subtask: HTMLElement | undefined = scope
-      .getAllByRole('row')
-      .find((row) => row.textContent.includes('Écrire les tests de l’export'));
+    const rows: HTMLElement[] = scope.getAllByRole('row');
+    const subtask: HTMLElement | undefined = rows.find((row) =>
+      row.textContent.includes('Écrire les tests de l’export'),
+    );
     await expect(subtask).toHaveAttribute('aria-level', '2');
+    // The decorative bar label is hidden; the name cell carries the assignee instead.
+    const task: HTMLElement | undefined = rows.find((row) =>
+      row.textContent.includes('Corriger l’export CSV'),
+    );
+    const nameCell: HTMLElement | undefined = task
+      ? within(task).getAllByRole('gridcell')[0]
+      : undefined;
+    await expect(nameCell).toHaveTextContent('Camille Martin');
+    await expect(nameCell?.closest('[aria-hidden="true"]')).toBeNull();
   },
 };
