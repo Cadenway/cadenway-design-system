@@ -2029,7 +2029,7 @@ export class CwChart {
           shapes.push({
             id: `${category.key}:${item.key}`,
             path: roundedRect(x, top, width, height, radius, { topLeft: last, topRight: last }),
-            fill: FILLS[this.barColorOf(row, item, category.index)] + tone,
+            fill: FILLS[this.barColorOf(item, category.index)] + tone,
           });
         });
       } else {
@@ -2049,7 +2049,7 @@ export class CwChart {
               topLeft: true,
               topRight: true,
             }),
-            fill: FILLS[this.barColorOf(row, item, category.index)] + tone,
+            fill: FILLS[this.barColorOf(item, category.index)] + tone,
           });
         });
       }
@@ -2228,7 +2228,7 @@ export class CwChart {
           return {
             id: `${key}:${item.key}`,
             path,
-            fill: FILLS[this.barColorOf(data[index], item, index)],
+            fill: FILLS[this.barColorOf(item, index)],
           };
         },
       );
@@ -2581,19 +2581,17 @@ export class CwChart {
    * Method barColorOf
    *
    * @description
-   * Data color of one bar: `barColor`'s answer, or the series' color.
+   * Data color of one bar: `barColor`'s answer, or the series' color. `barColor` receives the
+   * caller's own entry of `data`, not the copy `maxSeries` makes to hold the « Others » sum, so a
+   * mapping keyed by identity (a `WeakMap`, a `Set` of entries) still finds it; the shown data keeps
+   * the order of `data`, so the index addresses both.
    *
-   * @param {Readonly<Record<string, string | number | null | undefined>>} datum - Entry of the bar.
    * @param {CwChartSeries} series - Series of the bar.
-   * @param {number} index - Index of the entry in the shown data.
+   * @param {number} index - Index of the entry in `data`.
    * @returns {CwChartColor} Data color of the bar.
    */
-  protected barColorOf(
-    datum: Readonly<Record<string, string | number | null | undefined>>,
-    series: CwChartSeries,
-    index: number,
-  ): CwChartColor {
-    return this.barColor()?.(datum, series, index) ?? series.color;
+  private barColorOf(series: CwChartSeries, index: number): CwChartColor {
+    return this.barColor()?.(this.data()[index], series, index) ?? series.color;
   }
 
   /**

@@ -1337,3 +1337,152 @@ describe('CwChart bar colors and table view', () => {
     expect(host.querySelector('cw-chart')?.getAttribute('data-view')).toBe('table');
   });
 });
+
+/**
+ * Component FoldedColorHost
+ *
+ * @description
+ * Hosts bars past `maxSeries` whose `barColor` recognizes the caller's entries by identity.
+ */
+@Component({
+  imports: [CwChart],
+  template: `
+    <cw-chart
+      type="bar"
+      x="day"
+      ariaLabel="Tâches par personne"
+      [legend]="false"
+      [maxSeries]="2"
+      [orientation]="orientation()"
+      [data]="data"
+      [series]="series"
+      [barColor]="barColor"
+    />
+  `,
+})
+class FoldedColorHost {
+  // #region Properties
+  /**
+   * Property data
+   *
+   * @description
+   * Tasks per person and day; three series, so two are folded into « Autres ».
+   *
+   * @type {CwChartDatum[]}
+   * @readonly
+   */
+  public readonly data: CwChartDatum[] = [
+    { day: 'Lun', ana: 2, ben: 1, cleo: 1 },
+    { day: 'Mar', ana: 3, ben: 2, cleo: 1 },
+  ];
+
+  /**
+   * Property highlighted
+   *
+   * @description
+   * Colors keyed by the caller's own entries: a copy of an entry is not found.
+   *
+   * @type {WeakMap<CwChartDatum, 'chart-1'>}
+   * @readonly
+   */
+  public readonly highlighted: WeakMap<CwChartDatum, 'chart-1'> = new WeakMap<
+    CwChartDatum,
+    'chart-1'
+  >([[this.data[1], 'chart-1']]);
+
+  /**
+   * Property received
+   *
+   * @description
+   * Entries `barColor` was called with.
+   *
+   * @type {CwChartDatum[]}
+   * @readonly
+   */
+  public readonly received: CwChartDatum[] = [];
+
+  /**
+   * Property series
+   *
+   * @description
+   * Three people, more than `maxSeries`.
+   *
+   * @type {CwChartSeries[]}
+   * @readonly
+   */
+  public readonly series: CwChartSeries[] = [
+    { key: 'ana', label: 'Ana', color: 'chart-2' },
+    { key: 'ben', label: 'Ben', color: 'chart-3' },
+    { key: 'cleo', label: 'Cléo', color: 'chart-4' },
+  ];
+
+  /**
+   * Property barColor
+   *
+   * @description
+   * Looks the entry up by identity and records it.
+   *
+   * @type {CwChartBarColor}
+   * @readonly
+   */
+  public readonly barColor: CwChartBarColor = (datum: CwChartDatum) => {
+    this.received.push(datum);
+    return this.highlighted.get(datum) ?? null;
+  };
+
+  /**
+   * Property orientation
+   *
+   * @description
+   * Vertical or horizontal bars.
+   *
+   * @type {WritableSignal<CwChartOrientation>}
+   * @readonly
+   */
+  public readonly orientation: WritableSignal<CwChartOrientation> =
+    signal<CwChartOrientation>('vertical');
+  // #endregion
+}
+
+describe('CwChart bar colors past maxSeries', () => {
+  let fixture: ComponentFixture<FoldedColorHost>;
+  let host: HTMLElement;
+
+  beforeEach(async () => {
+    fixture = TestBed.createComponent(FoldedColorHost);
+    host = fixture.nativeElement as HTMLElement;
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+  });
+
+  /**
+   * Function fills
+   *
+   * @description
+   * Reads the fill class of every bar of the plot, in drawing order.
+   *
+   * @returns {string[]} Fill classes.
+   */
+  function fills(): string[] {
+    return Array.from(host.querySelectorAll('div[role="img"] svg path')).map(
+      (path) => path.getAttribute('class') ?? '',
+    );
+  }
+
+  it('gives barColor the caller’s own entries for vertical bars', () => {
+    expect(fills()).toEqual(['fill-chart-2', 'fill-chart-5', 'fill-chart-1', 'fill-chart-1']);
+    const component: FoldedColorHost = fixture.componentInstance;
+    expect(component.received.length).toBeGreaterThan(0);
+    expect(component.received.every((datum) => component.data.includes(datum))).toBe(true);
+  });
+
+  it('gives barColor the caller’s own entries for horizontal bars', async () => {
+    const component: FoldedColorHost = fixture.componentInstance;
+    component.received.length = 0;
+    component.orientation.set('horizontal');
+    await fixture.whenStable();
+    expect(fills()).toEqual(['fill-chart-2', 'fill-chart-5', 'fill-chart-1', 'fill-chart-1']);
+    expect(component.received.length).toBeGreaterThan(0);
+    expect(component.received.every((datum) => component.data.includes(datum))).toBe(true);
+  });
+});
