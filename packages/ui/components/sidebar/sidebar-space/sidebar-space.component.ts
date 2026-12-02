@@ -11,10 +11,12 @@ import {
   inject,
   input,
   model,
+  signal,
   viewChild,
   type InputSignal,
   type ModelSignal,
   type Signal,
+  type WritableSignal,
 } from '@angular/core';
 import { CwRipple, ɵFOCUS, ɵFOCUS_INSET } from '@cadenway/ui/core';
 import { CwTooltip } from '@cadenway/ui/components/tooltip';
@@ -24,6 +26,7 @@ import { phosphorCaretRightBold } from '@ng-icons/phosphor-icons/bold';
 import { SIDEBAR_ITEM } from '../sidebar-item.token';
 import { SIDEBAR_SPACE } from '../sidebar-space.token';
 import type { CwSidebarItem } from '../sidebar-item/sidebar-item.component';
+import type { CwSidebarSpaceBadge } from '../sidebar-space-badge/sidebar-space-badge.directive';
 import { CwSidebar } from '../sidebar.component';
 import { SIDEBAR_COLORS } from '../sidebar.styles';
 import type { CwSidebarSpaceColor } from '../sidebar.types';
@@ -73,7 +76,7 @@ const CONTENT: string =
  * Component CwSidebarSpace
  *
  * @description
- * A folding space of the sidebar and its lists (Sidebar sheet of the Design System artifact, mockup `App.dc.html`). Put it in a `cw-sidebar-group`, its `a[cwSidebarItem]` lists inside. Its trigger shows a chevron, the space's mark (`icon`, an ng-icons name the consumer registers, or else the first letter of `name`) in `color`, the `name`, content projected with the `cwSidebarSpaceBadge` attribute right after it (a lock for a private space, a badge; inside the trigger, so it is part of its name: give an icon `role="img"` and an `aria-label`), and the optional `count`; actions projected with the `cwSidebarSpaceAction` attribute appear on hover in place of the count. `[(expanded)]` opens it: click, Enter and Space toggle, → opens and ← closes; the lists slide open under a rule (300 ms). Closed, they are `inert`. In the icon rail the space is one button with a tooltip, `bg-selected` when it holds the current page; pressing it expands the sidebar and opens the space.
+ * A folding space of the sidebar and its lists (Sidebar sheet of the Design System artifact, mockup `App.dc.html`). Put it in a `cw-sidebar-group`, its `a[cwSidebarItem]` lists inside. Its trigger shows a chevron, the space's mark (`icon`, an ng-icons name the consumer registers, or else the first letter of `name`) in `color`, the `name`, a `ng-template[cwSidebarSpaceBadge]` right after it (a private space's lock, a badge; part of the trigger's name), and the optional `count`; actions projected with the `cwSidebarSpaceAction` attribute appear on hover in place of the count. `[(expanded)]` opens it: click, Enter and Space toggle, → opens and ← closes; the lists slide open under a rule (300 ms). Closed, they are `inert`. In the icon rail the space is one button with a tooltip, `bg-selected` when it holds the current page; pressing it expands the sidebar and opens the space.
  */
 @Component({
   selector: 'cw-sidebar-space',
@@ -332,9 +335,34 @@ export class CwSidebarSpace {
    * @readonly
    */
   protected readonly railClasses: string = RAIL;
+
+  /**
+   * Property badge
+   *
+   * @description
+   * Projected `CwSidebarSpaceBadge` template shown after the space's name, when present.
+   *
+   * @type {WritableSignal<CwSidebarSpaceBadge | null>}
+   * @readonly
+   */
+  protected readonly badge: WritableSignal<CwSidebarSpaceBadge | null> =
+    signal<CwSidebarSpaceBadge | null>(null);
   // #endregion
 
   // #region Methods
+  /**
+   * Method ɵregisterBadge
+   *
+   * @description
+   * Called by a projected `CwSidebarSpaceBadge` template when it is created (itself) and destroyed
+   * (null); not public API.
+   *
+   * @param {CwSidebarSpaceBadge | null} badge - The template directive, or null once it is gone.
+   */
+  public ɵregisterBadge(badge: CwSidebarSpaceBadge | null): void {
+    this.badge.set(badge);
+  }
+
   /**
    * Method toggle
    *

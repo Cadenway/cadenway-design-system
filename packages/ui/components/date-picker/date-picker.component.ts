@@ -5,7 +5,6 @@ import {
   booleanAttribute,
   Component,
   computed,
-  contentChild,
   DestroyRef,
   effect,
   ElementRef,
@@ -60,7 +59,7 @@ import {
 } from '@cadenway/ui/components/input-group';
 
 import { DATE_PICKER_LABELS } from './date-picker-labels.token';
-import { CwDatePickerTrigger } from './date-picker-trigger/date-picker-trigger.directive';
+import type { CwDatePickerTrigger } from './date-picker-trigger/date-picker-trigger.directive';
 import { CW_DATE_PICKER_LABELS } from './date-picker.constants';
 import type {
   CwDatePickerRange,
@@ -1272,13 +1271,15 @@ export class CwDatePicker implements FormValueControl<CwDatePickerValue>, Contro
    * Property customTrigger
    *
    * @description
-   * Projected template drawing the `button` trigger's content, when present.
+   * Projected template drawing the `button` trigger's content, when present. The template
+   * registers itself (`ɵregisterTrigger`) rather than through a content query, so the published
+   * component metadata keeps its released queries.
    *
-   * @type {Signal<CwDatePickerTrigger | undefined>}
+   * @type {WritableSignal<CwDatePickerTrigger | null>}
    * @readonly
    */
-  protected readonly customTrigger: Signal<CwDatePickerTrigger | undefined> =
-    contentChild(CwDatePickerTrigger);
+  protected readonly customTrigger: WritableSignal<CwDatePickerTrigger | null> =
+    signal<CwDatePickerTrigger | null>(null);
 
   /**
    * Property triggerContext
@@ -1403,6 +1404,19 @@ export class CwDatePicker implements FormValueControl<CwDatePickerValue>, Contro
   // #endregion
 
   // #region Methods
+  /**
+   * Method ɵregisterTrigger
+   *
+   * @description
+   * Called by a projected `cwDatePickerTrigger` template when it is created (itself) and destroyed
+   * (null); not public API.
+   *
+   * @param {CwDatePickerTrigger | null} trigger - The template directive, or null once it is gone.
+   */
+  public ɵregisterTrigger(trigger: CwDatePickerTrigger | null): void {
+    this.customTrigger.set(trigger);
+  }
+
   /**
    * Method focus
    *

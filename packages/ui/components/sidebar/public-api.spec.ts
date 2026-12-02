@@ -11,7 +11,9 @@ describe('@cadenway/ui/sidebar public API', () => {
       'CwSidebarGroup',
       'CwSidebarHeader',
       'CwSidebarItem',
+      'CwSidebarItemBadge',
       'CwSidebarSpace',
+      'CwSidebarSpaceBadge',
       'CwSidebarToggle',
       'provideCwSidebarLabels',
     ]);

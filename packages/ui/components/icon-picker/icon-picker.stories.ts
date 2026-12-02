@@ -255,11 +255,11 @@ export const KeyboardPick: Story = {
       expect(within(grid).getByRole('option', { name: 'Message' })).toHaveFocus(),
     );
     await userEvent.keyboard('{ArrowRight}{ArrowDown}');
-    await expect(within(grid).getByRole('option', { name: 'Agenda' })).toHaveFocus();
+    await expect(within(grid).getByRole('option', { name: 'Développement' })).toHaveFocus();
     await userEvent.keyboard('{Enter}');
     await waitFor(() => expect(within(document.body).queryByRole('listbox')).toBeNull());
     await expect(trigger).toHaveFocus();
-    await expect(trigger).toHaveAccessibleName('Icône du message : Agenda. Changer');
+    await expect(trigger).toHaveAccessibleName('Icône du message : Développement. Changer');
   },
 };
 

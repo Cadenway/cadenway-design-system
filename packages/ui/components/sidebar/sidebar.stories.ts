@@ -42,7 +42,9 @@ import { CwSidebarFooter } from './sidebar-footer/sidebar-footer.component';
 import { CwSidebarGroup } from './sidebar-group/sidebar-group.component';
 import { CwSidebarHeader } from './sidebar-header/sidebar-header.component';
 import { CwSidebarItem } from './sidebar-item/sidebar-item.component';
+import { CwSidebarItemBadge } from './sidebar-item-badge/sidebar-item-badge.directive';
 import { CwSidebarSpace } from './sidebar-space/sidebar-space.component';
+import { CwSidebarSpaceBadge } from './sidebar-space-badge/sidebar-space-badge.directive';
 import { CwSidebarToggle } from './sidebar-toggle/sidebar-toggle.directive';
 import { CwSidebar } from './sidebar.component';
 import type { CwSidebarCollapsible, CwSidebarState } from './sidebar.types';
@@ -66,7 +68,9 @@ const meta: Meta = {
         CwSidebarHeader,
         CwSidebarGroup,
         CwSidebarItem,
+        CwSidebarItemBadge,
         CwSidebarSpace,
+        CwSidebarSpaceBadge,
         CwSidebarFooter,
         CwSidebarToggle,
         CwButton,
@@ -312,7 +316,7 @@ export const ColorsAndBadges: Story = {
         <cw-sidebar collapsible="none" [ariaLabel]="cwTheme === 'light' ? 'Espaces' : 'Espaces, thème sombre'">
           <cw-sidebar-group label="Espaces">
             <cw-sidebar-space name="Direction" color="grenat" [count]="12" [expanded]="true">
-              <ng-icon cwSidebarSpaceBadge name="phosphorLockSimpleBold" class="text-muted-foreground [--ng-icon__size:0.75rem]" role="img" aria-label="Espace privé" />
+              <ng-template cwSidebarSpaceBadge><span role="img" aria-label="Espace privé" class="flex text-muted-foreground"><ng-icon name="phosphorLockSimpleBold" class="[--ng-icon__size:0.75rem]" /></span></ng-template>
               <a cwSidebarItem href="#" icon="phosphorListBulletsBold" color="jade" [count]="8" active (click)="$event.preventDefault()">Budget 2025</a>
               <a cwSidebarItem href="#" icon="phosphorStackBold" color="azur" [count]="4" (click)="$event.preventDefault()">Recrutements</a>
             </cw-sidebar-space>

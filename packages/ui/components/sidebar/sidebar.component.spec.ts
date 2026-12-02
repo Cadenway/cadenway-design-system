@@ -13,7 +13,9 @@ import { CwSidebarFooter } from './sidebar-footer/sidebar-footer.component';
 import { CwSidebarGroup } from './sidebar-group/sidebar-group.component';
 import { CwSidebarHeader } from './sidebar-header/sidebar-header.component';
 import { CwSidebarItem } from './sidebar-item/sidebar-item.component';
+import { CwSidebarItemBadge } from './sidebar-item-badge/sidebar-item-badge.directive';
 import { CwSidebarSpace } from './sidebar-space/sidebar-space.component';
+import { CwSidebarSpaceBadge } from './sidebar-space-badge/sidebar-space-badge.directive';
 import { CwSidebarToggle } from './sidebar-toggle/sidebar-toggle.directive';
 import { CwSidebar } from './sidebar.component';
 import type {
@@ -770,18 +772,29 @@ describe('CwSidebar current icons with an icon loader', () => {
  * Hosts a private space with a badge next to its name and lists with colored icons, one current.
  */
 @Component({
-  imports: [CwSidebar, CwSidebarGroup, CwSidebarItem, CwSidebarSpace],
+  imports: [
+    CwSidebar,
+    CwSidebarGroup,
+    CwSidebarItem,
+    CwSidebarItemBadge,
+    CwSidebarSpace,
+    CwSidebarSpaceBadge,
+  ],
   providers: [provideIcons({ phosphorHouseBold, phosphorHouseFill })],
   template: `
     <cw-sidebar>
       <cw-sidebar-group>
         <cw-sidebar-space name="Direction" color="grenat" [expanded]="true">
-          <span cwSidebarSpaceBadge role="img" aria-label="Espace privé">*</span>
+          <ng-template cwSidebarSpaceBadge
+            ><span role="img" aria-label="Espace privé">*</span></ng-template
+          >
           <a cwSidebarItem href="/l/budget" icon="phosphorHouseBold" color="jade">Budget</a>
           <a cwSidebarItem href="/l/okr" icon="phosphorHouseBold" color="jade" active>OKR</a>
           <a cwSidebarItem href="/l/notes" icon="phosphorHouseBold" color="neutral" active>Notes</a>
           <a cwSidebarItem href="/l/flux" icon="phosphorHouseBold"
-            >Flux<span cwSidebarItemBadge role="img" aria-label="Liste privée">*</span></a
+            >Flux<ng-template cwSidebarItemBadge
+              ><span role="img" aria-label="Liste privée">*</span></ng-template
+            ></a
           >
         </cw-sidebar-space>
       </cw-sidebar-group>

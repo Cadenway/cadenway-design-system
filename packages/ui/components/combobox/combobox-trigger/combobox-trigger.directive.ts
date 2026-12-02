@@ -1,5 +1,6 @@
-import { Directive, TemplateRef, inject } from '@angular/core';
+import { DestroyRef, Directive, TemplateRef, inject } from '@angular/core';
 
+import { CwCombobox } from '../combobox.component';
 import type { CwComboboxTriggerContext } from '../combobox.types';
 
 /**
@@ -27,6 +28,23 @@ export class CwComboboxTrigger<T = unknown> {
    */
   public readonly template: TemplateRef<CwComboboxTriggerContext<T>> =
     inject<TemplateRef<CwComboboxTriggerContext<T>>>(TemplateRef);
+  // #endregion
+
+  // #region Constructor
+  /**
+   * Constructor
+   * @constructor
+   *
+   * @description
+   * Registers the template with the combobox it is projected into, until it is destroyed.
+   */
+  public constructor() {
+    const combobox: CwCombobox<T> = inject<CwCombobox<T>>(CwCombobox);
+    combobox.ɵregisterTrigger(this);
+    inject(DestroyRef).onDestroy(() => {
+      combobox.ɵregisterTrigger(null);
+    });
+  }
   // #endregion
 
   // #region Methods

@@ -1,5 +1,6 @@
-import { Directive, TemplateRef, inject } from '@angular/core';
+import { DestroyRef, Directive, TemplateRef, inject } from '@angular/core';
 
+import { CwDatePicker } from '../date-picker.component';
 import type { CwDatePickerTriggerContext } from '../date-picker.types';
 
 /**
@@ -27,6 +28,23 @@ export class CwDatePickerTrigger {
    */
   public readonly template: TemplateRef<CwDatePickerTriggerContext> =
     inject<TemplateRef<CwDatePickerTriggerContext>>(TemplateRef);
+  // #endregion
+
+  // #region Constructor
+  /**
+   * Constructor
+   * @constructor
+   *
+   * @description
+   * Registers the template with the date picker it is projected into, until it is destroyed.
+   */
+  public constructor() {
+    const picker: CwDatePicker = inject(CwDatePicker);
+    picker.ɵregisterTrigger(this);
+    inject(DestroyRef).onDestroy(() => {
+      picker.ɵregisterTrigger(null);
+    });
+  }
   // #endregion
 
   // #region Methods

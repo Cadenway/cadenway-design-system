@@ -14,6 +14,7 @@ import {
   type WritableSignal,
   type Signal,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { ɵFOCUS, ɵFOCUS_INSET } from '@cadenway/ui/core';
 import { CwTooltip } from '@cadenway/ui/components/tooltip';
 import { NgIcon, NgIconLoaderToken, NgIconsToken } from '@ng-icons/core';
@@ -21,6 +22,7 @@ import { NgIcon, NgIconLoaderToken, NgIconsToken } from '@ng-icons/core';
 import { SIDEBAR_ITEM } from '../sidebar-item.token';
 import { SIDEBAR_SPACE } from '../sidebar-space.token';
 import type { CwSidebarSpace } from '../sidebar-space/sidebar-space.component';
+import type { CwSidebarItemBadge } from '../sidebar-item-badge/sidebar-item-badge.directive';
 import { CwSidebar } from '../sidebar.component';
 import { SIDEBAR_COLORS } from '../sidebar.styles';
 import type { CwSidebarSpaceColor } from '../sidebar.types';
@@ -111,11 +113,11 @@ function registered(
  * Component CwSidebarItem
  *
  * @description
- * A link of the sidebar: icon, label, count (Sidebar sheet of the Design System artifact). Put it on an `<a>` inside a `cw-sidebar-group` or a `cw-sidebar-space` (where it is a 28 px sub-item); the label is its content. `icon` is an ng-icons name of the Bold weight; the current item shows the Fill weight in `text-primary` when it is registered (`provideIcons`) or an icon loader is provided (`provideNgIconLoader`), else the Bold one; `activeIcon` names another current icon, or `null` keeps `icon`. `color` gives the icon a hue of the palette (a list's color). Content projected with the `cwSidebarItemBadge` attribute shows right after the label, outside the rail (a lock, a badge; give an icon `role="img"` and an `aria-label`). `count` is shown muted on the right (open tasks, unread) and read after the label as `countLabel` (« 3 non lus »), or as the number, inside the label element so a screen reader reads « Boîte de réception, 3 non lus » in one piece. `active` marks the current page: `data-active="true"`, `aria-current="page"`, a `bg-primary/5` tint with `text-primary` and `font-medium`, and the Fill icon (mockup App.dc.html: selected is violet); bind it to the router (`routerLinkActive`), which `@cadenway/ui` does not depend on. In the icon rail the item is a 32 px icon button named by its label and count, with a tooltip on the right (`tooltip`, by default the label and the count) on hover and keyboard focus; the count becomes a dot. Following the link closes the phone drawer.
+ * A link of the sidebar: icon, label, count (Sidebar sheet of the Design System artifact). Put it on an `<a>` inside a `cw-sidebar-group` or a `cw-sidebar-space` (where it is a 28 px sub-item); the label is its content. `icon` is an ng-icons name of the Bold weight; the current item shows the Fill weight in `text-primary` when it is registered (`provideIcons`) or an icon loader is provided (`provideNgIconLoader`), else the Bold one; `activeIcon` names another current icon, or `null` keeps `icon`. `color` gives the icon a hue of the palette (a list's color). A `ng-template[cwSidebarItemBadge]` shows right after the label, outside the rail (a lock, a badge; part of the link's name). `count` is shown muted on the right (open tasks, unread) and read after the label as `countLabel` (« 3 non lus »), or as the number, inside the label element so a screen reader reads « Boîte de réception, 3 non lus » in one piece. `active` marks the current page: `data-active="true"`, `aria-current="page"`, a `bg-primary/5` tint with `text-primary` and `font-medium`, and the Fill icon (mockup App.dc.html: selected is violet); bind it to the router (`routerLinkActive`), which `@cadenway/ui` does not depend on. In the icon rail the item is a 32 px icon button named by its label and count, with a tooltip on the right (`tooltip`, by default the label and the count) on hover and keyboard focus; the count becomes a dot. Following the link closes the phone drawer.
  */
 @Component({
   selector: 'a[cwSidebarItem]',
-  imports: [NgIcon, CwTooltip],
+  imports: [NgIcon, NgTemplateOutlet, CwTooltip],
   providers: [{ provide: SIDEBAR_ITEM, useExisting: forwardRef(() => CwSidebarItem) }],
   host: {
     '[class]': 'classes()',
@@ -423,6 +425,18 @@ export class CwSidebarItem {
     if (this.rail()) return RAIL;
     return `${ROW} ${this.space ? ROW_HEIGHTS.subitem : ROW_HEIGHTS.item}`;
   });
+
+  /**
+   * Property badge
+   *
+   * @description
+   * Projected `CwSidebarItemBadge` template shown after the item's label, when present.
+   *
+   * @type {WritableSignal<CwSidebarItemBadge | null>}
+   * @readonly
+   */
+  protected readonly badge: WritableSignal<CwSidebarItemBadge | null> =
+    signal<CwSidebarItemBadge | null>(null);
   // #endregion
 
   // #region Constructor
@@ -450,6 +464,19 @@ export class CwSidebarItem {
    * layer, which the monitor attributes to the keyboard when a key moved the focus.
    */
   // #region Methods
+  /**
+   * Method ɵregisterBadge
+   *
+   * @description
+   * Called by a projected `CwSidebarItemBadge` template when it is created (itself) and destroyed
+   * (null); not public API.
+   *
+   * @param {CwSidebarItemBadge | null} badge - The template directive, or null once it is gone.
+   */
+  public ɵregisterBadge(badge: CwSidebarItemBadge | null): void {
+    this.badge.set(badge);
+  }
+
   /**
    * Method forwardFocus
    *

@@ -57,7 +57,7 @@ import {
 import { COMBOBOX_LABELS } from './combobox-labels.token';
 import { CwComboboxEmpty } from './combobox-empty/combobox-empty.component';
 import { CwComboboxOption } from './combobox-option/combobox-option.component';
-import { CwComboboxTrigger } from './combobox-trigger/combobox-trigger.directive';
+import type { CwComboboxTrigger } from './combobox-trigger/combobox-trigger.directive';
 import { EMPTY, OPTION } from './combobox.styles';
 import { COMBOBOX_HOST, type ComboboxHost } from './combobox.token';
 import type {
@@ -575,12 +575,14 @@ export class CwCombobox<T = unknown>
    * @readonly
    *
    * @description
-   * Projected template drawing the trigger's content, when present.
+   * Projected template drawing the trigger's content, when present. The template registers itself
+   * (`ɵregisterTrigger`) rather than through a content query, so the published component metadata
+   * keeps its released queries.
    *
-   * @type {Signal<CwComboboxTrigger<T> | undefined>}
+   * @type {WritableSignal<CwComboboxTrigger<T> | null>}
    */
-  protected readonly customTrigger: Signal<CwComboboxTrigger<T> | undefined> =
-    contentChild<CwComboboxTrigger<T>>(CwComboboxTrigger);
+  protected readonly customTrigger: WritableSignal<CwComboboxTrigger<T> | null> =
+    signal<CwComboboxTrigger<T> | null>(null);
 
   /**
    * Property trigger
@@ -1210,6 +1212,19 @@ export class CwCombobox<T = unknown>
   // #endregion
 
   // #region Methods
+  /**
+   * Method ɵregisterTrigger
+   *
+   * @description
+   * Called by a projected `cwComboboxTrigger` template when it is created (itself) and destroyed
+   * (null); not public API.
+   *
+   * @param {CwComboboxTrigger<T> | null} trigger - The template directive, or null once it is gone.
+   */
+  public ɵregisterTrigger(trigger: CwComboboxTrigger<T> | null): void {
+    this.customTrigger.set(trigger);
+  }
+
   /**
    * Method focus
    *
