@@ -308,6 +308,13 @@ describe('CwDialog', () => {
     expect(host.reasons).toEqual(['overlay']);
   });
 
+  it('hides its pointer-only backdrop from assistive technologies', async () => {
+    await openFromTrigger();
+
+    expect(backdrop().getAttribute('aria-hidden')).toBe('true');
+    expect(backdrop().getAttribute('role')).toBeNull();
+  });
+
   it('closes from the close button and from cwDialogClose with the reason close', async () => {
     let window: HTMLElement = await openFromTrigger();
     button(window, 'Fermer').click();
