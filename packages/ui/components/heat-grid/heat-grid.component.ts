@@ -1245,6 +1245,8 @@ export class CwHeatGrid<T> {
     if (
       !row ||
       !column ||
+      !this.dragItems() ||
+      !this.itemDraggable()(move.item, move.source) ||
       (row.key === move.source.row.key && column.key === move.source.column.key)
     ) {
       void this.announcer.announce(
@@ -1331,7 +1333,13 @@ export class CwHeatGrid<T> {
    */
   protected onDrop(event: CdkDragDrop<CwHeatGridCellRef<T>, CwHeatGridCellRef<T>, T>): void {
     this.dropTarget.set(null);
-    if (!event.isPointerOverContainer || event.previousContainer === event.container) return;
+    if (
+      !event.isPointerOverContainer ||
+      event.previousContainer === event.container ||
+      !this.dragItems() ||
+      !this.itemDraggable()(event.item.data, event.previousContainer.data)
+    )
+      return;
     this.itemDrop.emit({
       item: event.item.data,
       source: event.previousContainer.data,

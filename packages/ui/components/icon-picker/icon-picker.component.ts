@@ -1021,14 +1021,28 @@ export class CwIconPicker implements FormValueControl<string | null>, ControlVal
     if (next instanceof Node && (this.element.contains(next) || this.overlay.contains(next))) {
       return;
     }
-    if (next instanceof Node && this.open()) this.close(false);
+    if (next instanceof Node) {
+      if (this.open()) this.close(false);
+      this.markTouched();
+      return;
+    }
     setTimeout(() => {
       const active: Element | null = this.document.activeElement;
       if (active && (this.element.contains(active) || this.overlay.contains(active))) return;
-      this.accessorTouched.set(true);
-      this.onTouched();
-      this.touch.emit();
+      this.markTouched();
     });
+  }
+
+  /**
+   * Method markTouched
+   *
+   * @description
+   * Reports a settled departure to reactive and signal forms.
+   */
+  private markTouched(): void {
+    this.accessorTouched.set(true);
+    this.onTouched();
+    this.touch.emit();
   }
 
   /**

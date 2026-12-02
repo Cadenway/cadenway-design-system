@@ -663,6 +663,82 @@ describe('CwIconPicker texts and forms', () => {
     formFixture.destroy();
   });
 
+  it('commits an updateOn blur value before an outside submit click handler runs', async () => {
+    /**
+     * Component BlurSubmitHost
+     *
+     * @description
+     * Reads a deferred form value synchronously from an outside submit button.
+     */
+    @Component({
+      imports: [CwIconPicker, ReactiveFormsModule],
+      providers: [ICON_PROVIDERS],
+      template: `
+        <cw-icon-picker
+          variant="inline"
+          ariaLabel="Icône"
+          [options]="options"
+          [formControl]="icon"
+        />
+        <button type="submit" (click)="submitted = icon.value">Envoyer</button>
+      `,
+    })
+    class BlurSubmitHost {
+      // #region Properties
+      /**
+       * Property options
+       *
+       * @description
+       * Choices available to the picker.
+       *
+       * @type {readonly CwIconPickerOption[]}
+       * @readonly
+       */
+      public readonly options: readonly CwIconPickerOption[] = ICONS;
+
+      /**
+       * Property icon
+       *
+       * @description
+       * Form control that commits a pending choice on departure.
+       *
+       * @type {FormControl<string | null>}
+       * @readonly
+       */
+      public readonly icon: FormControl<string | null> = new FormControl<string | null>(
+        'phosphorChatCircleBold',
+        { updateOn: 'blur' },
+      );
+
+      /**
+       * Property submitted
+       *
+       * @description
+       * Value read by the submit click handler.
+       *
+       * @type {string | null}
+       */
+      public submitted: string | null = null;
+      // #endregion
+    }
+
+    const formFixture: ComponentFixture<BlurSubmitHost> = TestBed.createComponent(BlurSubmitHost);
+    formFixture.autoDetectChanges();
+    await formFixture.whenStable();
+    const formHost: HTMLElement = formFixture.nativeElement as HTMLElement;
+    byName(formHost, 'option', 'Message').focus();
+    press('ArrowRight');
+    expect(formFixture.componentInstance.icon.value).toBe('phosphorChatCircleBold');
+    const submit: HTMLElement = Array.from(formHost.querySelectorAll('button')).find(
+      (button) => button.textContent.trim() === 'Envoyer',
+    ) as HTMLElement;
+    submit.focus();
+    submit.click();
+    expect(formFixture.componentInstance.submitted).toBe('phosphorUsersThreeBold');
+    expect(formFixture.componentInstance.icon.touched).toBe(true);
+    formFixture.destroy();
+  });
+
   it('is the value accessor of a reactive form control', async () => {
     /**
      * Component ReactiveHost

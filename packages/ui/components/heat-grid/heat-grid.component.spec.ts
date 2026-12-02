@@ -697,6 +697,28 @@ describe('CwHeatGrid drag and drop', () => {
     expect(cellOf('Ben Roux', 1).hasAttribute('data-drop-target')).toBe(false);
   });
 
+  it.each(['dragItems', 'itemDraggable'])(
+    'ignores a pointer drop after %s is revoked',
+    async (revoked) => {
+      const source: CdkDropList<CwHeatGridCellRef<Item>> = listOf('ana', 'mon');
+      const target: CdkDropList<CwHeatGridCellRef<Item>> = listOf('ben', 'tue');
+      const item: CdkDrag<Item> = source.getSortedItems()[0] as CdkDrag<Item>;
+      if (revoked === 'dragItems') fixture.componentInstance.drag.set(false);
+      else fixture.componentInstance.itemDraggable.set(() => false);
+      await fixture.whenStable();
+      target.dropped.emit({
+        previousContainer: source,
+        container: target,
+        previousIndex: 0,
+        currentIndex: 0,
+        isPointerOverContainer: true,
+        item,
+      } as unknown as CdkDragDrop<CwHeatGridCellRef<Item>, CwHeatGridCellRef<Item>, Item>);
+      await fixture.whenStable();
+      expect(fixture.componentInstance.drops).toEqual([]);
+    },
+  );
+
   it('ignores a drop on its own cell and does not mark it as a target', async () => {
     const source: CdkDropList<CwHeatGridCellRef<Item>> = listOf('ana', 'mon');
     const item: CdkDrag<Item> | undefined = source.getSortedItems().at(0) as
@@ -780,6 +802,26 @@ describe('CwHeatGrid drag and drop', () => {
     expect(cellOf('Ben Roux', 1).hasAttribute('data-drop-target')).toBe(false);
     expect(cellOf('Ben Roux', 1).getAttribute('aria-expanded')).toBe('false');
   });
+
+  it.each(['dragItems', 'itemDraggable'])(
+    'cancels a keyboard drop after %s is revoked',
+    async (revoked) => {
+      cellOf('Ana Martin', 0)
+        .querySelector<HTMLButtonElement>('button[aria-label="Déplacer CAD-1"]')
+        ?.click();
+      await fixture.whenStable();
+      key(cellOf('Ana Martin', 0), { key: 'ArrowDown' });
+      await fixture.whenStable();
+      if (revoked === 'dragItems') fixture.componentInstance.drag.set(false);
+      else fixture.componentInstance.itemDraggable.set(() => false);
+      await fixture.whenStable();
+      key(cellOf('Ben Roux', 0), { key: 'Enter' });
+      await fixture.whenStable();
+      expect(fixture.componentInstance.drops).toEqual([]);
+      expect(announce).toHaveBeenLastCalledWith('Déplacement annulé.', 'polite');
+      expect(cellOf('Ben Roux', 0).hasAttribute('data-drop-target')).toBe(false);
+    },
+  );
 
   it('cancels a keyboard move with Escape, back on the chip cell, and with Enter on its own cell', async () => {
     cellOf('Ana Martin', 0)
