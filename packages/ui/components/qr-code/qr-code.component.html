@@ -1,0 +1,14 @@
+@if (symbol()) {
+  <svg
+    role="img"
+    class="block"
+    focusable="false"
+    shape-rendering="crispEdges"
+    [attr.aria-label]="ariaLabel()"
+    [attr.width]="size()"
+    [attr.height]="size()"
+    [attr.viewBox]="viewBox()"
+  >
+    <svg:path class="fill-foreground" [attr.d]="path()" />
+  </svg>
+}
