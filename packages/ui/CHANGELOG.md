@@ -1,5 +1,22 @@
 # @cadenway/ui
 
+## 0.19.0
+
+### Minor Changes
+
+- dbb8f59: `cw-alert-dialog`: add `closeOnConfirm` (default `true`) so an action refused before the next render no longer closes the dialog when set to `false`, `initialFocus` (`auto`, `cancel`, `field`) to choose where the focus starts, and a `{text}` placeholder in `confirmLabel` that places the typed-confirmation text inside the sentence.
+- dbb8f59: `cw-attachment` gains `uploadedBy` and `uploadedAt` (a `Date` worded in the provided locale, or a worded string): a card or thumbnail then reads « size · uploader · time » instead of « size · type ». The attachment entry adds `cw-attachment-viewer`, a dark full-screen viewer over the CDK Dialog with `open` and `index` models, `items` (`CwAttachmentViewerItem`), previous and next buttons and arrow keys, Escape, focus return and the `download` and `closed` outputs; its French texts are new `CW_ATTACHMENT_LABELS` keys.
+- dbb8f59: `cw-checklist` gains an `editable` input (default `true`): set to `false`, items can only be ticked and new ones added through `cw-checklist-add`, with no inline edition (label click, F2), item menu, drag handle, keyboard move or nesting.
+- dbb8f59: Add `@cadenway/ui/components/icon-picker`: `cw-icon-picker` picks one icon among consumer options (`CwIconPickerOption`: value, label, icon or text) in a two-dimensional `role="listbox"` grid, either from an icon-only trigger opening a floating panel (`variant="popup"`) or inline (`variant="inline"`). It has `value` and `open` models, `columns`, `size`, `ariaLabel`, `ariaLabelledBy` and `disabled`, works with Signal Forms and Reactive forms, and takes its French texts from `CW_ICON_PICKER_LABELS`, replaceable with `provideCwIconPickerLabels`.
+- dbb8f59: `cw-markdown` gains an opt-in `interactiveTasks` input that enables its task checkboxes, and a `taskToggle` output (`CwMarkdownTaskToggle`: `source`, `index`, `checked`) carrying the source with only that task's marker flipped. The brick never changes its own `source`; without the input, task boxes stay disabled as before. A bulleted or numbered list that mixes tasks and plain items now shows a box on each task item (it showed none), next to its bullet or number.
+- dbb8f59: `cw-combobox` and `cw-date-picker`: a projected `ng-template[cwComboboxTrigger]` or `ng-template[cwDatePickerTrigger]` draws the trigger's content (typed contexts `CwComboboxTriggerContext` and `CwDatePickerTriggerContext`: the chosen values and texts, the placeholder, the open state); the trigger's behavior, size and states stay the brick's.
+- dbb8f59: Add `@cadenway/ui/components/qr-code`: `cw-qr-code` draws a QR Code for its `value` (byte mode, UTF-8 with the UTF-8 ECI header for non-ASCII text, versions 1 to 40, `errorCorrection` L, M, Q or H, M by default) as one SVG image named by `ariaLabel` (« Code QR » by default, replaceable with `provideCwQrCodeLabels`), with `size` in px and a `margin` quiet zone in modules; it paints black modules on its own white ground, quiet zone included, in every theme, and uses an encoder of its own, with no runtime dependency.
+- dbb8f59: `cw-sidebar`: `a[cwSidebarItem]` takes a `color` (the palette of `cw-sidebar-space`) that tints its icon, current or not; a projected `ng-template[cwSidebarItemBadge]` shows after an item's label and a projected `ng-template[cwSidebarSpaceBadge]` right after a space's name (a private space's lock, a badge), both part of the accessible name and hidden in the icon rail.
+
+### Patch Changes
+
+- dbb8f59: `cw-dialog`, `cw-sheet` and `cw-alert-dialog`: the modal backdrop, a pointer-only shortcut, is now `aria-hidden="true"`, so assistive technologies no longer meet an unnamed clickable region; Escape and the close button stay the named ways out.
+
 ## 0.18.0
 
 ### Minor Changes
