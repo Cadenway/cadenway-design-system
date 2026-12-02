@@ -1,9 +1,11 @@
 import { CdkTrapFocus, _IdGenerator } from '@angular/cdk/a11y';
+import { NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
   booleanAttribute,
   Component,
   computed,
+  contentChild,
   DestroyRef,
   effect,
   ElementRef,
@@ -58,10 +60,12 @@ import {
 } from '@cadenway/ui/components/input-group';
 
 import { DATE_PICKER_LABELS } from './date-picker-labels.token';
+import { CwDatePickerTrigger } from './date-picker-trigger/date-picker-trigger.directive';
 import { CW_DATE_PICKER_LABELS } from './date-picker.constants';
 import type {
   CwDatePickerRange,
   CwDatePickerSize,
+  CwDatePickerTriggerContext,
   CwDatePickerValue,
   CwDatePickerVariant,
   CwDatePreset,
@@ -396,7 +400,7 @@ function pad(value: number): string {
  * Component CwDatePicker
  *
  * @description
- * A field that opens a Calendar in a floating panel, with shortcuts: the due date, the start date, the period of a sprint (Date Picker sheet of the Design System artifact). `[(value)]` holds a `Date` (`mode="single"`) or a complete `{ start, end }` period (`mode="range"`; the panel stays open until the end is picked). The picker is a Signal Forms value control (`[formField]`) and the value accessor of a Reactive or template-driven form control; `aria-invalid` follows the control once touched, and an unparsable typed date. `[(open)]` drives the panel, a CDK overlay placed under the trigger (flipped when needed) that opens from the trigger corner (`animate-menu-in`), traps the focus (`role="dialog"`) and closes on Escape or an outside click; the focus returns to the trigger after Escape or a pick. The `button` variant shows the short date (`format`, `Intl.DateTimeFormat` options in `locale`) or the placeholder; Enter, Space and ↓ open it on the picked day (or today). The `input` variant lets the user type « jj/mm/aaaa » (the order and separators of the date in `locale`: « mm/dd/yyyy » in `en-US`) and opens the calendar from its button. `presets` (single mode) list shortcuts with their date and a check on the current one; `clearable` adds « Effacer », `withTime` (single mode) « Ajouter une heure ». Name the trigger with `<label for>` (its `id`) or `ariaLabel`; the name then goes on with the visible text (« Échéance, mer. 18 nov. 2026 »).
+ * A field that opens a Calendar in a floating panel, with shortcuts: the due date, the start date, the period of a sprint (Date Picker sheet of the Design System artifact). `[(value)]` holds a `Date` (`mode="single"`) or a complete `{ start, end }` period (`mode="range"`; the panel stays open until the end is picked). The picker is a Signal Forms value control (`[formField]`) and the value accessor of a Reactive or template-driven form control; `aria-invalid` follows the control once touched, and an unparsable typed date. `[(open)]` drives the panel, a CDK overlay placed under the trigger (flipped when needed) that opens from the trigger corner (`animate-menu-in`), traps the focus (`role="dialog"`) and closes on Escape or an outside click; the focus returns to the trigger after Escape or a pick. The `button` variant shows the short date (`format`, `Intl.DateTimeFormat` options in `locale`) or the placeholder, or what a projected `ng-template[cwDatePickerTrigger]` draws (`CwDatePickerTriggerContext`); Enter, Space and ↓ open it on the picked day (or today). The `input` variant lets the user type « jj/mm/aaaa » (the order and separators of the date in `locale`: « mm/dd/yyyy » in `en-US`) and opens the calendar from its button. `presets` (single mode) list shortcuts with their date and a check on the current one; `clearable` adds « Effacer », `withTime` (single mode) « Ajouter une heure ». Name the trigger with `<label for>` (its `id`) or `ariaLabel`; the name then goes on with the visible text (« Échéance, mer. 18 nov. 2026 »).
  */
 @Component({
   selector: 'cw-date-picker',
@@ -410,6 +414,7 @@ function pad(value: number): string {
     CwInputGroupButton,
     CwRipple,
     NgIcon,
+    NgTemplateOutlet,
   ],
   providers: [
     provideIcons({ phosphorCalendarBlankBold, phosphorCheckBold, phosphorClockBold }),
@@ -1258,8 +1263,38 @@ export class CwDatePicker implements FormValueControl<CwDatePickerValue>, Contro
    */
   protected readonly triggerLabel: Signal<string | null> = computed(() => {
     const label: string = this.ariaLabel();
+    // A trigger template is named by its own content, after the hidden label in the template.
+    if (this.customTrigger()) return null;
     return label ? `${label}, ${this.display() || this.placeholder()}` : null;
   });
+
+  /**
+   * Property customTrigger
+   *
+   * @description
+   * Projected template drawing the `button` trigger's content, when present.
+   *
+   * @type {Signal<CwDatePickerTrigger | undefined>}
+   * @readonly
+   */
+  protected readonly customTrigger: Signal<CwDatePickerTrigger | undefined> =
+    contentChild(CwDatePickerTrigger);
+
+  /**
+   * Property triggerContext
+   *
+   * @description
+   * Context of a projected `cwDatePickerTrigger` template.
+   *
+   * @type {Signal<CwDatePickerTriggerContext>}
+   * @readonly
+   */
+  protected readonly triggerContext: Signal<CwDatePickerTriggerContext> = computed(() => ({
+    $implicit: this.value(),
+    text: this.display(),
+    placeholder: this.placeholder(),
+    open: this.open(),
+  }));
 
   /**
    * Property fieldText

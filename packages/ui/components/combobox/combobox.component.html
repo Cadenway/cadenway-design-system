@@ -21,7 +21,9 @@
   (blur)="onTriggerBlur()"
 >
   <span class="flex min-w-0 items-center gap-2">
-    @if (selectedOptions().length === 1) {
+    @if (customTrigger(); as custom) {
+      <ng-container *ngTemplateOutlet="custom.template; context: triggerContext()" />
+    } @else if (selectedOptions().length === 1) {
       <span #display class="contents"></span>
     } @else if (selectedOptions().length > 1) {
       <span class="truncate">{{ summary()(selectedOptions().length) }}</span>

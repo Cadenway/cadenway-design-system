@@ -52,8 +52,15 @@
     (keydown)="onTriggerKeydown($event)"
     (blur)="markTouched()"
   >
-    <ng-icon name="phosphorCalendarBlankBold" class="text-muted-foreground" aria-hidden="true" />
-    <span class="truncate">{{ display() || placeholder() }}</span>
+    @if (customTrigger(); as custom) {
+      @if (ariaLabel()) {
+        <span class="sr-only">{{ ariaLabel() }}, </span>
+      }
+      <ng-container *ngTemplateOutlet="custom.template; context: triggerContext()" />
+    } @else {
+      <ng-icon name="phosphorCalendarBlankBold" class="text-muted-foreground" aria-hidden="true" />
+      <span class="truncate">{{ display() || placeholder() }}</span>
+    }
   </button>
 }
 

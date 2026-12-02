@@ -7,6 +7,7 @@ describe('@cadenway/ui/date-picker public API', () => {
     expect(Object.keys(publicApi).sort()).toEqual([
       'CW_DATE_PICKER_LABELS',
       'CwDatePicker',
+      'CwDatePickerTrigger',
       'provideCwDatePickerLabels',
     ]);
   });

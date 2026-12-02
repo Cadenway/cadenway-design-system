@@ -5,9 +5,11 @@
  */
 
 export { CwDatePicker } from './date-picker.component';
+export { CwDatePickerTrigger } from './date-picker-trigger/date-picker-trigger.directive';
 export type {
   CwDatePickerRange,
   CwDatePickerSize,
+  CwDatePickerTriggerContext,
   CwDatePickerValue,
   CwDatePickerVariant,
   CwDatePreset,

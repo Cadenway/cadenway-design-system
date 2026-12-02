@@ -10,6 +10,7 @@ describe('@cadenway/ui/combobox public API', () => {
       'CwComboboxEmpty',
       'CwComboboxGroup',
       'CwComboboxOption',
+      'CwComboboxTrigger',
       'provideCwComboboxLabels',
     ]);
   });

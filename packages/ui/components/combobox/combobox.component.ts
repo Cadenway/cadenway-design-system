@@ -33,6 +33,7 @@ import {
   LiveAnnouncer,
   _IdGenerator,
 } from '@angular/cdk/a11y';
+import { NgTemplateOutlet } from '@angular/common';
 import { type ControlValueAccessor, NgControl } from '@angular/forms';
 import type { Subscription } from 'rxjs';
 import type { FormValueControl } from '@angular/forms/signals';
@@ -56,6 +57,7 @@ import {
 import { COMBOBOX_LABELS } from './combobox-labels.token';
 import { CwComboboxEmpty } from './combobox-empty/combobox-empty.component';
 import { CwComboboxOption } from './combobox-option/combobox-option.component';
+import { CwComboboxTrigger } from './combobox-trigger/combobox-trigger.directive';
 import { EMPTY, OPTION } from './combobox.styles';
 import { COMBOBOX_HOST, type ComboboxHost } from './combobox.token';
 import type {
@@ -63,6 +65,7 @@ import type {
   CwComboboxFilter,
   CwComboboxMinWidth,
   CwComboboxSize,
+  CwComboboxTriggerContext,
 } from './combobox.types';
 
 /* Literal class strings (Combobox sheet and preview of the Design System artifact): the trigger has
@@ -190,7 +193,8 @@ function defaultFilter(
  * list), created on the fly when allowed (Combobox sheet of the Design System artifact).
  *
  * The trigger is a `button role="combobox"` with the classes of Select (`size`); it shows the chosen
- * option's content, `summary(count)` for several, or `placeholder`. The panel (CDK overlay, at
+ * option's content, `summary(count)` for several, or `placeholder`; a projected
+ * `ng-template[cwComboboxTrigger]` draws that content instead (`CwComboboxTriggerContext`). The panel (CDK overlay, at
  * least the trigger's width) holds a search field that takes the focus and the listbox of
  * `cw-combobox-option` and `cw-combobox-group`; the search filters the options without accents
  * nor case on their text and `keywords` (`filter` replaces the rule), and emits `search` at each
@@ -216,7 +220,7 @@ function defaultFilter(
  */
 @Component({
   selector: 'cw-combobox',
-  imports: [NgIcon, CwRipple, CwSpinner],
+  imports: [NgIcon, NgTemplateOutlet, CwRipple, CwSpinner],
   providers: [
     provideIcons({ phosphorCaretUpDownBold, phosphorMagnifyingGlassBold, phosphorPlusBold }),
     ɵConnectedPanel,
@@ -565,6 +569,18 @@ export class CwCombobox<T = unknown>
    * @type {Signal<CwComboboxEmpty | undefined>}
    */
   private readonly customEmpty: Signal<CwComboboxEmpty | undefined> = contentChild(CwComboboxEmpty);
+
+  /**
+   * Property customTrigger
+   * @readonly
+   *
+   * @description
+   * Projected template drawing the trigger's content, when present.
+   *
+   * @type {Signal<CwComboboxTrigger<T> | undefined>}
+   */
+  protected readonly customTrigger: Signal<CwComboboxTrigger<T> | undefined> =
+    contentChild<CwComboboxTrigger<T>>(CwComboboxTrigger);
 
   /**
    * Property trigger
@@ -1044,6 +1060,25 @@ export class CwCombobox<T = unknown>
   protected readonly selectedOptions: Signal<CwComboboxOption[]> = computed(() =>
     this.options().filter((option) => this.isSelected(option.value())),
   );
+
+  /**
+   * Property triggerContext
+   * @readonly
+   *
+   * @description
+   * Context of a projected `cwComboboxTrigger` template: the chosen values and texts.
+   *
+   * @type {Signal<CwComboboxTriggerContext<T>>}
+   */
+  protected readonly triggerContext: Signal<CwComboboxTriggerContext<T>> = computed(() => {
+    const chosen: CwComboboxOption[] = this.selectedOptions();
+    return {
+      $implicit: chosen.map((option) => option.value() as T),
+      labels: chosen.map((option) => option.label()),
+      placeholder: this.placeholder(),
+      open: this.open(),
+    };
+  });
 
   /**
    * Property activeId

@@ -5,6 +5,7 @@ import { CwButton } from '@cadenway/ui/components/button';
 import { CwCalendar } from '@cadenway/ui/components/calendar';
 
 import { CwDatePicker } from './date-picker.component';
+import { CwDatePickerTrigger } from './date-picker-trigger/date-picker-trigger.directive';
 import type { CwDatePreset } from './date-picker.types';
 
 /**
@@ -18,7 +19,9 @@ import type { CwDatePreset } from './date-picker.types';
  */
 const meta: Meta = {
   title: 'UI/DatePicker',
-  decorators: [moduleMetadata({ imports: [CwDatePicker, CwCalendar, CwButton] })],
+  decorators: [
+    moduleMetadata({ imports: [CwDatePicker, CwDatePickerTrigger, CwCalendar, CwButton] }),
+  ],
 };
 
 export default meta;
@@ -205,5 +208,26 @@ export const KeyboardPick: Story = {
     await userEvent.keyboard('{ArrowRight}{Enter}');
     await waitFor(() => expect(within(document.body).queryByRole('dialog')).toBeNull());
     await expect(trigger).toHaveAccessibleName('Échéance, jeu. 19 nov. 2026');
+  },
+};
+
+/**
+ * Trigger template (`cwDatePickerTrigger`): the trigger reads « Demain · 19 nov. » (mockup
+ * `App.dc.html`, task creation); named by `ariaLabel`, a comma, then that text.
+ */
+export const TriggerTemplate: Story = {
+  render: () => ({
+    props: { tomorrow: new Date(2026, 10, 19), format: { day: 'numeric', month: 'short' } },
+    template: `
+      <cw-date-picker ariaLabel="Échéance" size="sm" [value]="tomorrow" [format]="format">
+        <ng-template cwDatePickerTrigger let-value let-text="text" let-placeholder="placeholder">
+          <span class="truncate">{{ value ? 'Demain · ' + text : placeholder }}</span>
+        </ng-template>
+      </cw-date-picker>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await expect(
+      within(light(canvasElement)).getByRole('button', { name: /^Échéance, Demain · 19 nov/ }),
+    ).toBeInTheDocument();
   },
 };
