@@ -3,9 +3,11 @@ import {
   Component,
   computed,
   contentChild,
+  effect,
   input,
   numberAttribute,
   signal,
+  untracked,
   type InputSignalWithTransform,
   type InputSignal,
   type Signal,
@@ -57,6 +59,31 @@ function optionalBoolean(value: unknown): boolean | undefined {
 export class CwDataTableColumn {
   // #region Properties
   /**
+   * Property bound
+   *
+   * @description
+   * Whether Angular has set the column's inputs once. A column created by the consumer's `@for` is
+   * queried by the table as soon as it exists, before its first binding, when its required `key`
+   * cannot be read yet (NG0950).
+   *
+   * @type {WritableSignal<boolean>}
+   * @readonly
+   */
+  private readonly bound: WritableSignal<boolean> = signal(false);
+
+  /**
+   * Property ɵbound
+   *
+   * @description
+   * Whether the column's inputs are set, so that the table reads `key` and `definition` only then.
+   * Not public API.
+   *
+   * @type {Signal<boolean>}
+   * @readonly
+   */
+  public readonly ɵbound: Signal<boolean> = this.bound.asReadonly();
+
+  /**
    * Property key
    *
    * @description
@@ -90,6 +117,19 @@ export class CwDataTableColumn {
   public readonly headerHidden: InputSignalWithTransform<boolean | undefined, unknown> = input(
     undefined,
     { transform: optionalBoolean },
+  );
+
+  /**
+   * Property headerTitle
+   *
+   * @description
+   * Advisory text of the header, its `title` on hover.
+   *
+   * @type {InputSignal<string | undefined>}
+   * @readonly
+   */
+  public readonly headerTitle: InputSignal<string | undefined> = input<string | undefined>(
+    undefined,
   );
 
   /**
@@ -279,6 +319,7 @@ export class CwDataTableColumn {
       key: this.key(),
       header: this.header(),
       headerHidden: this.headerHidden(),
+      headerTitle: this.headerTitle(),
       width: this.width(),
       minWidth: this.minWidth(),
       maxWidth: this.maxWidth(),
@@ -294,5 +335,25 @@ export class CwDataTableColumn {
       Object.entries(fields).filter(([, value]: [string, unknown]) => value !== undefined),
     ) as Partial<CwColumnDef<unknown>> & { key: string };
   });
+  // #endregion
+
+  // #region Constructor
+  /**
+   * Constructor
+   *
+   * @description
+   * Marks the inputs as set once the column's view first runs its effects, which happens after
+   * Angular bound them, so that the table takes the column into account from then on.
+   *
+   * @constructor
+   */
+  public constructor() {
+    effect(() => {
+      this.key();
+      untracked(() => {
+        this.bound.set(true);
+      });
+    });
+  }
   // #endregion
 }

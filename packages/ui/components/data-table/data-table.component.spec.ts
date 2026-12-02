@@ -2737,3 +2737,88 @@ describe('CwDataTable footer and row context menu', () => {
     expect(menuItem()).toBeNull();
   });
 });
+
+/**
+ * Component LateColumnHost
+ *
+ * @description
+ * Hosts a virtual table whose columns come from a list that grows after the first rendering, each
+ * with a bound `key` and a cell template, as a consumer's custom field columns do.
+ */
+@Component({
+  imports: [CwDataTable, CwDataTableColumn, CwCellDef],
+  template: `
+    <cw-data-table ariaLabel="Champs" virtual [data]="data" [page]="null">
+      <cw-data-table-column key="name" header="Nom" headerTitle="Trier par nom" />
+      @for (field of fields(); track field) {
+        <cw-data-table-column [key]="field" [header]="field" [headerTitle]="'Champ · ' + field">
+          <ng-template cwCell let-task>{{ field }}-{{ task.id }}</ng-template>
+        </cw-data-table-column>
+      }
+    </cw-data-table>
+  `,
+})
+class LateColumnHost {
+  // #region Properties
+  /**
+   * Property data
+   *
+   * @description
+   * Rows displayed by the virtual table.
+   *
+   * @type {readonly Task[]}
+   * @readonly
+   */
+  public readonly data: readonly Task[] = Array.from({ length: 60 }, (_, index): Task => ({
+    id: String(index),
+    name: String(index),
+    status: 'a',
+    estimate: index,
+  }));
+
+  /**
+   * Property fields
+   *
+   * @description
+   * Keys of the columns declared after the name column.
+   *
+   * @type {WritableSignal<readonly string[]>}
+   * @readonly
+   */
+  public readonly fields: WritableSignal<readonly string[]> = signal<readonly string[]>([]);
+  // #endregion
+}
+
+describe('CwDataTable columns declared later', () => {
+  it('renders a column added to a virtual table with a bound key, without reading it early', async () => {
+    const fixture: ComponentFixture<LateColumnHost> = TestBed.createComponent(LateColumnHost);
+    const host: HTMLElement = fixture.nativeElement as HTMLElement;
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+
+    fixture.componentInstance.fields.set(['points', 'budget']);
+    await fixture.whenStable();
+
+    expect(byRole(host, 'columnheader').map((th) => th.textContent.trim())).toEqual([
+      '',
+      'Nom',
+      'points',
+      'budget',
+    ]);
+    expect(byRole(required(dataRows(host)[0]), 'gridcell')[2].textContent.trim()).toBe('points-0');
+  });
+
+  it('gives each header its title', async () => {
+    const fixture: ComponentFixture<LateColumnHost> = TestBed.createComponent(LateColumnHost);
+    const host: HTMLElement = fixture.nativeElement as HTMLElement;
+    fixture.componentInstance.fields.set(['points']);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+
+    expect(byRole(host, 'columnheader').map((th) => th.getAttribute('title'))).toEqual([
+      null,
+      'Trier par nom',
+      'Champ · points',
+    ]);
+  });
+});

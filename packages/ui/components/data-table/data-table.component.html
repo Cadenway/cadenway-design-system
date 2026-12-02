@@ -83,6 +83,7 @@
                 [attr.data-cw-col]="column.key"
                 [attr.aria-colindex]="index + (selectable() ? 2 : 1)"
                 [attr.aria-sort]="ariaSort(column)"
+                [attr.title]="column.headerTitle"
                 [class]="headClasses(column)"
                 cdkDrag
                 [cdkDragDisabled]="first || !reorderableColumns()"
