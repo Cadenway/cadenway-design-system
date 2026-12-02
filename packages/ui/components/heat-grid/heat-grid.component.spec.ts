@@ -518,7 +518,7 @@ describe('provideCwHeatGridLabels', () => {
   template: `
     <cw-heat-grid
       ariaLabel="Workload"
-      [rows]="rows"
+      [rows]="rows()"
       [columns]="columns"
       [capacity]="6"
       [dragItems]="drag()"
@@ -544,10 +544,10 @@ class DragHost {
    * @description
    * Rows given to the grid.
    *
-   * @type {readonly CwHeatGridRow<Item>[]}
+   * @type {WritableSignal<readonly CwHeatGridRow<Item>[]>}
    * @readonly
    */
-  public readonly rows: readonly CwHeatGridRow<Item>[] = ROWS;
+  public readonly rows: WritableSignal<readonly CwHeatGridRow<Item>[]> = signal(ROWS);
 
   /**
    * Property columns
@@ -822,6 +822,22 @@ describe('CwHeatGrid drag and drop', () => {
       expect(cellOf('Ben Roux', 0).hasAttribute('data-drop-target')).toBe(false);
     },
   );
+
+  it('cancels a keyboard move when rows are replaced', async () => {
+    cellOf('Ana Martin', 0)
+      .querySelector<HTMLButtonElement>('button[aria-label="Déplacer CAD-1"]')
+      ?.click();
+    await fixture.whenStable();
+    key(cellOf('Ana Martin', 0), { key: 'ArrowDown' });
+    await fixture.whenStable();
+    fixture.componentInstance.rows.set(ROWS.map((row) => ({ ...row })));
+    await fixture.whenStable();
+    expect(announce).toHaveBeenLastCalledWith('Déplacement annulé.', 'polite');
+    key(cellOf('Ben Roux', 0), { key: 'Enter' });
+    await fixture.whenStable();
+    expect(fixture.componentInstance.drops).toEqual([]);
+    expect(cellOf('Ben Roux', 0).hasAttribute('data-drop-target')).toBe(false);
+  });
 
   it('cancels a keyboard move with Escape, back on the chip cell, and with Enter on its own cell', async () => {
     cellOf('Ana Martin', 0)

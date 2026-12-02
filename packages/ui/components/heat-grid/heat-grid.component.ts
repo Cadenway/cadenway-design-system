@@ -5,6 +5,7 @@ import {
   computed,
   contentChild,
   ElementRef,
+  effect,
   inject,
   Injector,
   input,
@@ -12,6 +13,7 @@ import {
   output,
   signal,
   viewChild,
+  untracked,
   booleanAttribute,
   type InputSignal,
   type InputSignalWithTransform,
@@ -674,6 +676,16 @@ export class CwHeatGrid<T> {
   } | null> = signal<{ readonly item: T; readonly source: CwHeatGridCellRef<T> } | null>(null);
 
   /**
+   * Property moveRows
+   *
+   * @description
+   * Rows at the start of a keyboard move, used to reject stale item and cell data.
+   *
+   * @type {readonly CwHeatGridRow<T>[] | null}
+   */
+  private moveRows: readonly CwHeatGridRow<T>[] | null = null;
+
+  /**
    * Property announcer
    *
    * @description
@@ -1081,6 +1093,12 @@ export class CwHeatGrid<T> {
    * @constructor
    */
   public constructor() {
+    effect(() => {
+      const rows: readonly CwHeatGridRow<T>[] = this.rows();
+      untracked(() => {
+        if (this.moveRows && this.moveRows !== rows) this.endMove(null);
+      });
+    });
     afterRenderEffect({
       write: () => {
         this.view();
@@ -1211,6 +1229,7 @@ export class CwHeatGrid<T> {
   private startMove(item: T, row: CwHeatGridRow<T>, column: CwHeatGridColumn): void {
     if (!this.dragItems() || !this.itemDraggable()(item, { row, column })) return;
     if (this.popoverOpen()) this.popover().close();
+    this.moveRows = this.rows();
     this.keyboardMove.set({ item, source: { row, column } });
     this.dropTarget.set(null);
     this.focusCell({ row: row.key, col: column.key });
@@ -1233,6 +1252,8 @@ export class CwHeatGrid<T> {
     const move: { readonly item: T; readonly source: CwHeatGridCellRef<T> } | null =
       this.keyboardMove();
     if (!move) return;
+    const rowsChanged: boolean = this.moveRows !== this.rows();
+    this.moveRows = null;
     this.keyboardMove.set(null);
     this.dropTarget.set(null);
     const row: CwHeatGridRow<T> | undefined = this.rows().find(
@@ -1245,6 +1266,7 @@ export class CwHeatGrid<T> {
     if (
       !row ||
       !column ||
+      rowsChanged ||
       !this.dragItems() ||
       !this.itemDraggable()(move.item, move.source) ||
       (row.key === move.source.row.key && column.key === move.source.column.key)

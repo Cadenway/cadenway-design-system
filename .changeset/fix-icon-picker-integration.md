@@ -2,4 +2,4 @@
 '@cadenway/ui': patch
 ---
 
-Avoid reporting touch during icon picker focus restoration.
+Document touch behavior when focused icon options refresh.
