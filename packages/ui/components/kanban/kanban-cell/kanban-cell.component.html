@@ -46,7 +46,7 @@
         }
       </article>
       @if (board.cardActionsTemplate(); as actions) {
-        <div [class]="card.grabbed ? actionsHidden : actionsClass" data-kanban-card-actions>
+        <div [class]="card.grabbed ? actionsHidden : actionsClass()" data-kanban-card-actions>
           <ng-container
             [ngTemplateOutlet]="actions"
             [ngTemplateOutletContext]="board.cardActionsContext(card)"
