@@ -313,12 +313,13 @@ export const Loading: Story = {
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-    await userEvent.type(
-      within(light(canvasElement)).getByRole('combobox', { name: 'Recherche' }),
-      'rev',
-    );
+    const scope: HTMLElement = light(canvasElement);
+    await userEvent.type(within(scope).getByRole('combobox', { name: 'Recherche' }), 'rev');
+    // The panel is a popover inserted after its field, so it is queried in the story's scope: the
+    // CDK live announcer, appended to <body> about 100 ms after the panel opens, says the same
+    // « Recherche… » and a query over the whole page would find both.
     // The panel fades in for 300 ms (`animate-menu-in`): it starts at opacity 0.
-    await waitFor(() => expect(within(document.body).getByText('Recherche…')).toBeVisible());
+    await waitFor(() => expect(within(scope).getByText('Recherche…')).toBeVisible());
   },
 };
 
@@ -332,13 +333,13 @@ export const NoSuggestion: Story = {
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-    const field: HTMLElement = within(light(canvasElement)).getByRole('combobox', {
-      name: 'Nom du sprint',
-    });
+    const scope: HTMLElement = light(canvasElement);
+    const field: HTMLElement = within(scope).getByRole('combobox', { name: 'Nom du sprint' });
     await userEvent.type(field, 'Revue Q4');
+    // In the story's scope, not the page: the live announcer says the same message (see Loading).
     await waitFor(() =>
       expect(
-        within(document.body).getByText('Aucune suggestion : Entrée garde « Revue Q4 ».'),
+        within(scope).getByText('Aucune suggestion : Entrée garde « Revue Q4 ».'),
       ).toBeVisible(),
     );
     await userEvent.keyboard('{Enter}');
