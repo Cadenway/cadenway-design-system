@@ -4,10 +4,14 @@ import {
   computed,
   inject,
   input,
+  signal,
   type InputSignal,
   type InputSignalWithTransform,
   type Signal,
+  type TemplateRef,
+  type WritableSignal,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { CwSkeleton } from '@cadenway/ui/components/skeleton';
 import { CwSpinner } from '@cadenway/ui/components/spinner';
 import { ɵLOCALE, ɵperLocale } from '@cadenway/ui/core';
@@ -28,6 +32,7 @@ import type {
   CwStatSize,
   CwStatTrend,
   CwStatTrendLabels,
+  CwStatValueTone,
 } from './stat.types';
 
 /**
@@ -64,6 +69,20 @@ const CARD: string = 'rounded-xl border bg-card text-card-foreground';
 const VALUES: Record<CwStatSize, string> = {
   default: 'text-2xl font-semibold tracking-tight tabular-nums',
   sm: 'text-lg font-semibold tracking-tight tabular-nums',
+};
+
+/**
+ * Constant VALUE_TONES
+ *
+ * @description
+ * Value text colors for each tone; the default keeps the inherited foreground.
+ *
+ * @type {Record<CwStatValueTone, string>}
+ */
+const VALUE_TONES: Record<CwStatValueTone, string> = {
+  default: '',
+  positive: ' text-jade-text',
+  negative: ' text-grenat-text',
 };
 
 /**
@@ -158,17 +177,21 @@ const NUMBER: (locale: string) => Intl.NumberFormat = ɵperLocale(
  * load) keeps the real label and replaces the value and the change by shimmer blocks, with
  * `aria-busy`; `refreshing` keeps the old value and adds a small spinner named by
  * `refreshingLabel` after the label. Alone, it draws its own card; inside `cw-stat-group` the group
- * does. No animation of the figures. Style hooks on the host: `data-trend`, `data-sentiment`,
- * `data-size`, `aria-busy`.
+ * does. `valueTone` colors the value itself (the grenat `En retard` count of the mockup).
+ * `ng-template[cwStatIcon]` (`CwStatIconDef`) draws a decorative icon before the label at 14 px, as
+ * the timesheet figures of the mockup. No
+ * animation of the figures. Style hooks on the host: `data-trend`, `data-sentiment`,
+ * `data-value-tone`, `data-size`, `aria-busy`.
  */
 @Component({
   selector: 'cw-stat',
-  imports: [NgIcon, CwSkeleton, CwSpinner],
+  imports: [NgIcon, NgTemplateOutlet, CwSkeleton, CwSpinner],
   providers: [provideIcons({ phosphorArrowRightBold, phosphorTrendDownBold, phosphorTrendUpBold })],
   host: {
     '[class]': 'hostClasses()',
     '[attr.data-trend]': 'trend()',
     '[attr.data-sentiment]': 'sentiment()',
+    '[attr.data-value-tone]': 'valueTone()',
     '[attr.data-size]': 'size()',
     '[attr.aria-busy]': 'loading() ? "true" : null',
   },
@@ -241,6 +264,18 @@ export class CwStat {
    * @type {InputSignal<CwStatSentiment>}
    */
   public readonly sentiment: InputSignal<CwStatSentiment> = input<CwStatSentiment>('neutral');
+
+  /**
+   * Property valueTone
+   * @readonly
+   *
+   * @description
+   * Color of the value: foreground by default, jade (`positive`) or grenat (`negative`). The color
+   * never carries the meaning alone: the label or the change says it too.
+   *
+   * @type {InputSignal<CwStatValueTone>}
+   */
+  public readonly valueTone: InputSignal<CwStatValueTone> = input<CwStatValueTone>('default');
 
   /**
    * Property comparison
@@ -342,6 +377,20 @@ export class CwStat {
   });
 
   /**
+   * Property iconTemplate
+   * @readonly
+   *
+   * @description
+   * Template registered by a projected `CwStatIconDef`; registered rather than projected, so the
+   * published content slots stay as released.
+   *
+   * @type {WritableSignal<TemplateRef<unknown> | undefined>}
+   */
+  protected readonly iconTemplate: WritableSignal<TemplateRef<unknown> | undefined> = signal<
+    TemplateRef<unknown> | undefined
+  >(undefined);
+
+  /**
    * Property group
    * @readonly
    *
@@ -386,7 +435,9 @@ export class CwStat {
    *
    * @type {Signal<string>}
    */
-  protected readonly valueClasses: Signal<string> = computed(() => VALUES[this.size()]);
+  protected readonly valueClasses: Signal<string> = computed(
+    () => `${VALUES[this.size()]}${VALUE_TONES[this.valueTone()]}`,
+  );
 
   /**
    * Property valueSkeleton
@@ -494,5 +545,20 @@ export class CwStat {
     const percent: string = this.number.format(Math.round(this.goalPercent()));
     return `${this.number.format(goal.value)} ${this.providedLabels.goalOf} ${this.number.format(goal.max)}${unit} · ${percent} %`;
   });
+  // #endregion
+
+  // #region Methods
+  /**
+   * Method registerIcon
+   *
+   * @description
+   * Slot handler (`CwStatIconDef`), not for consumers: sets the icon drawn before the label, or
+   * clears it when the slot is destroyed.
+   *
+   * @param {TemplateRef<unknown> | undefined} template - Template of the slot.
+   */
+  public registerIcon(template: TemplateRef<unknown> | undefined): void {
+    this.iconTemplate.set(template);
+  }
   // #endregion
 }

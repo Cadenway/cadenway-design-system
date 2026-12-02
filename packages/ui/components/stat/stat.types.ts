@@ -31,6 +31,30 @@ export type CwStatSentiment = 'positive' | 'negative' | 'neutral';
 export type CwStatSize = 'default' | 'sm';
 
 /**
+ * Type CwStatValueTone
+ *
+ * @description
+ * Color of the value itself: the foreground by default, jade for a good figure and grenat for a
+ * figure that needs attention (mockup `App.dc.html`, home and dashboards: the `En retard` count in
+ * grenat when above 0). Like `sentiment`, it follows the meaning, never the sign.
+ *
+ * @type {'default' | 'positive' | 'negative'}
+ */
+export type CwStatValueTone = 'default' | 'positive' | 'negative';
+
+/**
+ * Type CwStatGroupLayout
+ *
+ * @description
+ * Columns of a `cw-stat-group`: `row`, one row of equal columns at every width (the default), or
+ * `responsive`, two columns with inner borders below 1024 px (two by two for four stats) and one
+ * row from 1024 px (mockup `App.dc.html`, home, dashboards and goals).
+ *
+ * @type {'row' | 'responsive'}
+ */
+export type CwStatGroupLayout = 'row' | 'responsive';
+
+/**
  * Type CwStatDeltaVariant
  *
  * @description

@@ -1,7 +1,20 @@
-import { type Meta, type StoryObj, moduleMetadata } from '@storybook/angular-vite';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import {
+  phosphorChartLineBold,
+  phosphorClockCountdownBold,
+  phosphorTargetBold,
+  phosphorTrophyBold,
+} from '@ng-icons/phosphor-icons/bold';
+import {
+  type Meta,
+  type StoryObj,
+  applicationConfig,
+  moduleMetadata,
+} from '@storybook/angular-vite';
 import { expect, within } from 'storybook/test';
 
 import { CwStatGroup } from './stat-group/stat-group.component';
+import { CwStatIconDef } from './stat-icon/stat-icon.directive';
 import { CwStatSparkline } from './stat-sparkline/stat-sparkline.component';
 import { CwStat } from './stat.component';
 
@@ -17,7 +30,19 @@ import { CwStat } from './stat.component';
  */
 const meta: Meta = {
   title: 'UI/Stat',
-  decorators: [moduleMetadata({ imports: [CwStat, CwStatGroup, CwStatSparkline] })],
+  decorators: [
+    moduleMetadata({ imports: [CwStat, CwStatGroup, CwStatIconDef, CwStatSparkline, NgIcon] }),
+    applicationConfig({
+      providers: [
+        provideIcons({
+          phosphorChartLineBold,
+          phosphorClockCountdownBold,
+          phosphorTargetBold,
+          phosphorTrophyBold,
+        }),
+      ],
+    }),
+  ],
 };
 
 export default meta;
@@ -147,4 +172,50 @@ export const Small: Story = {
         <cw-stat size="sm" label="Membres" value="4" />
       </cw-stat-group>`,
   }),
+};
+
+/**
+ * The timesheet figures of the mockup: a decorative icon before each label (`ng-template[cwStatIcon]`).
+ */
+export const WithIcons: Story = {
+  render: () => ({
+    template: `
+      <div class="grid w-full grid-cols-2 gap-3 lg:grid-cols-4">
+        <cw-stat label="Total de la semaine" value="31 h 30" comparison="42 saisies">
+          <ng-template cwStatIcon><ng-icon name="phosphorClockCountdownBold" aria-hidden="true" /></ng-template>
+        </cw-stat>
+        <cw-stat label="Moyenne par jour ouvré" value="6 h 18" comparison="5 jours avec du temps">
+          <ng-template cwStatIcon><ng-icon name="phosphorChartLineBold" aria-hidden="true" /></ng-template>
+        </cw-stat>
+        <cw-stat label="Tâche la plus longue" value="7 h 45" comparison="CAD-482 · Corriger l’export CSV">
+          <ng-template cwStatIcon><ng-icon name="phosphorTrophyBold" aria-hidden="true" /></ng-template>
+        </cw-stat>
+        <cw-stat label="Estimé sur ces tâches" value="40 h" comparison="79 % consommé">
+          <ng-template cwStatIcon><ng-icon name="phosphorTargetBold" aria-hidden="true" /></ng-template>
+        </cw-stat>
+      </div>`,
+  }),
+};
+
+/**
+ * The home counters of the mockup: two by two with inner borders below 1024 px, one row above
+ * (`layout="responsive"`), and the late count in grenat (`valueTone="negative"`).
+ */
+export const ResponsiveGroupAndValueTone: Story = {
+  render: () => ({
+    template: `
+      <cw-stat-group ariaLabel="Mes tâches" layout="responsive" class="w-full">
+        <cw-stat label="Assignées à moi" value="12" comparison="tâches ouvertes" />
+        <cw-stat label="En retard" value="3" valueTone="negative" comparison="à replanifier" />
+        <cw-stat label="Aujourd’hui" value="2" comparison="échéances du jour" />
+        <cw-stat label="Terminées" value="21" comparison="depuis le début du sprint" />
+      </cw-stat-group>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const group: HTMLElement = within(light(canvasElement)).getByRole('group', {
+      name: 'Mes tâches',
+    });
+    await expect(group).toHaveAttribute('data-layout', 'responsive');
+    await expect(group.querySelector('[data-value-tone="negative"]')).toHaveTextContent('3');
+  },
 };

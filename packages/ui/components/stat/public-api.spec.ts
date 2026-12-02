@@ -9,6 +9,7 @@ describe('@cadenway/ui/stat public API', () => {
       'CW_STAT_TREND_LABELS',
       'CwStat',
       'CwStatGroup',
+      'CwStatIconDef',
       'CwStatSparkline',
       'provideCwStatLabels',
     ]);
