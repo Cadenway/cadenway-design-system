@@ -1,5 +1,13 @@
 # @cadenway/ui
 
+## 0.19.1
+
+### Patch Changes
+
+- 6a7150b: `cw-chart`: when `maxSeries` folds series into « Autres », `barColor` now receives the caller's own entry of `data` for vertical and horizontal bars, instead of the copy holding the sum, so a mapping keyed by identity (a `WeakMap`, a `Set` of entries) keeps working.
+- 6a7150b: `cw-icon-picker`: when `options` change, the grid's Tab stop follows the option it was on, or falls back to the current option (else the first) once that option is gone, so the grid always keeps one Tab stop and the arrows keep working; if the option holding the focus is removed or moved, the focus goes to the new Tab stop instead of falling to the page. Disabling the picker while its grid is open through the `disabled` input now closes the grid and sets `open` to false, as a disabled Signal Forms field or Reactive form control already did.
+- 6a7150b: `cw-timeline`: the `CwTimelineBarLabelDef` documentation now states that the bar label is decorative and that what it shows must be available elsewhere in the row (the item's name or a `cwTimelineName` cell, visible or `sr-only`); the Gantt story with bar labels gives the assignee to assistive technologies in the name cell.
+
 ## 0.19.0
 
 ### Minor Changes
