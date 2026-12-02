@@ -518,10 +518,11 @@ describe('provideCwHeatGridLabels', () => {
   template: `
     <cw-heat-grid
       ariaLabel="Workload"
-      [rows]="rows"
+      [rows]="rows()"
       [columns]="columns"
       [capacity]="6"
       [dragItems]="drag()"
+      [itemDraggable]="itemDraggable()"
       (itemDrop)="drops.push($event)"
     >
       <ng-template cwHeatGridChip let-item let-move="move">
@@ -543,10 +544,10 @@ class DragHost {
    * @description
    * Rows given to the grid.
    *
-   * @type {readonly CwHeatGridRow<Item>[]}
+   * @type {WritableSignal<readonly CwHeatGridRow<Item>[]>}
    * @readonly
    */
-  public readonly rows: readonly CwHeatGridRow<Item>[] = ROWS;
+  public readonly rows: WritableSignal<readonly CwHeatGridRow<Item>[]> = signal(ROWS);
 
   /**
    * Property columns
@@ -569,6 +570,19 @@ class DragHost {
    * @readonly
    */
   public readonly drag: WritableSignal<boolean> = signal(true);
+
+  /**
+   * Property itemDraggable
+   *
+   * @description
+   * Selects which chips can move from their cells.
+   *
+   * @type {WritableSignal<(item: Item, cell: CwHeatGridCellRef<Item>) => boolean>}
+   * @readonly
+   */
+  public readonly itemDraggable: WritableSignal<
+    (item: Item, cell: CwHeatGridCellRef<Item>) => boolean
+  > = signal(() => true);
 
   /**
    * Property drops
@@ -683,6 +697,28 @@ describe('CwHeatGrid drag and drop', () => {
     expect(cellOf('Ben Roux', 1).hasAttribute('data-drop-target')).toBe(false);
   });
 
+  it.each(['dragItems', 'itemDraggable'])(
+    'ignores a pointer drop after %s is revoked',
+    async (revoked) => {
+      const source: CdkDropList<CwHeatGridCellRef<Item>> = listOf('ana', 'mon');
+      const target: CdkDropList<CwHeatGridCellRef<Item>> = listOf('ben', 'tue');
+      const item: CdkDrag<Item> = source.getSortedItems()[0] as CdkDrag<Item>;
+      if (revoked === 'dragItems') fixture.componentInstance.drag.set(false);
+      else fixture.componentInstance.itemDraggable.set(() => false);
+      await fixture.whenStable();
+      target.dropped.emit({
+        previousContainer: source,
+        container: target,
+        previousIndex: 0,
+        currentIndex: 0,
+        isPointerOverContainer: true,
+        item,
+      } as unknown as CdkDragDrop<CwHeatGridCellRef<Item>, CwHeatGridCellRef<Item>, Item>);
+      await fixture.whenStable();
+      expect(fixture.componentInstance.drops).toEqual([]);
+    },
+  );
+
   it('ignores a drop on its own cell and does not mark it as a target', async () => {
     const source: CdkDropList<CwHeatGridCellRef<Item>> = listOf('ana', 'mon');
     const item: CdkDrag<Item> | undefined = source.getSortedItems().at(0) as
@@ -767,6 +803,42 @@ describe('CwHeatGrid drag and drop', () => {
     expect(cellOf('Ben Roux', 1).getAttribute('aria-expanded')).toBe('false');
   });
 
+  it.each(['dragItems', 'itemDraggable'])(
+    'cancels a keyboard drop after %s is revoked',
+    async (revoked) => {
+      cellOf('Ana Martin', 0)
+        .querySelector<HTMLButtonElement>('button[aria-label="Déplacer CAD-1"]')
+        ?.click();
+      await fixture.whenStable();
+      key(cellOf('Ana Martin', 0), { key: 'ArrowDown' });
+      await fixture.whenStable();
+      if (revoked === 'dragItems') fixture.componentInstance.drag.set(false);
+      else fixture.componentInstance.itemDraggable.set(() => false);
+      await fixture.whenStable();
+      key(cellOf('Ben Roux', 0), { key: 'Enter' });
+      await fixture.whenStable();
+      expect(fixture.componentInstance.drops).toEqual([]);
+      expect(announce).toHaveBeenLastCalledWith('Déplacement annulé.', 'polite');
+      expect(cellOf('Ben Roux', 0).hasAttribute('data-drop-target')).toBe(false);
+    },
+  );
+
+  it('cancels a keyboard move when rows are replaced', async () => {
+    cellOf('Ana Martin', 0)
+      .querySelector<HTMLButtonElement>('button[aria-label="Déplacer CAD-1"]')
+      ?.click();
+    await fixture.whenStable();
+    key(cellOf('Ana Martin', 0), { key: 'ArrowDown' });
+    await fixture.whenStable();
+    fixture.componentInstance.rows.set(ROWS.map((row) => ({ ...row })));
+    await fixture.whenStable();
+    expect(announce).toHaveBeenLastCalledWith('Déplacement annulé.', 'polite');
+    key(cellOf('Ben Roux', 0), { key: 'Enter' });
+    await fixture.whenStable();
+    expect(fixture.componentInstance.drops).toEqual([]);
+    expect(cellOf('Ben Roux', 0).hasAttribute('data-drop-target')).toBe(false);
+  });
+
   it('cancels a keyboard move with Escape, back on the chip cell, and with Enter on its own cell', async () => {
     cellOf('Ana Martin', 0)
       .querySelector<HTMLButtonElement>('button[aria-label="Déplacer CAD-1"]')
@@ -790,6 +862,32 @@ describe('CwHeatGrid drag and drop', () => {
     await fixture.whenStable();
     expect(fixture.componentInstance.drops).toEqual([]);
     expect(announce).toHaveBeenLastCalledWith('Déplacement annulé.', 'polite');
+  });
+
+  it('disables pointer drag and omits the keyboard move for an excluded item', async () => {
+    fixture.componentInstance.itemDraggable.set(
+      (item, cell) => item.key !== 'CAD-1' || cell.row.key !== 'ana',
+    );
+    await fixture.whenStable();
+    const source: CdkDropList<CwHeatGridCellRef<Item>> = listOf('ana', 'mon');
+    const excluded: CdkDrag<unknown> = source.getSortedItems()[0];
+    const started: ReturnType<typeof vi.fn> = vi.fn();
+    excluded.started.subscribe(started);
+    expect(excluded.disabled).toBe(true);
+    excluded
+      .getRootElement()
+      .dispatchEvent(
+        new MouseEvent('mousedown', { bubbles: true, button: 0, clientX: 10, clientY: 10 }),
+      );
+    document.dispatchEvent(
+      new MouseEvent('mousemove', { bubbles: true, clientX: 80, clientY: 80 }),
+    );
+    document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+    expect(started).not.toHaveBeenCalled();
+    expect(listOf('ana', 'tue').getSortedItems()[0].disabled).toBe(false);
+    expect(host.querySelector('button[aria-label="Déplacer CAD-1"]')).toBeNull();
+    expect(host.querySelector('button[aria-label="Déplacer CAD-2"]')).not.toBeNull();
+    expect(fixture.componentInstance.drops).toEqual([]);
   });
 
   it('keeps the chips still without dragItems', async () => {

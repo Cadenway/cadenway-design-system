@@ -172,12 +172,23 @@ function focusedName(): string | null {
       [disabled]="disabled()"
       [(value)]="value"
       [(open)]="open"
+      (touch)="touches = touches + 1"
     />
     <input aria-label="Message" />
   `,
 })
 class Host {
   // #region Properties
+  /**
+   * Property touches
+   *
+   * @description
+   * Number of focus departures reported by the picker.
+   *
+   * @type {number}
+   */
+  public touches: number = 0;
+
   /**
    * Property options
    *
@@ -445,6 +456,14 @@ describe('CwIconPicker', () => {
     expect(focusedName()).toBe('Trajet');
   });
 
+  it('reports touch when focus moves outside the picker', async () => {
+    byName(host, 'button', 'Icône du message : Message. Changer').click();
+    await fixture.whenStable();
+    field(host).focus();
+    await new Promise<void>((resolve) => setTimeout(resolve));
+    expect(component.touches).toBe(1);
+  });
+
   it('follows the focused option to its new position, and falls back to the selected one', async () => {
     byName(host, 'button', 'Icône du message : Message. Changer').click();
     await fixture.whenStable();
@@ -568,6 +587,97 @@ describe('CwIconPicker texts and forms', () => {
     press('Escape');
     await fixture.whenStable();
   });
+
+  it.each(['outside element', 'null target'])(
+    'commits an updateOn blur value before submit with %s',
+    async (departure) => {
+      /**
+       * Component BlurSubmitHost
+       *
+       * @description
+       * Reads a deferred form value synchronously from an outside submit button.
+       */
+      @Component({
+        imports: [CwIconPicker, ReactiveFormsModule],
+        providers: [ICON_PROVIDERS],
+        template: `
+          <cw-icon-picker
+            variant="inline"
+            ariaLabel="Icône"
+            [options]="options"
+            [formControl]="icon"
+          />
+          <button type="submit" (click)="submitted = icon.value">Envoyer</button>
+        `,
+      })
+      class BlurSubmitHost {
+        // #region Properties
+        /**
+         * Property options
+         *
+         * @description
+         * Choices available to the picker.
+         *
+         * @type {readonly CwIconPickerOption[]}
+         * @readonly
+         */
+        public readonly options: readonly CwIconPickerOption[] = ICONS;
+
+        /**
+         * Property icon
+         *
+         * @description
+         * Form control that commits a pending choice on departure.
+         *
+         * @type {FormControl<string | null>}
+         * @readonly
+         */
+        public readonly icon: FormControl<string | null> = new FormControl<string | null>(
+          'phosphorChatCircleBold',
+          { updateOn: 'blur' },
+        );
+
+        /**
+         * Property submitted
+         *
+         * @description
+         * Value read by the submit click handler.
+         *
+         * @type {string | null}
+         */
+        public submitted: string | null = null;
+        // #endregion
+      }
+
+      const formFixture: ComponentFixture<BlurSubmitHost> = TestBed.createComponent(BlurSubmitHost);
+      formFixture.autoDetectChanges();
+      await formFixture.whenStable();
+      const formHost: HTMLElement = formFixture.nativeElement as HTMLElement;
+      byName(formHost, 'option', 'Message').focus();
+      press('ArrowRight');
+      expect(formFixture.componentInstance.icon.value).toBe('phosphorChatCircleBold');
+      const submit: HTMLElement = Array.from(formHost.querySelectorAll('button')).find(
+        (button) => button.textContent.trim() === 'Envoyer',
+      ) as HTMLElement;
+      if (departure === 'null target') {
+        document.body.addEventListener(
+          'click',
+          () => {
+            formFixture.componentInstance.submitted = formFixture.componentInstance.icon.value;
+          },
+          { once: true },
+        );
+        (document.activeElement as HTMLElement).blur();
+        document.body.click();
+      } else {
+        submit.focus();
+        submit.click();
+      }
+      expect(formFixture.componentInstance.submitted).toBe('phosphorUsersThreeBold');
+      expect(formFixture.componentInstance.icon.touched).toBe(true);
+      formFixture.destroy();
+    },
+  );
 
   it('is the value accessor of a reactive form control', async () => {
     /**
@@ -695,7 +805,9 @@ describe('CwIconPicker texts and forms', () => {
     await fixture.whenStable();
     expect(fixture.componentInstance.model().icon).toBe('phosphorChatCircleBold');
 
-    trigger.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    trigger.focus();
+    trigger.blur();
+    await new Promise<void>((resolve) => setTimeout(resolve));
     await fixture.whenStable();
     expect(fixture.componentInstance.status.icon().touched()).toBe(true);
   });

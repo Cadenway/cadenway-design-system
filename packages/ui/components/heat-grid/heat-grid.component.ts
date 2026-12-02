@@ -5,6 +5,7 @@ import {
   computed,
   contentChild,
   ElementRef,
+  effect,
   inject,
   Injector,
   input,
@@ -12,6 +13,7 @@ import {
   output,
   signal,
   viewChild,
+  untracked,
   booleanAttribute,
   type InputSignal,
   type InputSignalWithTransform,
@@ -607,6 +609,18 @@ export class CwHeatGrid<T> {
   });
 
   /**
+   * Property itemDraggable
+   *
+   * @description
+   * Determines whether an item can be moved from its cell; all items are movable by default.
+   *
+   * @type {InputSignal<(item: T, cell: CwHeatGridCellRef<T>) => boolean>}
+   * @readonly
+   */
+  public readonly itemDraggable: InputSignal<(item: T, cell: CwHeatGridCellRef<T>) => boolean> =
+    input<(item: T, cell: CwHeatGridCellRef<T>) => boolean>(() => true);
+
+  /**
    * Property itemDrop
    *
    * @description
@@ -660,6 +674,16 @@ export class CwHeatGrid<T> {
     readonly item: T;
     readonly source: CwHeatGridCellRef<T>;
   } | null> = signal<{ readonly item: T; readonly source: CwHeatGridCellRef<T> } | null>(null);
+
+  /**
+   * Property moveRows
+   *
+   * @description
+   * Rows at the start of a keyboard move, used to reject stale item and cell data.
+   *
+   * @type {readonly CwHeatGridRow<T>[] | null}
+   */
+  private moveRows: readonly CwHeatGridRow<T>[] | null = null;
 
   /**
    * Property announcer
@@ -1069,6 +1093,12 @@ export class CwHeatGrid<T> {
    * @constructor
    */
   public constructor() {
+    effect(() => {
+      const rows: readonly CwHeatGridRow<T>[] = this.rows();
+      untracked(() => {
+        if (this.moveRows && this.moveRows !== rows) this.endMove(null);
+      });
+    });
     afterRenderEffect({
       write: () => {
         this.view();
@@ -1175,7 +1205,7 @@ export class CwHeatGrid<T> {
     placement: 'cell' | 'popover',
   ): CwHeatGridItemContext<T> {
     const context: CwHeatGridItemContext<T> = { $implicit: item, item, row, column, placement };
-    return this.dragItems()
+    return this.dragItems() && this.itemDraggable()(item, { row, column })
       ? {
           ...context,
           move: (): void => {
@@ -1197,7 +1227,9 @@ export class CwHeatGrid<T> {
    * @param {CwHeatGridColumn} column - Column of its cell.
    */
   private startMove(item: T, row: CwHeatGridRow<T>, column: CwHeatGridColumn): void {
+    if (!this.dragItems() || !this.itemDraggable()(item, { row, column })) return;
     if (this.popoverOpen()) this.popover().close();
+    this.moveRows = this.rows();
     this.keyboardMove.set({ item, source: { row, column } });
     this.dropTarget.set(null);
     this.focusCell({ row: row.key, col: column.key });
@@ -1220,6 +1252,8 @@ export class CwHeatGrid<T> {
     const move: { readonly item: T; readonly source: CwHeatGridCellRef<T> } | null =
       this.keyboardMove();
     if (!move) return;
+    const rowsChanged: boolean = this.moveRows !== this.rows();
+    this.moveRows = null;
     this.keyboardMove.set(null);
     this.dropTarget.set(null);
     const row: CwHeatGridRow<T> | undefined = this.rows().find(
@@ -1232,6 +1266,9 @@ export class CwHeatGrid<T> {
     if (
       !row ||
       !column ||
+      rowsChanged ||
+      !this.dragItems() ||
+      !this.itemDraggable()(move.item, move.source) ||
       (row.key === move.source.row.key && column.key === move.source.column.key)
     ) {
       void this.announcer.announce(
@@ -1318,7 +1355,13 @@ export class CwHeatGrid<T> {
    */
   protected onDrop(event: CdkDragDrop<CwHeatGridCellRef<T>, CwHeatGridCellRef<T>, T>): void {
     this.dropTarget.set(null);
-    if (!event.isPointerOverContainer || event.previousContainer === event.container) return;
+    if (
+      !event.isPointerOverContainer ||
+      event.previousContainer === event.container ||
+      !this.dragItems() ||
+      !this.itemDraggable()(event.item.data, event.previousContainer.data)
+    )
+      return;
     this.itemDrop.emit({
       item: event.item.data,
       source: event.previousContainer.data,

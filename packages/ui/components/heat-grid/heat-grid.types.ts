@@ -270,7 +270,7 @@ export interface CwHeatGridItemContext<T> {
    * Property move
    *
    * @description
-   * Starts a keyboard move of the item out of its cell, given only while `dragItems` is on: the
+   * Starts a keyboard move of the item out of its cell, given only while `dragItems` is on and `itemDraggable` permits the item: the
    * pointer-free path of the drag. Bind it to a control of the chip (a « Déplacer » menu item, a
    * key); the grid then takes over: the focus goes to the item's cell, ← → ↑ ↓ choose the target
    * cell, Enter drops it there (`itemDrop`, as a drag would), Escape or leaving the grid cancels,

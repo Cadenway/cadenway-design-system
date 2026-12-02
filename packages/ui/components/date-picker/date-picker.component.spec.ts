@@ -659,12 +659,17 @@ describe('CwDatePicker with a trigger template', () => {
     const trigger: HTMLButtonElement | null = host.querySelector('button[aria-haspopup="dialog"]');
     if (!trigger) throw new Error('No date picker trigger');
 
-    expect(trigger.getAttribute('aria-label')).toBeNull();
-    expect(trigger.textContent.replace(/\s+/g, ' ').trim()).toBe("Échéance, Date d'échéance");
+    const name: () => string = (): string =>
+      (trigger.getAttribute('aria-labelledby') ?? '')
+        .split(' ')
+        .map((id) => host.querySelector(`[id="${id}"]`)?.textContent.trim() ?? '')
+        .join(' ');
+    expect(trigger.matches('button')).toBe(true);
+    expect(name()).toBe("Échéance, Date d'échéance");
 
     fixture.componentInstance.due.set(new Date(2026, 10, 19));
     await fixture.whenStable();
-    expect(trigger.textContent.replace(/\s+/g, ' ').trim()).toMatch(/^Échéance, Demain · .*19/);
+    expect(name()).toMatch(/^Échéance, Demain · .*19/);
     expect(trigger.getAttribute('data-placeholder')).toBeNull();
   });
 });

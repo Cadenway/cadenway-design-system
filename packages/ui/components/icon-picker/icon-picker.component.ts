@@ -160,7 +160,8 @@ interface ActiveSource {
  *
  * When `options` change, the Tab stop stays on the option it was on, at its new position; once that
  * option is gone it falls back to the current option, else the first. If the removed option had the
- * focus, the focus moves to the new Tab stop rather than falling to the page.
+ * focus, the focus moves to the new Tab stop rather than falling to the page. A browser blur during
+ * this refresh may mark the form control touched even when focus is restored.
  *
  * `variant="inline"` renders the grid alone, one Tab stop (the current option); the arrows move and
  * pick, as in the mockup's radio grid of space icons. Name it with `ariaLabelledBy` (a visible
@@ -1022,6 +1023,16 @@ export class CwIconPicker implements FormValueControl<string | null>, ControlVal
       return;
     }
     if (next instanceof Node && this.open()) this.close(false);
+    this.markTouched();
+  }
+
+  /**
+   * Method markTouched
+   *
+   * @description
+   * Reports a settled departure to reactive and signal forms.
+   */
+  private markTouched(): void {
     this.accessorTouched.set(true);
     this.onTouched();
     this.touch.emit();

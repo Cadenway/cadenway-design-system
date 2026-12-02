@@ -44,6 +44,9 @@
     [id]="id()"
     [disabled]="isDisabled()"
     [attr.aria-label]="triggerLabel()"
+    [attr.aria-labelledby]="
+      customTrigger() && ariaLabel() ? panelId + '-label ' + panelId + '-content' : null
+    "
     [attr.aria-expanded]="open()"
     [attr.aria-controls]="open() ? panelId : null"
     [attr.aria-invalid]="isInvalid() ? 'true' : null"
@@ -54,9 +57,11 @@
   >
     @if (customTrigger(); as custom) {
       @if (ariaLabel()) {
-        <span class="sr-only">{{ ariaLabel() }}, </span>
+        <span class="sr-only" [id]="panelId + '-label'">{{ ariaLabel() }},</span>
       }
-      <ng-container *ngTemplateOutlet="custom.template; context: triggerContext()" />
+      <span class="contents" [id]="panelId + '-content'">
+        <ng-container *ngTemplateOutlet="custom.template; context: triggerContext()" />
+      </span>
     } @else {
       <ng-icon name="phosphorCalendarBlankBold" class="text-muted-foreground" aria-hidden="true" />
       <span class="truncate">{{ display() || placeholder() }}</span>
