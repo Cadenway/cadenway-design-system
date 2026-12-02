@@ -149,7 +149,10 @@
                         class="min-w-0"
                         cdkDrag
                         [cdkDragData]="item"
-                        [cdkDragDisabled]="!dragItems()"
+                        [cdkDragDisabled]="
+                          !dragItems() ||
+                          !itemDraggable()(item, { row: entry.row, column: day.column })
+                        "
                         [cdkDragStartDelay]="dragDelay"
                       >
                         <ng-container

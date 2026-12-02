@@ -607,6 +607,18 @@ export class CwHeatGrid<T> {
   });
 
   /**
+   * Property itemDraggable
+   *
+   * @description
+   * Determines whether an item can be moved from its cell; all items are movable by default.
+   *
+   * @type {InputSignal<(item: T, cell: CwHeatGridCellRef<T>) => boolean>}
+   * @readonly
+   */
+  public readonly itemDraggable: InputSignal<(item: T, cell: CwHeatGridCellRef<T>) => boolean> =
+    input<(item: T, cell: CwHeatGridCellRef<T>) => boolean>(() => true);
+
+  /**
    * Property itemDrop
    *
    * @description
@@ -1175,7 +1187,7 @@ export class CwHeatGrid<T> {
     placement: 'cell' | 'popover',
   ): CwHeatGridItemContext<T> {
     const context: CwHeatGridItemContext<T> = { $implicit: item, item, row, column, placement };
-    return this.dragItems()
+    return this.dragItems() && this.itemDraggable()(item, { row, column })
       ? {
           ...context,
           move: (): void => {
@@ -1197,6 +1209,7 @@ export class CwHeatGrid<T> {
    * @param {CwHeatGridColumn} column - Column of its cell.
    */
   private startMove(item: T, row: CwHeatGridRow<T>, column: CwHeatGridColumn): void {
+    if (!this.dragItems() || !this.itemDraggable()(item, { row, column })) return;
     if (this.popoverOpen()) this.popover().close();
     this.keyboardMove.set({ item, source: { row, column } });
     this.dropTarget.set(null);

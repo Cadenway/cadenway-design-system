@@ -1022,9 +1022,13 @@ export class CwIconPicker implements FormValueControl<string | null>, ControlVal
       return;
     }
     if (next instanceof Node && this.open()) this.close(false);
-    this.accessorTouched.set(true);
-    this.onTouched();
-    this.touch.emit();
+    setTimeout(() => {
+      const active: Element | null = this.document.activeElement;
+      if (active && (this.element.contains(active) || this.overlay.contains(active))) return;
+      this.accessorTouched.set(true);
+      this.onTouched();
+      this.touch.emit();
+    });
   }
 
   /**

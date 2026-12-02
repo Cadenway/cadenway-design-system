@@ -172,12 +172,23 @@ function focusedName(): string | null {
       [disabled]="disabled()"
       [(value)]="value"
       [(open)]="open"
+      (touch)="touches = touches + 1"
     />
     <input aria-label="Message" />
   `,
 })
 class Host {
   // #region Properties
+  /**
+   * Property touches
+   *
+   * @description
+   * Number of focus departures reported by the picker.
+   *
+   * @type {number}
+   */
+  public touches: number = 0;
+
   /**
    * Property options
    *
@@ -445,6 +456,27 @@ describe('CwIconPicker', () => {
     expect(focusedName()).toBe('Trajet');
   });
 
+  it('does not report touch when an option blur is followed by focus restoration', async () => {
+    byName(host, 'button', 'Icône du message : Message. Changer').click();
+    await fixture.whenStable();
+    press('End');
+    const option: HTMLElement = document.activeElement as HTMLElement;
+    option.blur();
+    component.options.set(ICONS.slice(0, 4));
+    await fixture.whenStable();
+    await new Promise<void>((resolve) => setTimeout(resolve));
+    expect(focusedName()).toBe('Message');
+    expect(component.touches).toBe(0);
+  });
+
+  it('reports touch when focus moves outside the picker', async () => {
+    byName(host, 'button', 'Icône du message : Message. Changer').click();
+    await fixture.whenStable();
+    field(host).focus();
+    await new Promise<void>((resolve) => setTimeout(resolve));
+    expect(component.touches).toBe(1);
+  });
+
   it('follows the focused option to its new position, and falls back to the selected one', async () => {
     byName(host, 'button', 'Icône du message : Message. Changer').click();
     await fixture.whenStable();
@@ -567,6 +599,68 @@ describe('CwIconPicker texts and forms', () => {
     expect(listbox()?.getAttribute('aria-label')).toBe('Icon');
     press('Escape');
     await fixture.whenStable();
+  });
+
+  it('keeps a reactive control untouched during restoration and touches it on departure', async () => {
+    /**
+     * Component FocusFormHost
+     *
+     * @description
+     * Hosts a form control whose options can refresh while focused.
+     */
+    @Component({
+      imports: [CwIconPicker, ReactiveFormsModule],
+      providers: [ICON_PROVIDERS],
+      template: `
+        <cw-icon-picker ariaLabel="Icône" [options]="options()" [formControl]="icon" />
+        <input aria-label="Message" />
+      `,
+    })
+    class FocusFormHost {
+      // #region Properties
+      /**
+       * Property options
+       *
+       * @description
+       * Options available to the picker.
+       *
+       * @type {WritableSignal<readonly CwIconPickerOption[]>}
+       * @readonly
+       */
+      public readonly options: WritableSignal<readonly CwIconPickerOption[]> = signal(ICONS);
+
+      /**
+       * Property icon
+       *
+       * @description
+       * Form control whose touched state tracks actual departures.
+       *
+       * @type {FormControl<string | null>}
+       * @readonly
+       */
+      public readonly icon: FormControl<string | null> = new FormControl<string | null>(
+        'phosphorChatCircleBold',
+      );
+      // #endregion
+    }
+
+    const formFixture: ComponentFixture<FocusFormHost> = TestBed.createComponent(FocusFormHost);
+    formFixture.autoDetectChanges();
+    await formFixture.whenStable();
+    const formHost: HTMLElement = formFixture.nativeElement as HTMLElement;
+    byName(formHost, 'button', 'Icône : Message. Changer').click();
+    await formFixture.whenStable();
+    press('End');
+    (document.activeElement as HTMLElement).blur();
+    formFixture.componentInstance.options.set(ICONS.slice(0, 4));
+    await formFixture.whenStable();
+    await new Promise<void>((resolve) => setTimeout(resolve));
+    expect(focusedName()).toBe('Message');
+    expect(formFixture.componentInstance.icon.touched).toBe(false);
+    field(formHost).focus();
+    await new Promise<void>((resolve) => setTimeout(resolve));
+    expect(formFixture.componentInstance.icon.touched).toBe(true);
+    formFixture.destroy();
   });
 
   it('is the value accessor of a reactive form control', async () => {
@@ -695,7 +789,9 @@ describe('CwIconPicker texts and forms', () => {
     await fixture.whenStable();
     expect(fixture.componentInstance.model().icon).toBe('phosphorChatCircleBold');
 
-    trigger.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+    trigger.focus();
+    trigger.blur();
+    await new Promise<void>((resolve) => setTimeout(resolve));
     await fixture.whenStable();
     expect(fixture.componentInstance.status.icon().touched()).toBe(true);
   });

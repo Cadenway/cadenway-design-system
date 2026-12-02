@@ -522,6 +522,7 @@ describe('provideCwHeatGridLabels', () => {
       [columns]="columns"
       [capacity]="6"
       [dragItems]="drag()"
+      [itemDraggable]="itemDraggable()"
       (itemDrop)="drops.push($event)"
     >
       <ng-template cwHeatGridChip let-item let-move="move">
@@ -569,6 +570,19 @@ class DragHost {
    * @readonly
    */
   public readonly drag: WritableSignal<boolean> = signal(true);
+
+  /**
+   * Property itemDraggable
+   *
+   * @description
+   * Selects which chips can move from their cells.
+   *
+   * @type {WritableSignal<(item: Item, cell: CwHeatGridCellRef<Item>) => boolean>}
+   * @readonly
+   */
+  public readonly itemDraggable: WritableSignal<
+    (item: Item, cell: CwHeatGridCellRef<Item>) => boolean
+  > = signal(() => true);
 
   /**
    * Property drops
@@ -790,6 +804,32 @@ describe('CwHeatGrid drag and drop', () => {
     await fixture.whenStable();
     expect(fixture.componentInstance.drops).toEqual([]);
     expect(announce).toHaveBeenLastCalledWith('Déplacement annulé.', 'polite');
+  });
+
+  it('disables pointer drag and omits the keyboard move for an excluded item', async () => {
+    fixture.componentInstance.itemDraggable.set(
+      (item, cell) => item.key !== 'CAD-1' || cell.row.key !== 'ana',
+    );
+    await fixture.whenStable();
+    const source: CdkDropList<CwHeatGridCellRef<Item>> = listOf('ana', 'mon');
+    const excluded: CdkDrag<unknown> = source.getSortedItems()[0];
+    const started: ReturnType<typeof vi.fn> = vi.fn();
+    excluded.started.subscribe(started);
+    expect(excluded.disabled).toBe(true);
+    excluded
+      .getRootElement()
+      .dispatchEvent(
+        new MouseEvent('mousedown', { bubbles: true, button: 0, clientX: 10, clientY: 10 }),
+      );
+    document.dispatchEvent(
+      new MouseEvent('mousemove', { bubbles: true, clientX: 80, clientY: 80 }),
+    );
+    document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+    expect(started).not.toHaveBeenCalled();
+    expect(listOf('ana', 'tue').getSortedItems()[0].disabled).toBe(false);
+    expect(host.querySelector('button[aria-label="Déplacer CAD-1"]')).toBeNull();
+    expect(host.querySelector('button[aria-label="Déplacer CAD-2"]')).not.toBeNull();
+    expect(fixture.componentInstance.drops).toEqual([]);
   });
 
   it('keeps the chips still without dragItems', async () => {
