@@ -2,10 +2,13 @@ import { CdkDrag, CdkDragPlaceholder, CdkDragPreview, CdkDropList } from '@angul
 import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
+  ElementRef,
+  afterEveryRender,
   booleanAttribute,
   computed,
   inject,
   input,
+  viewChildren,
   type InputSignalWithTransform,
   type InputSignal,
   type Signal,
@@ -93,10 +96,13 @@ const ACTIONS: Record<CwKanbanDensity, string> = {
 };
 
 /* The room kept for one `icon-xs` button (24 px) of the actions slot, at rest too, so the content
-   does not shift when the button shows on hover. A detailed card keeps it on its first row only
-   (identifier and priority in the mockup's board card), so the name below keeps the full width; a
-   compact card is one line and keeps it on the whole line. Like the mockup's list rows, where the
-   « … » button has its own cell, the button never sits over the priority or any other field. */
+   does not shift when the button shows on hover. A detailed card whose template starts with an
+   element keeps it on that element only, its first row (identifier and priority in the mockup's
+   board card), so the name below keeps the full width. A detailed card whose template starts with
+   text (`data-text-start`, set by `markTextStart`) has no element to hold it: an anonymous run of
+   text cannot take a padding, so the whole card keeps it on its right side. A compact card is one
+   line and keeps it on the whole line. Like the mockup's list rows, where the « … » button has its
+   own cell, the button never sits over the priority or any other field. */
 /**
  * Constant ACTIONS_ROOM
  *
@@ -106,9 +112,33 @@ const ACTIONS: Record<CwKanbanDensity, string> = {
  * @type {Record<CwKanbanDensity, string>}
  */
 const ACTIONS_ROOM: Record<CwKanbanDensity, string> = {
-  detailed: '[&>:first-child]:pr-6',
+  detailed: '[&:not([data-text-start])>:first-child]:pr-6 data-text-start:pr-9',
   compact: 'pr-9',
 };
+
+/**
+ * Function markTextStart
+ *
+ * @description
+ * Marks a card frame whose content starts with text rather than an element with
+ * `data-text-start`, so `ACTIONS_ROOM` keeps the room on its whole right side. Comments (Angular's
+ * anchors) and blank text are skipped; an empty frame is not marked.
+ *
+ * @param {HTMLElement} frame - Card frame (`article`) or lifted preview holding the card template.
+ */
+function markTextStart(frame: HTMLElement): void {
+  let textStart: boolean = false;
+  for (const node of Array.from(frame.childNodes)) {
+    if (node.nodeType === Node.ELEMENT_NODE) break;
+    if (node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) {
+      textStart = true;
+      break;
+    }
+  }
+  if (frame.hasAttribute('data-text-start') !== textStart) {
+    frame.toggleAttribute('data-text-start', textStart);
+  }
+}
 
 /**
  * Constant TARGET
@@ -285,6 +315,39 @@ export class KanbanCellPart {
   private readonly actionsRoom: Signal<string> = computed(() =>
     this.board.cardActionsTemplate() ? ACTIONS_ROOM[this.board.density()] : '',
   );
+
+  /**
+   * Property frames
+   *
+   * @description
+   * The card frames and lifted previews of this cell, which hold the consumer's card template.
+   *
+   * @type {Signal<readonly ElementRef<HTMLElement>[]>}
+   * @readonly
+   */
+  private readonly frames: Signal<readonly ElementRef<HTMLElement>[]> =
+    viewChildren<ElementRef<HTMLElement>>('frame');
+  // #endregion
+
+  // #region Constructor
+  /**
+   * Constructor
+   *
+   * @description
+   * After every render, marks the detailed card frames whose template starts with text, so they keep
+   * the actions room on their whole right side: the template's content can change without the cell
+   * knowing (its own signals), and the check only reads the first child nodes of each frame.
+   *
+   * @constructor
+   */
+  public constructor() {
+    afterEveryRender({
+      write: () => {
+        if (!this.board.cardActionsTemplate() || this.board.density() !== 'detailed') return;
+        for (const frame of this.frames()) markTextStart(frame.nativeElement);
+      },
+    });
+  }
   // #endregion
 
   // #region Methods

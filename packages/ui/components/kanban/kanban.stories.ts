@@ -791,11 +791,50 @@ function contentRects(card: HTMLElement): DOMRect[] {
 }
 
 /**
+ * Function roomOverflows
+ *
+ * @description
+ * Lists the parts of a card that sit on the actions button's band and may lay their content out
+ * under the button: each direct child element whose content box, or each direct run of text whose
+ * line box (the card's content box), reaches past the button's left edge. It catches what the
+ * drawn text alone can miss, a line that happens to wrap before the button but could fill it.
+ *
+ * @param {HTMLElement} card - Card frame (`article`) holding the card template.
+ * @param {DOMRect} button - Box of the actions button.
+ * @returns {string[]} Descriptions of the parts without room, empty when every part keeps it.
+ */
+function roomOverflows(card: HTMLElement, button: DOMRect): string[] {
+  const cardBox: DOMRect = card.getBoundingClientRect();
+  const cardStyle: CSSStyleDeclaration = getComputedStyle(card);
+  const cardRight: number =
+    cardBox.right - parseFloat(cardStyle.paddingRight) - parseFloat(cardStyle.borderRightWidth);
+  const overflows: string[] = [];
+  for (const node of Array.from(card.childNodes)) {
+    let band: DOMRect | null = null;
+    let right: number = cardRight;
+    if (node instanceof HTMLElement) {
+      band = node.getBoundingClientRect();
+      right = band.right - parseFloat(getComputedStyle(node).paddingRight);
+    } else if (node.nodeType === Node.TEXT_NODE && node.textContent?.trim()) {
+      const range: Range = document.createRange();
+      range.selectNodeContents(node);
+      band = range.getBoundingClientRect();
+    }
+    if (!band || band.height === 0 || band.top >= button.bottom || band.bottom <= button.top) {
+      continue;
+    }
+    if (right > button.left)
+      overflows.push(`${node.nodeName} ends at ${String(right)}, button at ${String(button.left)}`);
+  }
+  return overflows;
+}
+
+/**
  * Function expectActionsBesideContent
  *
  * @description
- * Asserts that the actions button of every card in the canvas, in both themes, is drawn and covers
- * none of the card's text or icons.
+ * Asserts that the actions button of every card in the canvas, in both themes, is drawn, covers
+ * none of the card's text or icons, and that the card keeps room for it on the button's band.
  *
  * @param {HTMLElement} canvasElement - Canvas containing the themed boards.
  * @returns {Promise<void>} Resolves once every card has been checked.
@@ -819,6 +858,7 @@ async function expectActionsBesideContent(canvasElement: HTMLElement): Promise<v
         rect.bottom > button.top,
     );
     await expect(covered).toEqual([]);
+    await expect(roomOverflows(card, button)).toEqual([]);
   }
 }
 
@@ -852,6 +892,29 @@ export const CardActionsLongNames: Story = {
         [groupBy]="status" [itemLabel]="label" [cardMenu]="cardMenu" [columnWidth]="200"
         class="w-full">
         ${CARD}
+        ${LONG_ACTIONS}
+      </cw-kanban>
+      <cw-menu #cardMenu ariaLabel="Actions de la tâche">
+        <button cwMenuItem>Ouvrir</button>
+      </cw-menu>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await expectActionsBesideContent(canvasElement);
+  },
+};
+
+/**
+ * A detailed card template that is only text (`{{ task.name }}`), without an element to hold a
+ * first row: the card keeps the button's room on its whole right side.
+ */
+export const CardActionsTextOnly: Story = {
+  render: () => ({
+    props: { ...props, tasks: longTasks },
+    template: `
+      <cw-kanban ${NAME} [columns]="columns.slice(0, 2)" [items]="tasks" [trackBy]="id"
+        [groupBy]="status" [itemLabel]="label" [cardMenu]="cardMenu" [columnWidth]="200"
+        class="w-full">
+        <ng-template cwKanbanCard [cwKanbanCardOf]="tasks" let-task>{{ task.name }}</ng-template>
         ${LONG_ACTIONS}
       </cw-kanban>
       <cw-menu #cardMenu ariaLabel="Actions de la tâche">
