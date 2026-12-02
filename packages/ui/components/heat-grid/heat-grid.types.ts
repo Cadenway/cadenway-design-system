@@ -377,6 +377,83 @@ export interface CwHeatGridCellEvent<T> {
 }
 
 /**
+ * Interface CwHeatGridCellRef
+ *
+ * @description
+ * One cell of the grid by its row and column, the source or the target of a drop.
+ */
+export interface CwHeatGridCellRef<T> {
+  // #region Properties
+  /**
+   * Property row
+   *
+   * @description
+   * Row of the cell.
+   *
+   * @type {CwHeatGridRow<T>}
+   * @readonly
+   */
+  readonly row: CwHeatGridRow<T>;
+
+  /**
+   * Property column
+   *
+   * @description
+   * Column of the cell.
+   *
+   * @type {CwHeatGridColumn}
+   * @readonly
+   */
+  readonly column: CwHeatGridColumn;
+  // #endregion
+}
+
+/**
+ * Interface CwHeatGridItemDrop
+ *
+ * @description
+ * Emitted by `itemDrop` when an item dragged out of a cell is dropped on another cell: the item,
+ * the cell it left and the cell it was dropped on. The grid moves nothing itself: the consumer
+ * applies the change (a reassignment) and gives the new `rows`.
+ */
+export interface CwHeatGridItemDrop<T> {
+  // #region Properties
+  /**
+   * Property item
+   *
+   * @description
+   * The dragged item.
+   *
+   * @type {T}
+   * @readonly
+   */
+  readonly item: T;
+
+  /**
+   * Property source
+   *
+   * @description
+   * Cell the item was dragged from.
+   *
+   * @type {CwHeatGridCellRef<T>}
+   * @readonly
+   */
+  readonly source: CwHeatGridCellRef<T>;
+
+  /**
+   * Property target
+   *
+   * @description
+   * Cell the item was dropped on.
+   *
+   * @type {CwHeatGridCellRef<T>}
+   * @readonly
+   */
+  readonly target: CwHeatGridCellRef<T>;
+  // #endregion
+}
+
+/**
  * Interface CwHeatGridCellLabelContext
  *
  * @description

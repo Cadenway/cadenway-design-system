@@ -1,11 +1,25 @@
-import { Component, signal, type WritableSignal } from '@angular/core';
+import {
+  CdkDrag,
+  CdkDropList,
+  type CdkDragDrop,
+  type CdkDragEnter,
+  type CdkDragExit,
+} from '@angular/cdk/drag-drop';
+import { Component, signal, type DebugElement, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 
 import { CwHeatGridChipDef } from './heat-grid-chip/heat-grid-chip.directive';
 import { CwHeatGridTotalDef } from './heat-grid-total/heat-grid-total.directive';
 import { CwHeatGrid } from './heat-grid.component';
 import { provideCwHeatGridLabels } from './heat-grid.providers';
-import type { CwHeatGridCellEvent, CwHeatGridColumn, CwHeatGridRow } from './heat-grid.types';
+import type {
+  CwHeatGridCellEvent,
+  CwHeatGridCellRef,
+  CwHeatGridColumn,
+  CwHeatGridItemDrop,
+  CwHeatGridRow,
+} from './heat-grid.types';
 
 /**
  * Interface Item
@@ -489,5 +503,206 @@ describe('provideCwHeatGridLabels', () => {
     const text: string = (fixture.nativeElement as HTMLElement).textContent;
     expect(text).toContain('Person');
     expect(text).toContain('High load');
+  });
+});
+
+/**
+ * Component DragHost
+ *
+ * @description
+ * Hosts a heat grid whose chips can be dragged to another cell, and records the drops.
+ */
+@Component({
+  imports: [CwHeatGrid, CwHeatGridChipDef],
+  template: `
+    <cw-heat-grid
+      ariaLabel="Workload"
+      [rows]="rows"
+      [columns]="columns"
+      [capacity]="6"
+      [dragItems]="drag()"
+      (itemDrop)="drops.push($event)"
+    >
+      <ng-template cwHeatGridChip let-item>
+        <button type="button">{{ item.key }}</button>
+      </ng-template>
+    </cw-heat-grid>
+  `,
+})
+class DragHost {
+  // #region Properties
+  /**
+   * Property rows
+   *
+   * @description
+   * Rows given to the grid.
+   *
+   * @type {readonly CwHeatGridRow<Item>[]}
+   * @readonly
+   */
+  public readonly rows: readonly CwHeatGridRow<Item>[] = ROWS;
+
+  /**
+   * Property columns
+   *
+   * @description
+   * Columns given to the grid.
+   *
+   * @type {readonly CwHeatGridColumn[]}
+   * @readonly
+   */
+  public readonly columns: readonly CwHeatGridColumn[] = COLUMNS;
+
+  /**
+   * Property drag
+   *
+   * @description
+   * Whether the chips can be dragged.
+   *
+   * @type {WritableSignal<boolean>}
+   * @readonly
+   */
+  public readonly drag: WritableSignal<boolean> = signal(true);
+
+  /**
+   * Property drops
+   *
+   * @description
+   * Drops emitted by the grid.
+   *
+   * @type {CwHeatGridItemDrop<Item>[]}
+   * @readonly
+   */
+  public readonly drops: CwHeatGridItemDrop<Item>[] = [];
+  // #endregion
+}
+
+describe('CwHeatGrid drag and drop', () => {
+  let fixture: ComponentFixture<DragHost>;
+  let host: HTMLElement;
+  let lists: CdkDropList<CwHeatGridCellRef<Item>>[];
+
+  beforeEach(async () => {
+    fixture = TestBed.createComponent(DragHost);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    host = fixture.nativeElement as HTMLElement;
+    lists = fixture.debugElement
+      .queryAll(By.directive(CdkDropList))
+      .map(
+        (list: DebugElement) =>
+          list.injector.get(CdkDropList) as unknown as CdkDropList<CwHeatGridCellRef<Item>>,
+      );
+  });
+
+  /**
+   * Function listOf
+   *
+   * @description
+   * Finds the drop target of a cell.
+   *
+   * @param {string} row - Row key.
+   * @param {string} col - Column key.
+   * @returns {CdkDropList<CwHeatGridCellRef<Item>>} Drop list of the cell.
+   */
+  function listOf(row: string, col: string): CdkDropList<CwHeatGridCellRef<Item>> {
+    const found: CdkDropList<CwHeatGridCellRef<Item>> | undefined = lists.find(
+      (list) => list.data.row.key === row && list.data.column.key === col,
+    );
+    if (!found) throw new Error(`No cell ${row} ${col}`);
+    return found;
+  }
+
+  /**
+   * Function cellOf
+   *
+   * @description
+   * Finds a day cell by its row header and column.
+   *
+   * @param {string} row - Row label.
+   * @param {number} index - Index of the day column.
+   * @returns {HTMLElement} The grid cell.
+   */
+  function cellOf(row: string, index: number): HTMLElement {
+    const found: HTMLElement | undefined = Array.from(
+      host.querySelectorAll<HTMLElement>('[role="row"]'),
+    )
+      .find((element) => element.querySelector('[role="rowheader"]')?.textContent.includes(row))
+      ?.querySelectorAll<HTMLElement>('[role="gridcell"]')[index];
+    if (!found) throw new Error(`No cell ${row} ${String(index)}`);
+    return found;
+  }
+
+  it('makes every day cell a drop target and every drawn chip a drag', () => {
+    expect(lists).toHaveLength(ROWS.length * COLUMNS.length);
+    expect(listOf('ana', 'tue').disabled).toBe(false);
+    expect(listOf('ana', 'tue').getSortedItems()).toHaveLength(2);
+  });
+
+  it('emits the item, its cell and the target cell when a chip is dropped on another cell', async () => {
+    const source: CdkDropList<CwHeatGridCellRef<Item>> = listOf('ana', 'mon');
+    const target: CdkDropList<CwHeatGridCellRef<Item>> = listOf('ben', 'tue');
+    const item: CdkDrag<Item> | undefined = source.getSortedItems().at(0) as
+      CdkDrag<Item> | undefined;
+    if (!item) throw new Error('Drag missing');
+
+    target.entered.emit({ container: target, item, currentIndex: 0 } as unknown as CdkDragEnter<
+      CwHeatGridCellRef<Item>
+    >);
+    await fixture.whenStable();
+    expect(cellOf('Ben Roux', 1).hasAttribute('data-drop-target')).toBe(true);
+
+    target.dropped.emit({
+      previousContainer: source,
+      container: target,
+      previousIndex: 0,
+      currentIndex: 0,
+      item,
+    } as unknown as CdkDragDrop<CwHeatGridCellRef<Item>, CwHeatGridCellRef<Item>, Item>);
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.drops).toEqual([
+      {
+        item: { key: 'CAD-1' },
+        source: { row: ROWS[0], column: COLUMNS[0] },
+        target: { row: ROWS[1], column: COLUMNS[1] },
+      },
+    ]);
+    expect(cellOf('Ben Roux', 1).hasAttribute('data-drop-target')).toBe(false);
+  });
+
+  it('ignores a drop on its own cell and does not mark it as a target', async () => {
+    const source: CdkDropList<CwHeatGridCellRef<Item>> = listOf('ana', 'mon');
+    const item: CdkDrag<Item> | undefined = source.getSortedItems().at(0) as
+      CdkDrag<Item> | undefined;
+    if (!item) throw new Error('Drag missing');
+    source.entered.emit({ container: source, item, currentIndex: 0 } as unknown as CdkDragEnter<
+      CwHeatGridCellRef<Item>
+    >);
+    await fixture.whenStable();
+    expect(cellOf('Ana Martin', 0).hasAttribute('data-drop-target')).toBe(false);
+
+    source.exited.emit({ container: source, item } as unknown as CdkDragExit<
+      CwHeatGridCellRef<Item>
+    >);
+    source.dropped.emit({
+      previousContainer: source,
+      container: source,
+      previousIndex: 0,
+      currentIndex: 0,
+      item,
+    } as unknown as CdkDragDrop<CwHeatGridCellRef<Item>, CwHeatGridCellRef<Item>, Item>);
+    expect(fixture.componentInstance.drops).toEqual([]);
+  });
+
+  it('keeps the chips still without dragItems', async () => {
+    fixture.componentInstance.drag.set(false);
+    await fixture.whenStable();
+    expect(listOf('ana', 'tue').disabled).toBe(true);
+    expect(
+      listOf('ana', 'tue')
+        .getSortedItems()
+        .every((item) => item.disabled),
+    ).toBe(true);
   });
 });

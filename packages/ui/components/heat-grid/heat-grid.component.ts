@@ -20,6 +20,14 @@ import {
   type TemplateRef,
   type WritableSignal,
 } from '@angular/core';
+import {
+  CdkDrag,
+  CdkDragPlaceholder,
+  CdkDropList,
+  CdkDropListGroup,
+  type CdkDragDrop,
+  type CdkDragEnter,
+} from '@angular/cdk/drag-drop';
 import { NgTemplateOutlet } from '@angular/common';
 import { CwAvatar } from '@cadenway/ui/components/avatar';
 import { CwMeter, type CwMeterZone } from '@cadenway/ui/components/meter';
@@ -37,8 +45,10 @@ import { CW_HEAT_GRID_HIGH } from './heat-grid.constants';
 import type {
   CwHeatGridCell,
   CwHeatGridCellEvent,
+  CwHeatGridCellRef,
   CwHeatGridColumn,
   CwHeatGridItemContext,
+  CwHeatGridItemDrop,
   CwHeatGridLabels,
   CwHeatGridLevel,
   CwHeatGridRow,
@@ -129,6 +139,17 @@ interface CellView<T> {
    * @readonly
    */
   readonly hidden: number;
+
+  /**
+   * Property ref
+   *
+   * @description
+   * Row and column of the cell, the drop data of its target (`dragItems`).
+   *
+   * @type {CwHeatGridCellRef<T>}
+   * @readonly
+   */
+  readonly ref: CwHeatGridCellRef<T>;
 
   /**
    * Property label
@@ -433,7 +454,18 @@ const CELL: string = `border-b border-border ${ɵFOCUS_INSET}`;
  */
 @Component({
   selector: 'cw-heat-grid',
-  imports: [CwAvatar, CwMeter, CwPopover, CwSkeleton, NgIcon, NgTemplateOutlet],
+  imports: [
+    CdkDrag,
+    CdkDragPlaceholder,
+    CdkDropList,
+    CdkDropListGroup,
+    CwAvatar,
+    CwMeter,
+    CwPopover,
+    CwSkeleton,
+    NgIcon,
+    NgTemplateOutlet,
+  ],
   providers: [provideIcons({ phosphorUserBold, phosphorWarningCircleFill })],
   host: {
     class: 'flex min-h-0 max-w-full min-w-0 flex-col',
@@ -559,6 +591,60 @@ export class CwHeatGrid<T> {
   public readonly labels: InputSignal<Partial<CwHeatGridLabels>> = input<Partial<CwHeatGridLabels>>(
     {},
   );
+
+  /**
+   * Property dragItems
+   *
+   * @description
+   * Makes the chips of the cells draggable to another cell (`itemDrop`); off by default.
+   *
+   * @type {InputSignalWithTransform<boolean, unknown>}
+   * @readonly
+   */
+  public readonly dragItems: InputSignalWithTransform<boolean, unknown> = input(false, {
+    transform: booleanAttribute,
+  });
+
+  /**
+   * Property itemDrop
+   *
+   * @description
+   * An item dragged out of a cell was dropped on another cell (`dragItems`).
+   *
+   * @type {OutputEmitterRef<CwHeatGridItemDrop<T>>}
+   * @readonly
+   */
+  public readonly itemDrop: OutputEmitterRef<CwHeatGridItemDrop<T>> =
+    output<CwHeatGridItemDrop<T>>();
+
+  /**
+   * Property dragDelay
+   *
+   * @description
+   * Press before a drag starts: none with a mouse, 300 ms on a touch screen so that a swipe still
+   * scrolls the grid.
+   *
+   * @type {{ readonly touch: number; readonly mouse: number }}
+   * @readonly
+   */
+  protected readonly dragDelay: { readonly touch: number; readonly mouse: number } = {
+    touch: 300,
+    mouse: 0,
+  };
+
+  /**
+   * Property dropTarget
+   *
+   * @description
+   * Row and column keys of the cell a dragged chip is over, other than its own, or null.
+   *
+   * @type {WritableSignal<{ readonly row: string; readonly col: string } | null>}
+   * @readonly
+   */
+  private readonly dropTarget: WritableSignal<{
+    readonly row: string;
+    readonly col: string;
+  } | null> = signal<{ readonly row: string; readonly col: string } | null>(null);
 
   /**
    * Property cellOpen
@@ -808,6 +894,7 @@ export class CwHeatGrid<T> {
           width: reference > 0 ? Math.min(100, Math.round((value / reference) * 100)) : 0,
           chips,
           hidden: items.length - chips.length,
+          ref: { row, column },
           label: copy.cell({
             row: row.label,
             column: column.label,
@@ -1023,7 +1110,7 @@ export class CwHeatGrid<T> {
    * @returns {string} Classes for the cell.
    */
   protected cellClasses(column: CwHeatGridColumn): string {
-    return `${CELL} w-28 min-w-28 cursor-pointer p-1.5 align-top transition-colors hover:bg-accent data-[state=open]:bg-selected motion-reduce:transition-none ${
+    return `${CELL} w-28 min-w-28 cursor-pointer p-1.5 align-top transition-colors hover:bg-accent data-[state=open]:bg-selected data-drop-target:bg-selected motion-reduce:transition-none ${
       column.groupStart ? 'border-l-2' : 'border-l'
     }${column.current ? ' bg-muted/60' : ''}`;
   }
@@ -1062,6 +1149,68 @@ export class CwHeatGrid<T> {
     placement: 'cell' | 'popover',
   ): CwHeatGridItemContext<T> {
     return { $implicit: item, item, row, column, placement };
+  }
+
+  /**
+   * Method isDropTarget
+   *
+   * @description
+   * Whether a dragged chip is over this cell, which is tinted with its row header.
+   *
+   * @param {string} row - Row key.
+   * @param {string} col - Column key.
+   * @returns {boolean} Whether the cell is the current drop target.
+   */
+  protected isDropTarget(row: string, col: string): boolean {
+    const target: { readonly row: string; readonly col: string } | null = this.dropTarget();
+    return target !== null && target.row === row && target.col === col;
+  }
+
+  /**
+   * Method onDropEnter
+   *
+   * @description
+   * Marks the cell a dragged chip enters as the drop target, unless it is the chip's own cell.
+   *
+   * @param {CdkDragEnter<CwHeatGridCellRef<T>>} event - Entry of the CDK.
+   */
+  protected onDropEnter(event: CdkDragEnter<CwHeatGridCellRef<T>>): void {
+    const cell: CwHeatGridCellRef<T> = event.container.data;
+    this.dropTarget.set(
+      event.item.dropContainer === event.container
+        ? null
+        : { row: cell.row.key, col: cell.column.key },
+    );
+  }
+
+  /**
+   * Method onDropExit
+   *
+   * @description
+   * Clears the drop target when the dragged chip leaves it.
+   *
+   * @param {CwHeatGridCellRef<T>} cell - The cell left.
+   */
+  protected onDropExit(cell: CwHeatGridCellRef<T>): void {
+    if (this.isDropTarget(cell.row.key, cell.column.key)) this.dropTarget.set(null);
+  }
+
+  /**
+   * Method onDrop
+   *
+   * @description
+   * Emits `itemDrop` when a chip is dropped on another cell; a drop on its own cell is ignored.
+   *
+   * @param {CdkDragDrop<CwHeatGridCellRef<T>, CwHeatGridCellRef<T>, T>} event - Drop of the CDK.
+   */
+  protected onDrop(event: CdkDragDrop<CwHeatGridCellRef<T>, CwHeatGridCellRef<T>, T>): void {
+    this.dropTarget.set(null);
+    if (event.previousContainer === event.container) return;
+    this.itemDrop.emit({
+      item: event.item.data,
+      source: event.previousContainer.data,
+      target: event.container.data,
+    });
   }
 
   /**

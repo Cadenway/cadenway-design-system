@@ -67,9 +67,13 @@
         }
       </tbody>
     } @else {
-      <tbody>
+      <tbody cdkDropListGroup>
         @for (entry of view(); track entry.row.key) {
-          <tr role="row" [attr.data-cw-row]="entry.row.key">
+          <tr
+            role="row"
+            [attr.data-cw-row]="entry.row.key"
+            class="[&:has(>td[data-drop-target])>th]:bg-selected"
+          >
             <th
               role="rowheader"
               scope="row"
@@ -105,6 +109,14 @@
                 [attr.data-level]="day.level"
                 [attr.data-state]="isOpen(entry.row.key, day.column.key) ? 'open' : 'closed'"
                 [class]="cellClasses(day.column)"
+                cdkDropList
+                cdkDropListSortingDisabled
+                [cdkDropListDisabled]="!dragItems()"
+                [cdkDropListData]="day.ref"
+                [attr.data-drop-target]="isDropTarget(entry.row.key, day.column.key) ? '' : null"
+                (cdkDropListEntered)="onDropEnter($event)"
+                (cdkDropListExited)="onDropExit(day.ref)"
+                (cdkDropListDropped)="onDrop($event)"
                 (click)="onCellClick($event, entry, day)"
               >
                 <div class="flex flex-col gap-1" data-cw-heat-anchor>
@@ -132,13 +144,20 @@
                   </div>
                   @if (chipTemplate(); as chip) {
                     @for (item of day.chips; track $index) {
-                      <div class="min-w-0">
+                      <div
+                        class="min-w-0"
+                        cdkDrag
+                        [cdkDragData]="item"
+                        [cdkDragDisabled]="!dragItems()"
+                        [cdkDragStartDelay]="dragDelay"
+                      >
                         <ng-container
                           [ngTemplateOutlet]="chip"
                           [ngTemplateOutletContext]="
                             itemContext(item, entry.row, day.column, 'cell')
                           "
                         />
+                        <div *cdkDragPlaceholder class="hidden"></div>
                       </div>
                     }
                   }

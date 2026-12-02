@@ -5,7 +5,13 @@ import { expect, userEvent, within } from 'storybook/test';
 import { CwHeatGridChipDef } from './heat-grid-chip/heat-grid-chip.directive';
 import { CwHeatGridTotalDef } from './heat-grid-total/heat-grid-total.directive';
 import { CwHeatGrid } from './heat-grid.component';
-import type { CwHeatGridColumn, CwHeatGridLabels, CwHeatGridRow } from './heat-grid.types';
+import type {
+  CwHeatGridCell,
+  CwHeatGridColumn,
+  CwHeatGridItemDrop,
+  CwHeatGridLabels,
+  CwHeatGridRow,
+} from './heat-grid.types';
 
 /**
  * Constant meta
@@ -338,4 +344,48 @@ export const Empty: Story = {
       'Aucune tâche ne correspond à la recherche ou aux filtres.',
     );
   },
+};
+
+/**
+ * The workload's reassignment: `dragItems` makes each chip a drag (at once with a mouse, after a
+ * 300 ms press on a touch screen). The cell under the chip and its row header are tinted; a drop on
+ * another cell emits `itemDrop`, which the story applies by moving the task to the target row.
+ */
+export const DragToReassign: Story = {
+  render: () => ({
+    props: {
+      ...PROPS,
+      last: '—',
+      reassign(
+        this: { people: readonly CwHeatGridRow<Task>[]; last: string },
+        drop: CwHeatGridItemDrop<Task>,
+      ): void {
+        const key: string = drop.source.column.key;
+        this.people = this.people.map((row) => {
+          // A day without load has no entry in `cells`.
+          const cell: CwHeatGridCell<Task> = key in row.cells ? row.cells[key] : { value: 0 };
+          const items: readonly Task[] = cell.items ?? [];
+          if (row.key === drop.source.row.key) {
+            const kept: Task[] = items.filter((task) => task !== drop.item);
+            return { ...row, cells: { ...row.cells, [key]: { ...cell, items: kept } } };
+          }
+          if (row.key === drop.target.row.key) {
+            return {
+              ...row,
+              cells: { ...row.cells, [key]: { ...cell, items: [...items, drop.item] } },
+            };
+          }
+          return row;
+        });
+        this.last = `${drop.item.id} : ${drop.source.row.label} → ${drop.target.row.label}`;
+      },
+    },
+    template: `
+      <p class="mb-2 text-sm text-muted-foreground" aria-live="polite">Dernière réaffectation : {{ last }}</p>
+      <cw-heat-grid class="h-[28rem] w-full" ariaLabel="Charge de travail" [rows]="people" [columns]="days"
+                    [capacity]="6" [valueFormat]="hours" [labels]="total" dragItems
+                    (itemDrop)="reassign($event)">
+        ${CHIP}
+      </cw-heat-grid>`,
+  }),
 };
