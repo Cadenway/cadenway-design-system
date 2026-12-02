@@ -546,16 +546,16 @@ export class CwIconPicker implements FormValueControl<string | null>, ControlVal
   private handledFocusOut: FocusEvent | null = null;
 
   /**
-   * Property focusedOption
+   * Property focusInGrid
    *
    * @description
-   * Option element that last took the focus, while the focus has not left the picker: when
-   * `options` change and remove it, the focus is given to the new active option instead of falling
-   * to the page.
+   * Whether an option of the grid holds the focus, or held it until a blur whose outcome is not
+   * settled yet: when `options` change and remove or move that option, the focus is given to the
+   * new active option instead of falling to the page.
    *
-   * @type {HTMLElement | null}
+   * @type {boolean}
    */
-  private focusedOption: HTMLElement | null = null;
+  private focusInGrid: boolean = false;
 
   /**
    * Property onChange
@@ -802,7 +802,7 @@ export class CwIconPicker implements FormValueControl<string | null>, ControlVal
     effect(() => {
       this.options();
       untracked(() => {
-        if (!this.focusedOption) return;
+        if (!this.focusInGrid) return;
         afterNextRender(
           {
             write: () => {
@@ -1031,52 +1031,87 @@ export class CwIconPicker implements FormValueControl<string | null>, ControlVal
    * Method onOptionFocus
    *
    * @description
-   * Moves the Tab stop to the focused option and remembers its element.
+   * Moves the Tab stop to the focused option and records that the grid holds the focus.
    *
-   * @param {FocusEvent} event - Focus event of the option.
    * @param {number} index - Position of the option.
    */
-  protected onOptionFocus(event: FocusEvent, index: number): void {
+  protected onOptionFocus(index: number): void {
     this.activeIndex.set(index);
-    this.focusedOption = event.target instanceof HTMLElement ? event.target : null;
+    this.focusInGrid = true;
   }
 
   /**
    * Method onOptionBlur
    *
    * @description
-   * Forgets the option the focus leaves. A blur fired by its removal (the element is no longer in
-   * the document, in browsers that fire one) keeps it, so `restoreLostFocus` can recover the focus;
-   * a window losing the focus blurs a connected option, which is forgotten and so never refocused.
+   * Records that the grid lost the focus. A blur towards another element settles it at once. A blur
+   * without one is ambiguous: the focus went to the page, or the option is being removed or moved
+   * by an `options` change (Chromium blurs it then, while it is still connected). That case is
+   * settled after the current rendering, once `restoreLostFocus` has had its chance: the grid keeps
+   * the record only if it holds the focus again (or still does, as when the window lost it).
    *
    * @param {FocusEvent} event - Blur event of the option.
    */
   protected onOptionBlur(event: FocusEvent): void {
-    const target: EventTarget | null = event.target;
-    if (target === this.focusedOption && target instanceof HTMLElement && target.isConnected) {
-      this.focusedOption = null;
+    if (event.relatedTarget instanceof Node) {
+      this.focusInGrid = false;
+      return;
     }
+    setTimeout(() => {
+      this.focusInGrid = this.gridHasFocus();
+    });
   }
 
   /**
    * Method restoreLostFocus
    *
    * @description
-   * After `options` changed, gives the focus to the active option when the option that held it was
-   * removed (or moved, which some browsers treat as a removal) and the focus fell to the page; the
-   * trigger takes it when no option is left.
+   * After `options` changed, gives the focus to the active option when an option of the grid held
+   * it and it fell to the page (the option was removed, or moved, which Chromium treats as a
+   * removal); the trigger takes it when no option is left.
    */
   private restoreLostFocus(): void {
-    const lost: HTMLElement | null = this.focusedOption;
+    if (!this.focusInGrid || this.gridHasFocus()) return;
     const active: Element | null = this.document.activeElement;
-    if (!lost || active === lost) return;
-    this.focusedOption = null;
-    if (active && active !== this.document.body) return;
-    const grid: HTMLElement | null | undefined =
-      this.variant() === 'popup' ? this.overlay.pane : this.inlineGrid()?.nativeElement;
-    const next: HTMLElement | undefined = this.optionElements(grid).at(this.activeIndex());
-    if (next) next.focus();
-    else if (this.variant() === 'popup' && this.open()) this.trigger()?.nativeElement.focus();
+    if (active && active !== this.document.body) {
+      this.focusInGrid = false;
+      return;
+    }
+    const next: HTMLElement | undefined = this.optionElements(this.gridElement()).at(
+      this.activeIndex(),
+    );
+    if (next) {
+      next.focus();
+      return;
+    }
+    this.focusInGrid = false;
+    if (this.variant() === 'popup' && this.open()) this.trigger()?.nativeElement.focus();
+  }
+
+  /**
+   * Method gridElement
+   *
+   * @description
+   * Returns the grid shown: the floating one of the `popup` variant while attached, else the inline
+   * one.
+   *
+   * @returns {HTMLElement | null | undefined} The grid (`role="listbox"` or its pane), if rendered.
+   */
+  private gridElement(): HTMLElement | null | undefined {
+    return this.variant() === 'popup' ? this.overlay.pane : this.inlineGrid()?.nativeElement;
+  }
+
+  /**
+   * Method gridHasFocus
+   *
+   * @description
+   * Tells whether the focused element is inside the grid.
+   *
+   * @returns {boolean} Whether the grid holds the focus.
+   */
+  private gridHasFocus(): boolean {
+    const active: Element | null = this.document.activeElement;
+    return active !== null && this.gridElement()?.contains(active) === true;
   }
 
   /**
