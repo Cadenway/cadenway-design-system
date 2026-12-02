@@ -6,6 +6,7 @@ import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { CwComboboxEmpty } from './combobox-empty/combobox-empty.component';
 import { CwComboboxGroup } from './combobox-group/combobox-group.component';
 import { CwComboboxOption } from './combobox-option/combobox-option.component';
+import { CwComboboxTrigger } from './combobox-trigger/combobox-trigger.directive';
 import { CwCombobox } from './combobox.component';
 
 /**
@@ -27,6 +28,7 @@ const meta: Meta = {
         CwComboboxGroup,
         CwComboboxOption,
         CwComboboxEmpty,
+        CwComboboxTrigger,
         CwAvatar,
         CwField,
         CwFieldLabel,
@@ -275,5 +277,34 @@ export const MinWidth: Story = {
     await expect(trigger.offsetWidth).toBe(112);
     await expect(panel?.offsetWidth).toBeGreaterThanOrEqual(224);
     await userEvent.keyboard('{Escape}');
+  },
+};
+
+/**
+ * Trigger template (`cwComboboxTrigger`): the trigger stacks the chosen people's avatars before
+ * « 2 personnes » (mockup `App.dc.html`, task creation), instead of the summary alone.
+ */
+export const TriggerTemplate: Story = {
+  render: () => ({
+    template: `
+      <div class="w-56">
+        <cw-combobox multiple [value]="['lea', 'karim']" ariaLabel="Assignés">
+          <ng-template cwComboboxTrigger let-values let-labels="labels">
+            <span class="flex -space-x-1.5" aria-hidden="true">
+              @for (label of labels; track label) {
+                <cw-avatar [name]="label" size="xs" />
+              }
+            </span>
+            <span class="truncate">{{ values.length }} personnes</span>
+          </ng-template>
+          ${PEOPLE}
+        </cw-combobox>
+      </div>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const trigger: HTMLElement = within(light(canvasElement)).getByRole('combobox', {
+      name: 'Assignés',
+    });
+    await expect(trigger).toHaveTextContent('2 personnes');
   },
 };

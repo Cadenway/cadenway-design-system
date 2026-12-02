@@ -13,6 +13,7 @@ export { CwAlertDialogTitle } from './alert-dialog-title/alert-dialog-title.dire
 export { CwAlertDialogTrigger } from './alert-dialog-trigger/alert-dialog-trigger.directive';
 export type {
   CwAlertDialogCancelReason,
+  CwAlertDialogInitialFocus,
   CwAlertDialogSize,
   CwAlertDialogVariant,
 } from './alert-dialog.types';

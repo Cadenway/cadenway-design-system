@@ -7,6 +7,7 @@ describe('@cadenway/ui/attachment public API', () => {
     expect(Object.keys(publicApi).sort()).toEqual([
       'CW_ATTACHMENT_LABELS',
       'CwAttachment',
+      'CwAttachmentViewer',
       'provideCwAttachmentLabels',
     ]);
   });

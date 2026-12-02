@@ -5,6 +5,7 @@
  */
 
 export { CwAttachment } from './attachment.component';
+export { CwAttachmentViewer } from './attachment-viewer/attachment-viewer.component';
 export type {
   CwAttachmentLabels,
   CwAttachmentProvidedLabels,
@@ -12,6 +13,7 @@ export type {
   CwAttachmentSize,
   CwAttachmentState,
   CwAttachmentType,
+  CwAttachmentViewerItem,
 } from './attachment.types';
 
 export { CW_ATTACHMENT_LABELS } from './attachment.constants';

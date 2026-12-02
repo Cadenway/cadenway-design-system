@@ -36,7 +36,11 @@ function markdownCompatibilityLines() {
     { from: '@cadenway/ui/core', typeOnly: true, symbols: ['ɵMentionToken', 'ɵUnderlineToken'] },
     { from: './markdown.constants', typeOnly: false, symbols: ['CW_MARKDOWN_LABELS'] },
     { from: './markdown.providers', typeOnly: false, symbols: ['provideCwMarkdownLabels'] },
-    { from: './markdown.types', typeOnly: true, symbols: ['CwMarkdownLabels'] },
+    {
+      from: './markdown.types',
+      typeOnly: true,
+      symbols: ['CwMarkdownLabels', 'CwMarkdownTaskToggle'],
+    },
   ]);
   return new Set(
     source.statements

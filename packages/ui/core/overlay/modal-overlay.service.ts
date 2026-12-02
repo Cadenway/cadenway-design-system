@@ -370,6 +370,10 @@ export class ɵModalOverlay {
     });
     this.ref = ref;
     ref.overlayRef.backdropElement?.toggleAttribute('hidden', config.hideBackdrop === true);
+    // The backdrop is a pointer shortcut only: Escape and the panel's own close button are the
+    // named ways out (WAI-ARIA APG, modal dialog pattern). Hidden from assistive technologies, it
+    // needs no accessible name and is never announced as an unlabeled clickable region.
+    ref.overlayRef.backdropElement?.setAttribute('aria-hidden', 'true');
     this.leaving = false;
     ref.keydownEvents.subscribe(config.onKeydown);
     ref.backdropClick.subscribe(config.onBackdropClick);

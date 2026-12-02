@@ -1,6 +1,9 @@
 import { Component, signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { CwButton } from '@cadenway/ui/components/button';
 import { provideCwLocale } from '@cadenway/ui/core';
+
+import { CwChecklistItemMenu } from './checklist-item-menu/checklist-item-menu.directive';
 
 import { provideCwChecklistLabels } from './checklist.providers';
 import { CwChecklistAdd } from './checklist-add/checklist-add.component';
@@ -108,6 +111,7 @@ function key(target: HTMLElement, name: string, init: KeyboardEventInit = {}): v
     <cw-checklist
       title="Critères d'acceptation"
       [readonly]="readonly()"
+      [editable]="editable()"
       [(expanded)]="expanded"
       [(hideCompleted)]="hideDone"
       (itemAdd)="added.set($event)"
@@ -161,6 +165,17 @@ class Host {
    * @type {WritableSignal<boolean>}
    */
   public readonly readonly: WritableSignal<boolean> = signal(false);
+
+  /**
+   * Property editable
+   * @readonly
+   *
+   * @description
+   * Value bound to the checklist's `editable` input (false: tick-and-add mode).
+   *
+   * @type {WritableSignal<boolean>}
+   */
+  public readonly editable: WritableSignal<boolean> = signal(true);
 
   /**
    * Property expanded
@@ -341,6 +356,117 @@ describe('CwChecklist', () => {
     expect(host.querySelectorAll('[aria-label^="Déplacer"]')).toHaveLength(0);
     expect(host.querySelectorAll('[aria-label^="Actions de"]')).toHaveLength(0);
     expect(host.querySelector('cw-checklist-add')?.hasAttribute('hidden')).toBe(true);
+  });
+
+  describe('in tick-and-add mode', () => {
+    beforeEach(async () => {
+      component.editable.set(false);
+      await fixture.whenStable();
+    });
+
+    it('shows no handle nor item menu', () => {
+      expect(host.querySelectorAll('[aria-label^="Déplacer"]')).toHaveLength(0);
+      expect(host.querySelectorAll('[aria-label^="Actions de"]')).toHaveLength(0);
+      expect(host.querySelectorAll('[role="menu"], [role="menuitem"]')).toHaveLength(0);
+    });
+
+    it('opens no field from a click on the label nor F2 on the box', async () => {
+      const box: HTMLElement = byName(host, '[role="checkbox"]', 'Prévenir les clients concernés');
+      key(box, 'F2');
+      await fixture.whenStable();
+      byName(host, 'span', 'Prévenir les clients concernés').click();
+      await fixture.whenStable();
+
+      expect(host.querySelectorAll('input[aria-label="Modifier l\'élément"]')).toHaveLength(0);
+      expect(host.querySelector('[data-editing]')).toBeNull();
+      expect(component.renamed()).toBeNull();
+    });
+
+    it('still ticks the boxes, sub-items included', async () => {
+      byName(host, '[role="checkbox"]', 'Prévenir les clients concernés').click();
+      byName(host, '[role="checkbox"]', 'Excel 365').click();
+      await fixture.whenStable();
+
+      expect(component.items()[2]?.done).toBe(true);
+      expect(component.items()[1]?.children[0]?.done).toBe(false);
+      expect(host.querySelector('[role="progressbar"]')?.getAttribute('aria-valuetext')).toBe(
+        '2 sur 4',
+      );
+    });
+
+    it('still adds items with Enter', async () => {
+      byName(host, 'button', 'Ajouter un élément').click();
+      await fixture.whenStable();
+      const field: HTMLInputElement = byName(
+        host,
+        'input',
+        'Nouvel élément de checklist',
+      ) as HTMLInputElement;
+      field.value = 'Documenter le format dans l’aide';
+      key(field, 'Enter');
+      await fixture.whenStable();
+
+      expect(component.added()).toEqual({ label: 'Documenter le format dans l’aide' });
+      expect(host.querySelector('cw-checklist-add')?.hasAttribute('hidden')).toBe(false);
+    });
+  });
+});
+
+describe('CwChecklist tick-and-add mode with a custom menu', () => {
+  /**
+   * Component CustomMenuHost
+   *
+   * @description
+   * Hosts a tick-and-add checklist whose item projects its own menu, and records the keyboard
+   * nesting attempts made from an editing field the consumer opened.
+   */
+  @Component({
+    imports: [CwChecklist, CwChecklistItem, CwChecklistItemMenu, CwButton],
+    template: `<cw-checklist title="Checklist" [editable]="false" (itemMove)="moves.push($event)">
+      <cw-checklist-item itemId="a" label="Relire la spec" />
+      <cw-checklist-item itemId="b" label="Tester sur Safari" [(editing)]="editing">
+        <button cwButton cwChecklistItemMenu aria-label="Assigner">+</button>
+      </cw-checklist-item>
+    </cw-checklist>`,
+  })
+  class CustomMenuHost {
+    // #region Properties
+    /**
+     * Property editing
+     *
+     * @description
+     * Editing state of the second item, opened by the test as a consumer would.
+     *
+     * @type {WritableSignal<boolean>}
+     * @readonly
+     */
+    public readonly editing: WritableSignal<boolean> = signal(false);
+
+    /**
+     * Property moves
+     * @readonly
+     *
+     * @description
+     * Recorded movement requests.
+     *
+     * @type {CwChecklistMoveEvent[]}
+     */
+    public readonly moves: CwChecklistMoveEvent[] = [];
+    // #endregion
+  }
+
+  it('hides the projected menu and refuses Tab nesting', async () => {
+    const fixture: ComponentFixture<CustomMenuHost> = TestBed.createComponent(CustomMenuHost);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const host: HTMLElement = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('[aria-label="Assigner"]')).toBeNull();
+
+    fixture.componentInstance.editing.set(true);
+    await fixture.whenStable();
+    key(byName(host, 'input', "Modifier l'élément"), 'Tab');
+    await fixture.whenStable();
+    expect(fixture.componentInstance.moves).toEqual([]);
   });
 });
 

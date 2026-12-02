@@ -15,6 +15,9 @@
     <span class="sr-only">, {{ spokenCount() }}</span>
   }
 </span>
+@if (!rail() && badge(); as projected) {
+  <ng-container *ngTemplateOutlet="projected.template" />
+}
 @if (hasCount()) {
   @if (rail()) {
     <span

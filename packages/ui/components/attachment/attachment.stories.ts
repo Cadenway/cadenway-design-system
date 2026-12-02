@@ -1,7 +1,9 @@
 import { type Meta, type StoryObj, moduleMetadata } from '@storybook/angular-vite';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
+import { CwAttachmentViewer } from './attachment-viewer/attachment-viewer.component';
 import { CwAttachment } from './attachment.component';
+import type { CwAttachmentViewerItem } from './attachment.types';
 
 /**
  * Constant meta
@@ -14,7 +16,7 @@ import { CwAttachment } from './attachment.component';
  */
 const meta: Meta = {
   title: 'UI/Attachment',
-  decorators: [moduleMetadata({ imports: [CwAttachment] })],
+  decorators: [moduleMetadata({ imports: [CwAttachment, CwAttachmentViewer] })],
 };
 
 export default meta;
@@ -101,6 +103,161 @@ export const Thumbnails: Story = {
         <cw-attachment orientation="vertical" name="demo-import.mp4" state="error" error="Trop volumineux" />
       </div>`,
   }),
+};
+
+/**
+ * Thumbnails with their uploader and upload time after the size (mockup `App.dc.html`, attachments
+ * of a task: « 312 Ko · Inès · 6 nov. »); a `Date` is worded in the provided locale.
+ */
+export const Uploader: Story = {
+  render: () => ({
+    props: { justNow: new Date(), yesterday: new Date(Date.now() - 86_400_000) },
+    template: `
+      <div class="flex flex-wrap gap-3">
+        <cw-attachment orientation="vertical" name="maquette-connexion.png" [fileSize]="319488" uploadedBy="Inès" uploadedAt="6 nov." />
+        <cw-attachment orientation="vertical" name="parcours-sso.pdf" [fileSize]="2516582" uploadedBy="Camille" [uploadedAt]="yesterday" />
+        <cw-attachment orientation="vertical" name="captures-erreurs.zip" [fileSize]="4194304" uploadedBy="Inès" [uploadedAt]="justNow" />
+        <cw-attachment class="w-72" name="specs-oidc.docx" [fileSize]="88064" uploadedBy="Hugo" uploadedAt="3 nov." />
+      </div>`,
+  }),
+};
+
+/**
+ * Constant SCREENSHOT
+ *
+ * @description
+ * Neutral landscape picture standing for an uploaded screenshot in the viewer stories.
+ *
+ * @type {string}
+ */
+const SCREENSHOT: string = `data:image/svg+xml,${encodeURIComponent(
+  "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'>" +
+    "<rect width='800' height='600' fill='hsl(250 30% 75%)'/>" +
+    "<rect x='250' y='130' width='300' height='340' rx='16' fill='hsl(0 0% 100%)'/>" +
+    "<rect x='280' y='165' width='90' height='10' rx='5' fill='hsl(250 60% 70%)'/>" +
+    "<rect x='280' y='190' width='170' height='16' rx='4' fill='hsl(240 6% 25%)'/>" +
+    "<rect x='280' y='235' width='240' height='34' rx='6' fill='none' stroke='hsl(240 6% 88%)'/>" +
+    "<rect x='280' y='285' width='240' height='34' rx='6' fill='none' stroke='hsl(240 6% 88%)'/>" +
+    "<rect x='280' y='405' width='240' height='34' rx='6' fill='hsl(240 6% 10%)'/>" +
+    '</svg>',
+)}`;
+
+/**
+ * Constant FILES
+ *
+ * @description
+ * The attachments of the mockup's task CAD-482 (`App.dc.html`, `FILES_INIT`), as viewer items.
+ *
+ * @type {readonly CwAttachmentViewerItem[]}
+ */
+const FILES: readonly CwAttachmentViewerItem[] = [
+  {
+    name: 'maquette-connexion.png',
+    src: SCREENSHOT,
+    fileSize: 319488,
+    uploadedBy: 'Inès',
+    uploadedAt: '6 nov.',
+  },
+  { name: 'parcours-sso.pdf', fileSize: 2516582, uploadedBy: 'Camille', uploadedAt: '5 nov.' },
+  { name: 'captures-erreurs.zip', fileSize: 4194304, uploadedBy: 'Inès', uploadedAt: 'hier' },
+  { name: 'specs-oidc.docx', fileSize: 88064, uploadedBy: 'Hugo', uploadedAt: '3 nov.' },
+];
+
+/**
+ * Constant VIEWER
+ *
+ * @description
+ * Tiles that open the viewer on their file, as the attachments of a task do. The viewer renders in
+ * an overlay on the page body, outside the theme scopes, and looks the same in both themes.
+ *
+ * @type {string}
+ */
+const VIEWER: string = `
+  <ul class="flex flex-wrap gap-3">
+    @for (file of files; track file.name; let i = $index) {
+      <li>
+        <cw-attachment
+          orientation="vertical"
+          [name]="file.name"
+          [fileSize]="file.fileSize"
+          [uploadedBy]="file.uploadedBy"
+          [uploadedAt]="file.uploadedAt"
+          [removable]="false"
+          (open)="viewer.index.set(i); viewer.open.set(true)"
+        />
+      </li>
+    }
+  </ul>
+  <cw-attachment-viewer #viewer [items]="files" />`;
+
+/**
+ * Function openViewer
+ *
+ * @description
+ * Opens the viewer from the light-theme tile of a file and returns it.
+ *
+ * @param {HTMLElement} canvasElement - Story canvas containing the theme scopes.
+ * @param {string} name - Name of the file to show.
+ * @returns {Promise<HTMLElement>} The open viewer.
+ */
+async function openViewer(canvasElement: HTMLElement, name: string): Promise<HTMLElement> {
+  await userEvent.click(within(light(canvasElement)).getByRole('button', { name }));
+  return within(document.body).findByRole('dialog', { name: `Aperçu : ${name}` });
+}
+
+/** Viewer on an image: header with size, uploader, time, position and download; image contained. */
+export const ViewerImage: Story = {
+  render: () => ({ props: { files: FILES }, template: VIEWER }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const viewer: HTMLElement = await openViewer(canvasElement, 'maquette-connexion.png');
+    await expect(
+      within(viewer).getByRole('img', { name: 'maquette-connexion.png' }),
+    ).toBeInTheDocument();
+    await expect(within(viewer).getByRole('button', { name: 'Fichier précédent' })).toBeDisabled();
+  },
+};
+
+/** Viewer on a file it cannot draw: icon, name, unavailable text and « Télécharger · 2,4 Mo ». */
+export const ViewerFile: Story = {
+  render: () => ({ props: { files: FILES }, template: VIEWER }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const viewer: HTMLElement = await openViewer(canvasElement, 'parcours-sso.pdf');
+    await expect(
+      within(viewer).getByText('Aperçu indisponible pour ce type de fichier.'),
+    ).toBeInTheDocument();
+    await expect(
+      within(viewer).getByRole('button', { name: 'Télécharger · 2,4 Mo' }),
+    ).toBeInTheDocument();
+  },
+};
+
+/**
+ * Viewer keyboard: ArrowRight and ArrowLeft move between the files and stop at the ends, Escape
+ * closes and the focus returns to the tile that opened it.
+ */
+export const ViewerKeyboard: Story = {
+  render: () => ({ props: { files: FILES }, template: VIEWER }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const tile: HTMLElement = within(light(canvasElement)).getByRole('button', {
+      name: 'captures-erreurs.zip',
+    });
+    const viewer: HTMLElement = await openViewer(canvasElement, 'captures-erreurs.zip');
+    await waitFor(() =>
+      expect(within(viewer).getByRole('button', { name: 'Fermer l’aperçu' })).toHaveFocus(),
+    );
+
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(within(viewer).getByText('4 / 4')).toBeInTheDocument();
+    await expect(within(viewer).getByRole('button', { name: 'Fichier suivant' })).toBeDisabled();
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(within(viewer).getByText('4 / 4')).toBeInTheDocument();
+    await userEvent.keyboard('{ArrowLeft}{ArrowLeft}{ArrowLeft}');
+    await expect(within(viewer).getByText('1 / 4')).toBeInTheDocument();
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(document.body.querySelector('[role="dialog"]')).toBeNull());
+    await expect(tile).toHaveFocus();
+  },
 };
 
 /** Keyboard: Tab reaches the name, then the actions that appear with the focus. */

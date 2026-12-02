@@ -1,9 +1,11 @@
+import { signal, type WritableSignal } from '@angular/core';
 import { CwStatusIcon } from '@cadenway/ui/components/status-icon';
 import { type Meta, type StoryObj, moduleMetadata } from '@storybook/angular-vite';
 import { expect, userEvent, within } from 'storybook/test';
 
 import { CwChecklistAdd } from './checklist-add/checklist-add.component';
 import { CwChecklist } from './checklist.component';
+import type { CwChecklistAddEvent } from './checklist.types';
 import { CwChecklistItem } from './checklist-item/checklist-item.component';
 
 /**
@@ -148,6 +150,58 @@ export const ReadOnly: Story = {
         <cw-checklist-add />
       </cw-checklist>`,
   }),
+};
+
+/**
+ * Tick and add (`editable` false, the task checklist of `App.dc.html`): the boxes tick and the add
+ * row adds, without handle, menu, edition nor nesting.
+ */
+export const TickAndAdd: Story = {
+  render: () => {
+    const items: WritableSignal<{ id: string; label: string; done: boolean }[]> = signal([
+      { id: 'a', label: 'Les accents sont conservés dans Excel', done: true },
+      { id: 'b', label: 'Tester 10 000 lignes', done: false },
+    ]);
+    return {
+      props: {
+        items,
+        add: (event: CwChecklistAddEvent): void => {
+          items.update((list) => [
+            ...list,
+            { id: `n${String(list.length)}`, label: event.label, done: false },
+          ]);
+        },
+      },
+      template: `
+        <cw-checklist class="w-[23.5rem]" title="Checklist" [editable]="false" (itemAdd)="add($event)">
+          @for (item of items(); track item.id) {
+            <cw-checklist-item [itemId]="item.id" [label]="item.label" [checked]="item.done" />
+          }
+          <cw-checklist-add />
+        </cw-checklist>`,
+    };
+  },
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: {
+      getByRole(role: string, options?: { name?: string }): HTMLElement;
+      queryByRole(role: string, options?: { name?: string | RegExp }): HTMLElement | null;
+    } = within(light(canvasElement));
+    await expect(scope.queryByRole('button', { name: /^Déplacer/ })).toBeNull();
+    await expect(scope.queryByRole('button', { name: /^Actions de/ })).toBeNull();
+
+    const box: HTMLElement = scope.getByRole('checkbox', { name: 'Tester 10 000 lignes' });
+    box.focus();
+    await userEvent.keyboard('{F2}');
+    await expect(scope.queryByRole('textbox', { name: "Modifier l'élément" })).toBeNull();
+    await userEvent.keyboard(' ');
+    await expect(box).toBeChecked();
+
+    await userEvent.click(scope.getByRole('button', { name: 'Ajouter un élément' }));
+    await userEvent.keyboard('Prévenir les clients concernés{Enter}');
+    await expect(
+      scope.getByRole('checkbox', { name: 'Prévenir les clients concernés' }),
+    ).not.toBeChecked();
+  },
 };
 
 /** Subtasks: the consumer's status control, the reference, the title as a link, the assignee. */

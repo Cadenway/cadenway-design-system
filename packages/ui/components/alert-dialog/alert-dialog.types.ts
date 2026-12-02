@@ -29,6 +29,19 @@ export type CwAlertDialogSize = 'sm' | 'default';
 export type CwAlertDialogCancelReason = 'button' | 'escape';
 
 /**
+ * Type CwAlertDialogInitialFocus
+ *
+ * @description
+ * Where the focus starts when the dialog opens: `auto` puts it on the confirmation field when
+ * `confirmText` is set and on « Annuler » otherwise; `cancel` always on « Annuler » (mockup
+ * `Organisation.dc.html`, organization deletion); `field` on the confirmation field, or on
+ * « Annuler » without `confirmText`. Never on the action (Alert Dialog sheet, Accessibilité).
+ *
+ * @type {'auto' | 'cancel' | 'field'}
+ */
+export type CwAlertDialogInitialFocus = 'auto' | 'cancel' | 'field';
+
+/**
  * Interface CwAlertDialogLabels
  *
  * @description
@@ -40,7 +53,8 @@ export interface CwAlertDialogLabels {
    * Property confirm
    *
    * @description
-   * Prompt before the confirmation text.
+   * Prompt before the confirmation text; a `{text}` placeholder places the text inside it
+   * instead (« Saisissez « {text} » pour confirmer »).
    *
    * @type {string}
    */

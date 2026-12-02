@@ -38,6 +38,18 @@ export interface ChecklistHost {
   readonly readonly: Signal<boolean>;
 
   /**
+   * Property editable
+   * @readonly
+   *
+   * @description
+   * Whether existing items can be edited, nested, moved or reached through a menu; ticking and
+   * addition do not depend on it.
+   *
+   * @type {Signal<boolean>}
+   */
+  readonly editable: Signal<boolean>;
+
+  /**
    * Property sortable
    * @readonly
    *

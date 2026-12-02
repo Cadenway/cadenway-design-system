@@ -11,6 +11,7 @@ import {
   phosphorFunnelSimpleBold,
   phosphorHouseBold,
   phosphorListBulletsBold,
+  phosphorLockSimpleBold,
   phosphorMagnifyingGlassBold,
   phosphorMegaphoneBold,
   phosphorPencilSimpleBold,
@@ -41,7 +42,9 @@ import { CwSidebarFooter } from './sidebar-footer/sidebar-footer.component';
 import { CwSidebarGroup } from './sidebar-group/sidebar-group.component';
 import { CwSidebarHeader } from './sidebar-header/sidebar-header.component';
 import { CwSidebarItem } from './sidebar-item/sidebar-item.component';
+import { CwSidebarItemBadge } from './sidebar-item-badge/sidebar-item-badge.directive';
 import { CwSidebarSpace } from './sidebar-space/sidebar-space.component';
+import { CwSidebarSpaceBadge } from './sidebar-space-badge/sidebar-space-badge.directive';
 import { CwSidebarToggle } from './sidebar-toggle/sidebar-toggle.directive';
 import { CwSidebar } from './sidebar.component';
 import type { CwSidebarCollapsible, CwSidebarState } from './sidebar.types';
@@ -65,7 +68,9 @@ const meta: Meta = {
         CwSidebarHeader,
         CwSidebarGroup,
         CwSidebarItem,
+        CwSidebarItemBadge,
         CwSidebarSpace,
+        CwSidebarSpaceBadge,
         CwSidebarFooter,
         CwSidebarToggle,
         CwButton,
@@ -89,6 +94,7 @@ const meta: Meta = {
           phosphorHouseFill,
           phosphorListBulletsBold,
           phosphorListBulletsFill,
+          phosphorLockSimpleBold,
           phosphorMagnifyingGlassBold,
           phosphorMegaphoneBold,
           phosphorPencilSimpleBold,
@@ -298,26 +304,58 @@ export const CurrentWithoutFill: Story = {
   },
 };
 
-/** Collapsed to the icon rail: icons only, a tooltip on hover and focus, the count as a dot. */
-export const Collapsed: Story = {
-  render: () => ({ template: frame('collapsed') }),
+/**
+ * A private space with its lock next to the name (`cwSidebarSpaceBadge`, mockup `App.dc.html`,
+ * « Espace privé ») and lists in their colors (`color`, mockup `listIcon`): a colored list keeps
+ * its hue when current.
+ */
+export const ColorsAndBadges: Story = {
+  render: () => ({
+    template: `
+      <div class="relative flex h-56 w-full max-w-xs overflow-hidden rounded-lg border">
+        <cw-sidebar collapsible="none" [ariaLabel]="cwTheme === 'light' ? 'Espaces' : 'Espaces, thème sombre'">
+          <cw-sidebar-group label="Espaces">
+            <cw-sidebar-space name="Direction" color="grenat" [count]="12" [expanded]="true">
+              <ng-template cwSidebarSpaceBadge><span role="img" aria-label="Espace privé" class="flex text-muted-foreground"><ng-icon name="phosphorLockSimpleBold" class="[--ng-icon__size:0.75rem]" /></span></ng-template>
+              <a cwSidebarItem href="#" icon="phosphorListBulletsBold" color="jade" [count]="8" active (click)="$event.preventDefault()">Budget 2025</a>
+              <a cwSidebarItem href="#" icon="phosphorStackBold" color="azur" [count]="4" (click)="$event.preventDefault()">Recrutements</a>
+            </cw-sidebar-space>
+          </cw-sidebar-group>
+        </cw-sidebar>
+      </div>`,
+  }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: HTMLElement = light(canvasElement);
-    const inbox: HTMLElement = within(scope).getByRole('link', {
-      name: 'Boîte de réception, 3 non lus',
-    });
-    const home: HTMLElement = within(scope).getByRole('link', { name: 'Accueil' });
-
-    home.focus();
-    await userEvent.tab();
-    await expect(inbox).toHaveFocus();
-    await waitFor(() =>
-      expect(within(scope).getByRole('tooltip')).toHaveTextContent('Boîte de réception · 3'),
+    await expect(
+      within(scope).getByRole('button', { name: /Direction Espace privé/ }),
+    ).toBeInTheDocument();
+    await expect(within(scope).getByRole('link', { name: /Budget 2025/ })).toHaveAttribute(
+      'aria-current',
+      'page',
     );
-    await userEvent.tab();
-    await waitFor(() => expect(within(scope).queryByText('Boîte de réception · 3')).toBeNull());
   },
 };
+
+/** Collapsed to the icon rail: icons only, a tooltip on hover and focus, the count as a dot. */ export const Collapsed: Story =
+  {
+    render: () => ({ template: frame('collapsed') }),
+    play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+      const scope: HTMLElement = light(canvasElement);
+      const inbox: HTMLElement = within(scope).getByRole('link', {
+        name: 'Boîte de réception, 3 non lus',
+      });
+      const home: HTMLElement = within(scope).getByRole('link', { name: 'Accueil' });
+
+      home.focus();
+      await userEvent.tab();
+      await expect(inbox).toHaveFocus();
+      await waitFor(() =>
+        expect(within(scope).getByRole('tooltip')).toHaveTextContent('Boîte de réception · 3'),
+      );
+      await userEvent.tab();
+      await waitFor(() => expect(within(scope).queryByText('Boîte de réception · 3')).toBeNull());
+    },
+  };
 
 /** `collapsible="offcanvas"`, collapsed: the sidebar leaves the screen, the toggle stays. */
 export const Offcanvas: Story = {

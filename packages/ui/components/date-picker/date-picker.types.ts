@@ -178,3 +178,57 @@ export interface CwDatePickerLabels {
   readonly inputPlaceholder: string;
   // #endregion
 }
+
+/**
+ * Interface CwDatePickerTriggerContext
+ *
+ * @description
+ * What a `ng-template[cwDatePickerTrigger]` receives to draw the `button` trigger's content.
+ */
+export interface CwDatePickerTriggerContext {
+  // #region Properties
+  /**
+   * Property $implicit
+   *
+   * @description
+   * The picked date or period, or null (`let-value`).
+   *
+   * @type {CwDatePickerValue}
+   * @readonly
+   */
+  readonly $implicit: CwDatePickerValue;
+
+  /**
+   * Property text
+   *
+   * @description
+   * The trigger's own text for that value (the short date, the period), empty without a value.
+   *
+   * @type {string}
+   * @readonly
+   */
+  readonly text: string;
+
+  /**
+   * Property placeholder
+   *
+   * @description
+   * The picker's `placeholder`.
+   *
+   * @type {string}
+   * @readonly
+   */
+  readonly placeholder: string;
+
+  /**
+   * Property open
+   *
+   * @description
+   * Whether the calendar panel is open.
+   *
+   * @type {boolean}
+   * @readonly
+   */
+  readonly open: boolean;
+  // #endregion
+}

@@ -320,3 +320,83 @@ export const Pending: Story = {
     await closed(3000);
   },
 };
+
+/**
+ * Organization deletion (`Organisation.dc.html` lines 703-710): the name sits inside the label
+ * (`{text}` in `confirmLabel`) and the focus starts on Annuler (`initialFocus="cancel"`).
+ */
+export const NameInsideLabel: Story = {
+  render: () => ({
+    template: `
+      <button cwButton variant="outline" [cwAlertDialogTrigger]="organization">Supprimer l'organisation</button>
+      <cw-alert-dialog
+        #organization
+        variant="destructive"
+        confirmText="Atelier Nord"
+        confirmLabel="Saisissez « {text} » pour confirmer"
+        initialFocus="cancel"
+      >
+        <h2 cwAlertDialogTitle>Supprimer Atelier Nord ?</h2>
+        <p cwAlertDialogDescription>16 membres et 2 invités perdront l'accès à 6 espaces et 1 284 tâches. Restauration possible pendant 30 jours, puis suppression définitive.</p>
+        <button cwButton variant="outline" cwAlertDialogCancel>Annuler</button>
+        <button cwButton variant="destructive" cwAlertDialogAction><ng-icon name="phosphorTrashBold" /> Supprimer l'organisation</button>
+      </cw-alert-dialog>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await userEvent.click(
+      within(light(canvasElement)).getByRole('button', { name: "Supprimer l'organisation" }),
+    );
+    const dialog: HTMLElement = await within(document.body).findByRole('alertdialog', {
+      name: 'Supprimer Atelier Nord ?',
+    });
+    await waitFor(() =>
+      expect(within(dialog).getByRole('button', { name: 'Annuler' })).toHaveFocus(),
+    );
+    await expect(
+      within(dialog).getByRole('textbox', { name: 'Saisissez « Atelier Nord » pour confirmer' }),
+    ).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+    await closed();
+  },
+};
+
+/**
+ * Refused action (`closeOnConfirm` false): the consumer's action is refused at once, so the dialog
+ * stays open with the action available again; the consumer closes it only on success.
+ */
+export const RefusedAction: Story = {
+  render: () => {
+    const pending: WritableSignal<boolean> = signal(false);
+    const refused: WritableSignal<boolean> = signal(false);
+    const remove: () => void = (): void => {
+      pending.set(true);
+      pending.set(false);
+      refused.set(true);
+    };
+    return {
+      props: { pending, refused, remove },
+      template: `
+        <button cwButton variant="outline" [cwAlertDialogTrigger]="token">Révoquer le jeton</button>
+        <cw-alert-dialog #token variant="destructive" [closeOnConfirm]="false" [pending]="pending()" (confirm)="remove()">
+          <h2 cwAlertDialogTitle>Révoquer le jeton « CI » ?</h2>
+          <p cwAlertDialogDescription>Les intégrations qui l'utilisent cesseront de fonctionner.</p>
+          @if (refused()) {
+            <p class="text-sm text-destructive" role="alert">Le jeton n'a pas pu être révoqué.</p>
+          }
+          <button cwButton variant="outline" cwAlertDialogCancel>Annuler</button>
+          <button cwButton variant="destructive" cwAlertDialogAction [loading]="pending()">Révoquer</button>
+        </cw-alert-dialog>`,
+    };
+  },
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await userEvent.click(
+      within(light(canvasElement)).getByRole('button', { name: 'Révoquer le jeton' }),
+    );
+    const dialog: HTMLElement = await within(document.body).findByRole('alertdialog');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Révoquer' }));
+    await expect(await within(dialog).findByRole('alert')).toBeInTheDocument();
+    await expect(within(document.body).getByRole('alertdialog')).toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+    await closed();
+  },
+};

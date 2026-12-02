@@ -13,7 +13,9 @@ import { CwSidebarFooter } from './sidebar-footer/sidebar-footer.component';
 import { CwSidebarGroup } from './sidebar-group/sidebar-group.component';
 import { CwSidebarHeader } from './sidebar-header/sidebar-header.component';
 import { CwSidebarItem } from './sidebar-item/sidebar-item.component';
+import { CwSidebarItemBadge } from './sidebar-item-badge/sidebar-item-badge.directive';
 import { CwSidebarSpace } from './sidebar-space/sidebar-space.component';
+import { CwSidebarSpaceBadge } from './sidebar-space-badge/sidebar-space-badge.directive';
 import { CwSidebarToggle } from './sidebar-toggle/sidebar-toggle.directive';
 import { CwSidebar } from './sidebar.component';
 import type {
@@ -760,5 +762,80 @@ describe('CwSidebar current icons with an icon loader', () => {
     await fixture.whenStable();
 
     expect(requested).toContain('phosphorFunnelSimpleFill');
+  });
+});
+
+/**
+ * Class ColorHost
+ *
+ * @description
+ * Hosts a private space with a badge next to its name and lists with colored icons, one current.
+ */
+@Component({
+  imports: [
+    CwSidebar,
+    CwSidebarGroup,
+    CwSidebarItem,
+    CwSidebarItemBadge,
+    CwSidebarSpace,
+    CwSidebarSpaceBadge,
+  ],
+  providers: [provideIcons({ phosphorHouseBold, phosphorHouseFill })],
+  template: `
+    <cw-sidebar>
+      <cw-sidebar-group>
+        <cw-sidebar-space name="Direction" color="grenat" [expanded]="true">
+          <ng-template cwSidebarSpaceBadge
+            ><span role="img" aria-label="Espace privé">*</span></ng-template
+          >
+          <a cwSidebarItem href="/l/budget" icon="phosphorHouseBold" color="jade">Budget</a>
+          <a cwSidebarItem href="/l/okr" icon="phosphorHouseBold" color="jade" active>OKR</a>
+          <a cwSidebarItem href="/l/notes" icon="phosphorHouseBold" color="neutral" active>Notes</a>
+          <a cwSidebarItem href="/l/flux" icon="phosphorHouseBold"
+            >Flux<ng-template cwSidebarItemBadge
+              ><span role="img" aria-label="Liste privée">*</span></ng-template
+            ></a
+          >
+        </cw-sidebar-space>
+      </cw-sidebar-group>
+    </cw-sidebar>
+  `,
+})
+class ColorHost {}
+
+describe('CwSidebar colors and badges', () => {
+  let host: HTMLElement;
+
+  beforeEach(async () => {
+    const fixture: ComponentFixture<ColorHost> = TestBed.createComponent(ColorHost);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    host = fixture.nativeElement as HTMLElement;
+  });
+
+  it('shows a badge inside the space trigger, after the name', () => {
+    const trigger: HTMLButtonElement = spaceTrigger(host);
+    const badge: HTMLElement | null = trigger.querySelector('[role="img"][aria-label]');
+
+    expect(badge?.getAttribute('aria-label')).toBe('Espace privé');
+    expect(trigger.textContent.indexOf('Direction')).toBeLessThan(trigger.textContent.indexOf('*'));
+  });
+
+  it('colors the icon of an item, current or not, and keeps the tones without a color', () => {
+    expect(link(host, 'Budget').querySelector('ng-icon')?.classList).toContain('text-jade');
+    expect(link(host, 'OKR').querySelector('ng-icon')?.classList).toContain('text-jade');
+    expect(link(host, 'OKR').querySelector('ng-icon')?.classList).not.toContain('text-primary');
+    expect(link(host, 'Notes').querySelector('ng-icon')?.classList).toContain('text-primary');
+    expect(link(host, 'Flux*').querySelector('ng-icon')?.classList).toContain(
+      'text-muted-foreground',
+    );
+  });
+
+  it('shows an item badge after the label, inside the link', () => {
+    const flux: HTMLAnchorElement = link(host, 'Flux*');
+    const badge: HTMLElement | null = flux.querySelector('[role="img"][aria-label]');
+
+    expect(badge?.getAttribute('aria-label')).toBe('Liste privée');
+    expect(nameFromContent(flux)).toBe('Flux*');
   });
 });

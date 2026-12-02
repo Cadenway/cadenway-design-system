@@ -9,7 +9,7 @@ import { CwAlertDialogDescription } from './alert-dialog-description/alert-dialo
 import { CwAlertDialogTitle } from './alert-dialog-title/alert-dialog-title.directive';
 import { CwAlertDialogTrigger } from './alert-dialog-trigger/alert-dialog-trigger.directive';
 import { CwAlertDialog } from './alert-dialog.component';
-import type { CwAlertDialogCancelReason } from './alert-dialog.types';
+import type { CwAlertDialogCancelReason, CwAlertDialogInitialFocus } from './alert-dialog.types';
 
 /**
  * Component Host
@@ -36,6 +36,8 @@ import type { CwAlertDialogCancelReason } from './alert-dialog.types';
       [pending]="pending()"
       [confirmText]="confirmText()"
       [items]="items()"
+      [closeOnConfirm]="closeOnConfirm()"
+      [initialFocus]="initialFocus()"
       (confirm)="onConfirm()"
       (cancel)="cancels.push($event)"
     >
@@ -93,6 +95,29 @@ class Host {
   public readonly items: WritableSignal<string[]> = signal<string[]>([]);
 
   /**
+   * Property closeOnConfirm
+   * @readonly
+   *
+   * @description
+   * Whether confirming closes the dialog by itself.
+   *
+   * @type {WritableSignal<boolean>}
+   */
+  public readonly closeOnConfirm: WritableSignal<boolean> = signal(true);
+
+  /**
+   * Property initialFocus
+   * @readonly
+   *
+   * @description
+   * Where the focus starts at opening.
+   *
+   * @type {WritableSignal<CwAlertDialogInitialFocus>}
+   */
+  public readonly initialFocus: WritableSignal<CwAlertDialogInitialFocus> =
+    signal<CwAlertDialogInitialFocus>('auto');
+
+  /**
    * Property cancels
    * @readonly
    *
@@ -122,6 +147,16 @@ class Host {
    * @type {boolean}
    */
   public keepOpen: boolean = false;
+
+  /**
+   * Property refuseAtOnce
+   *
+   * @description
+   * Whether the started action is refused before the next render (`pending` set, then reset).
+   *
+   * @type {boolean}
+   */
+  public refuseAtOnce: boolean = false;
   // #endregion
 
   // #region Methods
@@ -129,11 +164,12 @@ class Host {
    * Method onConfirm
    *
    * @description
-   * Records confirmation and optionally starts a pending action.
+   * Records confirmation and optionally starts a pending action, refused at once when asked.
    */
   public onConfirm(): void {
     this.confirms += 1;
-    if (this.keepOpen) this.pending.set(true);
+    if (this.keepOpen || this.refuseAtOnce) this.pending.set(true);
+    if (this.refuseAtOnce) this.pending.set(false);
   }
   // #endregion
 }
@@ -336,6 +372,63 @@ describe('CwAlertDialog', () => {
     expect(alertDialog()).toBeNull();
   });
 
+  it('closes on a refusal that resets pending before the next render, unless closeOnConfirm is false', async () => {
+    host.refuseAtOnce = true;
+    let dialog: HTMLElement = await openFromTrigger();
+
+    // The default reads `pending` on the next render, which never sees the refused action.
+    button(dialog, "Supprimer l'espace").click();
+    await fixture.whenStable();
+    expect(alertDialog()).toBeNull();
+
+    host.closeOnConfirm.set(false);
+    dialog = await openFromTrigger();
+    button(dialog, "Supprimer l'espace").click();
+    await fixture.whenStable();
+    expect(host.confirms).toBe(2);
+    expect(alertDialog()).not.toBeNull();
+    expect(host.open()).toBe(true);
+    expect(button(dialog, "Supprimer l'espace").getAttribute('aria-disabled')).toBeNull();
+
+    button(dialog, "Supprimer l'espace").click();
+    await fixture.whenStable();
+    expect(host.confirms).toBe(3);
+    expect(alertDialog()).not.toBeNull();
+  });
+
+  it('with closeOnConfirm false, closes only when the consumer closes it after the action', async () => {
+    host.closeOnConfirm.set(false);
+    host.keepOpen = true;
+    const dialog: HTMLElement = await openFromTrigger();
+
+    button(dialog, "Supprimer l'espace").click();
+    await fixture.whenStable();
+    host.pending.set(false);
+    await fixture.whenStable();
+    expect(alertDialog()).not.toBeNull();
+
+    host.open.set(false);
+    await fixture.whenStable();
+    expect(alertDialog()).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it('starts the focus on Annuler with initialFocus cancel, even with confirmText', async () => {
+    host.confirmText.set('Marketing');
+    host.initialFocus.set('cancel');
+    const dialog: HTMLElement = await openFromTrigger();
+
+    expect(document.activeElement).toBe(button(dialog, 'Annuler'));
+    expect(textbox(dialog)).toBeTruthy();
+  });
+
+  it('starts the focus on Annuler with initialFocus field but no confirmText', async () => {
+    host.initialFocus.set('field');
+    const dialog: HTMLElement = await openFromTrigger();
+
+    expect(document.activeElement).toBe(button(dialog, 'Annuler'));
+  });
+
   it('keeps the action disabled until the typed text equals confirmText', async () => {
     host.confirmText.set('Marketing');
     const dialog: HTMLElement = await openFromTrigger();
@@ -407,6 +500,25 @@ describe('provideCwAlertDialogLabels', () => {
     expect(alertDialog()?.textContent).toContain('Type to confirm');
     expect(alertDialog()?.textContent).toContain('more');
     expect(alertDialog()?.textContent).not.toContain('Pour confirmer, saisissez');
+    fixture.destroy();
+  });
+
+  it('places the text inside a label holding the {text} placeholder', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideCwAlertDialogLabels({ confirm: 'Saisissez « {text} » pour confirmer' })],
+    });
+    const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    fixture.componentInstance.confirmText.set('Atelier Nord');
+    button(fixture.nativeElement as HTMLElement, "Supprimer l'espace").click();
+    await fixture.whenStable();
+    const dialog: HTMLElement | null = alertDialog();
+    if (!dialog) throw new Error('Alert dialog not open');
+    const field: HTMLInputElement = textbox(dialog);
+    expect(document.querySelector(`label[for="${field.id}"]`)?.textContent.trim()).toBe(
+      'Saisissez « Atelier Nord » pour confirmer',
+    );
     fixture.destroy();
   });
 });

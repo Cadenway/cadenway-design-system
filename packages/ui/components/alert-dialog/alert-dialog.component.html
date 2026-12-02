@@ -25,7 +25,13 @@
     @if (confirmText()) {
       <div class="flex flex-col gap-2 text-start">
         <label class="text-sm" [for]="inputId">
-          {{ confirmLabel() }} <span class="font-semibold select-all">{{ confirmText() }}</span>
+          @if (labelParts(); as parts) {
+            {{ parts[0] }}<span class="font-semibold select-all">{{ confirmText() }}</span
+            >{{ parts[1] }}
+          } @else {
+            {{ confirmLabel() }}
+            <span class="font-semibold select-all">{{ confirmText() }}</span>
+          }
         </label>
         <input
           cwInput

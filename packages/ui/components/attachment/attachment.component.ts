@@ -15,7 +15,7 @@ import {
 import { NgTemplateOutlet } from '@angular/common';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { CwButton } from '@cadenway/ui/components/button';
-import { CwRipple, ɵextensionOf, ɵformatFileSizeIn, ɵLOCALE } from '@cadenway/ui/core';
+import { CwRipple, ɵformatFileSizeIn, ɵLOCALE } from '@cadenway/ui/core';
 import { CwSpinner } from '@cadenway/ui/components/spinner';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -34,7 +34,8 @@ import { phosphorWarningCircleFill } from '@ng-icons/phosphor-icons/fill';
 
 import type { CwAttachmentProvidedLabels } from './attachment.types';
 import { ATTACHMENT_LABELS } from './attachment-labels.token';
-import { detectType, domainOf, typeIcon } from './attachment.format';
+import { CW_ATTACHMENT_LABELS } from './attachment.constants';
+import { attachmentMeta, detectType, domainOf, typeIcon, uploadDetails } from './attachment.format';
 import type {
   CwAttachmentLabels,
   CwAttachmentOrientation,
@@ -96,7 +97,8 @@ const NAME: Record<Layout, string> = {
  * Télécharger (`href`, `download`) or Ouvrir for a link (new tab). The name is the card's only link
  * (a button without `href`), stretched over the whole card: it emits `open` with the click, call
  * `preventDefault()` on it to show a preview instead of following `href`. `state` drives the second
- * line: size and type (« 2,4 Mo · PDF »; the domain for a link), a named `role="progressbar"` with
+ * line: size and type (« 2,4 Mo · PDF »; the domain for a link), or size, uploader and time when
+ * `uploadedBy` or `uploadedAt` is given (« 2,4 Mo · Inès · hier »), a named `role="progressbar"` with
  * the percentage while `uploading`, « Génération de l'aperçu… » while `processing`, the `error`
  * message in text on `error`. Actions are icon buttons named with the file name: Retirer
  * (`removable`, the `remove` output only detaches), Réessayer on `error`, Annuler l'envoi while
@@ -209,6 +211,32 @@ export class CwAttachment {
    * @type {InputSignal<string>}
    */
   public readonly thumbnail: InputSignal<string> = input('');
+
+  /**
+   * Property uploadedBy
+   * @readonly
+   *
+   * @description
+   * Who uploaded the file, as displayed (the mockup shows the first name). With it or
+   * `uploadedAt`, the second line of a card or thumbnail reads size, uploader and time instead of
+   * size and type; a compact chip keeps its size alone.
+   *
+   * @type {InputSignal<string>}
+   */
+  public readonly uploadedBy: InputSignal<string> = input('');
+
+  /**
+   * Property uploadedAt
+   * @readonly
+   *
+   * @description
+   * When the file was uploaded: a `Date` is worded in the provided locale (« à l’instant »,
+   * « il y a 5 min », « hier », « 6 nov. »), a string is shown as it is (already worded by the
+   * consumer); null when unknown.
+   *
+   * @type {InputSignal<Date | string | null>}
+   */
+  public readonly uploadedAt: InputSignal<Date | string | null> = input<Date | string | null>(null);
 
   /**
    * Property state
@@ -378,11 +406,13 @@ export class CwAttachment {
    * @readonly
    *
    * @description
-   * Combines default labels with caller overrides.
+   * Combines default labels with caller overrides; the French defaults come first, so the texts
+   * that are optional in the type are always defined.
    *
-   * @type {Signal<CwAttachmentProvidedLabels>}
+   * @type {Signal<Required<CwAttachmentProvidedLabels>>}
    */
-  protected readonly text: Signal<CwAttachmentProvidedLabels> = computed(() => ({
+  protected readonly text: Signal<Required<CwAttachmentProvidedLabels>> = computed(() => ({
+    ...CW_ATTACHMENT_LABELS,
     ...this.providedLabels,
     ...this.labels(),
   }));
@@ -478,20 +508,21 @@ export class CwAttachment {
    * @readonly
    *
    * @description
-   * File size and type, or the domain of a link.
+   * File size then uploader and time, or size and type when neither is given; the domain of a link,
+   * followed by the uploader and time when given.
    *
    * @type {Signal<string>}
    */
-  protected readonly meta: Signal<string> = computed(() => {
-    if (this.kind() === 'link') return this.href() ? domainOf(this.href()) : '';
-    const word: string =
-      this.kind() === 'image'
-        ? this.text().image
-        : this.kind() === 'pdf'
-          ? 'PDF'
-          : ɵextensionOf(this.name()).toUpperCase() || this.text().file;
-    return [this.sizeText(), word].filter((part) => part !== '').join(' · ');
-  });
+  protected readonly meta: Signal<string> = computed(() =>
+    attachmentMeta(
+      this.kind(),
+      this.name(),
+      this.href(),
+      this.sizeText(),
+      uploadDetails(this.uploadedBy(), this.uploadedAt(), this.text().justNow, this.locale),
+      this.text(),
+    ),
+  );
 
   /**
    * Property chipMeta
@@ -503,7 +534,7 @@ export class CwAttachment {
    * @type {Signal<string>}
    */
   protected readonly chipMeta: Signal<string> = computed(() =>
-    this.kind() === 'link' ? this.meta() : this.sizeText(),
+    this.kind() === 'link' ? (this.href() ? domainOf(this.href()) : '') : this.sizeText(),
   );
 
   /**

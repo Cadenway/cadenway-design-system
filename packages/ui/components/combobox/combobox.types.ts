@@ -182,3 +182,57 @@ export interface CwComboboxLabels {
   readonly disabledLabel: string;
   // #endregion
 }
+
+/**
+ * Interface CwComboboxTriggerContext
+ *
+ * @description
+ * What a `ng-template[cwComboboxTrigger]` receives to draw the trigger's content.
+ */
+export interface CwComboboxTriggerContext<T = unknown> {
+  // #region Properties
+  /**
+   * Property $implicit
+   *
+   * @description
+   * The chosen values, in option order (`let-values`); empty when nothing is chosen.
+   *
+   * @type {readonly T[]}
+   * @readonly
+   */
+  readonly $implicit: readonly T[];
+
+  /**
+   * Property labels
+   *
+   * @description
+   * The text of each chosen option, in the same order.
+   *
+   * @type {readonly string[]}
+   * @readonly
+   */
+  readonly labels: readonly string[];
+
+  /**
+   * Property placeholder
+   *
+   * @description
+   * The combobox's `placeholder`, for a template that draws it when nothing is chosen.
+   *
+   * @type {string}
+   * @readonly
+   */
+  readonly placeholder: string;
+
+  /**
+   * Property open
+   *
+   * @description
+   * Whether the panel is open.
+   *
+   * @type {boolean}
+   * @readonly
+   */
+  readonly open: boolean;
+  // #endregion
+}

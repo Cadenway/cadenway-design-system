@@ -10,6 +10,7 @@ import { provideCwComboboxLabels } from './combobox.providers';
 import { CwComboboxEmpty } from './combobox-empty/combobox-empty.component';
 import { CwComboboxGroup } from './combobox-group/combobox-group.component';
 import { CwComboboxOption } from './combobox-option/combobox-option.component';
+import { CwComboboxTrigger } from './combobox-trigger/combobox-trigger.directive';
 import { CwCombobox } from './combobox.component';
 
 /**
@@ -589,5 +590,64 @@ describe('provideCwComboboxLabels', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     expect(announce).toHaveBeenCalledWith('1 results', 'polite');
+  });
+});
+
+/**
+ * Component TriggerHost
+ *
+ * @description
+ * A multiple combobox whose trigger content is a projected template counting the people.
+ */
+@Component({
+  imports: [CwCombobox, CwComboboxOption, CwComboboxTrigger],
+  template: `
+    <cw-combobox multiple ariaLabel="Assignés" placeholder="Assigner" [(value)]="people">
+      <ng-template cwComboboxTrigger let-values let-labels="labels" let-open="open">
+        <span data-testid="custom" [attr.data-open]="open">
+          {{ values.length ? values.length + ' · ' + labels.join(', ') : 'Personne' }}
+        </span>
+      </ng-template>
+      <cw-combobox-option value="lea">Léa Martin</cw-combobox-option>
+      <cw-combobox-option value="ines">Inès Duval</cw-combobox-option>
+    </cw-combobox>
+  `,
+})
+class TriggerHost {
+  // #region Properties
+  /**
+   * Property people
+   * @readonly
+   *
+   * @description
+   * Chosen people.
+   *
+   * @type {WritableSignal<unknown>}
+   */
+  public readonly people: WritableSignal<unknown> = signal<unknown>([]);
+  // #endregion
+}
+
+describe('CwCombobox with a trigger template', () => {
+  it('draws the trigger content from the template with the chosen values and texts', async () => {
+    const fixture: ComponentFixture<TriggerHost> = TestBed.createComponent(TriggerHost);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const people: HTMLButtonElement = trigger(fixture.nativeElement as HTMLElement, 'Assignés');
+    expect(people.textContent.trim()).toBe('Personne');
+    expect(people.getAttribute('data-placeholder')).toBe('');
+
+    fixture.componentInstance.people.set(['ines', 'lea']);
+    await fixture.whenStable();
+    expect(people.textContent.trim()).toBe('2 · Léa Martin, Inès Duval');
+    expect(people.getAttribute('data-placeholder')).toBeNull();
+
+    people.click();
+    await fixture.whenStable();
+    expect(people.querySelector('[data-testid="custom"]')?.getAttribute('data-open')).toBe('true');
+    expect(people.getAttribute('aria-expanded')).toBe('true');
+    key(searchField(), 'Escape');
+    key(searchField(), 'Escape');
+    await fixture.whenStable();
   });
 });

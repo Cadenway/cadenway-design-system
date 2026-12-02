@@ -8,6 +8,7 @@ import { provideCwLocale } from '@cadenway/ui/core';
 
 import { provideCwDatePickerLabels } from './date-picker.providers';
 import { CwDatePicker } from './date-picker.component';
+import { CwDatePickerTrigger } from './date-picker-trigger/date-picker-trigger.directive';
 import type { CwDatePickerValue, CwDatePickerVariant, CwDatePreset } from './date-picker.types';
 
 /**
@@ -611,5 +612,59 @@ describe('provideCwDatePickerLabels', () => {
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Choose a date');
+  });
+});
+
+/**
+ * Component TriggerHost
+ *
+ * @description
+ * A date picker whose trigger content is a projected template prefixing the date with a word.
+ */
+@Component({
+  imports: [CwDatePicker, CwDatePickerTrigger],
+  template: `
+    <cw-date-picker ariaLabel="Échéance" placeholder="Date d'échéance" [(value)]="due">
+      <ng-template cwDatePickerTrigger let-value let-text="text" let-placeholder="placeholder">
+        @if (value) {
+          <span>Demain · {{ text }}</span>
+        } @else {
+          <span>{{ placeholder }}</span>
+        }
+      </ng-template>
+    </cw-date-picker>
+  `,
+})
+class TriggerHost {
+  // #region Properties
+  /**
+   * Property due
+   * @readonly
+   *
+   * @description
+   * Picked due date.
+   *
+   * @type {WritableSignal<CwDatePickerValue>}
+   */
+  public readonly due: WritableSignal<CwDatePickerValue> = signal<CwDatePickerValue>(null);
+  // #endregion
+}
+
+describe('CwDatePicker with a trigger template', () => {
+  it('draws the trigger content from the template, named by the label then that content', async () => {
+    const fixture: ComponentFixture<TriggerHost> = TestBed.createComponent(TriggerHost);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const host: HTMLElement = fixture.nativeElement as HTMLElement;
+    const trigger: HTMLButtonElement | null = host.querySelector('button[aria-haspopup="dialog"]');
+    if (!trigger) throw new Error('No date picker trigger');
+
+    expect(trigger.getAttribute('aria-label')).toBeNull();
+    expect(trigger.textContent.replace(/\s+/g, ' ').trim()).toBe("Échéance, Date d'échéance");
+
+    fixture.componentInstance.due.set(new Date(2026, 10, 19));
+    await fixture.whenStable();
+    expect(trigger.textContent.replace(/\s+/g, ' ').trim()).toMatch(/^Échéance, Demain · .*19/);
+    expect(trigger.getAttribute('data-placeholder')).toBeNull();
   });
 });

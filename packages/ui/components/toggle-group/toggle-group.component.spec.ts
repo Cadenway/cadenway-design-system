@@ -289,6 +289,28 @@ describe('CwToggleGroup', () => {
       expect(item(groupBy, 'Liste').tabIndex).toBe(-1);
       expect(item(groupBy, 'Sprint').tabIndex).toBe(-1);
     });
+
+    it('renders when the items arrive after the value, the one that is on being the last', async () => {
+      const fixture: ComponentFixture<LoopHost> = TestBed.createComponent(LoopHost);
+      fixture.componentInstance.options.set([]);
+      fixture.componentInstance.groupBy.set('member-4');
+      fixture.autoDetectChanges();
+      await fixture.whenStable();
+
+      fixture.componentInstance.options.set(
+        ['Camille', 'Inès', 'Samuel', 'Léa'].map((label, index) => ({
+          value: `member-${String(index + 1)}`,
+          label,
+        })),
+      );
+      await fixture.whenStable();
+      const groupBy: HTMLElement = group(fixture.nativeElement as HTMLElement, 'Grouper par');
+
+      expect(item(groupBy, 'Léa').getAttribute('aria-checked')).toBe('true');
+      expect(item(groupBy, 'Léa').tabIndex).toBe(0);
+      expect(item(groupBy, 'Camille').getAttribute('aria-checked')).toBe('false');
+      expect(item(groupBy, 'Camille').tabIndex).toBe(-1);
+    });
   });
 
   describe('with models', () => {

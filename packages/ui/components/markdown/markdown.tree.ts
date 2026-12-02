@@ -62,6 +62,19 @@ export interface MarkdownListItem {
   readonly checked: boolean;
 
   /**
+   * Property taskIndex
+   * @readonly
+   *
+   * @description
+   * Zero-based position of the task among every task of the source, in document order (nested and
+   * quoted tasks included), or `null` when the item is not a task. `cw-markdown` reports it in
+   * `taskToggle` and finds the task's marker in the source with it.
+   *
+   * @type {number | null}
+   */
+  readonly taskIndex: number | null;
+
+  /**
    * Property label
    * @readonly
    *
@@ -450,16 +463,43 @@ function codeLanguage(token: Token): string | null {
 }
 
 /**
+ * Interface TaskCounter
+ *
+ * @description
+ * Running count of the tasks met while one source is converted, shared by the nested calls of
+ * `toBlocks` so that every task gets its document-order index.
+ */
+interface TaskCounter {
+  // #region Properties
+  /**
+   * Property next
+   *
+   * @description
+   * Index the next task receives.
+   *
+   * @type {number}
+   */
+  next: number;
+  // #endregion
+}
+
+/**
  * Function toBlocks
  *
  * @description
- * Converts block tokens while dropping spaces and link definitions.
+ * Converts block tokens while dropping spaces and link definitions. Tasks are numbered in document
+ * order: an item receives its index before its nested items.
  *
  * @param {readonly Token[]} tokens - Block lexer tokens to convert.
+ * @param {TaskCounter} counter - Task numbering shared with the enclosing call; a top-level call
+ *   starts at zero.
  *
  * @returns {MarkdownBlock[]} Block rendering models with spaces and link definitions omitted.
  */
-export function toBlocks(tokens: readonly Token[]): MarkdownBlock[] {
+export function toBlocks(
+  tokens: readonly Token[],
+  counter: TaskCounter = { next: 0 },
+): MarkdownBlock[] {
   const out: MarkdownBlock[] = [];
   for (const token of tokens) {
     switch (token.type) {
@@ -489,12 +529,15 @@ export function toBlocks(tokens: readonly Token[]): MarkdownBlock[] {
       case 'list': {
         const list: Tokens.List = token as Tokens.List;
         const items: MarkdownListItem[] = list.items.map((item): MarkdownListItem => {
+          const taskIndex: number | null = item.task ? counter.next++ : null;
           const children: MarkdownBlock[] = toBlocks(
             item.tokens.filter((child) => child.type !== 'checkbox'),
+            counter,
           );
           return {
             task: item.task,
             checked: item.checked === true,
+            taskIndex,
             label: blocksText(children),
             children,
           };
@@ -509,7 +552,7 @@ export function toBlocks(tokens: readonly Token[]): MarkdownBlock[] {
         break;
       }
       case 'blockquote':
-        out.push({ kind: 'blockquote', children: toBlocks(childrenOf(token)) });
+        out.push({ kind: 'blockquote', children: toBlocks(childrenOf(token), counter) });
         break;
       case 'code':
         out.push({ kind: 'code', text: textOf(token), language: codeLanguage(token) });

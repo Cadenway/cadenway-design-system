@@ -1,9 +1,10 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, input, type InputSignal } from '@angular/core';
+import { Component, inject, input, type InputSignal } from '@angular/core';
 import { CwCodeBlock } from '@cadenway/ui/components/code-block';
 
 import { CwMarkdownInline } from '../markdown-inline/markdown-inline.component';
-import type { MarkdownBlock } from '../markdown.tree';
+import { MARKDOWN_CONTEXT, type MarkdownContext } from '../markdown.token';
+import type { MarkdownBlock, MarkdownListItem } from '../markdown.tree';
 
 /* Text alignment of a table cell (GFM `:---:`), literal classes. */
 /**
@@ -65,6 +66,17 @@ export class CwMarkdownBlocks {
     readonly center: 'text-center';
     readonly end: 'text-right';
   } = ALIGN;
+
+  /**
+   * Property context
+   * @readonly
+   *
+   * @description
+   * The enclosing `cw-markdown`: whether task boxes are enabled, and where a click is reported.
+   *
+   * @type {MarkdownContext}
+   */
+  protected readonly context: MarkdownContext = inject(MARKDOWN_CONTEXT);
   // #endregion
 
   // #region Methods
@@ -80,6 +92,37 @@ export class CwMarkdownBlocks {
    */
   protected asBlocks(list: unknown): readonly MarkdownBlock[] {
     return list as readonly MarkdownBlock[];
+  }
+
+  /**
+   * Method asItem
+   *
+   * @description
+   * Types the context of the list item and task box templates.
+   *
+   * @param {unknown} item - Untyped template context.
+   *
+   * @returns {MarkdownListItem} Context interpreted as a list item.
+   */
+  protected asItem(item: unknown): MarkdownListItem {
+    return item as MarkdownListItem;
+  }
+
+  /**
+   * Method toggle
+   *
+   * @description
+   * Reports a click on an enabled task box. The box goes back to the state of the rendered source
+   * at once: it is controlled by `source`, so it shows the new state only when the consumer passes
+   * the emitted source back.
+   *
+   * @param {HTMLInputElement} box - The clicked checkbox, already flipped by the browser.
+   * @param {boolean} checked - The task's state in the rendered source.
+   * @param {number} index - `taskIndex` of the task.
+   */
+  protected toggle(box: HTMLInputElement, checked: boolean, index: number): void {
+    box.checked = checked;
+    this.context.toggleTask(index);
   }
   // #endregion
 }

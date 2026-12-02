@@ -33,6 +33,9 @@
       />
       <ng-container *ngTemplateOutlet="mark" />
       <span class="truncate font-medium">{{ name() }}</span>
+      @if (badge(); as projected) {
+        <ng-container *ngTemplateOutlet="projected.template" />
+      }
       @if (hasCount()) {
         <span
           class="ml-auto text-xs whitespace-nowrap text-muted-foreground tabular-nums transition-opacity group-hover/sprow:opacity-0"
