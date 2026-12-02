@@ -95,6 +95,49 @@ const OPTION: string =
 const PLACEHOLDER_ICON: string = 'phosphorSmileyBold';
 
 /**
+ * Interface ActiveSource
+ *
+ * @description
+ * What the roving Tab stop is reconciled against: the options, the value and its position.
+ */
+interface ActiveSource {
+  // #region Properties
+  /**
+   * Property options
+   *
+   * @description
+   * The options shown.
+   *
+   * @type {readonly CwIconPickerOption[]}
+   * @readonly
+   */
+  readonly options: readonly CwIconPickerOption[];
+
+  /**
+   * Property value
+   *
+   * @description
+   * The picked value: a change moves the Tab stop to the picked option.
+   *
+   * @type {string | null}
+   * @readonly
+   */
+  readonly value: string | null;
+
+  /**
+   * Property selected
+   *
+   * @description
+   * Position of the option matching the value, -1 when none does.
+   *
+   * @type {number}
+   * @readonly
+   */
+  readonly selected: number;
+  // #endregion
+}
+
+/**
  * Component CwIconPicker
  *
  * @description
@@ -112,7 +155,12 @@ const PLACEHOLDER_ICON: string = 'phosphorSmileyBold';
  * a right-to-left layout, ↑ ↓ by a row), Home and End to the first and last option; Enter, Space
  * or a click pick the option and close the grid; Escape closes it without a change. After a pick or
  * Escape the focus returns to the trigger; an outside click or a Tab out closes it in place.
- * Escape stops there: a dialog around the picker stays open.
+ * Escape stops there: a dialog around the picker stays open. Disabling the picker while the grid is
+ * open (`disabled`, Signal Forms or a Reactive form) closes it and sets `open` to false.
+ *
+ * When `options` change, the Tab stop stays on the option it was on, at its new position; once that
+ * option is gone it falls back to the current option, else the first. If the removed option had the
+ * focus, the focus moves to the new Tab stop rather than falling to the page.
  *
  * `variant="inline"` renders the grid alone, one Tab stop (the current option); the arrows move and
  * pick, as in the mockup's radio grid of space icons. Name it with `ariaLabelledBy` (a visible
@@ -498,6 +546,18 @@ export class CwIconPicker implements FormValueControl<string | null>, ControlVal
   private handledFocusOut: FocusEvent | null = null;
 
   /**
+   * Property focusedOption
+   *
+   * @description
+   * Option element that last took the focus, while the focus has not left the picker: when
+   * `options` change and remove it, the focus is given to the new active option instead of falling
+   * to the page.
+   *
+   * @type {HTMLElement | null}
+   */
+  private focusedOption: HTMLElement | null = null;
+
+  /**
    * Property onChange
    *
    * @description
@@ -567,13 +627,29 @@ export class CwIconPicker implements FormValueControl<string | null>, ControlVal
    *
    * @description
    * Position of the option holding the Tab stop (roving `tabindex`): the selected one, else the
-   * first, until the arrows move it.
+   * first, until the arrows move it. When `options` change, it follows the option it was on to its
+   * new position, or falls back to the selected (else the first) option once that option is gone,
+   * so it always points at an existing option and the grid keeps one Tab stop.
    *
    * @type {WritableSignal<number>}
    */
-  protected readonly activeIndex: WritableSignal<number> = linkedSignal(() =>
-    Math.max(0, this.selectedIndex()),
-  );
+  protected readonly activeIndex: WritableSignal<number> = linkedSignal<ActiveSource, number>({
+    source: () => ({
+      options: this.options(),
+      value: this.value(),
+      selected: this.selectedIndex(),
+    }),
+    computation: (source, previous) => {
+      const fallback: number = Math.max(0, source.selected);
+      if (previous?.source.value !== source.value) return fallback;
+      const active: CwIconPickerOption | undefined = previous.source.options.at(previous.value);
+      if (!active) return fallback;
+      const moved: number = source.options.indexOf(active);
+      if (moved >= 0) return moved;
+      const same: number = source.options.findIndex((option) => option.value === active.value);
+      return same >= 0 ? same : fallback;
+    },
+  });
 
   /**
    * Property current
@@ -710,6 +786,31 @@ export class CwIconPicker implements FormValueControl<string | null>, ControlVal
       });
       onCleanup(() => {
         subscription.unsubscribe();
+      });
+    });
+
+    effect(() => {
+      // Disabled while open, by the `disabled` input or a form (`setDisabledState`): the grid closes
+      // rather than keep the focus on a disabled option.
+      if (this.isDisabled() && this.open()) {
+        untracked(() => {
+          this.close(false);
+        });
+      }
+    });
+
+    effect(() => {
+      this.options();
+      untracked(() => {
+        if (!this.focusedOption) return;
+        afterNextRender(
+          {
+            write: () => {
+              this.restoreLostFocus();
+            },
+          },
+          { injector: this.injector },
+        );
       });
     });
 
@@ -924,6 +1025,58 @@ export class CwIconPicker implements FormValueControl<string | null>, ControlVal
     this.accessorTouched.set(true);
     this.onTouched();
     this.touch.emit();
+  }
+
+  /**
+   * Method onOptionFocus
+   *
+   * @description
+   * Moves the Tab stop to the focused option and remembers its element.
+   *
+   * @param {FocusEvent} event - Focus event of the option.
+   * @param {number} index - Position of the option.
+   */
+  protected onOptionFocus(event: FocusEvent, index: number): void {
+    this.activeIndex.set(index);
+    this.focusedOption = event.target instanceof HTMLElement ? event.target : null;
+  }
+
+  /**
+   * Method onOptionBlur
+   *
+   * @description
+   * Forgets the option the focus leaves. A blur fired by its removal (the element is no longer in
+   * the document, in browsers that fire one) keeps it, so `restoreLostFocus` can recover the focus;
+   * a window losing the focus blurs a connected option, which is forgotten and so never refocused.
+   *
+   * @param {FocusEvent} event - Blur event of the option.
+   */
+  protected onOptionBlur(event: FocusEvent): void {
+    const target: EventTarget | null = event.target;
+    if (target === this.focusedOption && target instanceof HTMLElement && target.isConnected) {
+      this.focusedOption = null;
+    }
+  }
+
+  /**
+   * Method restoreLostFocus
+   *
+   * @description
+   * After `options` changed, gives the focus to the active option when the option that held it was
+   * removed (or moved, which some browsers treat as a removal) and the focus fell to the page; the
+   * trigger takes it when no option is left.
+   */
+  private restoreLostFocus(): void {
+    const lost: HTMLElement | null = this.focusedOption;
+    const active: Element | null = this.document.activeElement;
+    if (!lost || active === lost) return;
+    this.focusedOption = null;
+    if (active && active !== this.document.body) return;
+    const grid: HTMLElement | null | undefined =
+      this.variant() === 'popup' ? this.overlay.pane : this.inlineGrid()?.nativeElement;
+    const next: HTMLElement | undefined = this.optionElements(grid).at(this.activeIndex());
+    if (next) next.focus();
+    else if (this.variant() === 'popup' && this.open()) this.trigger()?.nativeElement.focus();
   }
 
   /**
