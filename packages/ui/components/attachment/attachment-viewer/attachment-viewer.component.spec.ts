@@ -1,3 +1,4 @@
+import type { MockInstance } from 'vitest';
 import { Component, signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 
@@ -334,6 +335,35 @@ describe('CwAttachmentViewer', () => {
     expect(viewer()).toBeNull();
     expect(host.open()).toBe(false);
     expect(document.activeElement).toBe(trigger);
+  });
+
+  it('opens again when reopened before its exit animation ends', async () => {
+    const window: HTMLElement = await openViewer();
+    const surface: Element | null = window.firstElementChild;
+    const computed: typeof globalThis.getComputedStyle =
+      globalThis.getComputedStyle.bind(globalThis);
+    const style: MockInstance<typeof globalThis.getComputedStyle> = vi
+      .spyOn(globalThis, 'getComputedStyle')
+      .mockImplementation((element: Element, pseudo?: string | null): CSSStyleDeclaration =>
+        element === surface
+          ? ({ animationName: 'fade-out' } as CSSStyleDeclaration)
+          : computed(element, pseudo),
+      );
+
+    host.open.set(false);
+    await fixture.whenStable();
+    expect(surface?.getAttribute('data-state')).toBe('closed');
+    host.open.set(true);
+    await fixture.whenStable();
+    surface?.dispatchEvent(new Event('animationend'));
+    await fixture.whenStable();
+    style.mockRestore();
+
+    const reopened: HTMLElement | null = viewer();
+    expect(reopened).not.toBeNull();
+    expect(host.open()).toBe(true);
+    expect(reopened?.firstElementChild?.getAttribute('data-state')).toBe('open');
+    expect(host.closings).toBe(1);
   });
 
   it('closes when its list becomes empty', async () => {

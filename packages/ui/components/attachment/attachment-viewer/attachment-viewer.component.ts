@@ -599,13 +599,17 @@ export class CwAttachmentViewer<T extends CwAttachmentViewerItem = CwAttachmentV
    * Method detach
    *
    * @description
-   * Fades the surface out, then detaches the overlay and emits `closed`.
+   * Fades the surface out, then detaches the overlay and emits `closed`; opens it again when
+   * `open` turned true meanwhile (as `cw-sheet` does).
    */
   private detach(): void {
     if (!this.overlay.attached) return;
     this.state.set('closed');
     this.overlay.detach(() => {
       this.closed.emit();
+      // Reopened during the exit animation: `open` is true again, but the effect ran while the
+      // closing overlay was still attached, so `attach` did nothing then.
+      if (this.open() && this.items().length > 0) this.attach();
     }, this.focusOrigin);
   }
 
