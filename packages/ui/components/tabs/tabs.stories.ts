@@ -270,6 +270,153 @@ export const Vertical: Story = {
   }),
 };
 
+/* Baselines are read from the glyph boxes: a text Range's rectangle is the font's content area, so
+   its bottom minus the font's descent (canvas `fontBoundingBoxDescent` for the same computed font)
+   is the baseline, whatever the line-height or the flex alignment around it. */
+/**
+ * Function textBaseline
+ *
+ * @description
+ * Measures the baseline of a text node in viewport pixels.
+ *
+ * @param {Text} text - Rendered text node.
+ *
+ * @returns {number} Baseline position from the top of the viewport.
+ */
+function textBaseline(text: Text): number {
+  const range: Range = document.createRange();
+  range.selectNodeContents(text);
+  const box: DOMRect | null = range.getClientRects().item(0);
+  const parent: HTMLElement | null = text.parentElement;
+  const context: CanvasRenderingContext2D | null = document
+    .createElement('canvas')
+    .getContext('2d');
+  if (!box || !parent || !context) throw new Error('Text not rendered');
+  const style: CSSStyleDeclaration = getComputedStyle(parent);
+  context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+  return box.bottom - context.measureText(text.data.trim()).fontBoundingBoxDescent;
+}
+
+/**
+ * Function visibleTexts
+ *
+ * @description
+ * Lists the non-blank text nodes of a tab that are painted, leaving out its visually hidden parts.
+ *
+ * @param {HTMLElement} tab - Tab to read.
+ *
+ * @returns {Text[]} Painted text nodes, in document order.
+ */
+function visibleTexts(tab: HTMLElement): Text[] {
+  const walker: TreeWalker = document.createTreeWalker(tab, NodeFilter.SHOW_TEXT);
+  const texts: Text[] = [];
+  for (let node: Node | null = walker.nextNode(); node; node = walker.nextNode()) {
+    const text: Text = node as Text;
+    const parent: HTMLElement | null = text.parentElement;
+    if (!text.data.trim() || !parent || parent.getBoundingClientRect().width <= 1) continue;
+    texts.push(text);
+  }
+  return texts;
+}
+
+/**
+ * Function centreOffset
+ *
+ * @description
+ * Measures how far a leading visual sits from the vertical centre of its tab's content box.
+ *
+ * @param {Element} visual - Icon or dot projected in the tab.
+ * @param {HTMLElement} tab - Tab containing it.
+ *
+ * @returns {number} Absolute offset in pixels.
+ */
+function centreOffset(visual: Element, tab: HTMLElement): number {
+  const style: CSSStyleDeclaration = getComputedStyle(tab);
+  const box: DOMRect = tab.getBoundingClientRect();
+  const top: number = box.top + parseFloat(style.borderTopWidth) + parseFloat(style.paddingTop);
+  const bottom: number =
+    box.bottom - parseFloat(style.borderBottomWidth) - parseFloat(style.paddingBottom);
+  const own: DOMRect = visual.getBoundingClientRect();
+  return Math.abs((own.top + own.bottom) / 2 - (top + bottom) / 2);
+}
+
+/**
+ * The counter shares its label's baseline in a `segmented` list (organization members, « Tous 1 »),
+ * with words only, a leading icon or a presence dot; the icon and the dot stay centred. A `bar`
+ * pill stays centred on its tab.
+ */
+export const CountBaseline: Story = {
+  render: () => ({
+    props: { presence: 'tous', view: 'liste', state: 'tous', section: 'sous-taches' },
+    template: `
+      <div class="flex flex-col items-start gap-3">
+        <cw-tabs [(value)]="presence">
+          <cw-tabs-list ariaLabel="Présence">
+            <button cwTab value="tous" [count]="1">Tous</button>
+            <button cwTab value="en-ligne" [count]="1">En ligne</button>
+            <button cwTab value="hors-ligne" [count]="0">Hors ligne</button>
+          </cw-tabs-list>
+        </cw-tabs>
+        <cw-tabs [(value)]="view">
+          <cw-tabs-list ariaLabel="Vues">
+            <button cwTab value="liste" [count]="12"><ng-icon name="phosphorListBulletsBold" />Liste</button>
+            <button cwTab value="tableau" [count]="4"><ng-icon name="phosphorKanbanBold" />Tableau</button>
+          </cw-tabs-list>
+        </cw-tabs>
+        <cw-tabs size="sm" [(value)]="state">
+          <cw-tabs-list ariaLabel="État">
+            <button cwTab value="tous" [count]="18" countLabel="18 membres">Tous</button>
+            <button cwTab value="en-ligne" [count]="3" countLabel="3 membres">
+              <span aria-hidden="true" class="size-2 shrink-0 rounded-full bg-jade"></span>En ligne</button>
+            <button cwTab value="hors-ligne" [count]="15" countLabel="15 membres">
+              <span aria-hidden="true" class="size-2 shrink-0 rounded-full bg-muted-foreground"></span>Hors ligne</button>
+          </cw-tabs-list>
+        </cw-tabs>
+        <cw-tabs variant="bar" [(value)]="section">
+          <cw-tabs-list ariaLabel="Sections">
+            <button cwTab value="sous-taches" [count]="5"><ng-icon name="phosphorListChecksBold" />Sous-tâches</button>
+            <button cwTab value="commentaires" [count]="12">Commentaires</button>
+          </cw-tabs-list>
+        </cw-tabs>
+      </div>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await document.fonts.ready;
+    const segmented: HTMLElement[] = [
+      ...canvasElement.querySelectorAll<HTMLElement>(
+        '[role="tablist"]:not([aria-label="Sections"]) [role="tab"]',
+      ),
+    ];
+    // Eight segmented tabs in each theme.
+    await expect(segmented).toHaveLength(16);
+    for (const tab of segmented) {
+      const texts: Text[] = visibleTexts(tab);
+      const label: Text | undefined = texts.at(0);
+      const count: Text | undefined = texts.at(1);
+      if (!label || !count) throw new Error('Label or counter missing');
+      await expect(Math.abs(textBaseline(label) - textBaseline(count))).toBeLessThanOrEqual(0.5);
+      const visual: Element | null = tab.querySelector(
+        ':scope > ng-icon, :scope > span[aria-hidden="true"]:empty',
+      );
+      if (visual) await expect(centreOffset(visual, tab)).toBeLessThanOrEqual(0.5);
+    }
+
+    const bars: HTMLElement[] = [
+      ...canvasElement.querySelectorAll<HTMLElement>('[aria-label="Sections"] [role="tab"]'),
+    ];
+    await expect(bars).toHaveLength(4);
+    for (const tab of bars) {
+      const count: Text | undefined = visibleTexts(tab).at(1);
+      let pill: HTMLElement | null | undefined = count?.parentElement;
+      while (pill && pill.parentElement !== tab) pill = pill.parentElement;
+      if (!pill) throw new Error('Pill missing');
+      await expect(centreOffset(pill, tab)).toBeLessThanOrEqual(0.5);
+      const icon: Element | null = tab.querySelector('ng-icon');
+      if (icon) await expect(centreOffset(icon, tab)).toBeLessThanOrEqual(0.5);
+    }
+  },
+};
+
 /** Links: the routed views of a page are a navigation, the active link the current page. */
 export const Links: Story = {
   render: () => ({

@@ -58,20 +58,40 @@ const SIZES: Record<CwTabsLayout, Record<CwTabsSize, string>> = {
 };
 
 /* Tabs sheet, "Compteur": a pill in `bar`, the bare number in `segmented` (the track is already
-   `bg-secondary`); pushed to the end of a vertical tab, as in the preview. */
+   `bg-secondary`); pushed to the end of a vertical tab, as in the preview. The counter is a box (a
+   flex item of the tab, centred like the label and the leading visuals) around its number. The pill
+   is the box itself, centred on the tab. The bare number keeps the tab's own font in its box: the
+   box's line is then the label's line, centred the same way, and the smaller number sits on that
+   line's baseline, so label and counter share a baseline whatever the consumer projects. */
 /**
  * Constant COUNTS
  *
  * @description
- * Counter classes for each tab layout.
+ * Counter box classes for each tab layout.
  *
  * @type {Record<CwTabsLayout, string>}
  */
 const COUNTS: Record<CwTabsLayout, string> = {
-  segmented: 'text-xs tabular-nums text-muted-foreground',
+  segmented: '',
   bar: 'rounded-full bg-secondary px-1.5 text-xs leading-5 font-medium tabular-nums text-muted-foreground',
   vertical:
     'ml-auto rounded-full bg-secondary px-1.5 text-xs leading-5 font-medium tabular-nums text-muted-foreground',
+};
+
+/* `leading-none` keeps the bare number's inline box inside the label's line, so it never makes that
+   line taller than the label's. */
+/**
+ * Constant COUNT_NUMBERS
+ *
+ * @description
+ * Classes of the number inside the counter box, for each tab layout.
+ *
+ * @type {Record<CwTabsLayout, string>}
+ */
+const COUNT_NUMBERS: Record<CwTabsLayout, string> = {
+  segmented: 'text-xs leading-none tabular-nums text-muted-foreground',
+  bar: '',
+  vertical: '',
 };
 
 /**
@@ -353,11 +373,24 @@ export class CwTab {
    * @readonly
    *
    * @description
-   * Counter classes for the effective layout.
+   * Counter box classes for the effective layout.
    *
    * @type {Signal<string>}
    */
   protected readonly countClasses: Signal<string> = computed(() => COUNTS[this.root.layout()]);
+
+  /**
+   * Property countNumberClasses
+   * @readonly
+   *
+   * @description
+   * Classes of the number inside the counter box for the effective layout.
+   *
+   * @type {Signal<string>}
+   */
+  protected readonly countNumberClasses: Signal<string> = computed(
+    () => COUNT_NUMBERS[this.root.layout()],
+  );
   // #endregion
 
   // #region Constructor

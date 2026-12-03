@@ -2,8 +2,13 @@
 @if (count() !== undefined) {
   @if (countLabel(); as label) {
     <span class="sr-only">, {{ label }}</span
-    ><span aria-hidden="true" [class]="countClasses()">{{ count() }}</span>
+    ><span aria-hidden="true" [class]="countClasses()"
+      ><span [class]="countNumberClasses()">{{ count() }}</span></span
+    >
   } @else {
-    <span class="sr-only">, </span><span [class]="countClasses()">{{ count() }}</span>
+    <span class="sr-only">, </span
+    ><span [class]="countClasses()"
+      ><span [class]="countNumberClasses()">{{ count() }}</span></span
+    >
   }
 }
