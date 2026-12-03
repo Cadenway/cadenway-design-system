@@ -144,6 +144,20 @@ describe('CwAvatar', () => {
     expect(dot?.classList).not.toContain('ring-background');
   });
 
+  it.each<[CwAvatarPresence, string]>([
+    ['online', 'bg-jade'],
+    ['away', 'bg-balise'],
+    ['dnd', 'bg-grenat'],
+    ['invisible', 'bg-ink-muted/50'],
+  ])('fills the %s dot as the mockup user status (%s)', async (presence, fill) => {
+    component.presence.set(presence);
+    await fixture.whenStable();
+    const dot: Element | null = avatars()[0].querySelector(':scope > [aria-hidden="true"]');
+    expect(Array.from(dot?.classList ?? []).filter((name) => /^(bg|border)-/.test(name))).toEqual([
+      fill,
+    ]);
+  });
+
   it('reads the presence, never by color alone', async () => {
     component.presence.set('online');
     await fixture.whenStable();
