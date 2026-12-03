@@ -976,3 +976,147 @@ export const CardActionsCompact: Story = {
     await expectActionsBesideContent(canvasElement);
   },
 };
+
+/**
+ * Function expectEmptyStatesCentred
+ *
+ * @description
+ * Asserts, in both themes, that the empty state of every empty column is vertically centred in the
+ * column body (the cell between the header and the footer), that the drop list still covers the whole
+ * body, that a point on the empty state's text lands on the drop list and that the « Ajouter une
+ * tâche » button is the only part of the layer that takes pointer events.
+ *
+ * @param {HTMLElement} canvasElement - Canvas containing the themed boards.
+ * @returns {Promise<void>} Resolves once every empty column has been checked.
+ */
+async function expectEmptyStatesCentred(canvasElement: HTMLElement): Promise<void> {
+  const layers: HTMLElement[] = Array.from(
+    canvasElement.querySelectorAll<HTMLElement>('[data-kanban-empty]'),
+  );
+  await expect(layers.length).toBe(4);
+  for (const layer of layers) {
+    const body: HTMLElement | null = layer.parentElement;
+    const group: HTMLElement | null = layer.closest<HTMLElement>('cw-kanban-column');
+    const list: HTMLElement | null = body?.querySelector<HTMLElement>('.cdk-drop-list') ?? null;
+    const first: Element | null = layer.firstElementChild;
+    const last: Element | null = layer.lastElementChild;
+    if (!body || !group || !list || !first || !last) throw new Error('Empty column parts missing');
+    layer.scrollIntoView({ block: 'center' });
+    const bodyRect: DOMRect = body.getBoundingClientRect();
+    const listRect: DOMRect = list.getBoundingClientRect();
+    const header: DOMRect = group.firstElementChild?.getBoundingClientRect() ?? bodyRect;
+    await expect(bodyRect.height).toBeGreaterThan(0);
+    await expect(header.bottom).toBeLessThanOrEqual(bodyRect.top + 1);
+    const content: number =
+      (first.getBoundingClientRect().top + last.getBoundingClientRect().bottom) / 2;
+    const centre: number = (bodyRect.top + bodyRect.bottom) / 2;
+    await expect(Math.abs(content - centre)).toBeLessThanOrEqual(2);
+    await expect(Math.abs(listRect.top - bodyRect.top)).toBeLessThanOrEqual(1);
+    await expect(Math.abs(listRect.bottom - bodyRect.bottom)).toBeLessThanOrEqual(1);
+    await expect(Math.abs(listRect.width - bodyRect.width)).toBeLessThanOrEqual(1);
+    const text: DOMRect =
+      layer.querySelector<HTMLElement>('.text-sm')?.getBoundingClientRect() ?? bodyRect;
+    const onText: Element | null = document.elementFromPoint(
+      text.left + text.width / 2,
+      text.top + text.height / 2,
+    );
+    await expect(onText?.closest('.cdk-drop-list')).toBe(list);
+    const add: DOMRect =
+      layer.querySelector<HTMLElement>('button')?.getBoundingClientRect() ?? bodyRect;
+    const onButton: Element | null = document.elementFromPoint(
+      add.left + add.width / 2,
+      add.top + add.height / 2,
+    );
+    await expect(onButton?.closest('button')).toBe(layer.querySelector('button'));
+  }
+}
+
+/**
+ * Function expectDropIntoEmptyColumn
+ *
+ * @description
+ * Grabs the first card of the light board with the keyboard, moves it one column to the right into
+ * an empty column and drops it there.
+ *
+ * @param {HTMLElement} canvasElement - Canvas containing the themed boards.
+ * @returns {Promise<void>} Resolves once the card sits in the formerly empty column.
+ */
+async function expectDropIntoEmptyColumn(canvasElement: HTMLElement): Promise<void> {
+  const scope: {
+    getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
+  } = within(light(canvasElement));
+  const card: HTMLElement = scope.getByRole('article', { name: /^CAD-488/ });
+  card.focus();
+  await userEvent.keyboard(' ');
+  await expect(card).toHaveAttribute('data-grabbed');
+  await userEvent.keyboard('{ArrowRight}');
+  const blocked: HTMLElement = scope.getByRole('list', { name: 'Bloqué' });
+  await waitFor(() =>
+    expect(within(blocked).getByRole('article', { name: /^CAD-488/ })).toHaveFocus(),
+  );
+  await userEvent.keyboard(' ');
+  await expect(within(blocked).getByRole('article', { name: /^CAD-488/ })).not.toHaveAttribute(
+    'data-grabbed',
+  );
+}
+
+/**
+ * Constant emptyColumnsProps
+ *
+ * @description
+ * Board data of the empty column stories: « À faire » keeps its cards, « Bloqué » and « Terminé » are empty.
+ *
+ * @type {typeof props & { emptyColumns: CwKanbanColumn[]; todoTasks: StoryTask[] }}
+ */
+const emptyColumnsProps: typeof props & {
+  emptyColumns: CwKanbanColumn[];
+  todoTasks: StoryTask[];
+} = {
+  ...props,
+  emptyColumns: [columns[0], columns[2], columns[3]],
+  todoTasks: tasks.filter((task: StoryTask): boolean => task.status === 'todo'),
+};
+
+/**
+ * Function emptyColumnsTemplate
+ *
+ * @description
+ * A board of one filled column and two empty ones in a frame whose height is substituted.
+ *
+ * @param {string} height - Tailwind height class of the frame.
+ * @returns {string} Story template.
+ */
+function emptyColumnsTemplate(height: string): string {
+  return `
+  <div class="flex ${height} w-full flex-col">
+    <cw-kanban ${NAME} [columns]="emptyColumns" [items]="todoTasks" [trackBy]="id"
+      [groupBy]="status" [itemLabel]="label" [columnWidth]="236" class="h-full w-full">
+      ${CARD}
+    </cw-kanban>
+  </div>`;
+}
+
+/** Empty columns in a short frame: the empty state stays centred in the column body (mockup
+ *  `App.dc.html`, « Glissez une carte ici »). */
+export const EmptyColumnsShort: Story = {
+  render: () => ({
+    props: emptyColumnsProps,
+    template: emptyColumnsTemplate('h-[300px]'),
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await expectEmptyStatesCentred(canvasElement);
+    await expectDropIntoEmptyColumn(canvasElement);
+  },
+};
+
+/** Empty columns in a tall frame: the empty state stays centred in the column body. */
+export const EmptyColumnsTall: Story = {
+  render: () => ({
+    props: emptyColumnsProps,
+    template: emptyColumnsTemplate('h-[720px]'),
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await expectEmptyStatesCentred(canvasElement);
+    await expectDropIntoEmptyColumn(canvasElement);
+  },
+};
