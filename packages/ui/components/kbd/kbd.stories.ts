@@ -1,6 +1,8 @@
 import { type Meta, type StoryObj, moduleMetadata } from '@storybook/angular-vite';
 import { expect, within } from 'storybook/test';
 
+import { CwButton } from '@cadenway/ui/components/button';
+
 import { CwKbdGroup } from './kbd-group/kbd-group.directive';
 import { CwKbd } from './kbd.directive';
 import { CwShortcut } from './shortcut/shortcut.component';
@@ -16,7 +18,7 @@ import { CwShortcut } from './shortcut/shortcut.component';
  */
 const meta: Meta = {
   title: 'UI/Kbd',
-  decorators: [moduleMetadata({ imports: [CwKbd, CwKbdGroup, CwShortcut] })],
+  decorators: [moduleMetadata({ imports: [CwButton, CwKbd, CwKbdGroup, CwShortcut] })],
 };
 
 export default meta;
@@ -48,6 +50,42 @@ function light(canvasElement: HTMLElement): HTMLElement {
     canvasElement.querySelector<HTMLElement>('[data-theme="light"]');
   if (!scope) throw new Error('Light theme scope missing');
   return scope;
+}
+
+/**
+ * Function dark
+ *
+ * @description
+ * Locates the dark-theme copy rendered by the shared Storybook preview decorator.
+ *
+ * @param {HTMLElement} canvasElement - Story canvas containing the theme examples.
+ *
+ * @returns {HTMLElement} Element containing the dark-theme example.
+ *
+ * @throws {Error} When the expected dark-theme scope is missing.
+ */
+function dark(canvasElement: HTMLElement): HTMLElement {
+  const scope: HTMLElement | null = canvasElement.querySelector<HTMLElement>('[data-theme="dark"]');
+  if (!scope) throw new Error('Dark theme scope missing');
+  return scope;
+}
+
+/**
+ * Function keyIn
+ *
+ * @description
+ * Finds the key drawn inside a button of the buttons story.
+ *
+ * @param {HTMLElement} button - Button holding one key.
+ *
+ * @returns {HTMLElement} The first `kbd` of the button.
+ *
+ * @throws {Error} When the button holds no key.
+ */
+function keyIn(button: HTMLElement): HTMLElement {
+  const key: HTMLElement | null = button.querySelector<HTMLElement>('kbd[cwKbd]');
+  if (!key) throw new Error('Key missing');
+  return key;
 }
 
 /** Single keys: letters, named keys in full, arrows. */
@@ -111,7 +149,7 @@ export const InMenu: Story = {
 export const InTooltip: Story = {
   render: () => ({
     template: `
-      <div class="flex w-max items-center gap-2 rounded-md bg-foreground px-2.5 py-1.5 text-xs text-background dark:border dark:bg-popover dark:text-popover-foreground">
+      <div class="flex w-max items-center gap-2 rounded-md bg-foreground px-2.5 py-1.5 text-xs text-background dark:border dark:bg-popover dark:text-popover-foreground dark:[&_kbd]:bg-secondary dark:[&_kbd]:text-muted-foreground">
         Rechercher <cw-shortcut keys="mod+K" variant="inverse" size="sm" />
       </div>`,
   }),
@@ -134,4 +172,43 @@ export const InText: Story = {
         </dl>
       </div>`,
   }),
+};
+
+/** A key inside each button variant: the solid `default` and `destructive` buttons draw it as the
+ *  inverse key by themselves (mockup `App.dc.html`, « Créer la tâche Ctrl Entrée »), the others keep
+ *  the flat key. The play function checks the drawn style in both themes. */
+export const InButtons: Story = {
+  render: () => ({
+    template: `
+      <div class="flex flex-wrap items-center gap-2">
+        <button cwButton>Créer la tâche <cw-shortcut keys="ctrl+enter" /></button>
+        <button cwButton variant="destructive">Supprimer <cw-shortcut keys="ctrl+delete" /></button>
+        <button cwButton variant="outline">Filtrer <cw-shortcut keys="f" /></button>
+        <button cwButton variant="secondary">Dupliquer <cw-shortcut keys="mod+d" /></button>
+        <button cwButton variant="ghost">Annuler <cw-shortcut keys="esc" /></button>
+        <button cwButton>Rechercher <kbd cwKbd variant="inverse">K</kbd></button>
+      </div>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    for (const scope of [light(canvasElement), dark(canvasElement)]) {
+      const buttons: HTMLElement[] = Array.from(scope.querySelectorAll<HTMLElement>('button'));
+      for (const solid of [buttons[0], buttons[1], buttons[5]]) {
+        const key: HTMLElement = keyIn(solid);
+        await expect(key).toHaveClass('group-data-[variant=default]/button:bg-background/15');
+        await expect(getComputedStyle(key).borderTopWidth).toBe('0px');
+        await expect(getComputedStyle(key).borderBottomWidth).toBe('0px');
+        await expect(getComputedStyle(key).borderTopLeftRadius).toBe('4px');
+        await expect(getComputedStyle(key).color).toBe(getComputedStyle(solid).color);
+        await expect(getComputedStyle(key).backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+        await expect(getComputedStyle(key).backgroundColor).not.toBe(
+          getComputedStyle(solid).backgroundColor,
+        );
+      }
+      for (const flat of [buttons[2], buttons[3], buttons[4]]) {
+        const key: HTMLElement = keyIn(flat);
+        await expect(getComputedStyle(key).borderTopWidth).toBe('1px');
+        await expect(getComputedStyle(key).borderBottomWidth).toBe('2px');
+      }
+    }
+  },
 };

@@ -2,9 +2,14 @@
 <span class="inline-flex items-center gap-1" aria-hidden="true">
   @for (step of steps(); track $index) {
     @if (!$first) {
-      <span [class]="variant() === 'inverse' ? 'text-xs' : 'text-xs text-muted-foreground'">{{
-        thenLabel()
-      }}</span>
+      <span
+        [class]="
+          variant() === 'inverse'
+            ? 'text-xs'
+            : 'text-xs text-muted-foreground group-data-[variant=default]/button:text-inherit group-data-[variant=destructive]/button:text-inherit'
+        "
+        >{{ thenLabel() }}</span
+      >
     }
     <kbd cwKbdGroup>
       @for (key of step; track $index) {

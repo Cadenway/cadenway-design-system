@@ -20,6 +20,8 @@ import type { CwButtonSize, CwButtonVariant } from './button.types';
  *
  * @description
  * Shared button classes from the Button sheet, kept literal so Tailwind finds them in the package.
+ * `group/button` lets a `kbd[cwKbd]` inside a solid button read `data-variant` and draw itself as an
+ * inverse key.
  * The icon size is passed to `ng-icon` through `--ng-icon__size`, set once per size in `SIZES`: two
  * arbitrary-property utilities on the same variable share a specificity, so the later one in the
  * stylesheet would win whatever the size.
@@ -27,7 +29,7 @@ import type { CwButtonSize, CwButtonVariant } from './button.types';
  * @type {string}
  */
 const BASE: string =
-  'relative isolate inline-flex shrink-0 items-center justify-center overflow-hidden whitespace-nowrap font-medium transition-all outline-hidden ' +
+  'group/button relative isolate inline-flex shrink-0 items-center justify-center overflow-hidden whitespace-nowrap font-medium transition-all outline-hidden ' +
   'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ' +
   'disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 ' +
   'aria-busy:pointer-events-none aria-busy:cursor-progress ' +
