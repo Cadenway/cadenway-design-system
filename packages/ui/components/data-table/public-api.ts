@@ -14,6 +14,7 @@ export { CwDataTableGroup } from './data-table-group/data-table-group.directive'
 export { CwDataTablePagination } from './data-table-pagination/data-table-pagination.component';
 export { CwDataTableToolbar } from './data-table-toolbar/data-table-toolbar.directive';
 export { CwFooterCellDef } from './footer-cell/footer-cell.directive';
+export { CwHeaderCellDef } from './header-cell/header-cell.directive';
 export { CwDataTable } from './data-table.component';
 export { CW_DATA_TABLE_PAGE_SIZES, CW_DATA_TABLE_TEXTS } from './data-table.constants';
 export { provideCwDataTableTexts } from './data-table.providers';
@@ -35,6 +36,7 @@ export type {
   CwFooterCellContext,
   CwGroupContext,
   CwGroupDef,
+  CwHeaderCellContext,
   CwSort,
   CwSortDirection,
 } from './data-table.types';

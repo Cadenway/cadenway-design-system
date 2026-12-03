@@ -74,6 +74,7 @@ import type {
   CwFooterCellContext,
   CwGroupContext,
   CwGroupDef,
+  CwHeaderCellContext,
   CwSort,
   CwSortDirection,
 } from './data-table.types';
@@ -272,6 +273,17 @@ interface ResolvedColumn<T> {
    * @readonly
    */
   readonly footerCell: TemplateRef<CwFooterCellContext<T>> | undefined;
+
+  /**
+   * Property headerCell
+   *
+   * @description
+   * Projected header label template, when present.
+   *
+   * @type {TemplateRef<CwHeaderCellContext> | undefined}
+   * @readonly
+   */
+  readonly headerCell: TemplateRef<CwHeaderCellContext> | undefined;
   // #endregion
 }
 
@@ -576,6 +588,49 @@ interface ActiveCell {
    * @readonly
    */
   readonly col: string;
+  // #endregion
+}
+
+/**
+ * Interface PinnedLayout
+ *
+ * @description
+ * Where the pinned columns of `stickyColumns` sit.
+ */
+interface PinnedLayout {
+  // #region Properties
+  /**
+   * Property left
+   *
+   * @description
+   * Left offset in pixels of each pinned column, by column key (the selection column included).
+   *
+   * @type {ReadonlyMap<string, number>}
+   * @readonly
+   */
+  readonly left: ReadonlyMap<string, number>;
+
+  /**
+   * Property last
+   *
+   * @description
+   * Key of the last pinned column, which ends with a vertical line; null when none is pinned.
+   *
+   * @type {string | null}
+   * @readonly
+   */
+  readonly last: string | null;
+
+  /**
+   * Property width
+   *
+   * @description
+   * Total width of the pinned columns in pixels, the room a focused cell scrolls clear of.
+   *
+   * @type {number}
+   * @readonly
+   */
+  readonly width: number;
   // #endregion
 }
 
@@ -1131,6 +1186,145 @@ const SORT_BUTTON_ALIGN: Record<CwColumnAlign, string> = {
   end: '-mr-1.5 flex-row-reverse',
 };
 
+/**
+ * Constant SELECT_WIDTH
+ *
+ * @description
+ * Width of the selection column in pixels (`w-10`), the offset of the first pinned data column.
+ *
+ * @type {40}
+ */
+const SELECT_WIDTH: 40 = 40;
+
+/**
+ * Constant PHONE_PINNED_WIDTH
+ *
+ * @description
+ * Widest a pinned column is drawn on a phone with the `scroll` layout, in pixels (`w-44`).
+ *
+ * @type {176}
+ */
+const PHONE_PINNED_WIDTH: 176 = 176;
+
+/* Mockup `App.dc.html`, the sheet (« Feuille »): `border-r border-border` on every header, body and
+   footer cell. The last cell drops it against the grid's own border. */
+/**
+ * Constant CELL_BORDER
+ *
+ * @description
+ * Classes of the right line of a cell with `cellBorders`.
+ *
+ * @type {string}
+ */
+const CELL_BORDER: string = 'border-r last:border-r-0';
+
+/**
+ * Constant CELL_BORDER_DESKTOP
+ *
+ * @description
+ * Classes of the right line of a cell with `cellBorders` in the `cards` layout, from 768 px up.
+ *
+ * @type {string}
+ */
+const CELL_BORDER_DESKTOP: string = 'md:border-r md:last:border-r-0';
+
+/* Mockup `App.dc.html`, the sheet's name column: `sticky left-0 z-10 bg-background`. Above the
+   scrolled cells of its row; the sticky header and footer groups (`z-10`) stay above it. */
+/**
+ * Constant PINNED_POSITION
+ *
+ * @description
+ * Position classes of a pinned cell.
+ *
+ * @type {string}
+ */
+const PINNED_POSITION: string = 'sticky z-[1]';
+
+/**
+ * Constant PINNED_POSITION_DESKTOP
+ *
+ * @description
+ * Position classes of a pinned cell from 768 px up only.
+ *
+ * @type {string}
+ */
+const PINNED_POSITION_DESKTOP: string = 'md:sticky md:z-[1]';
+
+/* A pinned cell is opaque so the scrolled cells pass under it; the row's hover and selected veils
+   (`bg-accent`, `bg-selected`, translucent) are laid over that fill as a gradient, as the tokens
+   prescribe on a filled element, so the pinned cell matches the rest of its row. */
+/**
+ * Constant PINNED_BODY
+ *
+ * @description
+ * Fill classes of a pinned body cell, with the hover, selected and open-menu veils of its row.
+ *
+ * @type {string}
+ */
+const PINNED_BODY: string =
+  'bg-background group-hover/row:bg-linear-to-b group-hover/row:from-hover group-hover/row:to-hover group-aria-selected/row:bg-linear-to-b group-aria-selected/row:from-selected group-aria-selected/row:to-selected group-data-[context-menu=open]/row:bg-linear-to-b group-data-[context-menu=open]/row:from-selected group-data-[context-menu=open]/row:to-selected';
+
+/* The table collapses its borders, and the table paints collapsed borders under its positioned
+   cells: a sticky cell would cover the row line below it and lose its own right line once the grid
+   scrolls. A pinned cell draws them itself, as inset shadows that move with it (they compose with
+   the focus ring): its row's line (below a header or body cell, above a footer cell) and, when it
+   ends the pinned columns or with `cellBorders`, its right line. */
+/**
+ * Constant PINNED_LINES
+ *
+ * @description
+ * Line classes of a pinned cell by row group, without (0) and with (1) its right line.
+ *
+ * @type {Record<'head' | 'body' | 'foot', readonly [string, string]>}
+ */
+const PINNED_LINES: Record<'head' | 'body' | 'foot', readonly [string, string]> = {
+  head: [
+    'shadow-[inset_0_-1px_0_var(--color-border)]',
+    'shadow-[inset_-1px_-1px_0_var(--color-border)]',
+  ],
+  body: [
+    'shadow-[inset_0_-1px_0_var(--color-border)]',
+    'shadow-[inset_-1px_-1px_0_var(--color-border)]',
+  ],
+  foot: [
+    'shadow-[inset_0_1px_0_var(--color-border)]',
+    'shadow-[inset_-1px_1px_0_var(--color-border)]',
+  ],
+};
+
+/**
+ * Constant PINNED_LINES_DESKTOP
+ *
+ * @description
+ * Line classes of a pinned cell from 768 px up, where the `cards` and `grid` layouts pin.
+ *
+ * @type {Record<'head' | 'body' | 'foot', readonly [string, string]>}
+ */
+const PINNED_LINES_DESKTOP: Record<'head' | 'body' | 'foot', readonly [string, string]> = {
+  head: [
+    'md:shadow-[inset_0_-1px_0_var(--color-border)]',
+    'md:shadow-[inset_-1px_-1px_0_var(--color-border)]',
+  ],
+  body: [
+    'md:shadow-[inset_0_-1px_0_var(--color-border)]',
+    'md:shadow-[inset_-1px_-1px_0_var(--color-border)]',
+  ],
+  foot: [
+    'md:shadow-[inset_0_1px_0_var(--color-border)]',
+    'md:shadow-[inset_-1px_1px_0_var(--color-border)]',
+  ],
+};
+
+/**
+ * Constant PINNED_PHONE_BORDER
+ *
+ * @description
+ * The `cellBorders` line of a pinned cell below 768 px in the `grid` layout, which does not pin.
+ *
+ * @type {string}
+ */
+const PINNED_PHONE_BORDER: string = 'max-md:border-r max-md:last:border-r-0';
+
 /* Rows enter one by one, 60 ms then +30 ms, twelve at most (cw-motion-tokens); sorting reorders
    without animation because the rows are tracked by id. */
 /**
@@ -1247,7 +1441,7 @@ function defaultTrackBy(row: unknown): string {
  * Component CwDataTable
  *
  * @description
- * The list of a view: a grid that sorts, groups, selects, edits and pages generic rows of 32, 36 or 44 px (DataTable and DataTableComplete sheets of the Design System artifact; mockup `App.dc.html` list view, `Organisation.dc.html` members). Columns come from `columns` (`CwColumnDef<T>[]`) or from `cw-data-table-column` children, which also bring the `ng-template[cwCell]`, `ng-template[cwCellEditor]` and `ng-template[cwFooterCell]` templates. A column `footer` function or `cwFooterCell` template adds a footer row, sticky at the bottom of the grid, that aggregates every row of `data` (counts, sums). `rowContextMenu` opens a `cw-menu` on a data row: right click at the pointer, a 500 ms long press on touch screens, Shift + F10 or the Menu key on the focused cell (first item focused); the menu reads the row through `data()`, the row carries `data-context-menu="open"` meanwhile, and an inner trigger that handles the event first, or an editable field, keeps its own menu. Rows are identified by `trackBy` (`row.id` by default); `sort`, `selection`, `collapsed`, `density`, `page`, `pageSize`, `columnWidths`, `columnOrder` and `columnVisibility` are models. Without `manual` the table sorts (`value(row)` or `row[key]`, French collation, empty values last) and pages `data` itself; with `manual` the consumer sorts and pages on the server, passes the page in `data` and the count in `total`. `groupBy` folds rows by the displayed group key (empty for null or undefined; dates formatted in the configured locale), groups in `groupOrder` then in order of appearance; `groups` declares groups ahead of them, rendered even when empty and counted with their declared `count`; `ng-template[cwDataTableGroup]` draws the group label; `addRow` ends each open group with an « Ajouter une tâche » row that emits `rowAdd`. Bulk actions, statuses and labels belong to the consumer: the selection bar appears with `bulkActions` (or a projected `cw-data-table-bulk-bar`) and emits `bulkAction`. Keyboard (one tab stop, roving over the cells): arrows, Home / End, Ctrl + Home / End, Page Up / Down; Space ticks the row, Shift + Space or Shift + click selects a range from the anchor, Shift + ↑ ↓ extends, Ctrl + A ticks the page, Escape empties the selection; Enter opens the row or the editor of an editable cell, F2 the editor; in an editor Escape cancels and Tab moves to the next editable cell; ← → fold a group row; Enter / Space on a header sorts, Shift adds a criterion; Ctrl + Shift + ← → moves a column. The controls of the active cell are reached with Tab. A resize handle takes ← → (8 px, Shift 32 px), Home / End and Enter (fit to content). Announcements go through the CDK `LiveAnnouncer`. `rowMotion` requests the row entrance animation. In `virtual` mode `nearEnd` asks for the next page when the window nears the last line. Under 768 px the rows become cards, or with `phoneLayout="grid"` a compact grid of the first data column and the `phoneColumns`, under its header.
+ * The list of a view: a grid that sorts, groups, selects, edits and pages generic rows of 32, 36 or 44 px (DataTable and DataTableComplete sheets of the Design System artifact; mockup `App.dc.html` list view, `Organisation.dc.html` members). Columns come from `columns` (`CwColumnDef<T>[]`) or from `cw-data-table-column` children, which also bring the `ng-template[cwCell]`, `ng-template[cwCellEditor]` and `ng-template[cwFooterCell]` templates. A column `footer` function or `cwFooterCell` template adds a footer row, sticky at the bottom of the grid, that aggregates every row of `data` (counts, sums). `rowContextMenu` opens a `cw-menu` on a data row: right click at the pointer, a 500 ms long press on touch screens, Shift + F10 or the Menu key on the focused cell (first item focused); the menu reads the row through `data()`, the row carries `data-context-menu="open"` meanwhile, and an inner trigger that handles the event first, or an editable field, keeps its own menu. Rows are identified by `trackBy` (`row.id` by default); `sort`, `selection`, `collapsed`, `density`, `page`, `pageSize`, `columnWidths`, `columnOrder` and `columnVisibility` are models. Without `manual` the table sorts (`value(row)` or `row[key]`, French collation, empty values last) and pages `data` itself; with `manual` the consumer sorts and pages on the server, passes the page in `data` and the count in `total`. `groupBy` folds rows by the displayed group key (empty for null or undefined; dates formatted in the configured locale), groups in `groupOrder` then in order of appearance; `groups` declares groups ahead of them, rendered even when empty and counted with their declared `count`; `ng-template[cwDataTableGroup]` draws the group label; `addRow` ends each open group with an « Ajouter une tâche » row that emits `rowAdd`. Bulk actions, statuses and labels belong to the consumer: the selection bar appears with `bulkActions` (or a projected `cw-data-table-bulk-bar`) and emits `bulkAction`. Keyboard (one tab stop, roving over the cells): arrows, Home / End, Ctrl + Home / End, Page Up / Down; Space ticks the row, Shift + Space or Shift + click selects a range from the anchor, Shift + ↑ ↓ extends, Ctrl + A ticks the page, Escape empties the selection; Enter opens the row or the editor of an editable cell, F2 the editor; in an editor Escape cancels and Tab moves to the next editable cell; ← → fold a group row; Enter / Space on a header sorts, Shift adds a criterion; Ctrl + Shift + ← → moves a column. The controls of the active cell are reached with Tab. A resize handle takes ← → (8 px, Shift 32 px), Home / End and Enter (fit to content). Announcements go through the CDK `LiveAnnouncer`. `rowMotion` requests the row entrance animation. In `virtual` mode `nearEnd` asks for the next page when the window nears the last line. Under 768 px the rows become cards, or with `phoneLayout="grid"` a compact grid of the first data column and the `phoneColumns`, under its header, or with `phoneLayout="scroll"` the whole grid scrolling sideways. The sheet of the mockup (`App.dc.html`, « Feuille ») combines `cellBorders` (a vertical line on every cell), `stickyColumns` (leading columns, and the selection column, pinned at the left with the header and footer cells), `phoneLayout="scroll"` and `ng-template[cwHeaderCell]` (a header label with an icon, inside the built-in sort button).
  */
 @Component({
   selector: 'cw-data-table',
@@ -1489,14 +1683,51 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * Property phoneLayout
    *
    * @description
-   * Layout below 768 px: `cards` (default) or `grid`, a compact grid of the first data column and
-   * the `phoneColumns` under its header, the other columns hidden.
+   * Layout below 768 px: `cards` (default); `grid`, a compact grid of the first data column and
+   * the `phoneColumns` under its header, the other columns hidden; or `scroll`, the desktop grid
+   * with every column at its width, scrolling sideways (pair it with `stickyColumns`).
    *
    * @type {InputSignal<CwDataTablePhoneLayout>}
    * @readonly
    */
   public readonly phoneLayout: InputSignal<CwDataTablePhoneLayout> =
     input<CwDataTablePhoneLayout>('cards');
+
+  /**
+   * Property cellBorders
+   *
+   * @description
+   * Draws a vertical line on the right of every header, body and footer cell, except the last
+   * column against the grid's own border (mockup `App.dc.html`, the sheet: `border-r border-border`
+   * on every cell). Off by default; the `cards` phone layout keeps its cards without lines.
+   *
+   * @type {InputSignalWithTransform<boolean, unknown>}
+   * @readonly
+   */
+  public readonly cellBorders: InputSignalWithTransform<boolean, unknown> = input(false, {
+    transform: booleanAttribute,
+  });
+
+  /**
+   * Property stickyColumns
+   *
+   * @description
+   * Number of leading data columns pinned at the left while the grid scrolls sideways (mockup
+   * `App.dc.html`, the sheet's name column: `sticky left-0 z-10 bg-background`); the selection
+   * column is pinned with them. Header, body and footer cells stay in place, keep the row's hover
+   * and selected veils and end with a vertical line; a focused cell of another column scrolls clear
+   * of them. Pinned columns are fixed-width: each is drawn at its `width` (or `columnWidths`), else
+   * at its `minWidth`, the same value the offsets of the next ones add up. While columns are pinned the table is at least as wide as
+   * its columns' widths (`minWidth` for a column without one), so it scrolls instead of squeezing
+   * them. Pinning applies from 768 px up, and on phones too with `phoneLayout="scroll"`, where a
+   * pinned column is drawn 176 px wide at most. 0 (none) by default.
+   *
+   * @type {InputSignalWithTransform<number, unknown>}
+   * @readonly
+   */
+  public readonly stickyColumns: InputSignalWithTransform<number, unknown> = input(0, {
+    transform: (value: unknown): number => Math.max(0, Math.floor(numberAttribute(value, 0))),
+  });
 
   /**
    * Property phoneColumns
@@ -2163,6 +2394,129 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
   protected readonly cards: Signal<boolean> = computed(() => this.phoneLayout() === 'cards');
 
   /**
+   * Property phoneGrid
+   *
+   * @description
+   * Whether the `grid` phone layout hides the columns outside `phoneColumns` below 768 px.
+   *
+   * @type {Signal<boolean>}
+   * @readonly
+   */
+  private readonly phoneGrid: Signal<boolean> = computed(() => this.phoneLayout() === 'grid');
+
+  /**
+   * Property pinnedKeys
+   *
+   * @description
+   * Keys of the data columns `stickyColumns` pins, the leading visible ones.
+   *
+   * @type {Signal<ReadonlySet<string>>}
+   * @readonly
+   */
+  private readonly pinnedKeys: Signal<ReadonlySet<string>> = computed(
+    () =>
+      new Set<string>(
+        this.visibleColumns()
+          .slice(0, this.stickyColumns())
+          .map((column) => column.key),
+      ),
+  );
+
+  /**
+   * Property pinned
+   *
+   * @description
+   * The pinned columns of `stickyColumns`: the left offset of each, in pixels, by column key (the
+   * selection column first, at 0), the key of the last one, and their total width.
+   *
+   * @type {Signal<PinnedLayout>}
+   * @readonly
+   */
+  private readonly pinned: Signal<PinnedLayout> = computed<PinnedLayout>(() => {
+    const left: Map<string, number> = new Map<string, number>();
+    const count: number = this.stickyColumns();
+    if (count === 0) return { left, last: null, width: 0 };
+    let offset: number = 0;
+    let last: string | null = null;
+    if (this.selectable()) {
+      left.set(SELECT, 0);
+      offset = SELECT_WIDTH;
+      last = SELECT;
+    }
+    for (const column of this.visibleColumns().slice(0, count)) {
+      left.set(column.key, offset);
+      offset += this.renderedWidth(column) ?? 0;
+      last = column.key;
+    }
+    return { left, last, width: offset };
+  });
+
+  /**
+   * Property tableMinWidth
+   *
+   * @description
+   * Least width of the table while columns are pinned or the phone layout scrolls, in pixels: the
+   * selection column and every visible column at its width (`minWidth` without one); `null`
+   * otherwise, so the table keeps filling its container.
+   *
+   * @type {Signal<string | null>}
+   * @readonly
+   */
+  protected readonly tableMinWidth: Signal<string | null> = computed(() => {
+    if (this.stickyColumns() === 0 && this.phoneLayout() !== 'scroll') return null;
+    const width: number = this.visibleColumns().reduce(
+      (total, column) => total + (this.renderedWidth(column) ?? column.minWidth),
+      this.selectable() ? SELECT_WIDTH : 0,
+    );
+    return `${String(width)}px`;
+  });
+
+  /**
+   * Property tableClasses
+   *
+   * @description
+   * Classes of the table: the phone block of the `cards` layout, and the least width of
+   * `tableMinWidth`, from 768 px up unless the phone layout scrolls.
+   *
+   * @type {Signal<string>}
+   * @readonly
+   */
+  protected readonly tableClasses: Signal<string> = computed(() => {
+    if (this.tableMinWidth() === null) return this.phoneBlock();
+    return this.phoneLayout() === 'scroll'
+      ? 'min-w-(--cw-data-table-min-width)'
+      : `md:min-w-(--cw-data-table-min-width) ${this.phoneBlock()}`;
+  });
+
+  /**
+   * Property pinnedPosition
+   *
+   * @description
+   * Position classes of a pinned cell: sticky everywhere with the `scroll` phone layout, from
+   * 768 px up with `cards` and `grid`, whose phone rows do not scroll sideways.
+   *
+   * @type {Signal<string>}
+   * @readonly
+   */
+  private readonly pinnedPosition: Signal<string> = computed(() =>
+    this.phoneLayout() === 'scroll' ? PINNED_POSITION : PINNED_POSITION_DESKTOP,
+  );
+
+  /**
+   * Property cellBorder
+   *
+   * @description
+   * Classes of the right line of a cell with `cellBorders`; from 768 px up in the `cards` layout.
+   *
+   * @type {Signal<string>}
+   * @readonly
+   */
+  private readonly cellBorder: Signal<string> = computed(() => {
+    if (!this.cellBorders()) return '';
+    return this.cards() ? CELL_BORDER_DESKTOP : CELL_BORDER;
+  });
+
+  /**
    * Property phoneViewport
    *
    * @description
@@ -2183,7 +2537,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * @readonly
    */
   private readonly navigationColumns: Signal<ResolvedColumn<T>[]> = computed(() =>
-    this.phoneViewport() && !this.cards()
+    this.phoneViewport() && this.phoneGrid()
       ? this.visibleColumns().filter((column) => this.phoneKept().has(column.key))
       : this.visibleColumns(),
   );
@@ -2337,6 +2691,19 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
   protected readonly skeletonRows: number[] = SKELETON_ROWS;
 
   /**
+   * Property skeletonSelectClasses
+   *
+   * @description
+   * Classes added to the selection cell of a loading row.
+   *
+   * @type {Signal<string>}
+   * @readonly
+   */
+  protected readonly skeletonSelectClasses: Signal<string> = computed(
+    () => `${this.cards() ? 'max-md:p-0' : ''} ${this.edgeClasses(SELECT, 'body')}`,
+  );
+
+  /**
    * Property skeletonWidths
    *
    * @description
@@ -2378,8 +2745,9 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * @type {string}
    * @readonly
    */
-  protected readonly selectCellClasses: Signal<string> = computed(() =>
-    this.cards() ? `${CELL} w-10 pr-1 pl-3 max-md:order-first` : `${CELL_BASE} w-10 pr-1 pl-3`,
+  protected readonly selectCellClasses: Signal<string> = computed(
+    () =>
+      `${this.cards() ? `${CELL} w-10 pr-1 pl-3 max-md:order-first` : `${CELL_BASE} w-10 pr-1 pl-3`} ${this.edgeClasses(SELECT, 'body')}`,
   );
 
   /**
@@ -2388,10 +2756,12 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * @description
    * Classes for the header selection cell.
    *
-   * @type {string}
+   * @type {Signal<string>}
    * @readonly
    */
-  protected readonly selectHeadClasses: string = `w-10 pr-1 pl-3 align-middle ${ɵFOCUS_INSET}`;
+  protected readonly selectHeadClasses: Signal<string> = computed(
+    () => `w-10 pr-1 pl-3 align-middle ${ɵFOCUS_INSET} ${this.edgeClasses(SELECT, 'head')}`,
+  );
 
   /**
    * Property groupCellClasses
@@ -2519,6 +2889,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
         footer: def.footer,
         footerCell: (child?.ɵfooterCell() ?? undefined) as
           TemplateRef<CwFooterCellContext<T>> | undefined,
+        headerCell: child?.ɵheaderCell() ?? undefined,
       };
     });
   });
@@ -2609,7 +2980,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * @readonly
    */
   protected readonly spanCount: Signal<number> = computed(() =>
-    this.phoneViewport() && !this.cards()
+    this.phoneViewport() && this.phoneGrid()
       ? this.navigationColumns().length + (this.selectable() ? 1 : 0)
       : this.colCount(),
   );
@@ -3405,7 +3776,8 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * @readonly
    */
   protected readonly footerSelectClasses: Signal<string> = computed(
-    () => `w-10 pr-1 pl-3 align-middle ${ɵFOCUS_INSET}${this.cards() ? ' max-md:hidden' : ''}`,
+    () =>
+      `w-10 pr-1 pl-3 align-middle ${ɵFOCUS_INSET}${this.cards() ? ' max-md:hidden' : ''} ${this.edgeClasses(SELECT, 'foot')}`,
   );
   // #endregion
 
@@ -3652,7 +4024,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
           !!active &&
           !!activeRow &&
           this.phoneViewport() &&
-          !this.cards() &&
+          this.phoneGrid() &&
           this.visibleColumns().some(
             (column) => column.key === active.col && !this.phoneKept().has(column.key),
           );
@@ -3711,14 +4083,15 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * @returns {string} Classes for the cell.
    */
   protected cellClasses(column: ResolvedColumn<T>, first: boolean): string {
+    const edge: string = this.edgeClasses(column.key, 'body');
     if (!this.cards())
-      return `${CELL_BASE} ${CELL_ALIGN[column.align]}${this.phoneHidden(column) ? ' max-md:hidden' : ''}`;
+      return `${CELL_BASE} ${CELL_ALIGN[column.align]}${this.phoneHidden(column) ? ' max-md:hidden' : ''} ${edge}`;
     const card:
       'max-md:min-w-0 max-md:flex-1 max-md:basis-[calc(100%-2.5rem)]' | 'max-md:last:ml-auto' =
       first
         ? 'max-md:min-w-0 max-md:flex-1 max-md:basis-[calc(100%-2.5rem)]'
         : 'max-md:last:ml-auto';
-    return `${CELL} ${CELL_ALIGN[column.align]} ${card}`;
+    return `${CELL} ${CELL_ALIGN[column.align]} ${card} ${edge}`;
   }
 
   /**
@@ -3731,7 +4104,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * @returns {string} Classes for the header.
    */
   protected headClasses(column: ResolvedColumn<T>): string {
-    return `${HEAD} ${HEAD_ALIGN[column.align]}${this.phoneHidden(column) ? ' max-md:hidden' : ''}`;
+    return `${HEAD} ${HEAD_ALIGN[column.align]}${this.phoneHidden(column) ? ' max-md:hidden' : ''} ${this.edgeClasses(column.key, 'head')}`;
   }
 
   /**
@@ -3744,7 +4117,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * @returns {boolean} Whether the column is hidden on a phone.
    */
   protected phoneHidden(column: ResolvedColumn<T>): boolean {
-    return !this.cards() && !this.phoneKept().has(column.key);
+    return this.phoneGrid() && !this.phoneKept().has(column.key);
   }
 
   /**
@@ -3760,7 +4133,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * @returns {string} Classes for the column element.
    */
   protected colClasses(column: ResolvedColumn<T>, first: boolean): string {
-    if (this.cards()) return '';
+    if (!this.phoneGrid()) return '';
     if (first) return 'max-md:w-auto!';
     return this.phoneHidden(column) ? 'max-md:hidden' : '';
   }
@@ -3775,8 +4148,9 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * @returns {string} Classes for the loading cell.
    */
   protected skeletonCellClasses(column: ResolvedColumn<T>): string {
-    if (this.cards()) return 'px-3 align-middle max-md:flex-1 max-md:p-0';
-    return `px-3 align-middle${this.phoneHidden(column) ? ' max-md:hidden' : ''}`;
+    const edge: string = this.edgeClasses(column.key, 'body');
+    if (this.cards()) return `px-3 align-middle max-md:flex-1 max-md:p-0 ${edge}`;
+    return `px-3 align-middle${this.phoneHidden(column) ? ' max-md:hidden' : ''} ${edge}`;
   }
 
   /**
@@ -3804,9 +4178,95 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * @returns {string} Classes for the footer cell.
    */
   protected footerCellClasses(column: ResolvedColumn<T>): string {
+    const edge: string = this.edgeClasses(column.key, 'foot');
     if (this.cards())
-      return `${CELL_BASE} ${CELL_ALIGN[column.align]} max-md:p-0 max-md:empty:hidden`;
-    return `${CELL_BASE} ${CELL_ALIGN[column.align]}${this.phoneHidden(column) ? ' max-md:hidden' : ''}`;
+      return `${CELL_BASE} ${CELL_ALIGN[column.align]} max-md:p-0 max-md:empty:hidden ${edge}`;
+    return `${CELL_BASE} ${CELL_ALIGN[column.align]}${this.phoneHidden(column) ? ' max-md:hidden' : ''} ${edge}`;
+  }
+
+  /**
+   * Method headerLabelClasses
+   *
+   * @description
+   * Builds classes for the wrapper of a `cwHeaderCell` template: the icon and label on one line,
+   * or kept for assistive technologies only with `headerHidden`.
+   *
+   * @param {ResolvedColumn<T>} column - Column of the header.
+   * @returns {string} Classes for the label wrapper.
+   */
+  protected headerLabelClasses(column: ResolvedColumn<T>): string {
+    return column.headerHidden ? 'sr-only' : 'inline-flex min-w-0 items-center gap-1';
+  }
+
+  /**
+   * Method headerContext
+   *
+   * @description
+   * Builds the context of a `cwHeaderCell` template.
+   *
+   * @param {ResolvedColumn<T>} column - Column of the header.
+   * @returns {CwHeaderCellContext} The header label, the column key and its sort direction.
+   */
+  protected headerContext(column: ResolvedColumn<T>): CwHeaderCellContext {
+    return {
+      $implicit: column.header,
+      header: column.header,
+      key: column.key,
+      sort: this.sortDir(column.key),
+    };
+  }
+
+  /**
+   * Method edgeClasses
+   *
+   * @description
+   * Builds the `cellBorders` line and the pinned classes of a header, body or footer cell: a
+   * pinned cell is sticky, opaque (a body cell with its row's veils) and, last of the pinned
+   * columns, ends with a vertical line.
+   *
+   * @param {string} key - Key of the cell's column (the selection column's key included).
+   * @param {'head' | 'body' | 'foot'} part - Row group of the cell.
+   * @returns {string} Classes to add to the cell, empty without either option.
+   */
+  private edgeClasses(key: string, part: 'head' | 'body' | 'foot'): string {
+    const border: string = this.cellBorder();
+    const pinned: PinnedLayout = this.pinned();
+    if (!pinned.left.has(key)) return border;
+    const fill: string = part === 'body' ? PINNED_BODY : 'bg-background';
+    const right: 0 | 1 = border !== '' || key === pinned.last ? 1 : 0;
+    const scroll: boolean = this.phoneLayout() === 'scroll';
+    const lines: string = (scroll ? PINNED_LINES : PINNED_LINES_DESKTOP)[part][right];
+    // Below 768 px the `grid` layout does not pin: its cells keep their plain line there.
+    const phone: string = this.phoneGrid() && border !== '' ? PINNED_PHONE_BORDER : '';
+    return `${this.pinnedPosition()} ${fill} ${lines} ${phone}`;
+  }
+
+  /**
+   * Method pinnedLeft
+   *
+   * @description
+   * Left offset of a pinned column's cells, in pixels.
+   *
+   * @param {string} key - Key of the cell's column (the selection column's key included).
+   * @returns {number | null} The offset, or null for a column that scrolls.
+   */
+  protected pinnedLeft(key: string): number | null {
+    return this.pinned().left.get(key) ?? null;
+  }
+
+  /**
+   * Method scrollMarginOf
+   *
+   * @description
+   * Left scroll margin of a cell that scrolls under the pinned columns, in pixels: focusing it, or
+   * scrolling it into view, brings it out from under them.
+   *
+   * @param {string} key - Key of the cell's column (the selection column's key included).
+   * @returns {number | null} The pinned columns' width, or null without pinned columns or for a pinned cell.
+   */
+  protected scrollMarginOf(key: string): number | null {
+    const pinned: PinnedLayout = this.pinned();
+    return pinned.width === 0 || pinned.left.has(key) ? null : pinned.width;
   }
 
   /**
@@ -3863,6 +4323,29 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
     const tone: 'text-foreground' | 'text-muted-foreground' =
       this.sortRank(column.key) > 0 ? 'text-foreground' : 'text-muted-foreground';
     return `${SORT_BUTTON} ${SORT_BUTTON_ALIGN[column.align]} ${tone}`;
+  }
+
+  /**
+   * Method renderedWidth
+   *
+   * @description
+   * Width the column is drawn at: its configured width; a pinned column is fixed-width, drawn at
+   * its `width` or else its `minWidth`, the value the pinned offsets use, and on a phone with the
+   * `scroll` layout it is held to 176 px (`w-44`, as the mockup `App.dc.html` narrows its pinned
+   * columns on a phone) so the scrolled columns stay in view beside it.
+   *
+   * @param {ResolvedColumn<T>} column - Column involved in the operation.
+   * @returns {number | null} Column width in pixels, or null when flexible.
+   */
+  protected renderedWidth(column: ResolvedColumn<T>): number | null {
+    const width: number | null = this.widthOf(column);
+    if (!this.pinnedKeys().has(column.key)) return width;
+    // A pinned column is fixed-width: the width it is drawn at is the one its successors' offsets
+    // add up, so pinned cells neither overlap nor leave a gap.
+    const fixed: number = width ?? column.minWidth;
+    return this.phoneLayout() === 'scroll' && this.phoneViewport()
+      ? Math.min(fixed, PHONE_PINNED_WIDTH)
+      : fixed;
   }
 
   /**
@@ -5118,7 +5601,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * @returns {boolean} Whether the cell is available for navigation.
    */
   private navigableCell(cell: HTMLElement): boolean {
-    return !(this.phoneViewport() && !this.cards() && cell.classList.contains('max-md:hidden'));
+    return !(this.phoneViewport() && this.phoneGrid() && cell.classList.contains('max-md:hidden'));
   }
 
   /**

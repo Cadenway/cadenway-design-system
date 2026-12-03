@@ -10,6 +10,7 @@ import { CwCellEditorDef } from './cell-editor/cell-editor.directive';
 import { CwDataTableColumn } from './data-table-column/data-table-column.component';
 import { CwDataTableEmpty } from './data-table-empty/data-table-empty.directive';
 import { CwFooterCellDef } from './footer-cell/footer-cell.directive';
+import { CwHeaderCellDef } from './header-cell/header-cell.directive';
 import { CwDataTable } from './data-table.component';
 import { provideCwDataTableTexts } from './data-table.providers';
 import type {
@@ -2820,5 +2821,316 @@ describe('CwDataTable columns declared later', () => {
       'Trier par nom',
       'Champ · points',
     ]);
+  });
+});
+
+/**
+ * Component SheetHost
+ *
+ * @description
+ * Hosts a table with the sheet options: cell borders, pinned columns, the scrolling phone layout
+ * and header label templates.
+ */
+@Component({
+  imports: [CwDataTable, CwDataTableColumn, CwFooterCellDef, CwHeaderCellDef],
+  template: `
+    <cw-data-table
+      ariaLabel="Sheet"
+      [data]="data"
+      [page]="null"
+      [cellBorders]="borders()"
+      [stickyColumns]="sticky()"
+      [phoneLayout]="phoneLayout()"
+      [selectable]="selectable()"
+      [(sort)]="sort"
+    >
+      <cw-data-table-column key="name" header="Name" sortable [width]="240">
+        <ng-template cwFooterCell let-rows>{{ rows.length }} tasks</ng-template>
+      </cw-data-table-column>
+      <cw-data-table-column key="status" header="Status" [width]="120" />
+      <cw-data-table-column key="estimate" header="Points" sortable align="end" [width]="96">
+        <ng-template cwHeaderCell let-header let-sort="sort">
+          <svg aria-hidden="true" data-field-icon width="12" height="12"></svg>
+          <span>{{ header }}</span>
+          <span data-sort-state hidden>{{ sort ?? 'none' }}</span>
+        </ng-template>
+      </cw-data-table-column>
+      <cw-data-table-column key="id" header="Reference" headerHidden>
+        <ng-template cwHeaderCell let-header>#{{ header }}</ng-template>
+      </cw-data-table-column>
+    </cw-data-table>
+  `,
+})
+class SheetHost {
+  // #region Properties
+  /**
+   * Property data
+   *
+   * @description
+   * Rows displayed by the table.
+   *
+   * @type {readonly Task[]}
+   * @readonly
+   */
+  public readonly data: readonly Task[] = TASKS;
+
+  /**
+   * Property borders
+   *
+   * @description
+   * Whether every cell draws its right line.
+   *
+   * @type {WritableSignal<boolean>}
+   * @readonly
+   */
+  public readonly borders: WritableSignal<boolean> = signal(false);
+
+  /**
+   * Property sticky
+   *
+   * @description
+   * Number of pinned leading data columns.
+   *
+   * @type {WritableSignal<number>}
+   * @readonly
+   */
+  public readonly sticky: WritableSignal<number> = signal(0);
+
+  /**
+   * Property phoneLayout
+   *
+   * @description
+   * Layout of the table below 768 px.
+   *
+   * @type {WritableSignal<CwDataTablePhoneLayout>}
+   * @readonly
+   */
+  public readonly phoneLayout: WritableSignal<CwDataTablePhoneLayout> =
+    signal<CwDataTablePhoneLayout>('cards');
+
+  /**
+   * Property selectable
+   *
+   * @description
+   * Whether the table shows its selection column.
+   *
+   * @type {WritableSignal<boolean>}
+   * @readonly
+   */
+  public readonly selectable: WritableSignal<boolean> = signal(true);
+
+  /**
+   * Property sort
+   *
+   * @description
+   * Sort criteria bound to the table.
+   *
+   * @type {WritableSignal<readonly CwSort[]>}
+   * @readonly
+   */
+  public readonly sort: WritableSignal<readonly CwSort[]> = signal<readonly CwSort[]>([]);
+  // #endregion
+}
+
+describe('CwDataTable sheet options', () => {
+  let fixture: ComponentFixture<SheetHost>;
+  let host: HTMLElement;
+  let component: SheetHost;
+
+  /**
+   * Function cellsOf
+   *
+   * @description
+   * Reads the header, first body and footer cells of the grid, row by row.
+   * @returns {HTMLElement[][]} The cells of the header row, the first data row and the footer row.
+   */
+  function cellsOf(): HTMLElement[][] {
+    const rows: HTMLElement[] = byRole(host, 'row');
+    const header: HTMLElement = required(rows.find((row) => row.closest('thead')));
+    const body: HTMLElement = required(rows.find((row) => row.closest('tbody')));
+    const footer: HTMLElement = required(rows.find((row) => row.closest('tfoot')));
+    return [byRole(header, 'columnheader'), byRole(body, 'gridcell'), byRole(footer, 'gridcell')];
+  }
+
+  /**
+   * Function rightLine
+   *
+   * @description
+   * Reads whether a pinned cell draws its own right line (an inset shadow from 768 px up).
+   *
+   * @param {HTMLElement} cell - Pinned cell to inspect.
+   * @returns {boolean} Whether the cell carries a right line.
+   */
+  function rightLine(cell: HTMLElement): boolean {
+    return Array.from(cell.classList).some((name) => name.startsWith('md:shadow-[inset_-1px'));
+  }
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(SheetHost);
+    fixture.autoDetectChanges();
+    host = fixture.nativeElement as HTMLElement;
+    component = fixture.componentInstance;
+  });
+
+  afterEach(() => {
+    fixture.destroy();
+  });
+
+  it('keeps the default grid without lines, pinned cells or least width', async () => {
+    await fixture.whenStable();
+    for (const cell of cellsOf().flat()) {
+      expect(cell.classList).not.toContain('border-r');
+      expect(cell.classList).not.toContain('sticky');
+      expect(cell.classList).not.toContain('md:sticky');
+      expect(cell.style.left).toBe('');
+      expect(cell.style.scrollMarginLeft).toBe('');
+    }
+    const table: HTMLElement = one(host, 'grid', 'Sheet');
+    expect(table.style.getPropertyValue('--cw-data-table-min-width')).toBe('');
+  });
+
+  it('draws a right line on every header, body and footer cell with cellBorders', async () => {
+    component.borders.set(true);
+    await fixture.whenStable();
+    const cells: HTMLElement[] = cellsOf().flat();
+    expect(cells).toHaveLength(15);
+    // The `cards` phone layout keeps its cards without lines.
+    for (const cell of cells) {
+      expect(cell.classList).toContain('md:border-r');
+      expect(cell.classList).toContain('md:last:border-r-0');
+    }
+    component.phoneLayout.set('scroll');
+    await fixture.whenStable();
+    for (const cell of cellsOf().flat()) {
+      expect(cell.classList).toContain('border-r');
+      expect(cell.classList).toContain('last:border-r-0');
+    }
+  });
+
+  it('pins the selection column and the leading columns in the header, body and footer', async () => {
+    component.sticky.set(1);
+    await fixture.whenStable();
+    for (const row of cellsOf()) {
+      const [select, name, status]: HTMLElement[] = row;
+      expect(select.classList).toContain('md:sticky');
+      expect(select.style.left).toBe('0px');
+      expect(name.classList).toContain('md:sticky');
+      expect(name.style.left).toBe('40px');
+      // The last pinned column ends with a line, even without cellBorders, drawn by the cell
+      // itself so that it moves with it.
+      expect(rightLine(name)).toBe(true);
+      expect(rightLine(select)).toBe(false);
+      expect(status.classList).not.toContain('md:sticky');
+      expect(status.style.left).toBe('');
+      // A scrolled cell keeps clear of the 280 px of pinned columns when it takes focus.
+      expect(status.style.scrollMarginLeft).toBe('280px');
+      expect(name.style.scrollMarginLeft).toBe('');
+    }
+    expect(cellsOf()[1][1].classList).toContain('group-hover/row:from-hover');
+    // 40 + 240 + 120 + 96 + 64 (the minimum width of the column without one).
+    expect(one(host, 'grid', 'Sheet').style.getPropertyValue('--cw-data-table-min-width')).toBe(
+      '560px',
+    );
+  });
+
+  it('offsets each pinned column by the widths before it, without the selection column', async () => {
+    component.selectable.set(false);
+    component.sticky.set(2);
+    await fixture.whenStable();
+    const [name, status, estimate]: HTMLElement[] = cellsOf()[1];
+    expect(name.style.left).toBe('0px');
+    expect(status.style.left).toBe('240px');
+    expect(rightLine(status)).toBe(true);
+    expect(rightLine(name)).toBe(false);
+    expect(estimate.style.left).toBe('');
+    expect(estimate.style.scrollMarginLeft).toBe('360px');
+  });
+
+  it('draws a pinned column without a width at its minWidth, the width its offsets use', async () => {
+    const cols: () => string[] = (): string[] =>
+      Array.from(host.querySelectorAll('col')).map((col) => col.style.width);
+    expect(cols()[4]).toBe('');
+    component.sticky.set(4);
+    await fixture.whenStable();
+    expect(cols()).toEqual(['', '240px', '120px', '96px', '64px']);
+    expect(cellsOf()[1][4].style.left).toBe('496px');
+  });
+  it('draws the cellBorders line of a pinned cell itself, with its row line', async () => {
+    component.borders.set(true);
+    component.sticky.set(1);
+    await fixture.whenStable();
+    const [header, body, footer]: HTMLElement[][] = cellsOf();
+    for (const cell of [header[0], body[0], footer[0]]) {
+      expect(rightLine(cell)).toBe(true);
+      expect(cell.classList).not.toContain('md:border-r');
+    }
+    expect(body[0].classList).toContain('md:shadow-[inset_-1px_-1px_0_var(--color-border)]');
+    expect(footer[0].classList).toContain('md:shadow-[inset_-1px_1px_0_var(--color-border)]');
+    expect(body[2].classList).toContain('md:border-r');
+  });
+  it('keeps the whole grid on a phone with phoneLayout="scroll", pinned there too', async () => {
+    const original: PropertyDescriptor | undefined = Object.getOwnPropertyDescriptor(
+      window,
+      'matchMedia',
+    );
+    Object.defineProperty(window, 'matchMedia', {
+      configurable: true,
+      value: () => ({ matches: true }),
+    });
+    try {
+      component.phoneLayout.set('scroll');
+      component.sticky.set(1);
+      window.dispatchEvent(new Event('resize'));
+      await fixture.whenStable();
+      expect(host.querySelector('thead')?.classList).not.toContain('max-md:hidden');
+      const table: HTMLElement = one(host, 'grid', 'Sheet');
+      expect(table.classList).not.toContain('max-md:block');
+      expect(table.classList).toContain('min-w-(--cw-data-table-min-width)');
+      const [header, body]: HTMLElement[][] = cellsOf();
+      for (const cell of [...header, ...body])
+        expect(cell.classList).not.toContain('max-md:hidden');
+      expect(body[1].classList).toContain('sticky');
+      expect(body[1].classList).not.toContain('md:sticky');
+      // The pinned name is held to 176 px on a phone so the scrolled columns stay in view.
+      expect(required(host.querySelectorAll('col')[1]).style.width).toBe('176px');
+      expect(body[2].style.scrollMarginLeft).toBe('216px');
+      expect(table.style.getPropertyValue('--cw-data-table-min-width')).toBe('496px');
+      // Every column stays reachable with the arrows, unlike the grid layout.
+      body[1].focus();
+      key(body[1], { key: 'ArrowRight' });
+      await fixture.whenStable();
+      expect(document.activeElement).toBe(body[2]);
+      key(body[2], { key: 'End' });
+      await fixture.whenStable();
+      expect(document.activeElement).toBe(body[4]);
+    } finally {
+      if (original) Object.defineProperty(window, 'matchMedia', original);
+      else Reflect.deleteProperty(window, 'matchMedia');
+    }
+  });
+
+  it('renders a header template inside the sort button, keeping aria-sort and the sort', async () => {
+    await fixture.whenStable();
+    const header: HTMLElement = required(
+      byRole(host, 'columnheader').find((cell) => cell.textContent.includes('Points')),
+    );
+    const sortButton: HTMLButtonElement = required(header.querySelector('button'));
+    expect(sortButton.querySelector('[data-field-icon]')).not.toBeNull();
+    expect(sortButton.textContent).toContain('Points');
+    expect(header.getAttribute('aria-sort')).toBe('none');
+    expect(header.querySelector('[data-sort-state]')?.textContent).toBe('none');
+
+    sortButton.click();
+    await fixture.whenStable();
+    expect(component.sort()).toEqual([{ key: 'estimate', dir: 'asc' }]);
+    expect(header.getAttribute('aria-sort')).toBe('ascending');
+    expect(header.querySelector('[data-sort-state]')?.textContent).toBe('asc');
+  });
+
+  it('keeps a hidden header template for assistive technologies only', async () => {
+    await fixture.whenStable();
+    const header: HTMLElement = required(byRole(host, 'columnheader').at(-1));
+    const label: HTMLElement = required(header.querySelector<HTMLElement>('.sr-only'));
+    expect(label.textContent.trim()).toBe('#Reference');
   });
 });
