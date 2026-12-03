@@ -1223,6 +1223,55 @@ async function checkPinnedLine(pinned: HTMLElement, scrolled: HTMLElement): Prom
 }
 
 /**
+ * Function checkRowLine
+ *
+ * @description
+ * Checks that the line along a row is drawn once under the pinned column. The row draws it
+ * (`border-b`, or `border-t` for the footer row). Under a body row the pinned cell hides its
+ * collapsed bottom edge and draws the line itself on its `::before`, of the row line's width and
+ * color, along its bottom; the header and footer cells leave it to the row, with the same border on
+ * that side as a scrolled cell. A play function cannot read pixels, so it checks the geometry that
+ * produces them; the pull request records the pixel reads.
+ *
+ * @param {HTMLElement} pinned - Pinned cell of the row.
+ * @param {HTMLElement} scrolled - Cell of a scrolled column of the same row.
+ * @param {'bottom' | 'top'} side - Side of the row its line is on.
+ * @param {boolean} own - Whether the pinned cell draws the line itself (a body row).
+ */
+async function checkRowLine(
+  pinned: HTMLElement,
+  scrolled: HTMLElement,
+  side: 'bottom' | 'top',
+  own: boolean,
+): Promise<void> {
+  const row: HTMLElement | null = pinned.parentElement;
+  if (!row || row !== scrolled.parentElement) throw new Error('Cells of one row expected');
+  const width: 'borderBottomWidth' | 'borderTopWidth' =
+    side === 'bottom' ? 'borderBottomWidth' : 'borderTopWidth';
+  const style: 'borderBottomStyle' | 'borderTopStyle' =
+    side === 'bottom' ? 'borderBottomStyle' : 'borderTopStyle';
+  const rowStyle: CSSStyleDeclaration = getComputedStyle(row);
+  await expect(rowStyle[style]).toBe('solid');
+  await expect(rowStyle[width]).toBe('1px');
+  const before: CSSStyleDeclaration = getComputedStyle(pinned, '::before');
+  const after: CSSStyleDeclaration = getComputedStyle(pinned, '::after');
+  await expect(after.borderTopWidth).toBe('0px');
+  await expect(after.borderBottomWidth).toBe('0px');
+  await expect(before.borderTopWidth).toBe('0px');
+  if (own) {
+    await expect(getComputedStyle(pinned).borderBottomStyle).toBe('hidden');
+    await expect(before.position).toBe('absolute');
+    await expect(before.bottom).toBe('0px');
+    await expect(before.borderBottomStyle).toBe('solid');
+    await expect(before.borderBottomWidth).toBe(rowStyle.borderBottomWidth);
+    await expect(before.borderBottomColor).toBe(rowStyle.borderBottomColor);
+  } else {
+    await expect(getComputedStyle(pinned)[width]).toBe(getComputedStyle(scrolled)[width]);
+    await expect(before.borderBottomWidth).toBe('0px');
+  }
+}
+
+/**
  * The sheet of the mockup (`App.dc.html`, « Feuille ») at 1440 px: a line on every header, body and
  * footer cell (`cellBorders`), the name pinned at the left while the grid scrolls sideways
  * (`stickyColumns`), and the type icon of the custom fields before their label
@@ -1247,6 +1296,10 @@ export const Sheet: Story = {
     await expect(points).toHaveAttribute('aria-sort', 'ascending');
 
     await checkPinnedName(canvasElement);
+    // Scrolled sideways, the header, row and footer lines run on under the pinned name, once.
+    await checkRowLine(names[0], statuses[0], 'bottom', false);
+    await checkRowLine(names[1], statuses[1], 'bottom', true);
+    await checkRowLine(names[2], statuses[2], 'top', false);
     // A focused cell of a scrolled column comes out from under the pinned name.
     names[1].focus();
     await userEvent.keyboard('{ArrowRight}');
@@ -1318,6 +1371,11 @@ export const SheetFillHeight: Story = {
     const [name, status]: HTMLElement[] = Array.from(filler.querySelectorAll<HTMLElement>('td'));
     await checkPinnedLine(name, status);
     await expect(getComputedStyle(status).borderRightWidth).toBe('1px');
+    // Below the filler, the footer row's own top line runs under the pinned name too.
+    const [footName, footStatus]: HTMLElement[] = Array.from(
+      footer.querySelectorAll<HTMLElement>('td'),
+    );
+    await checkRowLine(footName, footStatus, 'top', false);
     // Rows and row count ignore the filler: one header, one task, one footer.
     await expect(within(grid).getAllByRole('row')).toHaveLength(3);
     await expect(grid).toHaveAttribute('aria-rowcount', '3');

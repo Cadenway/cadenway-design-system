@@ -3106,10 +3106,23 @@ describe('CwDataTable sheet options', () => {
       expect(cell.classList).toContain('md:after:right-0');
       expect(cell.classList).toContain('md:after:border-(--color-border)');
       expect(cell.classList).not.toContain('md:border-r');
-      // No box-shadow line: the row's own border-b draws the line below it, once.
+      // No box-shadow line, and no second line along the row on the right line's `::after`.
       expect(shadowLine(cell)).toBe(false);
       expect(cell.classList).not.toContain('md:after:border-b');
       expect(cell.classList).not.toContain('md:after:border-t');
+    }
+    // A pinned body cell hides its collapsed bottom edge and draws the row line itself, once;
+    // the header and footer cells leave theirs to the rows' own borders.
+    for (const cell of [body[0], body[1]]) {
+      expect(cell.classList).toContain('md:[border-bottom-style:hidden]');
+      expect(cell.classList).toContain('md:before:absolute');
+      expect(cell.classList).toContain('md:before:bottom-0');
+      expect(cell.classList).toContain('md:before:border-b');
+      expect(cell.classList).toContain('md:before:border-(--color-border)');
+    }
+    for (const cell of [header[0], header[1], footer[0], footer[1], body[2]]) {
+      expect(cell.classList).not.toContain('md:before:border-b');
+      expect(cell.classList).not.toContain('md:[border-bottom-style:hidden]');
     }
     expect(body[2].classList).toContain('md:border-r');
     component.phoneLayout.set('scroll');
@@ -3118,6 +3131,10 @@ describe('CwDataTable sheet options', () => {
       expect(cell.classList).toContain('after:border-r');
       expect(cell.classList).toContain('after:absolute');
       expect(shadowLine(cell)).toBe(false);
+    }
+    for (const cell of cellsOf()[1].slice(0, 2)) {
+      expect(cell.classList).toContain('[border-bottom-style:hidden]');
+      expect(cell.classList).toContain('before:border-b');
     }
   });
   it('keeps the whole grid on a phone with phoneLayout="scroll", pinned there too', async () => {

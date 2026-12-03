@@ -1269,9 +1269,8 @@ const PINNED_BODY: string =
    `cellBorders`) draws its right line itself, on a pseudo-element that moves with it. The line is
    a real 1 px border, not an inset shadow: a border width snaps to whole device pixels like the
    table's other lines, where a 1 px shadow spreads over two device pixels at a fractional device
-   pixel ratio (125 % display scaling) and reads thicker. The row lines stay the rows' own
-   `border-b`, which the table still paints along the pinned cells: drawing them again on the
-   pinned cell doubled them. */
+   pixel ratio (125 % display scaling) and reads thicker. A row line is drawn once: an inset
+   shadow on the pinned cell came on top of the row's own collapsed border and doubled it. */
 /**
  * Constant PINNED_RIGHT_LINE
  *
@@ -1294,6 +1293,36 @@ const PINNED_RIGHT_LINE: string =
  */
 const PINNED_RIGHT_LINE_DESKTOP: string =
   'md:after:pointer-events-none md:after:absolute md:after:inset-y-0 md:after:right-0 md:after:border-r md:after:border-(--color-border)';
+
+/* Under a body row, the collapsed row line is shared between the pinned cell and the cell of the
+   next row, and each sticky cell is rasterized on its own layer: at some fractional device pixel
+   ratios (90 %, 110 %, 125 %) the two halves of the anti-aliased line come out at a fifth of its
+   ink under the pinned column. A pinned body cell therefore hides that collapsed edge
+   (`border-bottom-style: hidden` wins the conflict, so the line is not drawn twice) and draws the
+   row line itself, a 1 px border on its `::before`, snapped to whole device pixels. The header,
+   filler and footer lines keep the rows' own borders, which measured as the other lines'. */
+/**
+ * Constant PINNED_ROW_LINE
+ *
+ * @description
+ * Row line of a pinned body cell: its collapsed bottom edge hidden and a 1 px border on an
+ * `::before` along its bottom, in `--color-border`.
+ *
+ * @type {string}
+ */
+const PINNED_ROW_LINE: string =
+  '[border-bottom-style:hidden] before:pointer-events-none before:absolute before:inset-x-0 before:bottom-0 before:border-b before:border-(--color-border)';
+
+/**
+ * Constant PINNED_ROW_LINE_DESKTOP
+ *
+ * @description
+ * Row line of a pinned body cell from 768 px up, where the `cards` and `grid` layouts pin.
+ *
+ * @type {string}
+ */
+const PINNED_ROW_LINE_DESKTOP: string =
+  'md:[border-bottom-style:hidden] md:before:pointer-events-none md:before:absolute md:before:inset-x-0 md:before:bottom-0 md:before:border-b md:before:border-(--color-border)';
 
 /**
  * Constant PINNED_PHONE_BORDER
@@ -4296,8 +4325,8 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    *
    * @description
    * Builds the `cellBorders` line and the pinned classes of a header, body or footer cell: a
-   * pinned cell is sticky, opaque (a body cell with its row's veils) and, last of the pinned
-   * columns, ends with a vertical line.
+   * pinned cell is sticky, opaque (a body cell with its row's veils and its own row line) and,
+   * last of the pinned columns, ends with a vertical line.
    *
    * @param {string} key - Key of the cell's column (the selection column's key included).
    * @param {'head' | 'body' | 'foot' | 'fill'} part - Row group of the cell (`fill`: the `fillHeight` filler, without a row line).
@@ -4311,9 +4340,11 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
     const right: boolean = border !== '' || key === pinned.last;
     const scroll: boolean = this.phoneLayout() === 'scroll';
     const lines: string = right ? (scroll ? PINNED_RIGHT_LINE : PINNED_RIGHT_LINE_DESKTOP) : '';
+    const rowLine: string =
+      part === 'body' ? (scroll ? PINNED_ROW_LINE : PINNED_ROW_LINE_DESKTOP) : '';
     // Below 768 px the `grid` layout does not pin: its cells keep their plain line there.
     const phone: string = this.phoneGrid() && border !== '' ? PINNED_PHONE_BORDER : '';
-    return `${this.pinnedPosition()} ${fill} ${lines} ${phone}`;
+    return `${this.pinnedPosition()} ${fill} ${lines} ${rowLine} ${phone}`;
   }
 
   /**
