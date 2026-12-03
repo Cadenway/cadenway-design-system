@@ -1,5 +1,22 @@
 # @cadenway/ui
 
+## 0.21.0
+
+### Minor Changes
+
+- 346a0a1: `cw-data-table`: four opt-in options draw the sheet of the mockup (`App.dc.html`, « Feuille »); the defaults are unchanged, so current tables keep their look.
+  
+  - `cellBorders`: a vertical line on the right of every header, body and footer cell (the last column drops it against the grid's border; the `cards` phone layout keeps its cards without lines).
+  - `stickyColumns`: the number of leading data columns pinned at the left while the grid scrolls sideways, the selection column with them. Header, body and footer cells stay in place, keep the row's hover and selected veils and draw their own lines (the table's collapsed borders do not follow a sticky cell); a focused cell of another column scrolls clear of them. Pinned columns are fixed-width: each is drawn at its `width`, else at its `minWidth`, the value the offsets use; while columns are pinned the table is at least as wide as its columns, so it scrolls instead of squeezing them.
+  - `phoneLayout="scroll"`: below 768 px the whole grid keeps its header and columns and scrolls sideways, pinned columns included (held to 176 px on a phone).
+  - `ng-template[cwHeaderCell]` (`CwHeaderCellDef`, context `CwHeaderCellContext`: `let-header`, `key`, `sort`) inside a `cw-data-table-column` renders the header label, for example a custom field's type icon before it, inside the built-in sort button, which keeps its arrow, rank and `aria-sort`.
+- 021c2a9: `kbd[cwKbd]`: the `inverse` variant now draws exactly the key of the mockup's primary button (`bg-background/15 text-background`, no border, four-pixel radius) in both themes, at every size, instead of switching to the secondary surface in dark. A key placed inside a solid `cwButton` (`default` or `destructive`) takes that inverse look by itself, whatever its variant, so a `cw-shortcut` in a primary button no longer shows dark blocks on the light button and consumers change nothing; the destructive button, a soft garnet tint in dark, tints its keys with its own ink. `cwButton` is now a `group/button` for that purpose. The tooltip bubble keeps its dark `secondary` keys.
+
+### Patch Changes
+
+- 36122b3: `cw-avatar`: the presence dot takes the fills of the mockup's user statuses (`App.dc.html`, `USER_STATUSES`). `away` is now `bg-balise` (it was the muted gray) and `invisible` the filled, dimmed offline gray `bg-ink-muted/50` (it was a hollow ring). `online` (`bg-jade`), `dnd` (`bg-grenat` with its bar), the dot's size, position and ring are unchanged.
+- 8de7f65: `cw-heat-grid`: every body row is at least as tall as a day cell (48 px), whatever its total holds. The total cell is laid out on two compact lines: the total, capacity and note on the first, then the meter with the `cwHeatGridTotal` content beside it on the second. A person row and « Non assigné » (no capacity) now line up. The chips of a day cell, or projected total content taller than one `text-xs` line (wrapping text, a larger font, enlarged text), still make the row taller instead of overlapping the next row. Skeleton rows take the same height.
+
 ## 0.20.1
 
 ### Patch Changes
