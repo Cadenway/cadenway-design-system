@@ -1256,6 +1256,53 @@ export const SheetPhone: Story = {
 };
 
 /**
+ * The sheet with a single task and `fillHeight`, in a flex column like the app's sheet view: the
+ * grid stretches to its scroll area, the column lines run down to the footer row, and the footer
+ * sits at the bottom instead of right under the last row. Virtual scrolling stays on.
+ */
+export const SheetFillHeight: Story = {
+  parameters: { viewport: { options: SHEET_VIEWPORTS } },
+  globals: { viewport: { value: 'desktop1440', isRotated: false } },
+  render: () => ({
+    props: { ...SHEET_PROPS, tasks: (SHEET_PROPS['tasks'] as unknown[]).slice(0, 1) },
+    template: `
+      <div class="flex h-96 flex-col">
+        <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Feuille des tâches de Produit"
+                       [data]="tasks" [page]="null" [rowLabel]="rowLabel" [selectable]="false"
+                       editOn="click" virtual fillHeight cellBorders [stickyColumns]="1">
+          ${SHEET_GRID_COLUMNS}
+        </cw-data-table>
+      </div>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const grid: HTMLElement = within(light(canvasElement)).getByRole('grid', {
+      name: 'Feuille des tâches de Produit',
+    });
+    const scroller: HTMLElement | null = grid.parentElement;
+    if (!scroller) throw new Error('Scroller missing');
+    const footer: HTMLElement | null = grid.querySelector<HTMLElement>('tfoot tr');
+    const filler: HTMLElement | null = grid.querySelector<HTMLElement>('tbody[data-cw-fill]');
+    if (!footer || !filler) throw new Error('Footer or filler missing');
+    // The grid fills its scroll area without overflowing it, the footer at the bottom.
+    await expect(scroller.scrollHeight).toBe(scroller.clientHeight);
+    await expect(
+      Math.round(scroller.getBoundingClientRect().bottom - footer.getBoundingClientRect().bottom),
+    ).toBeLessThanOrEqual(1);
+    // The one data row keeps its height; the filler takes the rest and carries the lines.
+    const row: HTMLElement | null = grid.querySelector<HTMLElement>('tbody tr[data-cw-row^="r:"]');
+    await expect(Math.round(row?.getBoundingClientRect().height ?? 0)).toBe(36);
+    await expect(filler.getBoundingClientRect().height).toBeGreaterThan(150);
+    await expect(filler).toHaveAttribute('aria-hidden', 'true');
+    const [name, status]: HTMLElement[] = Array.from(filler.querySelectorAll<HTMLElement>('td'));
+    await expect(getComputedStyle(name).boxShadow).toContain('inset');
+    await expect(getComputedStyle(status).borderRightWidth).toBe('1px');
+    // Rows and row count ignore the filler: one header, one task, one footer.
+    await expect(within(grid).getAllByRole('row')).toHaveLength(3);
+    await expect(grid).toHaveAttribute('aria-rowcount', '3');
+  },
+};
+
+/**
  * Several pinned columns without a `width`, each with its own `minWidth`: a pinned column is drawn
  * at its `minWidth`, the width the next pinned column's offset adds up, so the pinned cells stay
  * side by side once the grid scrolls sideways.

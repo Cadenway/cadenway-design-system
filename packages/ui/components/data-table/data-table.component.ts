@@ -1275,9 +1275,9 @@ const PINNED_BODY: string =
  * @description
  * Line classes of a pinned cell by row group, without (0) and with (1) its right line.
  *
- * @type {Record<'head' | 'body' | 'foot', readonly [string, string]>}
+ * @type {Record<'head' | 'body' | 'foot' | 'fill', readonly [string, string]>}
  */
-const PINNED_LINES: Record<'head' | 'body' | 'foot', readonly [string, string]> = {
+const PINNED_LINES: Record<'head' | 'body' | 'foot' | 'fill', readonly [string, string]> = {
   head: [
     'shadow-[inset_0_-1px_0_var(--color-border)]',
     'shadow-[inset_-1px_-1px_0_var(--color-border)]',
@@ -1290,6 +1290,7 @@ const PINNED_LINES: Record<'head' | 'body' | 'foot', readonly [string, string]> 
     'shadow-[inset_0_1px_0_var(--color-border)]',
     'shadow-[inset_-1px_1px_0_var(--color-border)]',
   ],
+  fill: ['', 'shadow-[inset_-1px_0_0_var(--color-border)]'],
 };
 
 /**
@@ -1298,9 +1299,9 @@ const PINNED_LINES: Record<'head' | 'body' | 'foot', readonly [string, string]> 
  * @description
  * Line classes of a pinned cell from 768 px up, where the `cards` and `grid` layouts pin.
  *
- * @type {Record<'head' | 'body' | 'foot', readonly [string, string]>}
+ * @type {Record<'head' | 'body' | 'foot' | 'fill', readonly [string, string]>}
  */
-const PINNED_LINES_DESKTOP: Record<'head' | 'body' | 'foot', readonly [string, string]> = {
+const PINNED_LINES_DESKTOP: Record<'head' | 'body' | 'foot' | 'fill', readonly [string, string]> = {
   head: [
     'md:shadow-[inset_0_-1px_0_var(--color-border)]',
     'md:shadow-[inset_-1px_-1px_0_var(--color-border)]',
@@ -1313,6 +1314,7 @@ const PINNED_LINES_DESKTOP: Record<'head' | 'body' | 'foot', readonly [string, s
     'md:shadow-[inset_0_1px_0_var(--color-border)]',
     'md:shadow-[inset_-1px_1px_0_var(--color-border)]',
   ],
+  fill: ['', 'md:shadow-[inset_-1px_0_0_var(--color-border)]'],
 };
 
 /**
@@ -1705,6 +1707,25 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * @readonly
    */
   public readonly cellBorders: InputSignalWithTransform<boolean, unknown> = input(false, {
+    transform: booleanAttribute,
+  });
+
+  /**
+   * Property fillHeight
+   *
+   * @description
+   * Stretches the grid to the height of its scroll area, like a spreadsheet: when the rows are
+   * fewer than the area holds, an empty filler below them carries the column lines (`cellBorders`
+   * and the pinned columns' lines) down to the footer row, which then sits at the bottom of the
+   * area. The filler is presentational (hidden from assistive technologies, outside
+   * `aria-rowcount` and keyboard navigation) and takes no height once the rows overflow, so
+   * `virtual` scrolling is unchanged. It needs a host with a definite height (for example a flex
+   * item with `min-h-0 flex-1`). Not drawn below 768 px in the `cards` layout. Off by default.
+   *
+   * @type {InputSignalWithTransform<boolean, unknown>}
+   * @readonly
+   */
+  public readonly fillHeight: InputSignalWithTransform<boolean, unknown> = input(false, {
     transform: booleanAttribute,
   });
 
@@ -2482,11 +2503,73 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * @readonly
    */
   protected readonly tableClasses: Signal<string> = computed(() => {
-    if (this.tableMinWidth() === null) return this.phoneBlock();
+    const fill: string = this.fillShown() ? ` ${this.fillTableHeight()}` : '';
+    if (this.tableMinWidth() === null) return `${this.phoneBlock()}${fill}`;
     return this.phoneLayout() === 'scroll'
-      ? 'min-w-(--cw-data-table-min-width)'
-      : `md:min-w-(--cw-data-table-min-width) ${this.phoneBlock()}`;
+      ? `min-w-(--cw-data-table-min-width)${fill}`
+      : `md:min-w-(--cw-data-table-min-width) ${this.phoneBlock()}${fill}`;
   });
+
+  /**
+   * Property fillShown
+   *
+   * @description
+   * Whether the `fillHeight` filler renders: the option is on and the grid shows rows (not
+   * loading, not in error, not empty).
+   *
+   * @type {Signal<boolean>}
+   * @readonly
+   */
+  protected readonly fillShown: Signal<boolean> = computed(
+    () => this.fillHeight() && !this.loading() && this.error() === null && !this.isEmpty(),
+  );
+
+  /**
+   * Property fillTableHeight
+   *
+   * @description
+   * Height class of the table with `fillHeight`: the scroll area's height, less the bulk bar's
+   * spacer while that bar shows; from 768 px up only in the `cards` layout. A table's height is a
+   * least height, so it still grows with its rows; its spare height goes to the filler group,
+   * whose percentage height claims it before the rows (Chromium gives a table's spare height to
+   * percentage row groups first), so the data rows keep their density height. The classes stay
+   * literal so that Tailwind generates them.
+   *
+   * @type {Signal<string>}
+   * @readonly
+   */
+  private readonly fillTableHeight: Signal<string> = computed(() => {
+    if (this.bulkBarVisible())
+      return this.cards() ? 'md:h-[calc(100%-3.5rem)]' : 'h-[calc(100%-3.5rem)]';
+    return this.cards() ? 'md:h-full' : 'h-full';
+  });
+
+  /**
+   * Property fillGroupClasses
+   *
+   * @description
+   * Classes of the `fillHeight` filler group: it takes the table's spare height; hidden below
+   * 768 px in the `cards` layout.
+   *
+   * @type {Signal<string>}
+   * @readonly
+   */
+  protected readonly fillGroupClasses: Signal<string> = computed(
+    () => `h-full${this.cards() ? ' max-md:hidden' : ''}`,
+  );
+
+  /**
+   * Property fillSelectClasses
+   *
+   * @description
+   * Classes of the filler cell under the selection column.
+   *
+   * @type {Signal<string>}
+   * @readonly
+   */
+  protected readonly fillSelectClasses: Signal<string> = computed(
+    () => `p-0 ${this.edgeClasses(SELECT, 'fill')}`,
+  );
 
   /**
    * Property pinnedPosition
@@ -4154,6 +4237,20 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
   }
 
   /**
+   * Method fillCellClasses
+   *
+   * @description
+   * Builds classes for the `fillHeight` filler cell of a data column: no padding, the column's
+   * right line and, for a pinned column, its sticky fill.
+   *
+   * @param {ResolvedColumn<T>} column - Column of the filler cell.
+   * @returns {string} Classes for the filler cell.
+   */
+  protected fillCellClasses(column: ResolvedColumn<T>): string {
+    return `p-0${this.phoneHidden(column) ? ' max-md:hidden' : ''} ${this.edgeClasses(column.key, 'fill')}`;
+  }
+
+  /**
    * Method rowClassesOf
    *
    * @description
@@ -4225,10 +4322,10 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * columns, ends with a vertical line.
    *
    * @param {string} key - Key of the cell's column (the selection column's key included).
-   * @param {'head' | 'body' | 'foot'} part - Row group of the cell.
+   * @param {'head' | 'body' | 'foot' | 'fill'} part - Row group of the cell (`fill`: the `fillHeight` filler, without a row line).
    * @returns {string} Classes to add to the cell, empty without either option.
    */
-  private edgeClasses(key: string, part: 'head' | 'body' | 'foot'): string {
+  private edgeClasses(key: string, part: 'head' | 'body' | 'foot' | 'fill'): string {
     const border: string = this.cellBorder();
     const pinned: PinnedLayout = this.pinned();
     if (!pinned.left.has(key)) return border;
