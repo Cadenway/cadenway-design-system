@@ -62,6 +62,7 @@ const FOLDED: string = '*:opacity-0';
  * @type {Partial<Record<CwToastTone, string>>}
  */
 const ICONS: Partial<Record<CwToastTone, string>> = {
+  default: 'phosphorCheckCircleBold',
   success: 'phosphorCheckCircleBold',
   info: 'phosphorInfoBold',
   warning: 'phosphorWarningBold',
@@ -74,14 +75,17 @@ const ICONS: Partial<Record<CwToastTone, string>> = {
  *
  * @description
  * Maps supported tones to their icon color and layout classes.
+ * The classes go on a span around the icon: the host style of `ng-icon` (`color: var(--ng-icon__color, currentColor)`),
+ * unlayered, outranks a Tailwind `text-*` utility set on the icon itself, so the icon inherits the span's color.
  *
  * @type {Partial<Record<CwToastTone, string>>}
  */
 const ICON_TONES: Partial<Record<CwToastTone, string>> = {
-  success: 'mt-0.5 shrink-0 text-jade',
-  info: 'mt-0.5 shrink-0 text-primary',
-  warning: 'mt-0.5 shrink-0 text-balise',
-  error: 'mt-0.5 shrink-0 text-destructive',
+  default: 'mt-0.5 flex shrink-0 text-muted-foreground',
+  success: 'mt-0.5 flex shrink-0 text-jade',
+  info: 'mt-0.5 flex shrink-0 text-primary',
+  warning: 'mt-0.5 flex shrink-0 text-balise',
+  error: 'mt-0.5 flex shrink-0 text-destructive',
 };
 
 // Longest exit of the tokens (`fade-out` 180 ms) plus a margin, when `animationend` never comes.
@@ -99,7 +103,7 @@ const EXIT_FALLBACK_MS: number = 300;
  * Component CwToastItem
  *
  * @description
- * One toast as `cw-toaster` draws it: the tone's icon (or the spinner), the title, the description, the action and the close button. `role="status"`, `role="alert"` for an error; it never takes the focus by itself. Escape inside it asks to close it. Once closed, it is `inert` and hidden from assistive technologies while its exit animation plays. Internal to the entry point (the toaster and the static stories render it); not exported.
+ * One toast as `cw-toaster` draws it: its own icon or the tone's icon, in the tone's color (or the spinner), the title, the description, the action and the close button. `role="status"`, `role="alert"` for an error; it never takes the focus by itself. Escape inside it asks to close it. Once closed, it is `inert` and hidden from assistive technologies while its exit animation plays. Internal to the entry point (the toaster and the static stories render it); not exported.
  */
 @Component({
   selector: 'cw-toast-item',
@@ -221,15 +225,20 @@ export class CwToastItem {
   );
 
   /**
-   * Property icon
+   * Property icons
    *
    * @description
-   * Selects the tone icon, or null when the tone has none.
+   * The toast's own icon, else the tone icon, as a list of zero or one name. The template keys
+   * the `ng-icon` on this name so a new name recreates it: `ng-icon` keeps its previous SVG when it
+   * receives an unregistered name, which would leave a stale symbol after an update.
    *
-   * @type {Signal<string | null>}
+   * @type {Signal<readonly string[]>}
    * @readonly
    */
-  protected readonly icon: Signal<string | null> = computed(() => ICONS[this.toast().tone] ?? null);
+  protected readonly icons: Signal<readonly string[]> = computed(() => {
+    const name: string | undefined = this.toast().icon ?? ICONS[this.toast().tone];
+    return name === undefined ? [] : [name];
+  });
 
   /**
    * Property iconClasses

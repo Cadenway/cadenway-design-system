@@ -1,5 +1,7 @@
 import { Component, signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideIcons } from '@ng-icons/core';
+import { phosphorCheckCircleBold, phosphorTrashBold } from '@ng-icons/phosphor-icons/bold';
 
 import { provideCwToastLabels } from '../toast.providers';
 import { CwToastService } from '../toast.service';
@@ -109,6 +111,8 @@ describe('CwToaster', () => {
   }
 
   beforeEach(() => {
+    // A consumer registers the icons its toasts name, as an application does with provideCadenwayIcons().
+    TestBed.configureTestingModule({ providers: [provideIcons({ phosphorTrashBold })] });
     fixture = TestBed.createComponent(Host);
     fixture.autoDetectChanges();
     host = fixture.componentInstance;
@@ -123,6 +127,33 @@ describe('CwToaster', () => {
 
     expect(live().map((toast) => toast.getAttribute('role'))).toEqual(['status', 'alert']);
     expect(live()[0]?.textContent).toContain("CAD-466 · Doc d'installation Docker");
+  });
+
+  it('draws the neutral tone icon, the icon a toast names, and a spinner while loading', async () => {
+    toasts.show('Lien copié');
+    toasts.error('Tâche supprimée', { icon: 'phosphorTrashBold' });
+    toasts.loading('Export de 120 tâches…', { icon: 'phosphorTrashBold' });
+    host.expand.set(true);
+    await fixture.whenStable();
+
+    expect(live().map((toast) => toast.querySelector('ng-icon')?.innerHTML ?? null)).toEqual([
+      phosphorCheckCircleBold,
+      phosphorTrashBold,
+      null,
+    ]);
+  });
+
+  it('removes the previous icon when an update names an unregistered one', async () => {
+    const id: string = toasts.show('Tâche supprimée', { icon: 'phosphorTrashBold' });
+    await fixture.whenStable();
+    expect(live()[0]?.querySelector('ng-icon')?.innerHTML).toBe(phosphorTrashBold);
+
+    toasts.update(id, { tone: 'error', icon: 'phosphorUnregisteredBold' });
+    await fixture.whenStable();
+
+    const icon: HTMLElement | null | undefined = live()[0]?.querySelector('ng-icon');
+    expect(icon).not.toBeNull();
+    expect(icon?.innerHTML).not.toContain('<svg');
   });
 
   it('runs the action, then closes the toast', async () => {

@@ -87,6 +87,8 @@ const ICONS: Record<CwAlertVariant, string> = {
  *
  * @description
  * Semantic icon color classes; warning yellow is applied to the icon rather than text.
+ * The classes go on a span around the icon: the host style of `ng-icon` (`color: var(--ng-icon__color, currentColor)`),
+ * unlayered, outranks a Tailwind `text-*` utility set on the icon itself, so the icon inherits the span's color.
  *
  * @type {Record<CwAlertVariant, string>}
  */
@@ -320,7 +322,8 @@ export class CwAlert {
    * @type {Signal<string>}
    */
   protected readonly iconClasses: Signal<string> = computed(
-    () => `shrink-0 ${ICON_TONES[this.variant()]}${this.size() === 'default' ? ' mt-0.5' : ''}`,
+    () =>
+      `flex shrink-0 ${ICON_TONES[this.variant()]}${this.size() === 'default' ? ' mt-0.5' : ''}`,
   );
 
   /**

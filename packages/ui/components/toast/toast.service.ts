@@ -303,8 +303,13 @@ export class CwToastService {
   public update(id: string, changes: CwToastChanges): void {
     const current: CwToast | undefined = this.list().find((toast) => toast.id === id);
     if (current?.state !== 'open') return;
+    const { icon: previous, ...rest }: CwToast = current;
+    // A new tone without its own icon shows that tone's icon, not the previous custom one.
+    const icon: string | undefined =
+      changes.icon ?? (changes.tone === undefined ? previous : undefined);
     const next: CwToast = {
-      ...current,
+      ...rest,
+      ...(icon === undefined ? {} : { icon }),
       ...(changes.title === undefined ? {} : { title: changes.title }),
       ...(changes.tone === undefined ? {} : { tone: changes.tone }),
       ...(changes.description === undefined ? {} : { description: changes.description }),
@@ -423,6 +428,7 @@ export class CwToastService {
       state: 'open',
       ...(options.description === undefined ? {} : { description: options.description }),
       ...(options.duration === undefined ? {} : { duration: options.duration }),
+      ...(options.icon === undefined ? {} : { icon: options.icon }),
       ...(action ? { action } : {}),
     };
     this.timers.set(id, { remaining: null, startedAt: 0, handle: null });
