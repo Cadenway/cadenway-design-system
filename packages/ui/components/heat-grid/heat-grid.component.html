@@ -49,7 +49,7 @@
     @if (loading()) {
       <tbody aria-hidden="true">
         @for (index of skeletonRows; track index) {
-          <tr class="h-16">
+          <tr class="h-12">
             <td class="sticky left-0 border-r border-b bg-background px-3 py-2">
               <div class="flex items-center gap-2">
                 <div cwSkeleton class="size-6 rounded-full"></div>
@@ -73,7 +73,7 @@
           <tr
             role="row"
             [attr.data-cw-row]="entry.row.key"
-            class="[&:has(>td[data-drop-target])>th]:bg-selected"
+            class="h-12 [&:has(>td[data-drop-target])>th]:bg-selected"
           >
             <th
               role="rowheader"
@@ -181,11 +181,11 @@
               data-cw-cell
               [attr.data-cw-col]="totalCol"
               [attr.tabindex]="isTabStop(entry.row.key, totalCol) ? 0 : -1"
-              class="w-48 min-w-48 border-b border-l px-3 py-2 align-middle outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+              class="w-48 min-w-48 border-b border-l px-3 py-0.5 align-middle outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
             >
-              <div class="flex flex-col justify-center gap-1.5">
+              <div class="flex flex-col justify-center gap-1">
                 <div class="flex items-baseline justify-between gap-2">
-                  <span class="text-sm font-medium whitespace-nowrap tabular-nums"
+                  <span class="text-sm leading-5 font-medium whitespace-nowrap tabular-nums"
                     >{{ entry.totalText }}
                     @if (entry.capacity !== null) {
                       <span class="font-normal text-muted-foreground">
@@ -212,20 +212,25 @@
                     </span>
                   }
                 </div>
-                @if (totalTemplate(); as total) {
-                  <ng-container
-                    [ngTemplateOutlet]="total"
-                    [ngTemplateOutletContext]="entry.totalContext"
-                  />
-                }
-                @if (entry.capacity !== null) {
-                  <cw-meter
-                    size="sm"
-                    [value]="entry.total"
-                    [max]="entry.capacity"
-                    [zone]="entry.meterZone"
-                    [ariaLabel]="entry.meterLabel"
-                  />
+                @if (entry.capacity !== null || totalTemplate()) {
+                  <div class="flex min-h-4 items-center gap-2 text-xs empty:hidden">
+                    @if (entry.capacity !== null) {
+                      <cw-meter
+                        class="min-w-10 flex-1"
+                        size="sm"
+                        [value]="entry.total"
+                        [max]="entry.capacity"
+                        [zone]="entry.meterZone"
+                        [ariaLabel]="entry.meterLabel"
+                      />
+                    }
+                    @if (totalTemplate(); as total) {
+                      <ng-container
+                        [ngTemplateOutlet]="total"
+                        [ngTemplateOutletContext]="entry.totalContext"
+                      />
+                    }
+                  </div>
                 }
               </div>
             </td>
