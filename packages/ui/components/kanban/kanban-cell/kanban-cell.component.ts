@@ -2,7 +2,6 @@ import { CdkDrag, CdkDragPlaceholder, CdkDragPreview, CdkDropList } from '@angul
 import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
-  ElementRef,
   booleanAttribute,
   computed,
   inject,
@@ -139,24 +138,12 @@ const TARGET: string = 'rounded-lg bg-linear-to-b from-selected to-selected';
   providers: [provideIcons({ phosphorPlusBold, phosphorTrayBold })],
   host: {
     '[class]': 'hostClass()',
-    '(wheel)': 'onWheel($event)',
     '[attr.data-drop-target]': 'cell().target ? "" : null',
   },
   templateUrl: './kanban-cell.component.html',
 })
 export class KanbanCellPart {
   // #region Properties
-  /**
-   * Property host
-   *
-   * @description
-   * The cell's own element, searched for the empty state layer when the wheel turns.
-   *
-   * @type {ElementRef<HTMLElement>}
-   * @readonly
-   */
-  private readonly host: ElementRef<HTMLElement> = inject<ElementRef<HTMLElement>>(ElementRef);
-
   /**
    * Property cell
    *
@@ -298,26 +285,6 @@ export class KanbanCellPart {
   // #endregion
 
   // #region Methods
-  /**
-   * Method onWheel
-   *
-   * @description
-   * Scrolls the empty state with the mouse wheel when it is taller than the column body. The empty
-   * state layer ignores the pointer so a drop reaches the list beneath it, which means the wheel
-   * reaches the list instead: the cell forwards it. Does nothing when the empty state fits or is
-   * already at the end of its travel, so the wheel then scrolls what lies behind the board.
-   *
-   * @param {WheelEvent} event - Wheel event bubbling from the list or the empty state.
-   */
-  protected onWheel(event: WheelEvent): void {
-    const layer: HTMLElement | null =
-      this.host.nativeElement.querySelector<HTMLElement>('[data-kanban-empty]');
-    if (!layer || layer.scrollHeight <= layer.clientHeight) return;
-    const before: number = layer.scrollTop;
-    layer.scrollTop += event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
-    if (layer.scrollTop !== before) event.preventDefault();
-  }
-
   /**
    * Method cardClass
    *
