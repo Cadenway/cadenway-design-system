@@ -5,33 +5,37 @@
   class="cw-prio block size-full overflow-visible [transition:color_300ms_var(--ease-snap)] motion-reduce:transition-none"
   [class]="tone()"
 >
-  <rect
-    class="cw-prio-bar opacity-[0.22] [transform-box:fill-box] [transform-origin:50%_100%] [transform:scaleY(0.72)] [transition:opacity_220ms_var(--ease-snap),transform_520ms_var(--ease-spring)] group-data-[priority=basse]/priority:opacity-100 group-data-[priority=basse]/priority:[transform:scaleY(1)] group-data-[priority=moyenne]/priority:opacity-100 group-data-[priority=moyenne]/priority:[transform:scaleY(1)] group-data-[priority=haute]/priority:opacity-100 group-data-[priority=haute]/priority:[transform:scaleY(1)] group-data-[priority=urgente]/priority:opacity-0 group-data-[priority=urgente]/priority:[transform:scaleY(0.4)] motion-reduce:transition-none"
-    x="2.25"
-    y="9"
-    width="2.75"
-    height="4.5"
-    rx="1"
-    fill="currentColor"
-  />
-  <rect
-    class="cw-prio-bar opacity-[0.22] [transform-box:fill-box] [transform-origin:50%_100%] [transform:scaleY(0.72)] [transition:opacity_220ms_var(--ease-snap),transform_520ms_var(--ease-spring)] [transition-delay:60ms] group-data-[priority=moyenne]/priority:opacity-100 group-data-[priority=moyenne]/priority:[transform:scaleY(1)] group-data-[priority=haute]/priority:opacity-100 group-data-[priority=haute]/priority:[transform:scaleY(1)] group-data-[priority=urgente]/priority:opacity-0 group-data-[priority=urgente]/priority:[transform:scaleY(0.4)] group-data-[priority=urgente]/priority:[transition-delay:0ms] motion-reduce:transition-none"
-    x="6.625"
-    y="6.25"
-    width="2.75"
-    height="7.25"
-    rx="1"
-    fill="currentColor"
-  />
-  <rect
-    class="cw-prio-bar opacity-[0.22] [transform-box:fill-box] [transform-origin:50%_100%] [transform:scaleY(0.72)] [transition:opacity_220ms_var(--ease-snap),transform_520ms_var(--ease-spring)] [transition-delay:120ms] group-data-[priority=haute]/priority:opacity-100 group-data-[priority=haute]/priority:[transform:scaleY(1)] group-data-[priority=urgente]/priority:opacity-0 group-data-[priority=urgente]/priority:[transform:scaleY(0.4)] group-data-[priority=urgente]/priority:[transition-delay:0ms] motion-reduce:transition-none"
-    x="11"
-    y="3"
-    width="2.75"
-    height="10.5"
-    rx="1"
-    fill="currentColor"
-  />
+  <g
+    class="cw-prio-bars [transition:transform_520ms_var(--ease-spring)] group-data-[priority=basse]/priority:[transform:translateY(-1.72px)] group-data-[priority=moyenne]/priority:[transform:translateY(-1.72px)] group-data-[priority=haute]/priority:[transform:translateY(-0.25px)] motion-reduce:transition-none"
+  >
+    <rect
+      class="cw-prio-bar opacity-[0.22] [transform-box:fill-box] [transform-origin:50%_100%] [transform:scaleY(0.72)] [transition:opacity_220ms_var(--ease-snap),transform_520ms_var(--ease-spring)] group-data-[priority=basse]/priority:opacity-100 group-data-[priority=basse]/priority:[transform:scaleY(1)] group-data-[priority=moyenne]/priority:opacity-100 group-data-[priority=moyenne]/priority:[transform:scaleY(1)] group-data-[priority=haute]/priority:opacity-100 group-data-[priority=haute]/priority:[transform:scaleY(1)] group-data-[priority=urgente]/priority:opacity-0 group-data-[priority=urgente]/priority:[transform:scaleY(0.4)] motion-reduce:transition-none"
+      x="2.25"
+      y="9"
+      width="2.75"
+      height="4.5"
+      rx="1"
+      fill="currentColor"
+    />
+    <rect
+      class="cw-prio-bar opacity-[0.22] [transform-box:fill-box] [transform-origin:50%_100%] [transform:scaleY(0.72)] [transition:opacity_220ms_var(--ease-snap),transform_520ms_var(--ease-spring)] [transition-delay:60ms] group-data-[priority=moyenne]/priority:opacity-100 group-data-[priority=moyenne]/priority:[transform:scaleY(1)] group-data-[priority=haute]/priority:opacity-100 group-data-[priority=haute]/priority:[transform:scaleY(1)] group-data-[priority=urgente]/priority:opacity-0 group-data-[priority=urgente]/priority:[transform:scaleY(0.4)] group-data-[priority=urgente]/priority:[transition-delay:0ms] motion-reduce:transition-none"
+      x="6.625"
+      y="6.25"
+      width="2.75"
+      height="7.25"
+      rx="1"
+      fill="currentColor"
+    />
+    <rect
+      class="cw-prio-bar opacity-[0.22] [transform-box:fill-box] [transform-origin:50%_100%] [transform:scaleY(0.72)] [transition:opacity_220ms_var(--ease-snap),transform_520ms_var(--ease-spring)] [transition-delay:120ms] group-data-[priority=haute]/priority:opacity-100 group-data-[priority=haute]/priority:[transform:scaleY(1)] group-data-[priority=urgente]/priority:opacity-0 group-data-[priority=urgente]/priority:[transform:scaleY(0.4)] group-data-[priority=urgente]/priority:[transition-delay:0ms] motion-reduce:transition-none"
+      x="11"
+      y="3"
+      width="2.75"
+      height="10.5"
+      rx="1"
+      fill="currentColor"
+    />
+  </g>
   <rect
     class="cw-prio-disc [transform-box:fill-box] [transform-origin:50%] [transform:scale(0)_rotate(-12deg)] [transition:transform_460ms_var(--ease-spring)] group-data-[priority=urgente]/priority:[transform:scale(1)_rotate(0deg)] group-data-[priority=urgente]/priority:[transition-delay:60ms] motion-reduce:transition-none"
     x="1.5"
