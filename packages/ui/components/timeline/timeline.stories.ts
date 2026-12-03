@@ -628,6 +628,175 @@ export const EmptyPhone: Story = {
   },
 };
 
+/**
+ * Empty without a height from its container: the empty state, in the grid's flow, gives the
+ * timeline its height, so the grid wraps it and the content that follows comes after it.
+ */
+export const EmptyAutoHeight: Story = {
+  render: () => ({
+    props: { ...PROPS, range: { start: day(9), end: day(22) } },
+    template: `
+      <div class="flex w-full flex-col gap-2">
+        <cw-timeline ariaLabel="Diagramme de Gantt" [items]="[]" [today]="today" [range]="range"
+                     [emptyTemplate]="filteredEmpty" />${EMPTY_FILTERED}
+        <p data-after class="text-sm text-muted-foreground">Contenu suivant</p>
+      </div>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: HTMLElement = light(canvasElement);
+    const grid: DOMRect = within(scope).getByRole('treegrid').getBoundingClientRect();
+    const empty: DOMRect = within(scope).getByRole('status').getBoundingClientRect();
+    const after: DOMRect | undefined = scope
+      .querySelector<HTMLElement>('[data-after]')
+      ?.getBoundingClientRect();
+    await expect(empty.top).toBeGreaterThanOrEqual(grid.top + 60);
+    await expect(empty.bottom).toBeLessThanOrEqual(grid.bottom);
+    await expect(after?.top ?? 0).toBeGreaterThanOrEqual(grid.bottom);
+    await checkFill(canvasElement);
+    await checkCentred(canvasElement);
+  },
+};
+
+/**
+ * Empty on a phone, the ruler wider than the grid: the wheel over the empty state reaches the grid
+ * (Ctrl + wheel zooms the timeline), and the empty state stays centred as the ruler scrolls.
+ */
+export const EmptyWheel: Story = {
+  render: () => ({
+    props: { ...PROPS, range: { start: day(9), end: day(22) } },
+    template: frame(
+      `
+      <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" [nameColumnWidth]="176"
+                   [items]="[]" [today]="today" [range]="range" [emptyTemplate]="filteredEmpty" />${EMPTY_FILTERED}`,
+      true,
+    ),
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: HTMLElement = light(canvasElement);
+    const grid: HTMLElement = within(scope).getByRole('treegrid');
+    const action: HTMLElement = within(scope).getByRole('button', { name: 'Effacer les filtres' });
+    const box: DOMRect = action.getBoundingClientRect();
+    const hit: Element | null = document.elementFromPoint(
+      (box.left + box.right) / 2,
+      (box.top + box.bottom) / 2,
+    );
+    await expect(hit !== null && grid.contains(hit)).toBe(true);
+    const wheel: WheelEvent = new WheelEvent('wheel', {
+      deltaY: -100,
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    action.dispatchEvent(wheel);
+    await expect(wheel.defaultPrevented).toBe(true);
+    grid.scrollLeft = 200;
+    await expect(grid.scrollLeft).toBeGreaterThan(0);
+    await checkCentred(canvasElement);
+  },
+};
+
+/**
+ * Function paint
+ *
+ * @description
+ * Paints CSS colours on top of each other in a one-pixel canvas and reads the result, so that
+ * any computed colour syntax (`rgb`, `oklab`, `color-mix`) and its alpha are resolved.
+ *
+ * @param {string[]} layers - Computed colours, bottom first.
+ * @returns {number[]} Red, green and blue channels, 0 to 255.
+ */
+function paint(layers: string[]): number[] {
+  const canvas: HTMLCanvasElement = document.createElement('canvas');
+  canvas.width = 1;
+  canvas.height = 1;
+  const context: CanvasRenderingContext2D | null = canvas.getContext('2d');
+  if (!context) throw new Error('Canvas 2D context missing');
+  for (const layer of layers) {
+    context.fillStyle = layer;
+    context.fillRect(0, 0, 1, 1);
+  }
+  return Array.from(context.getImageData(0, 0, 1, 1).data.slice(0, 3));
+}
+
+/**
+ * Function luminance
+ *
+ * @description
+ * Relative luminance of an sRGB colour (WCAG 2.2).
+ *
+ * @param {number[]} rgb - Red, green and blue channels, 0 to 255.
+ * @returns {number} Relative luminance, 0 to 1.
+ */
+function luminance(rgb: number[]): number {
+  const linear: number[] = rgb.map((channel: number): number => {
+    const value: number = channel / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+
+/**
+ * Function contrast
+ *
+ * @description
+ * Contrast ratio of two sRGB colours (WCAG 2.2).
+ *
+ * @param {number[]} a - First colour.
+ * @param {number[]} b - Second colour.
+ * @returns {number} Contrast ratio, 1 to 21.
+ */
+function contrast(a: number[], b: number[]): number {
+  const high: number = Math.max(luminance(a), luminance(b));
+  const low: number = Math.min(luminance(a), luminance(b));
+  return (high + 0.05) / (low + 0.05);
+}
+
+/**
+ * Every bar fill (in progress, done, blocked and the neutral one of the other statuses), one bar
+ * selected: the resize handles take the bar's own ink, so they contrast with every fill in both
+ * themes (at least 3:1, WCAG 1.4.11).
+ */
+export const BarHandles: Story = {
+  render: () => ({
+    props: {
+      ...PROPS,
+      items: [
+        {
+          id: 'p',
+          name: 'En cours',
+          status: 'progress',
+          progress: 40,
+          start: day(10),
+          end: day(13),
+        },
+        { id: 'd', name: 'Terminée', status: 'done', progress: 100, start: day(10), end: day(13) },
+        { id: 'b', name: 'Bloquée', status: 'blocked', progress: 30, start: day(10), end: day(13) },
+        { id: 't', name: 'À faire', status: 'todo', progress: 0, start: day(10), end: day(13) },
+        { id: 'r', name: 'En revue', status: 'review', progress: 80, start: day(10), end: day(13) },
+      ],
+      selection: ['d'],
+      range: { start: day(9), end: day(22) },
+    },
+    template: `
+      <cw-timeline class="w-full" ariaLabel="Poignées des barres" [items]="items" [today]="today"
+                   [range]="range" [(selection)]="selection" (itemChange)="items = move(items, $event)" />`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const bars: HTMLElement[] = Array.from(
+      canvasElement.querySelectorAll<HTMLElement>('[data-bar-id]'),
+    );
+    await expect(bars).toHaveLength(10);
+    await expect(canvasElement.querySelectorAll('[data-bar-id] [data-handle]')).toHaveLength(20);
+    for (const bar of bars) {
+      const fill: string = getComputedStyle(bar).backgroundColor;
+      for (const handle of Array.from(bar.querySelectorAll<HTMLElement>('[data-handle]'))) {
+        const ink: number[] = paint([fill, getComputedStyle(handle).backgroundColor]);
+        await expect(contrast(ink, paint([fill]))).toBeGreaterThanOrEqual(3);
+      }
+    }
+  },
+};
+
 /** A few rows: the day columns, weekends, week lines and today run down to the bottom of the frame. */
 export const FewRows: Story = {
   render: () => ({

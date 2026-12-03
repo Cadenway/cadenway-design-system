@@ -1,10 +1,13 @@
 import { FocusKeyManager, type FocusableOption, LiveAnnouncer } from '@angular/cdk/a11y';
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  afterNextRender,
+  afterRenderEffect,
   booleanAttribute,
   Component,
   computed,
   contentChild,
+  DestroyRef,
   ElementRef,
   inject,
   Injector,
@@ -2661,9 +2664,73 @@ export class CwTimeline {
    * @type {Signal<string>}
    */
   protected readonly columnCell: Signal<string> = computed(() => COLUMN_CELLS[this.scale()]);
+
+  /**
+   * Property emptyWidth
+   * @readonly
+   *
+   * @description
+   * Visible width of the grid, in pixels, given to the empty state so that it stays centred in
+   * view while the ruler scrolls sideways; null before the first measure or without
+   * `ResizeObserver`, when the empty state spans the whole grid.
+   *
+   * @type {WritableSignal<number | null>}
+   */
+  protected readonly emptyWidth: WritableSignal<number | null> = signal<number | null>(null);
+
+  /**
+   * Property destroyRef
+   * @readonly
+   *
+   * @description
+   * Disconnects the resize observer with the timeline.
+   *
+   * @type {DestroyRef}
+   */
+  private readonly destroyRef: DestroyRef = inject(DestroyRef);
+  // #endregion
+
+  // #region Constructor
+  /**
+   * Constructor
+   * @constructor
+   *
+   * @description
+   * Measures the visible width of the grid for the empty state after each render that shows it
+   * and whenever the timeline is resized. The empty state sits in the grid's flow (so it gives an
+   * unsized timeline its height and wheel and scroll still reach the grid), which makes it as wide
+   * as the scrolled content unless it is given the visible width.
+   */
+  public constructor() {
+    afterRenderEffect(() => {
+      if (this.empty()) this.measureEmpty();
+    });
+    afterNextRender(() => {
+      if (typeof ResizeObserver === 'undefined') return;
+      const resizes: ResizeObserver = new ResizeObserver(() => {
+        this.measureEmpty();
+      });
+      resizes.observe(this.host);
+      this.destroyRef.onDestroy(() => {
+        resizes.disconnect();
+      });
+    });
+  }
   // #endregion
 
   // #region Methods
+  /**
+   * Method measureEmpty
+   * @method measureEmpty
+   *
+   * @description
+   * Stores the visible width of the grid, without its border and scrollbar.
+   */
+  private measureEmpty(): void {
+    const grid: HTMLElement | null = this.host.querySelector<HTMLElement>('[role="treegrid"]');
+    this.emptyWidth.set(grid ? grid.clientWidth : null);
+  }
+
   /**
    * Method scheduleX
    * @method scheduleX
