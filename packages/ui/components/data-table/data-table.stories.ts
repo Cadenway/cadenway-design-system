@@ -1202,6 +1202,27 @@ async function checkPinnedName(canvasElement: HTMLElement): Promise<void> {
 }
 
 /**
+ * Function checkPinnedLine
+ *
+ * @description
+ * Checks that a pinned cell draws its right line as a border on its `::after`, of the width and
+ * color of a scrolled cell's line, and draws no line with a box shadow.
+ *
+ * @param {HTMLElement} pinned - Pinned cell whose right line is checked.
+ * @param {HTMLElement} scrolled - Cell of a scrolled column with `cellBorders`, the reference line.
+ */
+async function checkPinnedLine(pinned: HTMLElement, scrolled: HTMLElement): Promise<void> {
+  const line: CSSStyleDeclaration = getComputedStyle(pinned, '::after');
+  const reference: CSSStyleDeclaration = getComputedStyle(scrolled);
+  await expect(getComputedStyle(pinned).boxShadow).toBe('none');
+  await expect(line.position).toBe('absolute');
+  await expect(line.borderRightStyle).toBe('solid');
+  await expect(line.borderRightWidth).toBe(reference.borderRightWidth);
+  await expect(line.borderRightColor).toBe(reference.borderRightColor);
+  await expect(line.borderBottomWidth).toBe('0px');
+}
+
+/**
  * The sheet of the mockup (`App.dc.html`, « Feuille ») at 1440 px: a line on every header, body and
  * footer cell (`cellBorders`), the name pinned at the left while the grid scrolls sideways
  * (`stickyColumns`), and the type icon of the custom fields before their label
@@ -1216,8 +1237,9 @@ export const Sheet: Story = {
     for (const cell of statuses) {
       await expect(getComputedStyle(cell).borderRightWidth).toBe('1px');
     }
-    // A pinned cell draws its right line itself, so that it moves with the cell.
-    for (const cell of names) await expect(getComputedStyle(cell).boxShadow).toContain('inset');
+    // A pinned cell draws its right line itself, so that it moves with the cell: a border on its
+    // `::after`, as thick as the other lines at any device pixel ratio, never a box shadow.
+    for (const cell of names) await checkPinnedLine(cell, statuses[0]);
     const points: HTMLElement = within(grid).getByRole('columnheader', { name: /Points/ });
     await expect(points.querySelector('button ng-icon[name="phosphorHashBold"]')).not.toBeNull();
     await expect(points).toHaveAttribute('aria-sort', 'none');
@@ -1294,7 +1316,7 @@ export const SheetFillHeight: Story = {
     await expect(filler.getBoundingClientRect().height).toBeGreaterThan(150);
     await expect(filler).toHaveAttribute('aria-hidden', 'true');
     const [name, status]: HTMLElement[] = Array.from(filler.querySelectorAll<HTMLElement>('td'));
-    await expect(getComputedStyle(name).boxShadow).toContain('inset');
+    await checkPinnedLine(name, status);
     await expect(getComputedStyle(status).borderRightWidth).toBe('1px');
     // Rows and row count ignore the filler: one header, one task, one footer.
     await expect(within(grid).getAllByRole('row')).toHaveLength(3);

@@ -1264,58 +1264,36 @@ const PINNED_POSITION_DESKTOP: string = 'md:sticky md:z-[1]';
 const PINNED_BODY: string =
   'bg-background group-hover/row:bg-linear-to-b group-hover/row:from-hover group-hover/row:to-hover group-aria-selected/row:bg-linear-to-b group-aria-selected/row:from-selected group-aria-selected/row:to-selected group-data-[context-menu=open]/row:bg-linear-to-b group-data-[context-menu=open]/row:from-selected group-data-[context-menu=open]/row:to-selected';
 
-/* The table collapses its borders, and the table paints collapsed borders under its positioned
-   cells: a sticky cell would cover the row line below it and lose its own right line once the grid
-   scrolls. A pinned cell draws them itself, as inset shadows that move with it (they compose with
-   the focus ring): its row's line (below a header or body cell, above a footer cell) and, when it
-   ends the pinned columns or with `cellBorders`, its right line. */
+/* The table collapses its borders: a pinned cell's own right line stays with its column and leaves
+   once the grid scrolls, so a pinned cell that ends the pinned columns (or any pinned cell with
+   `cellBorders`) draws its right line itself, on a pseudo-element that moves with it. The line is
+   a real 1 px border, not an inset shadow: a border width snaps to whole device pixels like the
+   table's other lines, where a 1 px shadow spreads over two device pixels at a fractional device
+   pixel ratio (125 % display scaling) and reads thicker. The row lines stay the rows' own
+   `border-b`, which the table still paints along the pinned cells: drawing them again on the
+   pinned cell doubled them. */
 /**
- * Constant PINNED_LINES
+ * Constant PINNED_RIGHT_LINE
  *
  * @description
- * Line classes of a pinned cell by row group, without (0) and with (1) its right line.
+ * Right line of a pinned cell, a 1 px border on an `::after` spanning the cell's height, in the
+ * `--color-border` the base layer gives every other line of the table.
  *
- * @type {Record<'head' | 'body' | 'foot' | 'fill', readonly [string, string]>}
+ * @type {string}
  */
-const PINNED_LINES: Record<'head' | 'body' | 'foot' | 'fill', readonly [string, string]> = {
-  head: [
-    'shadow-[inset_0_-1px_0_var(--color-border)]',
-    'shadow-[inset_-1px_-1px_0_var(--color-border)]',
-  ],
-  body: [
-    'shadow-[inset_0_-1px_0_var(--color-border)]',
-    'shadow-[inset_-1px_-1px_0_var(--color-border)]',
-  ],
-  foot: [
-    'shadow-[inset_0_1px_0_var(--color-border)]',
-    'shadow-[inset_-1px_1px_0_var(--color-border)]',
-  ],
-  fill: ['', 'shadow-[inset_-1px_0_0_var(--color-border)]'],
-};
+const PINNED_RIGHT_LINE: string =
+  'after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:border-r after:border-(--color-border)';
 
 /**
- * Constant PINNED_LINES_DESKTOP
+ * Constant PINNED_RIGHT_LINE_DESKTOP
  *
  * @description
- * Line classes of a pinned cell from 768 px up, where the `cards` and `grid` layouts pin.
+ * Right line of a pinned cell from 768 px up, where the `cards` and `grid` layouts pin.
  *
- * @type {Record<'head' | 'body' | 'foot' | 'fill', readonly [string, string]>}
+ * @type {string}
  */
-const PINNED_LINES_DESKTOP: Record<'head' | 'body' | 'foot' | 'fill', readonly [string, string]> = {
-  head: [
-    'md:shadow-[inset_0_-1px_0_var(--color-border)]',
-    'md:shadow-[inset_-1px_-1px_0_var(--color-border)]',
-  ],
-  body: [
-    'md:shadow-[inset_0_-1px_0_var(--color-border)]',
-    'md:shadow-[inset_-1px_-1px_0_var(--color-border)]',
-  ],
-  foot: [
-    'md:shadow-[inset_0_1px_0_var(--color-border)]',
-    'md:shadow-[inset_-1px_1px_0_var(--color-border)]',
-  ],
-  fill: ['', 'md:shadow-[inset_-1px_0_0_var(--color-border)]'],
-};
+const PINNED_RIGHT_LINE_DESKTOP: string =
+  'md:after:pointer-events-none md:after:absolute md:after:inset-y-0 md:after:right-0 md:after:border-r md:after:border-(--color-border)';
 
 /**
  * Constant PINNED_PHONE_BORDER
@@ -4330,9 +4308,9 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
     const pinned: PinnedLayout = this.pinned();
     if (!pinned.left.has(key)) return border;
     const fill: string = part === 'body' ? PINNED_BODY : 'bg-background';
-    const right: 0 | 1 = border !== '' || key === pinned.last ? 1 : 0;
+    const right: boolean = border !== '' || key === pinned.last;
     const scroll: boolean = this.phoneLayout() === 'scroll';
-    const lines: string = (scroll ? PINNED_LINES : PINNED_LINES_DESKTOP)[part][right];
+    const lines: string = right ? (scroll ? PINNED_RIGHT_LINE : PINNED_RIGHT_LINE_DESKTOP) : '';
     // Below 768 px the `grid` layout does not pin: its cells keep their plain line there.
     const phone: string = this.phoneGrid() && border !== '' ? PINNED_PHONE_BORDER : '';
     return `${this.pinnedPosition()} ${fill} ${lines} ${phone}`;
