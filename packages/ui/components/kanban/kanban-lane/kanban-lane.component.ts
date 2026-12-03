@@ -33,15 +33,15 @@ const HEADER: string =
  * @description
  * Chevron classes by lane state.
  *
- * @type {{ readonly open: "shrink-0 text-muted-foreground transition-transform duration-300 ease-snap motion-reduce:transition-none"; readonly closed: "shrink-0 -rotate-90 text-muted-foreground transition-transform duration-300 ease-snap motion-reduce:transition-none"; }}
+ * @type {{ readonly open: "shrink-0 [--ng-icon__color:var(--muted-foreground)] transition-transform duration-300 ease-snap motion-reduce:transition-none"; readonly closed: "shrink-0 -rotate-90 [--ng-icon__color:var(--muted-foreground)] transition-transform duration-300 ease-snap motion-reduce:transition-none"; }}
  */
 const CHEVRONS: {
-  readonly open: 'shrink-0 text-muted-foreground transition-transform duration-300 ease-snap motion-reduce:transition-none';
-  readonly closed: 'shrink-0 -rotate-90 text-muted-foreground transition-transform duration-300 ease-snap motion-reduce:transition-none';
+  readonly open: 'shrink-0 [--ng-icon__color:var(--muted-foreground)] transition-transform duration-300 ease-snap motion-reduce:transition-none';
+  readonly closed: 'shrink-0 -rotate-90 [--ng-icon__color:var(--muted-foreground)] transition-transform duration-300 ease-snap motion-reduce:transition-none';
 } = {
-  open: 'shrink-0 text-muted-foreground transition-transform duration-300 ease-snap motion-reduce:transition-none',
+  open: 'shrink-0 [--ng-icon__color:var(--muted-foreground)] transition-transform duration-300 ease-snap motion-reduce:transition-none',
   closed:
-    'shrink-0 -rotate-90 text-muted-foreground transition-transform duration-300 ease-snap motion-reduce:transition-none',
+    'shrink-0 -rotate-90 [--ng-icon__color:var(--muted-foreground)] transition-transform duration-300 ease-snap motion-reduce:transition-none',
 } as const;
 
 /**
@@ -142,12 +142,12 @@ export class KanbanLanePart {
    * @description
    * Chevron classes for the lane state.
    *
-   * @type {Signal<"shrink-0 text-muted-foreground transition-transform duration-300 ease-snap motion-reduce:transition-none" | "shrink-0 -rotate-90 text-muted-foreground transition-transform duration-300 ease-snap motion-reduce:transition-none">}
+   * @type {Signal<"shrink-0 [--ng-icon__color:var(--muted-foreground)] transition-transform duration-300 ease-snap motion-reduce:transition-none" | "shrink-0 -rotate-90 [--ng-icon__color:var(--muted-foreground)] transition-transform duration-300 ease-snap motion-reduce:transition-none">}
    * @readonly
    */
   protected readonly chevron: Signal<
-    | 'shrink-0 text-muted-foreground transition-transform duration-300 ease-snap motion-reduce:transition-none'
-    | 'shrink-0 -rotate-90 text-muted-foreground transition-transform duration-300 ease-snap motion-reduce:transition-none'
+    | 'shrink-0 [--ng-icon__color:var(--muted-foreground)] transition-transform duration-300 ease-snap motion-reduce:transition-none'
+    | 'shrink-0 -rotate-90 [--ng-icon__color:var(--muted-foreground)] transition-transform duration-300 ease-snap motion-reduce:transition-none'
   > = computed(() => CHEVRONS[this.state()]);
 
   /**

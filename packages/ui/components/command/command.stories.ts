@@ -127,9 +127,9 @@ const PLACEHOLDER: string = 'Rechercher une tâche, un espace ou une action…';
  */
 const SUGGESTIONS: string = `
   <cw-command-group heading="Suggestions">
-    <cw-command-item><ng-icon name="phosphorPlusBold" class="text-muted-foreground" aria-hidden="true" />Créer une tâche<kbd cwKbd>C</kbd></cw-command-item>
-    <cw-command-item><ng-icon name="phosphorSquaresFourBold" class="text-muted-foreground" aria-hidden="true" />Afficher le tableau<kbd cwKbd>V</kbd></cw-command-item>
-    <cw-command-item disabled><ng-icon name="phosphorUserBold" class="text-muted-foreground" aria-hidden="true" />Assigner à moi<span class="ml-auto text-xs text-muted-foreground">aucune tâche ouverte</span></cw-command-item>
+    <cw-command-item><ng-icon name="phosphorPlusBold" class="[--ng-icon__color:var(--muted-foreground)]" aria-hidden="true" />Créer une tâche<kbd cwKbd>C</kbd></cw-command-item>
+    <cw-command-item><ng-icon name="phosphorSquaresFourBold" class="[--ng-icon__color:var(--muted-foreground)]" aria-hidden="true" />Afficher le tableau<kbd cwKbd>V</kbd></cw-command-item>
+    <cw-command-item disabled><ng-icon name="phosphorUserBold" class="[--ng-icon__color:var(--muted-foreground)]" aria-hidden="true" />Assigner à moi<span class="ml-auto text-xs text-muted-foreground">aucune tâche ouverte</span></cw-command-item>
   </cw-command-group>
   <cw-command-separator />
   <cw-command-group heading="Tâches récentes">
@@ -138,8 +138,8 @@ const SUGGESTIONS: string = `
   </cw-command-group>
   <cw-command-separator />
   <cw-command-group heading="Actions">
-    <cw-command-item [keywords]="['csv', 'télécharger']"><ng-icon name="phosphorDownloadSimpleBold" class="text-muted-foreground" aria-hidden="true" /><cw-command-highlight text="Exporter la liste en CSV" /></cw-command-item>
-    <cw-command-item><ng-icon name="phosphorArrowsLeftRightBold" class="text-muted-foreground" aria-hidden="true" /><cw-command-highlight text="Changer d’organisation" /></cw-command-item>
+    <cw-command-item [keywords]="['csv', 'télécharger']"><ng-icon name="phosphorDownloadSimpleBold" class="[--ng-icon__color:var(--muted-foreground)]" aria-hidden="true" /><cw-command-highlight text="Exporter la liste en CSV" /></cw-command-item>
+    <cw-command-item><ng-icon name="phosphorArrowsLeftRightBold" class="[--ng-icon__color:var(--muted-foreground)]" aria-hidden="true" /><cw-command-highlight text="Changer d’organisation" /></cw-command-item>
   </cw-command-group>`;
 
 /** The suggestions of an empty search: groups, separators, shortcuts, a disabled item, the help. */
@@ -203,8 +203,8 @@ export const Inline: Story = {
         <input cwCommandInput aria-label="Déplacer vers" placeholder="Déplacer vers…" />
         <cw-command-list>
           <cw-command-group heading="Listes">
-            <cw-command-item><ng-icon name="phosphorHouseBold" class="text-muted-foreground" aria-hidden="true" />Produit<span class="ml-auto text-xs text-muted-foreground">Atelier Nord</span></cw-command-item>
-            <cw-command-item><ng-icon name="phosphorHouseBold" class="text-muted-foreground" aria-hidden="true" />Design<span class="ml-auto text-xs text-muted-foreground">Atelier Nord</span></cw-command-item>
+            <cw-command-item><ng-icon name="phosphorHouseBold" class="[--ng-icon__color:var(--muted-foreground)]" aria-hidden="true" />Produit<span class="ml-auto text-xs text-muted-foreground">Atelier Nord</span></cw-command-item>
+            <cw-command-item><ng-icon name="phosphorHouseBold" class="[--ng-icon__color:var(--muted-foreground)]" aria-hidden="true" />Design<span class="ml-auto text-xs text-muted-foreground">Atelier Nord</span></cw-command-item>
           </cw-command-group>
         </cw-command-list>
       </cw-command>`,

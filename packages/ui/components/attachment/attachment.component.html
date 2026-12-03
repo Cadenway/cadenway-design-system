@@ -123,7 +123,7 @@
         <ng-icon
           name="phosphorWarningCircleBold"
           size="1.25rem"
-          class="text-destructive"
+          class="[--ng-icon__color:var(--destructive)]"
           aria-hidden="true"
         />
       } @else if (thumbnail()) {
@@ -189,14 +189,14 @@
       <ng-icon
         name="phosphorWarningCircleBold"
         size="0.875rem"
-        class="shrink-0 text-destructive"
+        class="shrink-0 [--ng-icon__color:var(--destructive)]"
         aria-hidden="true"
       />
     } @else {
       <ng-icon
         [name]="icon()"
         size="0.875rem"
-        class="shrink-0 text-muted-foreground"
+        class="shrink-0 [--ng-icon__color:var(--muted-foreground)]"
         aria-hidden="true"
       />
     }
@@ -237,7 +237,11 @@
             aria-hidden="true"
             class="flex size-full items-center justify-center bg-grenat-soft"
           >
-            <ng-icon name="phosphorWarningCircleBold" size="1.75rem" class="text-destructive" />
+            <ng-icon
+              name="phosphorWarningCircleBold"
+              size="1.75rem"
+              class="[--ng-icon__color:var(--destructive)]"
+            />
           </span>
         } @else if (state() === 'processing') {
           <span

@@ -47,6 +47,43 @@ function light(canvasElement: HTMLElement): HTMLElement {
 }
 
 /**
+ * Function tokenColor
+ *
+ * @description
+ * Resolves a design token to the `rgb()` color it paints inside a scope, so an icon color can be
+ * compared with the token it is meant to show.
+ *
+ * @param {HTMLElement} scope - Themed container the token is resolved in.
+ * @param {string} token - Token name without the leading dashes, such as `jade`.
+ *
+ * @returns {string} Computed `rgb()` value of the token.
+ */
+function tokenColor(scope: HTMLElement, token: string): string {
+  const probe: HTMLSpanElement = document.createElement('span');
+  probe.style.color = `var(--${token})`;
+  scope.append(probe);
+  const color: string = getComputedStyle(probe).color;
+  probe.remove();
+  return color;
+}
+
+/**
+ * Function colorOf
+ *
+ * @description
+ * Reads the computed `color` of an element the story expects to exist.
+ *
+ * @param {Element | null} element - Element to read, typically an `ng-icon`.
+ *
+ * @returns {string} Computed `rgb()` color of the element.
+ *
+ * @throws {Error} When the element is missing.
+ */
+function colorOf(element: Element | null): string {
+  if (!element) throw new Error('Element missing');
+  return getComputedStyle(element).color;
+}
+/**
  * Constant PEOPLE
  *
  * @description
@@ -120,6 +157,11 @@ export const Document: Story = {
       ),
     );
     await expect(scope.getByRole('toolbar', { name: 'Mise en forme' })).toBeVisible();
+    const caret: HTMLElement | null = scope
+      .getByRole('button', { name: /^Type de bloc/ })
+      .querySelector('ng-icon');
+    await expect(caret).not.toBeNull();
+    await expect(colorOf(caret)).toBe(tokenColor(light(canvasElement), 'muted-foreground'));
   },
 };
 
@@ -165,6 +207,9 @@ export const SlashMenu: Story = {
     await userEvent.keyboard('/');
     const listbox: HTMLElement = await scope.findByRole('listbox', { name: 'Blocs' });
     await expect(within(listbox).getAllByRole('option')).toHaveLength(10);
+    await expect(colorOf(listbox.querySelector('[role="option"] ng-icon'))).toBe(
+      tokenColor(light(canvasElement), 'muted-foreground'),
+    );
     await userEvent.keyboard('{ArrowDown}{Enter}');
     await waitFor(() => expect(scope.queryByRole('listbox')).toBeNull());
     await userEvent.keyboard('Objectif');

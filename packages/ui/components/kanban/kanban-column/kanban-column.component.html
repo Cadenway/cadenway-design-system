@@ -23,7 +23,7 @@
     >
       <ng-icon
         name="phosphorArrowsOutLineHorizontalBold"
-        class="text-muted-foreground"
+        class="[--ng-icon__color:var(--muted-foreground)]"
         aria-hidden="true"
       />
       @if (column.status) {
@@ -86,7 +86,7 @@
     >
       <ng-icon
         name="phosphorWarningCircleBold"
-        class="shrink-0 text-destructive"
+        class="shrink-0 [--ng-icon__color:var(--destructive)]"
         aria-hidden="true"
       />
       {{ model().alert }}

@@ -119,7 +119,7 @@ export const WithIcons: Story = {
         <a cwBreadcrumbLink href="#"><ng-icon name="phosphorHouseBold" aria-hidden="true" />Accueil</a>
         <a cwBreadcrumbLink href="#"><ng-icon name="phosphorFolderSimpleBold" aria-hidden="true" />Produit</a>
         <a cwBreadcrumbLink href="#"><ng-icon name="phosphorListBulletsBold" aria-hidden="true" />Sprint 14</a>
-        <span cwBreadcrumbPage><ng-icon name="phosphorCircleHalfFill" class="text-balise" aria-hidden="true" />CAD-482</span>
+        <span cwBreadcrumbPage><ng-icon name="phosphorCircleHalfFill" class="[--ng-icon__color:var(--balise)]" aria-hidden="true" />CAD-482</span>
       </nav>`,
   }),
 };

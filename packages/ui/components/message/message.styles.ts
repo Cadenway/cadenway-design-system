@@ -18,10 +18,13 @@ export const TONE_ICONS: Record<
   Exclude<CwMessageTone, 'default'>,
   { name: string; color: string }
 > = {
-  info: { name: 'phosphorInfoBold', color: 'shrink-0 text-primary' },
-  success: { name: 'phosphorCheckCircleBold', color: 'shrink-0 text-jade' },
-  warning: { name: 'phosphorWarningBold', color: 'shrink-0 text-balise' },
-  error: { name: 'phosphorWarningCircleBold', color: 'shrink-0 text-destructive' },
+  info: { name: 'phosphorInfoBold', color: 'shrink-0 [--ng-icon__color:var(--primary)]' },
+  success: { name: 'phosphorCheckCircleBold', color: 'shrink-0 [--ng-icon__color:var(--jade)]' },
+  warning: { name: 'phosphorWarningBold', color: 'shrink-0 [--ng-icon__color:var(--balise)]' },
+  error: {
+    name: 'phosphorWarningCircleBold',
+    color: 'shrink-0 [--ng-icon__color:var(--destructive)]',
+  },
 };
 
 /**

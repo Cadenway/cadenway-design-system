@@ -187,6 +187,43 @@ function light(canvasElement: HTMLElement): HTMLElement {
 }
 
 /**
+ * Function tokenColor
+ *
+ * @description
+ * Resolves a design token to the `rgb()` color it paints inside a scope, so an icon color can be
+ * compared with the token it is meant to show.
+ *
+ * @param {HTMLElement} scope - Themed container the token is resolved in.
+ * @param {string} token - Token name without the leading dashes, such as `jade`.
+ *
+ * @returns {string} Computed `rgb()` value of the token.
+ */
+function tokenColor(scope: HTMLElement, token: string): string {
+  const probe: HTMLSpanElement = document.createElement('span');
+  probe.style.color = `var(--${token})`;
+  scope.append(probe);
+  const color: string = getComputedStyle(probe).color;
+  probe.remove();
+  return color;
+}
+
+/**
+ * Function colorOf
+ *
+ * @description
+ * Reads the computed `color` of an element the story expects to exist.
+ *
+ * @param {Element | null} element - Element to read, typically an `ng-icon`.
+ *
+ * @returns {string} Computed `rgb()` color of the element.
+ *
+ * @throws {Error} When the element is missing.
+ */
+function colorOf(element: Element | null): string {
+  if (!element) throw new Error('Element missing');
+  return getComputedStyle(element).color;
+}
+/**
  * Constant columns
  *
  * @description
@@ -484,6 +521,9 @@ export const Swimlanes: Story = {
     await userEvent.click(haute);
     await expect(haute).toHaveAttribute('aria-expanded', 'true');
     await waitFor(() => expect(scope.getByRole('list', { name: 'En cours, Haute' })).toBeVisible());
+    const chevron: HTMLElement | null = haute.querySelector('ng-icon');
+    await expect(chevron).not.toBeNull();
+    await expect(colorOf(chevron)).toBe(tokenColor(light(canvasElement), 'muted-foreground'));
   },
 };
 

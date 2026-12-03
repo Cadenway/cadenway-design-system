@@ -210,7 +210,7 @@ const TEMPLATES: string = `
       <span class="inline-flex items-center gap-1 whitespace-nowrap text-muted-foreground">
         <cw-status-icon [status]="change.from" />{{ change.fromLabel }}
       </span>
-      <ng-icon name="phosphorArrowRightBold" class="text-muted-foreground [--ng-icon__size:0.75rem]" aria-hidden="true" />
+      <ng-icon name="phosphorArrowRightBold" class="[--ng-icon__color:var(--muted-foreground)] [--ng-icon__size:0.75rem]" aria-hidden="true" />
       <span class="sr-only">à</span>
       <span class="inline-flex items-center gap-1 font-medium whitespace-nowrap">
         <cw-status-icon [status]="change.to" />{{ change.toLabel }}

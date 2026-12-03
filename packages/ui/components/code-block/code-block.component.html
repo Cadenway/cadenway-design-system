@@ -36,7 +36,11 @@
         (click)="copy()"
       >
         @if (copiedNow()) {
-          <ng-icon name="phosphorCheckBold" class="text-jade" aria-hidden="true" />
+          <ng-icon
+            name="phosphorCheckBold"
+            class="[--ng-icon__color:var(--jade)]"
+            aria-hidden="true"
+          />
           {{ copiedLabel() }}
         } @else {
           <ng-icon name="phosphorCopyBold" aria-hidden="true" />

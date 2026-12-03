@@ -237,8 +237,8 @@
                     aria-hidden="true"
                     [class]="
                       row.expanded
-                        ? 'shrink-0 text-muted-foreground transition-transform duration-300 ease-snap motion-reduce:transition-none'
-                        : 'shrink-0 -rotate-90 text-muted-foreground transition-transform duration-300 ease-snap motion-reduce:transition-none'
+                        ? 'shrink-0 [--ng-icon__color:var(--muted-foreground)] transition-transform duration-300 ease-snap motion-reduce:transition-none'
+                        : 'shrink-0 -rotate-90 [--ng-icon__color:var(--muted-foreground)] transition-transform duration-300 ease-snap motion-reduce:transition-none'
                     "
                   />
                   <span class="truncate font-medium">{{ row.group.label }}</span>
@@ -500,7 +500,7 @@
                         <ng-icon
                           name="phosphorDiamondFill"
                           aria-hidden="true"
-                          class="shrink-0 text-foreground [--ng-icon__size:1rem]"
+                          class="shrink-0 [--ng-icon__color:var(--foreground)] [--ng-icon__size:1rem]"
                         />
                       }
                       <span class="min-w-0 flex-1 truncate text-sm">{{ row.milestone.label }}</span>
@@ -526,7 +526,7 @@
                             <ng-icon
                               name="phosphorDiamondFill"
                               aria-hidden="true"
-                              class="shrink-0 text-foreground [--ng-icon__size:1rem]"
+                              class="shrink-0 [--ng-icon__color:var(--foreground)] [--ng-icon__size:1rem]"
                             />
                           }
                           <span class="text-xs font-medium whitespace-nowrap">{{

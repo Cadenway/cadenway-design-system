@@ -728,7 +728,10 @@ export class CwMessage implements MessageRef {
     const tone: CwMessageTone = this.tone();
     if (tone !== 'default') return TONE_ICONS[tone];
     return this.icon()
-      ? { name: phosphorName(this.icon(), 'Fill'), color: 'shrink-0 text-muted-foreground' }
+      ? {
+          name: phosphorName(this.icon(), 'Fill'),
+          color: 'shrink-0 [--ng-icon__color:var(--muted-foreground)]',
+        }
       : null;
   });
   // #endregion

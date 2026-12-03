@@ -205,13 +205,13 @@ export const ChoiceCards: Story = {
       <cw-radio-group ariaLabel="Visibilité de l'espace" value="private" class="w-96">
         <cw-radio-group-item variant="card" value="public">
           <span class="flex items-center gap-1.5 text-sm leading-5 font-medium">
-            <ng-icon name="phosphorGlobeBold" size="1rem" class="text-muted-foreground" aria-hidden="true" />Public
+            <ng-icon name="phosphorGlobeBold" size="1rem" class="[--ng-icon__color:var(--muted-foreground)]" aria-hidden="true" />Public
           </span>
           <span class="text-xs text-muted-foreground">Tous les membres de l'instance.</span>
         </cw-radio-group-item>
         <cw-radio-group-item variant="card" value="private">
           <span class="flex items-center gap-1.5 text-sm leading-5 font-medium">
-            <ng-icon name="phosphorLockBold" size="1rem" class="text-muted-foreground" aria-hidden="true" />Privé
+            <ng-icon name="phosphorLockBold" size="1rem" class="[--ng-icon__color:var(--muted-foreground)]" aria-hidden="true" />Privé
           </span>
           <span class="text-xs text-muted-foreground">Membres invités uniquement.</span>
         </cw-radio-group-item>
@@ -242,22 +242,22 @@ export const CardIndicatorEnd: Story = {
     template: `
       <cw-radio-group ariaLabel="Cancel reason" indicatorPosition="end" value="duplicate" class="grid w-96 gap-2">
         <cw-radio-group-item variant="card" value="duplicate">
-          <ng-icon name="phosphorCopyBold" size="1rem" class="text-muted-foreground" aria-hidden="true" />
+          <ng-icon name="phosphorCopyBold" size="1rem" class="[--ng-icon__color:var(--muted-foreground)]" aria-hidden="true" />
           <span class="text-sm font-medium">Duplicate</span>
           <span class="text-xs text-muted-foreground">Another task already covers it.</span>
         </cw-radio-group-item>
         <cw-radio-group-item variant="card" value="wont-do">
-          <ng-icon name="phosphorProhibitBold" size="1rem" class="text-muted-foreground" aria-hidden="true" />
+          <ng-icon name="phosphorProhibitBold" size="1rem" class="[--ng-icon__color:var(--muted-foreground)]" aria-hidden="true" />
           <span class="text-sm font-medium">Won't do</span>
           <span class="text-xs text-muted-foreground">The team decided not to do it.</span>
         </cw-radio-group-item>
         <cw-radio-group-item variant="card" value="obsolete">
-          <ng-icon name="phosphorClockCounterClockwiseBold" size="1rem" class="text-muted-foreground" aria-hidden="true" />
+          <ng-icon name="phosphorClockCounterClockwiseBold" size="1rem" class="[--ng-icon__color:var(--muted-foreground)]" aria-hidden="true" />
           <span class="text-sm font-medium">Obsolete</span>
           <span class="text-xs text-muted-foreground">No longer relevant.</span>
         </cw-radio-group-item>
         <cw-radio-group-item variant="card" value="other" disabled>
-          <ng-icon name="phosphorDotsThreeBold" size="1rem" class="text-muted-foreground" aria-hidden="true" />
+          <ng-icon name="phosphorDotsThreeBold" size="1rem" class="[--ng-icon__color:var(--muted-foreground)]" aria-hidden="true" />
           <span class="text-sm font-medium">Other</span>
           <span class="text-xs text-muted-foreground">Unavailable here.</span>
         </cw-radio-group-item>
@@ -275,12 +275,12 @@ export const CardIndicatorEnd: Story = {
       <div dir="rtl">
         <cw-radio-group ariaLabel="Visibility, right to left" indicatorPosition="end" value="public" class="grid w-96 gap-2">
           <cw-radio-group-item variant="card" value="public">
-            <ng-icon name="phosphorGlobeBold" size="1rem" class="text-muted-foreground" aria-hidden="true" />
+            <ng-icon name="phosphorGlobeBold" size="1rem" class="[--ng-icon__color:var(--muted-foreground)]" aria-hidden="true" />
             <span class="text-sm font-medium">Public</span>
             <span class="text-xs text-muted-foreground">Every member of the instance.</span>
           </cw-radio-group-item>
           <cw-radio-group-item variant="card" value="private">
-            <ng-icon name="phosphorLockBold" size="1rem" class="text-muted-foreground" aria-hidden="true" />
+            <ng-icon name="phosphorLockBold" size="1rem" class="[--ng-icon__color:var(--muted-foreground)]" aria-hidden="true" />
             <span class="text-sm font-medium">Private</span>
             <span class="text-xs text-muted-foreground">Invited members only.</span>
           </cw-radio-group-item>

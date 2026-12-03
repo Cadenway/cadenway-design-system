@@ -140,7 +140,43 @@ function light(canvasElement: HTMLElement): HTMLElement {
   return scope;
 }
 
-/* The consumer's controls in the header and the footer: full in the expanded sidebar, icon-only
+/**
+ * Function tokenColor
+ *
+ * @description
+ * Resolves a design token to the `rgb()` color it paints inside a scope, so an icon color can be
+ * compared with the token it is meant to show.
+ *
+ * @param {HTMLElement} scope - Themed container the token is resolved in.
+ * @param {string} token - Token name without the leading dashes, such as `jade`.
+ *
+ * @returns {string} Computed `rgb()` value of the token.
+ */
+function tokenColor(scope: HTMLElement, token: string): string {
+  const probe: HTMLSpanElement = document.createElement('span');
+  probe.style.color = `var(--${token})`;
+  scope.append(probe);
+  const color: string = getComputedStyle(probe).color;
+  probe.remove();
+  return color;
+}
+
+/**
+ * Function colorOf
+ *
+ * @description
+ * Reads the computed `color` of an element the story expects to exist.
+ *
+ * @param {Element | null} element - Element to read, typically an `ng-icon`.
+ *
+ * @returns {string} Computed `rgb()` color of the element.
+ *
+ * @throws {Error} When the element is missing.
+ */
+function colorOf(element: Element | null): string {
+  if (!element) throw new Error('Element missing');
+  return getComputedStyle(element).color;
+} /* The consumer's controls in the header and the footer: full in the expanded sidebar, icon-only
    in the rail (the consumer owns the state). */
 /**
  * Constant HEADER
@@ -164,7 +200,7 @@ const HEADER: string = `
         <button type="button" class="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 py-1 text-left transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset">
           <span class="flex size-7 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-xs font-semibold text-sidebar-primary-foreground" aria-hidden="true">C</span>
           <span class="flex min-w-0 flex-col"><span class="truncate text-sm leading-4 font-semibold">Cadenway</span><span class="truncate text-xs text-muted-foreground">atelier.exemple.fr</span></span>
-          <ng-icon name="phosphorCaretUpDownBold" class="ml-auto text-muted-foreground" aria-hidden="true" />
+          <ng-icon name="phosphorCaretUpDownBold" class="ml-auto [--ng-icon__color:var(--muted-foreground)]" aria-hidden="true" />
         </button>
         <button cwButton variant="ghost" size="icon-sm" cwSidebarToggle><ng-icon name="phosphorSidebarSimpleBold" /></button>
       </div>
@@ -230,7 +266,7 @@ const FOOTER: string = `
       <button type="button" aria-haspopup="menu" class="flex h-11 w-full min-w-0 items-center gap-2.5 rounded-md px-1.5 text-left text-sm transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset">
         <cw-avatar name="Léa Martin" size="sm" />
         <span class="grid min-w-0 flex-1 leading-tight"><span class="truncate font-medium">Léa Martin</span><span class="truncate text-xs text-muted-foreground">Administratrice</span></span>
-        <ng-icon name="phosphorDotsThreeBold" class="ml-auto text-muted-foreground" aria-hidden="true" />
+        <ng-icon name="phosphorDotsThreeBold" class="ml-auto [--ng-icon__color:var(--muted-foreground)]" aria-hidden="true" />
       </button>
     }
   </cw-sidebar-footer>`;
@@ -333,6 +369,16 @@ export const ColorsAndBadges: Story = {
       'aria-current',
       'page',
     );
+    for (const [name, token] of [
+      [/Budget 2025/, 'jade'],
+      [/Recrutements/, 'azur'],
+    ] as const) {
+      const icon: HTMLElement | null = within(scope)
+        .getByRole('link', { name })
+        .querySelector('ng-icon');
+      await expect(icon).not.toBeNull();
+      await expect(colorOf(icon)).toBe(tokenColor(scope, token));
+    }
   },
 };
 

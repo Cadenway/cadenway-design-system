@@ -54,7 +54,43 @@ function light(canvasElement: HTMLElement): HTMLElement {
   return scope;
 }
 
-/** The five variants at both sizes: `muted` for the others, `secondary` for oneself. */
+/**
+ * Function tokenColor
+ *
+ * @description
+ * Resolves a design token to the `rgb()` color it paints inside a scope, so an icon color can be
+ * compared with the token it is meant to show.
+ *
+ * @param {HTMLElement} scope - Themed container the token is resolved in.
+ * @param {string} token - Token name without the leading dashes, such as `jade`.
+ *
+ * @returns {string} Computed `rgb()` value of the token.
+ */
+function tokenColor(scope: HTMLElement, token: string): string {
+  const probe: HTMLSpanElement = document.createElement('span');
+  probe.style.color = `var(--${token})`;
+  scope.append(probe);
+  const color: string = getComputedStyle(probe).color;
+  probe.remove();
+  return color;
+}
+
+/**
+ * Function colorOf
+ *
+ * @description
+ * Reads the computed `color` of an element the story expects to exist.
+ *
+ * @param {Element | null} element - Element to read, typically an `ng-icon`.
+ *
+ * @returns {string} Computed `rgb()` color of the element.
+ *
+ * @throws {Error} When the element is missing.
+ */
+function colorOf(element: Element | null): string {
+  if (!element) throw new Error('Element missing');
+  return getComputedStyle(element).color;
+} /** The five variants at both sizes: `muted` for the others, `secondary` for oneself. */
 export const Variants: Story = {
   render: () => ({
     template: `
@@ -89,6 +125,18 @@ export const Tones: Story = {
         <cw-bubble size="sm" tone="warning" title="Réponse tronquée">Limite de contexte atteinte.</cw-bubble>
       </div>`,
   }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: HTMLElement = light(canvasElement);
+    const tones: string[] = ['primary', 'jade', 'balise', 'destructive', 'balise'];
+    const icons: (HTMLElement | null)[] = Array.from(scope.querySelectorAll('cw-bubble')).map(
+      (bubble) => bubble.querySelector<HTMLElement>('ng-icon'),
+    );
+    await expect(icons).toHaveLength(tones.length);
+    for (const [index, icon] of icons.entries()) {
+      await expect(icon).not.toBeNull();
+      await expect(colorOf(icon)).toBe(tokenColor(scope, tones[index]));
+    }
+  },
 };
 
 /** Alignment and groups: inner corners tighten, 2 px between bubbles. */
