@@ -59,15 +59,16 @@ const DOT_SIZES: Record<CwAvatarSize, string> = {
  * Constant DOT_COLORS
  *
  * @description
- * Presence indicator colors; the hollow invisible indicator preserves contrast against its ring.
+ * Presence indicator fills, those of the mockup's user statuses (`App.dc.html`, `USER_STATUSES`):
+ * `invisible` takes the dimmed offline fill, since the person is shown offline to others.
  *
  * @type {Record<CwAvatarPresence, string>}
  */
 const DOT_COLORS: Record<CwAvatarPresence, string> = {
   online: 'bg-jade',
-  away: 'bg-ink-muted',
+  away: 'bg-balise',
   dnd: 'bg-grenat',
-  invisible: 'border border-ink-muted bg-transparent',
+  invisible: 'bg-ink-muted/50',
 };
 
 /**
@@ -162,7 +163,8 @@ function initialsOf(name: string, locale: string): string {
  *
  * Everything comes from `name` and `src`; nothing is projected. The initials show while the photo
  * loads and come back if it fails (`imageError` emits the image's error event). The full name, the
- * presence (`online`, `away`, `dnd` with a bar across the dot, `invisible` with a hollow one) and the
+ * presence (`online` in jade, `away` in balise, `dnd` in grenat with a bar across the dot,
+ * `invisible` in the dimmed offline gray) and the
  * deactivated state are always in a visually hidden text and in the `title`, never
  * carried by color alone; the photo has `alt=""` so the name is not read twice. The presence dot
  * overhangs the bottom right corner, ringed with the surface named by `ring` (`canvas` in the app

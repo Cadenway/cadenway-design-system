@@ -216,8 +216,25 @@ export const Keyboard: Story = {
 };
 
 /**
- * The four presences of the user menu (mockup `App.dc.html`, « Statut »): online, away, do not
- * disturb with its bar, invisible with a hollow dot; at every size, always read in the hidden text.
+ * Constant PRESENCE_FILLS
+ *
+ * @description
+ * Dot fill of each presence, as the mockup's user statuses (`App.dc.html`, `USER_STATUSES`), keyed
+ * by the accessible text of the avatar that shows it in `PresenceStates`.
+ *
+ * @type {readonly (readonly [string, string])[]}
+ */
+const PRESENCE_FILLS: readonly (readonly [string, string])[] = [
+  ['Camille Martin (en ligne)', 'bg-jade'],
+  ['Hugo Dubois (absent)', 'bg-balise'],
+  ['Léa Petit (ne pas déranger)', 'bg-grenat'],
+  ['Inès Roux (invisible)', 'bg-ink-muted/50'],
+];
+
+/**
+ * The four presences of the user menu (mockup `App.dc.html`, « Statut »), side by side: online in
+ * jade, away in balise, do not disturb in grenat with its bar, invisible in the dimmed offline
+ * gray; at every size, always read in the hidden text.
  */
 export const PresenceStates: Story = {
   render: () => ({
@@ -238,14 +255,16 @@ export const PresenceStates: Story = {
       canvasElement.querySelectorAll<HTMLElement>('section[data-theme]');
     await expect(scopes).toHaveLength(2);
     for (const scope of scopes) {
-      await expect(within(scope).getAllByText('Léa Petit (ne pas déranger)')).toHaveLength(4);
-      const invisible: HTMLElement[] = within(scope).getAllByText('Inès Roux (invisible)');
-      await expect(invisible).toHaveLength(4);
-      for (const label of invisible) {
-        const dot: HTMLElement | null = label.nextElementSibling as HTMLElement | null;
-        if (!dot) throw new Error('Presence dot missing');
-        await expect(getComputedStyle(dot).backgroundColor).toBe('rgba(0, 0, 0, 0)');
-        await expect(parseFloat(getComputedStyle(dot).borderTopWidth)).toBeGreaterThan(0);
+      for (const [text, fill] of PRESENCE_FILLS) {
+        const labels: HTMLElement[] = within(scope).getAllByText(text);
+        await expect(labels).toHaveLength(4);
+        for (const label of labels) {
+          const dot: HTMLElement | null = label.nextElementSibling as HTMLElement | null;
+          if (!dot) throw new Error('Presence dot missing');
+          await expect(dot).toHaveClass(fill);
+          await expect(dot).not.toHaveClass('bg-transparent');
+          await expect(getComputedStyle(dot).backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+        }
       }
       for (const label of within(scope).getAllByText('Léa Petit (ne pas déranger)')) {
         const dot: HTMLElement | null = label.nextElementSibling as HTMLElement | null;
