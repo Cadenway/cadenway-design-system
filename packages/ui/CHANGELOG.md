@@ -1,5 +1,26 @@
 # @cadenway/ui
 
+## 0.25.0
+
+### Minor Changes
+
+- bb04cc7: Toast: every toast now draws an outline icon. The neutral tone (`show`) gets a muted
+  `phosphorCheckCircleBold`, and a new optional `icon` option (on `CwToastOptions`, `CwToastChanges`
+  and `CwToast`) names a registered `ng-icon` drawn instead of the tone's icon, in the tone's color,
+  for example `toasts.show('Task deleted', { icon: 'phosphorTrashBold', undo })`. The loading tone
+  keeps its spinner. An `update` with a new tone and no icon returns to that tone's icon. The consumer
+  registers the icons it names, for example with `provideCadenwayIcons()` of `@cadenway/icons`.
+  
+  Toast, alert and banner: the tone icons now show their tone color (jade, primary, balise,
+  destructive, muted). The `ng-icon` host style reset the color class set on the icon to the text
+  color; the color now sits on a span around the icon.
+
+### Patch Changes
+
+- 3923a39: Keep the leading icon on the first line when the message wraps: `cw-field-error` and the note of `cw-meter` align their row to the top (`items-start`) and nudge the 14 px icon down by 1 px (`mt-px`) so it stays centred on the first 16 px line, instead of centring it on the whole block.
+- 8a1d08f: Show the tone colour of icons placed directly on an `ng-icon`: its own `color` rule sits in a later cascade layer than the Tailwind `text-*` utilities, so a `text-jade`, `text-destructive`, `text-balise`, `text-primary` or `text-muted-foreground` class on the icon never applied and the icon took the surrounding text colour. The icons of `cw-message` and its note and thread, `cw-bubble`, `cw-meter`, `cw-sidebar` items and spaces, `cw-code-block`, `cw-attachment`, `cw-kanban` lanes and columns, `cw-block-editor`, `cw-date-picker`, `cw-dropzone`, `cw-toggle-group`, `cw-accordion` and the other bricks that coloured an icon this way now set `--ng-icon__color` to the same token instead, with no change to layout or to the public API.
+- 439c080: Menu: a current, checked or chosen item keeps its trailing text (pushed right with `ml-auto`, such as a list's space, a `cw-menu-shortcut` or a `cw-menu-item-value`) aligned with the other rows and draws its check after it, at the right edge, instead of splitting the free space with it. In a menu that holds a current, checkbox or radio item, the other items reserve the check's 16 px slot.
+
 ## 0.24.2
 
 ### Patch Changes
