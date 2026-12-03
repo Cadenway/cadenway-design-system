@@ -23,7 +23,7 @@
 @if (variant() === 'card') {
   <label [for]="id()" [class]="cardClasses()">
     <ng-container [ngTemplateOutlet]="radio" />
-    <span class="flex min-w-0 flex-col gap-0.5"><ng-content /></span>
+    <span [class]="contentClasses()"><ng-content /></span>
   </label>
 } @else {
   <ng-container [ngTemplateOutlet]="radio" />

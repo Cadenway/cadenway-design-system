@@ -6,4 +6,8 @@
 
 export { CwRadioGroup } from './radio-group.component';
 export { CwRadioGroupItem } from './radio-group-item/radio-group-item.component';
-export type { CwRadioGroupItemVariant, CwRadioGroupOrientation } from './radio-group.types';
+export type {
+  CwRadioGroupIndicatorPosition,
+  CwRadioGroupItemVariant,
+  CwRadioGroupOrientation,
+} from './radio-group.types';
