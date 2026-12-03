@@ -1039,3 +1039,129 @@ describe('CwTimeline subtasks, milestones and bar labels', () => {
     expect(rowOf('Raccourcis de la Liste').querySelector('[data-bar-label]')).toBeNull();
   });
 });
+
+/**
+ * Class FillHost
+ *
+ * @description
+ * Hosts a two-week window on the week scale, filling the width or not.
+ */
+@Component({
+  imports: [CwTimeline],
+  template: `
+    <cw-timeline
+      ariaLabel="Diagramme de Gantt"
+      scale="week"
+      [nameColumnWidth]="288"
+      [fillWidth]="fill()"
+      [items]="items"
+      [today]="today"
+      [range]="range"
+    />
+  `,
+})
+class FillHost {
+  // #region Properties
+  /**
+   * Property fill
+   * @readonly
+   *
+   * @description
+   * Value given to `fillWidth`.
+   *
+   * @type {WritableSignal<boolean>}
+   */
+  public readonly fill: WritableSignal<boolean> = signal(false);
+
+  /**
+   * Property items
+   * @readonly
+   *
+   * @description
+   * One dated item inside the window.
+   *
+   * @type {CwTimelineItem[]}
+   */
+  public readonly items: CwTimelineItem[] = [
+    { id: 'release', name: 'Préparer la version', status: 'todo', start: day(17), end: day(19) },
+  ];
+
+  /**
+   * Property today
+   * @readonly
+   *
+   * @description
+   * Current day of the fixture.
+   *
+   * @type {Date}
+   */
+  public readonly today: Date = day(12);
+
+  /**
+   * Property range
+   * @readonly
+   *
+   * @description
+   * Window of two weeks: 16 to 29 November.
+   *
+   * @type {CwTimelineRange}
+   */
+  public readonly range: CwTimelineRange = { start: day(16), end: day(29) };
+  // #endregion
+}
+
+describe('CwTimeline fillWidth', () => {
+  let host: HTMLElement;
+  let component: FillHost;
+  let fixture: ComponentFixture<FillHost>;
+
+  /**
+   * Function ruler
+   *
+   * @description
+   * Finds the time ruler, the header cell right of the name column.
+   *
+   * @returns {HTMLElement} The ruler header cell.
+   */
+  function ruler(): HTMLElement {
+    const found: HTMLElement | undefined = Array.from(
+      host.querySelectorAll<HTMLElement>('[role="columnheader"]'),
+    ).at(1);
+    if (!found) throw new Error('No ruler');
+    return found;
+  }
+
+  beforeEach(() => {
+    // jsdom has no layout: the grid is 1 000 px wide, 712 px of it right of the name column.
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1000);
+    fixture = TestBed.createComponent(FillHost);
+    fixture.autoDetectChanges();
+    host = fixture.nativeElement as HTMLElement;
+    component = fixture.componentInstance;
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('keeps the window as given without fillWidth', async () => {
+    await fixture.whenStable();
+    expect(ruler().style.width).toBe('152px');
+    expect(ruler().textContent).not.toContain('déc.');
+  });
+
+  it('adds weeks after the window up to the right edge, the bars kept in place', async () => {
+    await fixture.whenStable();
+    const bar: HTMLElement | null = host.querySelector<HTMLElement>('[role="button"]');
+    const left: string | undefined = bar?.style.left;
+
+    component.fill.set(true);
+    await fixture.whenStable();
+
+    // Ten weeks of 76 px cover the 712 px: 16 November to 24 January.
+    expect(ruler().style.width).toBe('760px');
+    expect(ruler().textContent).toContain('janv.');
+    expect(ruler().textContent).toContain('S3');
+    expect(host.querySelector<HTMLElement>('[role="button"]')?.style.left).toBe(left);
+  });
+});

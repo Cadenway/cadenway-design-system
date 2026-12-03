@@ -272,6 +272,15 @@ const UNIT_WIDTHS: Record<CwTimelineScale, number> = { day: 36, week: 76, month:
  * @type {number}
  */
 const ROW_HEIGHT: number = 36;
+/**
+ * Constant FILL_ROUNDS
+ *
+ * @description
+ * Most extensions of the axis end tried by `fillWidth` before the ruler is accepted as it is.
+ *
+ * @type {number}
+ */
+const FILL_ROUNDS: number = 4;
 // Integration guide, Gantt: « zoom sur 8 crans (boutons, Ctrl + molette, Ctrl + et −) »; the steps
 // of the mockup (`App.dc.html`, `G_LADDER`): month to day, each widening its columns.
 /**
@@ -1660,10 +1669,12 @@ function arrowHead(x: number, y: number): string {
  * `fit()` picks the scale and the window that show every dated item; `milestoneDisplay="lines"`
  * draws milestones as dashed lines across the grid with a marker in the ruler instead of rows;
  * `showOffWindow` marks the rows whose bar is outside the window with a chip (« ‹ 3 nov. »,
- * « 2 déc. › ») that brings it into view, also with Enter on the row; `loading` draws a skeleton
- * named by the `loading` text. The grid fills the height of the timeline: day columns, weekends,
- * week lines, milestone lines and the today line run down to the bottom whatever the number of
- * rows. With no row, an empty state is centred over the grid under the ruler: `emptyTemplate`
+ * « 2 déc. › ») that brings it into view, also with Enter on the row; `fillWidth` adds columns
+ * after the end of the window until the ruler reaches the right edge; `loading` draws a skeleton
+ * named by the `loading` text. The name column, durations included, stays pinned at the same width
+ * in the header and every row while the grid scrolls sideways. The grid fills the height of the
+ * timeline: day columns, weekends, week lines, milestone lines and the today line run down to the
+ * bottom whatever the number of rows. With no row, an empty state is centred over the grid under the ruler: `emptyTemplate`
  * (a `cw-empty` with its way out), or a `cw-empty` titled with the `empty` text. Its centring is
  * safe: on a grid shorter than the empty state, it starts under the ruler and the grid scrolls
  * natively (touch, wheel, keyboard) to its way out instead of cutting it off.
@@ -1985,6 +1996,22 @@ export class CwTimeline {
   });
 
   /**
+   * Property fillWidth
+   * @readonly
+   *
+   * @description
+   * Adds columns after the end of `range`, whole days, weeks or months of the scale, until the
+   * ruler reaches the right edge of the timeline, so a short period leaves no empty strip on a wide
+   * screen. The start, and so the position of every bar, stays; the added columns are measured
+   * again when the timeline is resized, and `range` itself never changes. Off by default.
+   *
+   * @type {InputSignalWithTransform<boolean, unknown>}
+   */
+  public readonly fillWidth: InputSignalWithTransform<boolean, unknown> = input(false, {
+    transform: booleanAttribute,
+  });
+
+  /**
    * Property loading
    * @readonly
    *
@@ -2277,7 +2304,8 @@ export class CwTimeline {
    * @readonly
    *
    * @description
-   * Computed axis geometry for the current range and scale.
+   * Computed axis geometry for the current range and scale; with `fillWidth`, its end moves later
+   * until the ruler is as wide as the visible track, its start kept.
    *
    * @type {Signal<Axis>}
    */
@@ -2287,9 +2315,23 @@ export class CwTimeline {
     const unit: number = UNIT_WIDTHS[scale] * zoom;
     const range: CwTimelineRange = this.effectiveRange();
     const today: Date = this.todayDate();
-    if (scale === 'day') return this.dayAxis(range, unit, today);
-    if (scale === 'week') return this.weekAxis(range, unit, today);
-    return this.monthAxis(range, unit, today);
+    const build: (shown: CwTimelineRange) => Axis = (shown: CwTimelineRange): Axis => {
+      if (scale === 'day') return this.dayAxis(shown, unit, today);
+      if (scale === 'week') return this.weekAxis(shown, unit, today);
+      return this.monthAxis(shown, unit, today);
+    };
+    let axis: Axis = build(range);
+    const track: number = this.fillWidth() ? (this.gridWidth() ?? 0) - this.nameColumnWidth() : 0;
+    // Hidden weekends can make an added day add no column, hence a few rounds.
+    for (let round: number = 0; axis.width < track && round < FILL_ROUNDS; round++) {
+      const missing: number = Math.ceil((track - axis.width) / unit);
+      const end: Date =
+        scale === 'month'
+          ? ɵaddMonths(ɵstartOfMonth(axis.end), missing)
+          : ɵaddDays(axis.end, scale === 'week' ? missing * 7 : missing);
+      axis = build({ start: range.start, end });
+    }
+    return axis;
   });
 
   /**
@@ -2668,17 +2710,18 @@ export class CwTimeline {
   protected readonly columnCell: Signal<string> = computed(() => COLUMN_CELLS[this.scale()]);
 
   /**
-   * Property emptyWidth
+   * Property gridWidth
    * @readonly
    *
    * @description
-   * Visible width of the grid, in pixels, given to the empty state so that it stays centred in
-   * view while the ruler scrolls sideways; null before the first measure or without
-   * `ResizeObserver`, when the empty state spans the whole grid.
+   * Visible width of the grid, in pixels, without its border and scrollbar. The empty state takes
+   * it so that it stays centred in view while the ruler scrolls sideways, and `fillWidth` extends
+   * the axis to it; null before the first measure, when the empty state spans the whole grid and
+   * the axis keeps its range.
    *
    * @type {WritableSignal<number | null>}
    */
-  protected readonly emptyWidth: WritableSignal<number | null> = signal<number | null>(null);
+  protected readonly gridWidth: WritableSignal<number | null> = signal<number | null>(null);
 
   /**
    * Property destroyRef
@@ -2698,20 +2741,20 @@ export class CwTimeline {
    * @constructor
    *
    * @description
-   * Measures the visible width of the grid for the empty state after each render that shows it,
-   * including the render that replaces the loading skeleton, and whenever the timeline is resized.
-   * The empty state sits in the grid's flow (so it gives an unsized timeline its height and wheel
-   * and scroll still reach the grid), which makes it as wide as the scrolled content unless it is
-   * given the visible width.
+   * Measures the visible width of the grid after each render that shows the empty state or fills
+   * the width (`fillWidth`), including the render that replaces the loading skeleton, and whenever
+   * the timeline is resized. The empty state sits in the grid's flow (so it gives an unsized
+   * timeline its height and wheel and scroll still reach the grid), which makes it as wide as the
+   * scrolled content unless it is given the visible width.
    */
   public constructor() {
     afterRenderEffect(() => {
-      if (!this.loading() && this.empty()) this.measureEmpty();
+      if (!this.loading() && (this.empty() || this.fillWidth())) this.measureGrid();
     });
     afterNextRender(() => {
       if (typeof ResizeObserver === 'undefined') return;
       const resizes: ResizeObserver = new ResizeObserver(() => {
-        this.measureEmpty();
+        this.measureGrid();
       });
       resizes.observe(this.host);
       this.destroyRef.onDestroy(() => {
@@ -2723,15 +2766,15 @@ export class CwTimeline {
 
   // #region Methods
   /**
-   * Method measureEmpty
-   * @method measureEmpty
+   * Method measureGrid
+   * @method measureGrid
    *
    * @description
    * Stores the visible width of the grid, without its border and scrollbar.
    */
-  private measureEmpty(): void {
+  private measureGrid(): void {
     const grid: HTMLElement | null = this.host.querySelector<HTMLElement>('[role="treegrid"]');
-    this.emptyWidth.set(grid ? grid.clientWidth : null);
+    this.gridWidth.set(grid ? grid.clientWidth : null);
   }
 
   /**
