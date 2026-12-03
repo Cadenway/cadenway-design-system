@@ -696,6 +696,84 @@ export const EmptyWheel: Story = {
 };
 
 /**
+ * Empty with a field in its template: typing, the arrows and the keys the timeline uses as
+ * shortcuts (Page Down, Ctrl + -, Escape) stay with the field instead of moving or zooming the
+ * timeline.
+ */
+export const EmptyFieldKeys: Story = {
+  render: () => ({
+    props: { ...PROPS, range: { start: day(9), end: day(22) } },
+    template: frame(`
+      <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" [items]="[]" [today]="today"
+                   [range]="range" [emptyTemplate]="searchEmpty" />
+      <ng-template #searchEmpty>
+        <cw-empty size="sm" role="status">
+          <cw-empty-header><cw-empty-title>Aucune tâche planifiée</cw-empty-title></cw-empty-header>
+          <cw-empty-content>
+            <input aria-label="Rechercher" class="rounded-md border px-2 py-1 text-sm" />
+          </cw-empty-content>
+        </cw-empty>
+      </ng-template>`),
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: HTMLElement = light(canvasElement);
+    const field: HTMLInputElement = within(scope).getByRole<HTMLInputElement>('textbox', {
+      name: 'Rechercher',
+    });
+    await userEvent.click(field);
+    await userEvent.keyboard('abc{ArrowLeft}{ArrowLeft}-{Home}+');
+    await expect(field).toHaveValue('+a-bc');
+    for (const init of [
+      { key: 'PageDown' },
+      { key: '-', ctrlKey: true },
+      { key: '0', ctrlKey: true },
+      { key: 'Escape' },
+    ]) {
+      const event: KeyboardEvent = new KeyboardEvent('keydown', {
+        ...init,
+        bubbles: true,
+        cancelable: true,
+      });
+      field.dispatchEvent(event);
+      await expect(event.defaultPrevented).toBe(false);
+    }
+  },
+};
+
+/**
+ * Loading, then empty: the empty state is centred on the first render after the skeleton, with
+ * no resize of the timeline to remeasure it.
+ */
+export const LoadingThenEmpty: Story = {
+  render: () => ({
+    props: { ...PROPS, range: { start: day(9), end: day(22) }, loading: true },
+    template: `
+      <button data-finish type="button" class="mb-2 text-sm underline" (click)="loading = false">
+        Terminer le chargement
+      </button>
+      ${frame(`
+      <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" [items]="[]" [today]="today"
+                   [range]="range" [loading]="loading" [emptyTemplate]="filteredEmpty" />${EMPTY_FILTERED}`)}`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: HTMLElement = light(canvasElement);
+    await expect(within(scope).queryByRole('treegrid')).toBeNull();
+    const finish: HTMLElement | null = scope.querySelector<HTMLElement>('[data-finish]');
+    if (!finish) throw new Error('Finish button missing');
+    await userEvent.click(finish);
+    await new Promise<void>((resolve: () => void) => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          resolve();
+        });
+      });
+    });
+    await expect(within(scope).getByRole('treegrid')).toBeVisible();
+    await checkCentred(canvasElement);
+  },
+};
+
+/**
  * Function paint
  *
  * @description

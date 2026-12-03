@@ -2696,14 +2696,15 @@ export class CwTimeline {
    * @constructor
    *
    * @description
-   * Measures the visible width of the grid for the empty state after each render that shows it
-   * and whenever the timeline is resized. The empty state sits in the grid's flow (so it gives an
-   * unsized timeline its height and wheel and scroll still reach the grid), which makes it as wide
-   * as the scrolled content unless it is given the visible width.
+   * Measures the visible width of the grid for the empty state after each render that shows it,
+   * including the render that replaces the loading skeleton, and whenever the timeline is resized.
+   * The empty state sits in the grid's flow (so it gives an unsized timeline its height and wheel
+   * and scroll still reach the grid), which makes it as wide as the scrolled content unless it is
+   * given the visible width.
    */
   public constructor() {
     afterRenderEffect(() => {
-      if (this.empty()) this.measureEmpty();
+      if (!this.loading() && this.empty()) this.measureEmpty();
     });
     afterNextRender(() => {
       if (typeof ResizeObserver === 'undefined') return;
@@ -2769,11 +2770,13 @@ export class CwTimeline {
    * @method onKeydown
    *
    * @description
-   * Handles timeline keyboard navigation and shortcuts.
+   * Handles timeline keyboard navigation and shortcuts. Keys from inside the empty state are left
+   * alone, so a field, button or link projected through `emptyTemplate` keeps its native keys.
    *
    * @param {KeyboardEvent} event - Keyboard event from the timeline.
    */
   protected onKeydown(event: KeyboardEvent): void {
+    if (event.target instanceof Element && event.target.closest('[data-timeline-empty]')) return;
     if (this.globalShortcut(event)) {
       event.preventDefault();
       return;
