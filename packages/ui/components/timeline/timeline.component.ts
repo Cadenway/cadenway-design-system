@@ -3972,6 +3972,28 @@ export class CwTimeline {
   }
 
   /**
+   * Method viewedMiddle
+   * @method viewedMiddle
+   *
+   * @description
+   * With `fillWidth`, returns the day in the middle of the visible track, and scrolls the grid back
+   * to its start for the new window built around it: the axis then runs past `range`, so the middle
+   * of `range` can lie far from what is in view. Null without `fillWidth` or before the grid is
+   * measured, when the middle of `range` is kept.
+   *
+   * @returns {Date | null} Day in the middle of the view, or null.
+   */
+  private viewedMiddle(): Date | null {
+    if (!this.fillWidth()) return null;
+    const grid: HTMLElement | null = this.host.querySelector<HTMLElement>('[role="treegrid"]');
+    const track: number = grid ? grid.clientWidth - this.nameColumnWidth() : 0;
+    if (!grid || track <= 0) return null;
+    const middle: Date = this.dateAt(grid.scrollLeft + track / 2);
+    grid.scrollLeft = 0;
+    return middle;
+  }
+
+  /**
    * Method zoomBy
    * @method zoomBy
    *
@@ -4008,10 +4030,9 @@ export class CwTimeline {
     const current: CwTimelineScale = this.scale();
     if (scale !== current) {
       const range: CwTimelineRange = this.effectiveRange();
-      const middle: Date = ɵaddDays(
-        range.start,
-        Math.floor(ɵdaysBetween(range.start, range.end) / 2),
-      );
+      const middle: Date =
+        this.viewedMiddle() ??
+        ɵaddDays(range.start, Math.floor(ɵdaysBetween(range.start, range.end) / 2));
       this.scale.set(scale);
       this.zoom.set(zoom);
       // Keep the middle of the period in view when the scale changes (mockup `App.dc.html`, `go`).

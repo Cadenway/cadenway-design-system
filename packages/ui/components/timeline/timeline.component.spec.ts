@@ -1323,6 +1323,32 @@ describe('CwTimeline fillWidth', () => {
     expect(ruler().style.width).toBe('756px');
   });
 
+  it('keeps the viewed middle of the filled axis in view when the scale changes', async () => {
+    component.fill.set(true);
+    await fixture.whenStable();
+    const grid: HTMLElement | null = host.querySelector<HTMLElement>('[role="treegrid"]');
+    if (!grid) throw new Error('No grid');
+    // jsdom does not scroll: the grid keeps the offset it is given.
+    let offset: number = 40;
+    Object.defineProperty(grid, 'scrollLeft', {
+      configurable: true,
+      get: () => offset,
+      set: (value: number) => {
+        offset = value;
+      },
+    });
+
+    // 16 November to 24 January is filled; scrolled by 40 px, 22 December is in the middle.
+    const bar: HTMLElement | null = host.querySelector<HTMLElement>('[role="button"]');
+    if (!bar) throw new Error('No bar');
+    key(bar, 'j');
+    await fixture.whenStable();
+
+    expect(ruler().textContent).toContain('Semaine 52');
+    expect(ruler().textContent).not.toContain('Semaine 47');
+    expect(grid.scrollLeft).toBe(0);
+  });
+
   it('follows the width of the grid itself, as when its vertical scrollbar goes', async () => {
     component.fill.set(true);
     await fixture.whenStable();
