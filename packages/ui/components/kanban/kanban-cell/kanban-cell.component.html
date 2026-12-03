@@ -66,15 +66,11 @@
       </div>
     </div>
   }
-</div>
-@if (current.cards.length === 0 && !inLane()) {
-  @if (board.dragging()) {
-    @if (!current.target) {
-      <div aria-hidden="true" [class]="emptyGhost()"></div>
-    }
-  } @else if (!current.quickAdd) {
+  @if (current.cards.length === 0 && !inLane() && !board.dragging() && !current.quickAdd) {
     <div
-      class="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center justify-end gap-3 px-2 pb-5 text-center text-balance"
+      role="listitem"
+      data-kanban-empty
+      class="flex flex-1 flex-col items-center justify-center gap-3 px-2 py-5 text-center text-balance *:shrink-0"
     >
       <div
         class="flex size-8 items-center justify-center rounded-lg bg-background text-muted-foreground [&_ng-icon]:[--ng-icon__size:1rem]"
@@ -97,7 +93,6 @@
           cwButton
           variant="outline"
           size="sm"
-          class="pointer-events-auto"
           [attr.data-kanban-add]="current.column.id"
           (click)="board.requestAdd(current.column.id, null)"
         >
@@ -107,6 +102,9 @@
       }
     </div>
   }
+</div>
+@if (current.cards.length === 0 && !inLane() && board.dragging() && !current.target) {
+  <div aria-hidden="true" [class]="emptyGhost()"></div>
 }
 @if (current.quickAdd) {
   <cw-kanban-quick-add [cell]="current" />
