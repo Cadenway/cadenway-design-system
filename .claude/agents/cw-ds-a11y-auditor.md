@@ -4,6 +4,7 @@ description: "Use to audit @cadenway/ui bricks: ARIA roles (menu, listbox, combo
 tools: Skill, Read, Grep, Glob, Bash
 model: sonnet
 effort: high
+color: yellow
 ---
 
 ## Assignment and execution boundaries

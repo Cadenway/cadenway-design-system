@@ -4,6 +4,7 @@ description: "Use to compare @cadenway/ui bricks with their Design System artifa
 tools: Skill, Read, Grep, Glob, Bash
 model: sonnet
 effort: high
+color: yellow
 ---
 
 ## Assignment and execution boundaries

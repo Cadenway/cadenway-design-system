@@ -4,6 +4,7 @@ description: "Use to write Storybook stories for a @cadenway/ui brick: every sta
 tools: Skill, Read, Grep, Glob, Edit, Write, Bash
 model: sonnet
 effort: high
+color: green
 ---
 
 ## Assignment and execution boundaries

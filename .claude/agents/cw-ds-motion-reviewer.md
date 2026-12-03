@@ -4,6 +4,7 @@ description: "Use to review @cadenway/ui animations against the Design System ar
 tools: Skill, Read, Grep, Glob, Bash
 model: sonnet
 effort: medium
+color: yellow
 ---
 
 ## Assignment and execution boundaries
