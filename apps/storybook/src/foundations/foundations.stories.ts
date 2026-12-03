@@ -337,7 +337,15 @@ export const MenuRevealShadow: Story = {
 
       const opening = panel('animate-menu-in');
       const reach = shadowReach(opening);
+      // At rest the panel carries its full shadow and no clip.
+      for (const animation of opening.getAnimations()) animation.finish();
       await expect(reach.bottom).toBeGreaterThan(0);
+      await expect(getComputedStyle(opening).clipPath).toBe('none');
+
+      // Under reduced motion the global rule of `@cadenway/tokens` shortens every animation to
+      // 0.01 ms, so there is no frame to freeze: only the resting panel above applies.
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) continue;
+
       // 30 % into the entrance: the mask still grows away from the trigger corner, but the
       // shadow on the trigger side (top and start edges) is already drawn.
       freezeAt(opening, 0.3);

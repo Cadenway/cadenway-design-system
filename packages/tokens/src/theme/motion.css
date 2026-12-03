@@ -37,9 +37,10 @@
 
   /* A menu opens from the corner of its trigger: the overlay sets `--menu-from` to the inset that
      leaves only that corner visible (mockup `menu-from-tl`, `-tr`, `-bl`, `-br`, `-t`). The open
-     state's inset reaches 2.5rem outside the border box: a clip-path also cuts the box-shadow, and
+     state's inset reaches 40 px outside the border box: a clip-path also cuts the box-shadow, and
      `shadow-md` reaches 30 px below the panel, so an inset of 0 would hide the shadow for the whole
-     animation and show it at once when the clip is dropped. */
+     animation and show it at once when the clip is dropped. Pixels, like the shadow, so a smaller
+     root font size cannot shrink the room below the shadow's reach. */
   @keyframes menu-in {
     from {
       opacity: 0;
@@ -47,14 +48,14 @@
     }
     to {
       opacity: 1;
-      clip-path: inset(-2.5rem round var(--radius-lg));
+      clip-path: inset(-40px round var(--radius-lg));
     }
   }
 
   @keyframes menu-out {
     from {
       opacity: 1;
-      clip-path: inset(-2.5rem round var(--radius-lg));
+      clip-path: inset(-40px round var(--radius-lg));
     }
     to {
       opacity: 0;
