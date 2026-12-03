@@ -17,14 +17,50 @@ const BASE: string =
  * Constant VARIANTS
  *
  * @description
- * Key appearance classes, including the default key's two-pixel bottom border.
+ * Key appearance classes, including the default key's two-pixel bottom border. `inverse` is the
+ * key on an ink fill: a 15 % tint of the page background with its ink, in both themes (mockup
+ * App.dc.html, « Créer la tâche » button: `bg-background/15 text-background`, no border). A
+ * surface that is not an ink fill in dark, such as the tooltip bubble, restyles its own keys.
  *
  * @type {Record<CwKbdVariant, string>}
  */
 const VARIANTS: Record<CwKbdVariant, string> = {
   default:
     'border border-line-strong border-b-2 border-b-line-control bg-background text-muted-foreground dark:bg-surface-overlay',
-  inverse: 'bg-background/15 text-background dark:bg-secondary dark:text-muted-foreground',
+  inverse: 'bg-background/15 text-background',
+};
+
+/**
+ * Constant ON_SOLID_BUTTON
+ *
+ * @description
+ * Classes that turn a `default` key into an inverse key when it sits inside a solid `cwButton`
+ * (`data-variant` `default` or `destructive`, the button being the `group/button`), so a consumer
+ * writes the same markup in a button as anywhere else. The destructive button is solid in the
+ * light theme only; in dark it is a soft garnet tint whose own ink carries the key.
+ *
+ * @type {string}
+ */
+const ON_SOLID_BUTTON: string =
+  'group-data-[variant=default]/button:border-0 group-data-[variant=default]/button:bg-background/15 group-data-[variant=default]/button:text-background ' +
+  'group-data-[variant=destructive]/button:border-0 group-data-[variant=destructive]/button:bg-foreground/15 group-data-[variant=destructive]/button:text-destructive-foreground ' +
+  'dark:group-data-[variant=destructive]/button:bg-grenat-text/15 dark:group-data-[variant=destructive]/button:text-grenat-text';
+
+/**
+ * Constant ON_SOLID_BUTTON_SIZES
+ *
+ * @description
+ * Dimensions that the inverse key changes against the default key of the same size, applied with
+ * the solid button classes: a four-pixel radius everywhere, and the `sm` key's padding and text.
+ *
+ * @type {Record<CwKbdSize, string>}
+ */
+const ON_SOLID_BUTTON_SIZES: Record<CwKbdSize, string> = {
+  sm: 'group-data-[variant=default]/button:px-1 group-data-[variant=default]/button:text-[10px] group-data-[variant=destructive]/button:px-1 group-data-[variant=destructive]/button:text-[10px]',
+  default:
+    'group-data-[variant=default]/button:rounded-[4px] group-data-[variant=destructive]/button:rounded-[4px]',
+  lg: 'group-data-[variant=default]/button:rounded-[4px] group-data-[variant=destructive]/button:rounded-[4px]',
+  xl: 'group-data-[variant=default]/button:rounded-[4px] group-data-[variant=destructive]/button:rounded-[4px]',
 };
 
 /**
@@ -60,7 +96,9 @@ const SIZES: Record<CwKbdVariant, Record<CwKbdSize, string>> = {
  * Put it on a native `<kbd>`, one key per element: `Ctrl`, `Maj`, `Alt` under Windows and Linux,
  * `⌘`, `⇧`, `⌥` under macOS, Échap, Entrée, Tab, Suppr in full, arrows `↑ ↓ ← →`. It is not
  * interactive and never takes the focus; it follows the state of its container (a disabled menu
- * item dims it). Use `inverse` inside a tooltip. A shortcut is never the only way to an action.
+ * item dims it). Inside a solid `cwButton` (`default` or `destructive`) every key takes the inverse
+ * look by itself, whatever its variant. Set `variant="inverse"` on the other ink fills, a tooltip
+ * or a toast. A shortcut is never the only way to an action.
  */
 @Directive({
   selector: 'kbd[cwKbd]',
@@ -77,7 +115,7 @@ export class CwKbd {
    * @readonly
    *
    * @description
-   * Input selecting the key appearance; inverse is intended for a tooltip's ink fill.
+   * Input selecting the key appearance; inverse is the key on an ink fill (tooltip, toast).
    *
    * @type {InputSignal<CwKbdVariant>}
    * @default 'default'
@@ -106,7 +144,9 @@ export class CwKbd {
    * @type {Signal<string>}
    */
   protected readonly classes: Signal<string> = computed(
-    () => `${BASE} ${VARIANTS[this.variant()]} ${SIZES[this.variant()][this.size()]}`,
+    () =>
+      `${BASE} ${VARIANTS[this.variant()]} ${SIZES[this.variant()][this.size()]} ` +
+      `${ON_SOLID_BUTTON} ${ON_SOLID_BUTTON_SIZES[this.size()]}`,
   );
   // #endregion
 }

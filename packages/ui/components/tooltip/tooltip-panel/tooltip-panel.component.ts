@@ -25,7 +25,8 @@ export type TooltipState = 'closed' | 'delayed-open' | 'instant-open';
 
 /* Literal class strings (Tooltip sheet and preview of the Design System artifact). Light: inverted
    ink (`bg-foreground text-background`); dark: the `popover` elevation and a `border` line, never a
-   glaring white bubble. */
+   glaring white bubble. The bubble is no ink fill in dark, so its inverse keys take the `secondary`
+   surface there instead of the page-background tint. */
 /**
  * Constant BUBBLE
  *
@@ -35,7 +36,7 @@ export type TooltipState = 'closed' | 'delayed-open' | 'instant-open';
  * @type {string}
  */
 const BUBBLE: string =
-  'relative block w-max max-w-64 rounded-md bg-foreground px-2.5 py-1.5 text-xs text-balance text-background shadow-sm dark:border dark:bg-popover dark:text-popover-foreground';
+  'relative block w-max max-w-64 rounded-md bg-foreground px-2.5 py-1.5 text-xs text-balance text-background shadow-sm dark:border dark:bg-popover dark:text-popover-foreground dark:[&_kbd]:bg-secondary dark:[&_kbd]:text-muted-foreground';
 
 // Opening: `pop-in`, except when the bubble replaces another one during `skipDelay` (sheet,
 // "Mouvement"). Closing: a fade.

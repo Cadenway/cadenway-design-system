@@ -2,7 +2,7 @@
  * Type CwKbdVariant
  *
  * @description
- * Key appearance for text and menus, or inverse on a tooltip's ink fill.
+ * Key appearance for text and menus, or inverse on an ink fill (tooltip, toast, solid button).
  *
  * @type {'default' | 'inverse'}
  */

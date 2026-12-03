@@ -192,7 +192,7 @@ export class CwShortcut {
    * @readonly
    *
    * @description
-   * Input selecting key appearance; inverse is used inside a tooltip.
+   * Input selecting key appearance; inverse is used on an ink fill such as a tooltip.
    *
    * @type {InputSignal<CwKbdVariant>}
    * @default 'default'
