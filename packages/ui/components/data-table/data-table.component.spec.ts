@@ -2839,6 +2839,8 @@ describe('CwDataTable columns declared later', () => {
       [data]="data"
       [page]="null"
       [cellBorders]="borders()"
+      [fillHeight]="fill()"
+      [bulkActions]="actions"
       [stickyColumns]="sticky()"
       [phoneLayout]="phoneLayout()"
       [selectable]="selectable()"
@@ -2884,6 +2886,28 @@ class SheetHost {
    * @readonly
    */
   public readonly borders: WritableSignal<boolean> = signal(false);
+
+  /**
+   * Property fill
+   *
+   * @description
+   * Whether the grid stretches to its scroll area with a filler below the rows.
+   *
+   * @type {WritableSignal<boolean>}
+   * @readonly
+   */
+  public readonly fill: WritableSignal<boolean> = signal(false);
+
+  /**
+   * Property actions
+   *
+   * @description
+   * Bulk actions shown while rows are selected.
+   *
+   * @type {readonly CwBulkAction[]}
+   * @readonly
+   */
+  public readonly actions: readonly CwBulkAction[] = ACTIONS;
 
   /**
    * Property sticky
@@ -3132,5 +3156,77 @@ describe('CwDataTable sheet options', () => {
     const header: HTMLElement = required(byRole(host, 'columnheader').at(-1));
     const label: HTMLElement = required(header.querySelector<HTMLElement>('.sr-only'));
     expect(label.textContent.trim()).toBe('#Reference');
+  });
+
+  it('draws no filler without fillHeight', async () => {
+    await fixture.whenStable();
+    expect(host.querySelector('tbody[aria-hidden="true"]')).toBeNull();
+    expect(one(host, 'grid', 'Sheet').classList).not.toContain('md:h-full');
+  });
+
+  it('stretches the grid with fillHeight, its filler hidden from assistive technologies', async () => {
+    await fixture.whenStable();
+    const table: HTMLElement = one(host, 'grid', 'Sheet');
+    const rowCount: string | null = table.getAttribute('aria-rowcount');
+    const rows: number = byRole(host, 'row').length;
+    component.fill.set(true);
+    component.borders.set(true);
+    await fixture.whenStable();
+
+    // In the `cards` layout the table only stretches from 768 px up.
+    expect(table.classList).toContain('md:h-full');
+    const filler: HTMLElement = required(
+      host.querySelector<HTMLElement>('tbody[aria-hidden="true"]'),
+    );
+    expect(filler.classList).toContain('h-full');
+    expect(filler.classList).toContain('max-md:hidden');
+    // The filler sits between the last rows and the footer, outside the grid's rows and count.
+    expect(filler.nextElementSibling?.tagName).toBe('TFOOT');
+    expect(filler.querySelector('[role], [data-cw-cell], [data-cw-row]')).toBeNull();
+    expect(byRole(host, 'row')).toHaveLength(rows);
+    expect(table.getAttribute('aria-rowcount')).toBe(rowCount);
+    // One empty cell per column, the selection column included, carrying its column line.
+    const cells: HTMLElement[] = Array.from(filler.querySelectorAll<HTMLElement>('td'));
+    expect(cells).toHaveLength(5);
+    for (const cell of cells) {
+      expect(cell.textContent).toBe('');
+      expect(cell.classList).toContain('md:border-r');
+    }
+
+    component.phoneLayout.set('scroll');
+    await fixture.whenStable();
+    expect(table.classList).toContain('h-full');
+    expect(filler.classList).not.toContain('max-md:hidden');
+  });
+
+  it('pins the filler cells of pinned columns, with their right line and no row line', async () => {
+    component.fill.set(true);
+    component.sticky.set(1);
+    await fixture.whenStable();
+    const filler: HTMLElement = required(
+      host.querySelector<HTMLElement>('tbody[aria-hidden="true"]'),
+    );
+    const [select, name, status]: HTMLElement[] = Array.from(
+      filler.querySelectorAll<HTMLElement>('td'),
+    );
+    expect(select.classList).toContain('md:sticky');
+    expect(select.style.left).toBe('0px');
+    expect(rightLine(select)).toBe(false);
+    expect(name.classList).toContain('md:sticky');
+    expect(name.style.left).toBe('40px');
+    expect(name.classList).toContain('md:shadow-[inset_-1px_0_0_var(--color-border)]');
+    expect(status.classList).not.toContain('md:sticky');
+  });
+
+  it('leaves the bulk bar spacer out of the stretched height while rows are selected', async () => {
+    component.fill.set(true);
+    component.phoneLayout.set('scroll');
+    await fixture.whenStable();
+    const table: HTMLElement = one(host, 'grid', 'Sheet');
+    expect(table.classList).toContain('h-full');
+    required(byRole(required(dataRows(host)[0]), 'checkbox')[0]).click();
+    await fixture.whenStable();
+    expect(table.classList).toContain('h-[calc(100%-3.5rem)]');
+    expect(table.classList).not.toContain('h-full');
   });
 });

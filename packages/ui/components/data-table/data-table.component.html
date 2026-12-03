@@ -496,6 +496,21 @@
               </tr>
             </tbody>
           }
+          @if (fillShown()) {
+            <tbody aria-hidden="true" data-cw-fill [class]="fillGroupClasses()">
+              <tr>
+                @if (selectable()) {
+                  <td [class]="fillSelectClasses()" [style.left.px]="pinnedLeft(selectKey)"></td>
+                }
+                @for (column of visibleColumns(); track column.key) {
+                  <td
+                    [class]="fillCellClasses(column)"
+                    [style.left.px]="pinnedLeft(column.key)"
+                  ></td>
+                }
+              </tr>
+            </tbody>
+          }
         }
         @if (footerShown()) {
           <tfoot role="rowgroup" [class]="footerGroupClasses()">
