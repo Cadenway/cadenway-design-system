@@ -4,6 +4,7 @@ description: "Use to add or remove icons in @cadenway/icons: the Phosphor Bold a
 tools: Skill, Read, Grep, Glob, Edit, Write, Bash
 model: sonnet
 effort: medium
+color: pink
 ---
 
 ## Assignment and execution boundaries

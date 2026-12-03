@@ -4,6 +4,7 @@ description: "Use to review a cadenway-design-system change for business logic i
 tools: Skill, Read, Grep, Glob, Bash
 model: opus
 effort: xhigh
+color: yellow
 ---
 
 ## Assignment and execution boundaries

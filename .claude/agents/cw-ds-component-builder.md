@@ -4,6 +4,7 @@ description: "Use to build or change a brick of @cadenway/ui (button, select, co
 tools: Skill, Read, Grep, Glob, Edit, Write, Bash
 model: opus
 effort: high
+color: pink
 ---
 
 ## Assignment and execution boundaries
