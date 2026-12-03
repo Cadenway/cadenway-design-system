@@ -1,3 +1,17 @@
+import type { ElementRef } from '@angular/core';
+
+/**
+ * Type CwAutocompleteOrigin
+ *
+ * @description
+ * Element a `cwAutocompleteOrigin` anchors the panel to: the element itself, its `ElementRef`, or
+ * any reference exposing `elementRef` such as the CDK's `CdkOverlayOrigin`.
+ *
+ * @type {HTMLElement | ElementRef<HTMLElement> | { readonly elementRef: ElementRef<HTMLElement> }}
+ */
+export type CwAutocompleteOrigin =
+  HTMLElement | ElementRef<HTMLElement> | { readonly elementRef: ElementRef<HTMLElement> };
+
 /**
  * Interface CwAutocompleteLabels
  *

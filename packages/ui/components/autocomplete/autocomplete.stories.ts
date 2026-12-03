@@ -2,8 +2,21 @@ import { signal, type WritableSignal } from '@angular/core';
 import { CwAvatar } from '@cadenway/ui/components/avatar';
 import { CwField, CwFieldError, CwFieldLabel } from '@cadenway/ui/components/field';
 import { CwInput } from '@cadenway/ui/components/input';
+import {
+  CwInputGroup,
+  CwInputGroupAddon,
+  CwInputGroupInput,
+  CwInputGroupText,
+} from '@cadenway/ui/components/input-group';
 import { CwStatusIcon } from '@cadenway/ui/components/status-icon';
-import { type Meta, type StoryObj, moduleMetadata } from '@storybook/angular-vite';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { phosphorSmileyBold } from '@ng-icons/phosphor-icons/bold';
+import {
+  type Meta,
+  type StoryObj,
+  applicationConfig,
+  moduleMetadata,
+} from '@storybook/angular-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { CwAutocompleteGroup } from './autocomplete-group/autocomplete-group.component';
@@ -36,8 +49,14 @@ const meta: Meta = {
         CwField,
         CwFieldLabel,
         CwFieldError,
+        CwInputGroup,
+        CwInputGroupAddon,
+        CwInputGroupInput,
+        CwInputGroupText,
+        NgIcon,
       ],
     }),
+    applicationConfig({ providers: [provideIcons({ phosphorSmileyBold })] }),
   ],
 };
 
@@ -344,5 +363,184 @@ export const NoSuggestion: Story = {
     );
     await userEvent.keyboard('{Enter}');
     await expect(field).toHaveValue('Revue Q4');
+  },
+};
+
+/**
+ * Constant PRESETS
+ *
+ * @description
+ * Status message presets of the examples.
+ *
+ * @type {readonly string[]}
+ */
+const PRESETS: readonly string[] = ['En réunion', 'En déplacement', 'Malade', 'En congés'];
+
+/** Presets: an empty field opens on focus with every suggestion, aligned to its input group. */
+export const OpenOnFocus: Story = {
+  render: () => {
+    const query: WritableSignal<string> = signal('');
+    return {
+      props: { query, matches: () => matching(PRESETS, (preset) => preset, query()) },
+      template: `
+        <div class="h-64 w-80">
+          <div #group data-testid="group">
+            <cw-input-group>
+              <cw-input-group-addon><ng-icon name="phosphorSmileyBold" aria-hidden="true" /></cw-input-group-addon>
+              <input
+                cwInputGroupInput
+                [cwAutocomplete]="presets"
+                cwAutocompleteOpenOnFocus
+                [cwAutocompleteMinLength]="0"
+                [cwAutocompleteOrigin]="group"
+                maxlength="80"
+                aria-label="Statut"
+              />
+              <cw-input-group-addon align="inline-end"><cw-input-group-text>0/80</cw-input-group-text></cw-input-group-addon>
+            </cw-input-group>
+          </div>
+          <cw-autocomplete #presets (query)="query.set($event)">
+            @for (preset of matches(); track preset) {
+              <cw-autocomplete-option [value]="preset">{{ preset }}</cw-autocomplete-option>
+            }
+          </cw-autocomplete>
+        </div>`,
+    };
+  },
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: HTMLElement = light(canvasElement);
+    const field: HTMLElement = within(scope).getByRole('combobox', { name: 'Statut' });
+    await userEvent.click(field);
+    await expect(field).toHaveAttribute('aria-expanded', 'true');
+    await expect(field).not.toHaveAttribute('aria-activedescendant');
+    const listbox: HTMLElement = within(scope).getByRole('listbox', { name: 'Suggestions' });
+    await expect(within(listbox).getAllByRole('option')).toHaveLength(PRESETS.length);
+
+    // The panel aligns to the input group, icon and counter included, and is at least as wide.
+    const group: DOMRect = within(scope).getByTestId('group').getBoundingClientRect();
+    const panel: HTMLElement | null = listbox.parentElement;
+    await waitFor(() =>
+      expect(Math.round(panel?.getBoundingClientRect().left ?? 0)).toBe(Math.round(group.left)),
+    );
+    await waitFor(() =>
+      expect(Math.round(panel?.getBoundingClientRect().width ?? 0)).toBeGreaterThanOrEqual(
+        Math.round(group.width),
+      ),
+    );
+
+    await userEvent.keyboard('{Escape}');
+    await expect(field).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.keyboard('{Shift}');
+    await expect(field).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(field).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.keyboard('{ArrowDown}');
+    const first: HTMLElement = within(scope).getByRole('option', { name: 'En réunion' });
+    await expect(field).toHaveAttribute('aria-activedescendant', first.id);
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(field).toHaveValue('En réunion'));
+    await expect(field).toHaveAttribute('aria-expanded', 'false');
+  },
+};
+
+/** One panel shared by two fields: focus moving between them during the exit re-anchors it. */
+export const SharedPanel: Story = {
+  render: () => {
+    const query: WritableSignal<string> = signal('');
+    return {
+      props: { query, matches: () => matching(PRESETS, (preset) => preset, query()) },
+      template: `
+        <div class="grid h-80 w-60 content-start gap-6">
+          <input cwInput [cwAutocomplete]="shared" cwAutocompleteOpenOnFocus aria-label="Statut du matin" />
+          <input cwInput [cwAutocomplete]="shared" cwAutocompleteOpenOnFocus aria-label="Statut du soir" />
+          <cw-autocomplete #shared (query)="query.set($event)">
+            @for (preset of matches(); track preset) {
+              <cw-autocomplete-option [value]="preset">{{ preset }}</cw-autocomplete-option>
+            }
+          </cw-autocomplete>
+        </div>`,
+    };
+  },
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: HTMLElement = light(canvasElement);
+    const morning: HTMLElement = within(scope).getByRole('combobox', { name: 'Statut du matin' });
+    const evening: HTMLElement = within(scope).getByRole('combobox', { name: 'Statut du soir' });
+    await userEvent.click(morning);
+    await expect(morning).toHaveAttribute('aria-expanded', 'true');
+
+    // Tab closes the panel of the first field and focuses the second while it is still fading out.
+    await userEvent.tab();
+    await expect(evening).toHaveFocus();
+    await expect(evening).toHaveAttribute('aria-expanded', 'true');
+    await expect(morning).toHaveAttribute('aria-expanded', 'false');
+    const listbox: HTMLElement = within(scope).getByRole('listbox', { name: 'Suggestions' });
+    await waitFor(() =>
+      expect(
+        Math.round(listbox.parentElement?.getBoundingClientRect().top ?? 0),
+      ).toBeGreaterThanOrEqual(Math.round(evening.getBoundingClientRect().bottom)),
+    );
+
+    // A press in the second field is no outside press: with text typed it keeps the panel open.
+    await userEvent.keyboard('En');
+    await userEvent.click(evening);
+    await expect(evening).toHaveAttribute('aria-expanded', 'true');
+
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    await waitFor(() => expect(evening).toHaveValue('En réunion'));
+    await expect(morning).toHaveValue('');
+  },
+};
+
+/** The origin changes while the panel fades out: it reopens aligned to the new origin. */
+export const OriginChange: Story = {
+  render: () => {
+    const wide: WritableSignal<boolean> = signal(false);
+    return {
+      props: { wide, presets: PRESETS },
+      template: `
+        <div class="h-72 w-80">
+          <div #group data-testid="group" class="mb-2 w-80 rounded-md border p-1">
+            <div class="w-40">
+              <input
+                cwInput
+                [cwAutocomplete]="statuses"
+                cwAutocompleteOpenOnFocus
+                [cwAutocompleteOrigin]="wide() ? group : null"
+                aria-label="Statut"
+              />
+            </div>
+          </div>
+          <button type="button" data-testid="widen" (mousedown)="$event.preventDefault()" (click)="wide.set(true)">Groupe</button>
+          <cw-autocomplete #statuses>
+            @for (preset of presets; track preset) {
+              <cw-autocomplete-option [value]="preset">{{ preset }}</cw-autocomplete-option>
+            }
+          </cw-autocomplete>
+        </div>`,
+    };
+  },
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: HTMLElement = light(canvasElement);
+    const field: HTMLElement = within(scope).getByRole('combobox', { name: 'Statut' });
+    await userEvent.click(field);
+    await expect(field).toHaveAttribute('aria-expanded', 'true');
+    const narrow: number = Math.round(field.getBoundingClientRect().width);
+    await expect(narrow).toBeLessThan(
+      Math.round(within(scope).getByTestId('group').getBoundingClientRect().width),
+    );
+
+    // The press on the button closes the panel and widens the origin without taking the focus;
+    // ArrowDown reopens the panel during its 240 ms exit.
+    await userEvent.click(within(scope).getByTestId('widen'));
+    await expect(field).toHaveFocus();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(field).toHaveAttribute('aria-expanded', 'true');
+    const group: DOMRect = within(scope).getByTestId('group').getBoundingClientRect();
+    const listbox: HTMLElement = within(scope).getByRole('listbox', { name: 'Suggestions' });
+    await waitFor(() =>
+      expect(
+        Math.round(listbox.parentElement?.getBoundingClientRect().width ?? 0),
+      ).toBeGreaterThanOrEqual(Math.round(group.width)),
+    );
   },
 };
