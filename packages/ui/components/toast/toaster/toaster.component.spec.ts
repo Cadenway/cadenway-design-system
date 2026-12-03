@@ -143,6 +143,19 @@ describe('CwToaster', () => {
     ]);
   });
 
+  it('removes the previous icon when an update names an unregistered one', async () => {
+    const id: string = toasts.show('Tâche supprimée', { icon: 'phosphorTrashBold' });
+    await fixture.whenStable();
+    expect(live()[0]?.querySelector('ng-icon')?.innerHTML).toBe(phosphorTrashBold);
+
+    toasts.update(id, { tone: 'error', icon: 'phosphorUnregisteredBold' });
+    await fixture.whenStable();
+
+    const icon: HTMLElement | null | undefined = live()[0]?.querySelector('ng-icon');
+    expect(icon).not.toBeNull();
+    expect(icon?.innerHTML).not.toContain('<svg');
+  });
+
   it('runs the action, then closes the toast', async () => {
     const undo: () => void = vi.fn();
     toasts.success('Tâche déplacée vers Terminé', { undo });

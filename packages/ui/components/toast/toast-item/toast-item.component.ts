@@ -225,17 +225,20 @@ export class CwToastItem {
   );
 
   /**
-   * Property icon
+   * Property icons
    *
    * @description
-   * Selects the toast's own icon, else the tone icon, or null when the tone has none.
+   * The toast's own icon, else the tone icon, as a list of zero or one name. The template keys
+   * the `ng-icon` on this name so a new name recreates it: `ng-icon` keeps its previous SVG when it
+   * receives an unregistered name, which would leave a stale symbol after an update.
    *
-   * @type {Signal<string | null>}
+   * @type {Signal<readonly string[]>}
    * @readonly
    */
-  protected readonly icon: Signal<string | null> = computed(
-    () => this.toast().icon ?? ICONS[this.toast().tone] ?? null,
-  );
+  protected readonly icons: Signal<readonly string[]> = computed(() => {
+    const name: string | undefined = this.toast().icon ?? ICONS[this.toast().tone];
+    return name === undefined ? [] : [name];
+  });
 
   /**
    * Property iconClasses
