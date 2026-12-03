@@ -1716,8 +1716,8 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * `App.dc.html`, the sheet's name column: `sticky left-0 z-10 bg-background`); the selection
    * column is pinned with them. Header, body and footer cells stay in place, keep the row's hover
    * and selected veils and end with a vertical line; a focused cell of another column scrolls clear
-   * of them. Each pinned column but the last needs a `width` (or `columnWidths`) for its offset,
-   * otherwise its `minWidth` is used. While columns are pinned the table is at least as wide as
+   * of them. Pinned columns are fixed-width: each is drawn at its `width` (or `columnWidths`), else
+   * at its `minWidth`, the same value the offsets of the next ones add up. While columns are pinned the table is at least as wide as
    * its columns' widths (`minWidth` for a column without one), so it scrolls instead of squeezing
    * them. Pinning applies from 768 px up, and on phones too with `phoneLayout="scroll"`, where a
    * pinned column is drawn 176 px wide at most. 0 (none) by default.
@@ -2445,7 +2445,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
     }
     for (const column of this.visibleColumns().slice(0, count)) {
       left.set(column.key, offset);
-      offset += this.renderedWidth(column) ?? column.minWidth;
+      offset += this.renderedWidth(column) ?? 0;
       last = column.key;
     }
     return { left, last, width: offset };
@@ -4329,8 +4329,9 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * Method renderedWidth
    *
    * @description
-   * Width the column is drawn at: its configured width, except a pinned column on a phone with the
-   * `scroll` layout, held to 176 px (`w-44`, as the mockup `App.dc.html` narrows its pinned
+   * Width the column is drawn at: its configured width; a pinned column is fixed-width, drawn at
+   * its `width` or else its `minWidth`, the value the pinned offsets use, and on a phone with the
+   * `scroll` layout it is held to 176 px (`w-44`, as the mockup `App.dc.html` narrows its pinned
    * columns on a phone) so the scrolled columns stay in view beside it.
    *
    * @param {ResolvedColumn<T>} column - Column involved in the operation.
@@ -4338,13 +4339,13 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    */
   protected renderedWidth(column: ResolvedColumn<T>): number | null {
     const width: number | null = this.widthOf(column);
-    if (
-      this.phoneLayout() !== 'scroll' ||
-      !this.phoneViewport() ||
-      !this.pinnedKeys().has(column.key)
-    )
-      return width;
-    return Math.min(width ?? column.minWidth, PHONE_PINNED_WIDTH);
+    if (!this.pinnedKeys().has(column.key)) return width;
+    // A pinned column is fixed-width: the width it is drawn at is the one its successors' offsets
+    // add up, so pinned cells neither overlap nor leave a gap.
+    const fixed: number = width ?? column.minWidth;
+    return this.phoneLayout() === 'scroll' && this.phoneViewport()
+      ? Math.min(fixed, PHONE_PINNED_WIDTH)
+      : fixed;
   }
 
   /**

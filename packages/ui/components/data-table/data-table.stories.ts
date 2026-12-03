@@ -1254,3 +1254,60 @@ export const SheetPhone: Story = {
     await checkPinnedName(canvasElement);
   },
 };
+
+/**
+ * Several pinned columns without a `width`, each with its own `minWidth`: a pinned column is drawn
+ * at its `minWidth`, the width the next pinned column's offset adds up, so the pinned cells stay
+ * side by side once the grid scrolls sideways.
+ */
+export const PinnedColumnsWithoutWidths: Story = {
+  render: () => ({
+    props: SHEET_PROPS,
+    template: `
+      <cw-data-table class="h-80 w-full" ariaLabel="Colonnes épinglées" [data]="tasks" [page]="null"
+                     [rowLabel]="rowLabel" cellBorders [stickyColumns]="3">
+        <cw-data-table-column key="name" header="Nom" [minWidth]="180">
+          <ng-template cwCell let-t><span class="truncate font-medium">{{ t.name }}</span></ng-template>
+          <ng-template cwFooterCell let-rows>{{ rows.length }} tâches</ng-template>
+        </cw-data-table-column>
+        <cw-data-table-column key="status" header="Statut" [minWidth]="96">
+          <ng-template cwCell let-t>{{ statusLabels[t.status] }}</ng-template>
+        </cw-data-table-column>
+        <cw-data-table-column key="priority" header="Priorité" [minWidth]="132">
+          <ng-template cwCell let-t>{{ priorityLabels[t.priority] }}</ng-template>
+        </cw-data-table-column>
+        <cw-data-table-column key="due" header="Échéance" [width]="160">
+          <ng-template cwCell let-t>{{ t.dueLabel }}</ng-template>
+        </cw-data-table-column>
+        <cw-data-table-column key="estimate" header="Estimation" align="end" [width]="160" [footer]="estimateSum" />
+        <cw-data-table-column key="client" header="Client" [width]="220" />
+      </cw-data-table>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const grid: HTMLElement = within(light(canvasElement)).getByRole('grid', {
+      name: 'Colonnes épinglées',
+    });
+    const scroller: HTMLElement | null = grid.parentElement;
+    if (!scroller) throw new Error('Scroller missing');
+    await expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
+    await Promise.all(scroller.getAnimations({ subtree: true }).map((motion) => motion.finished));
+    scroller.scrollLeft = 150;
+    await waitFor(() => expect(scroller.scrollLeft).toBeGreaterThan(140));
+    const keys: string[] = ['__select', 'name', 'status', 'priority'];
+    for (const selector of ['thead tr', 'tbody tr[data-cw-row^="r:"]', 'tfoot tr']) {
+      const row: HTMLElement | null = grid.querySelector<HTMLElement>(selector);
+      const rects: DOMRect[] = keys.map((key) => {
+        const cell: HTMLElement | null =
+          row?.querySelector<HTMLElement>(`[data-cw-col="${key}"]`) ?? null;
+        if (!cell) throw new Error(`Pinned cell ${key} missing`);
+        return cell.getBoundingClientRect();
+      });
+      // Each pinned cell starts where the previous one ends, at its drawn minimum width.
+      await expect(
+        rects.slice(1).map((rect, index: number) => Math.round(rect.left - rects[index].right)),
+      ).toEqual([0, 0, 0]);
+      await expect(rects.slice(1).map((rect) => Math.round(rect.width))).toEqual([180, 96, 132]);
+      await expect(Math.round(rects[0].left - scroller.getBoundingClientRect().left)).toBe(0);
+    }
+  },
+};

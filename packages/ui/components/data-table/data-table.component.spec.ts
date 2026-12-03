@@ -3046,6 +3046,15 @@ describe('CwDataTable sheet options', () => {
     expect(estimate.style.scrollMarginLeft).toBe('360px');
   });
 
+  it('draws a pinned column without a width at its minWidth, the width its offsets use', async () => {
+    const cols: () => string[] = (): string[] =>
+      Array.from(host.querySelectorAll('col')).map((col) => col.style.width);
+    expect(cols()[4]).toBe('');
+    component.sticky.set(4);
+    await fixture.whenStable();
+    expect(cols()).toEqual(['', '240px', '120px', '96px', '64px']);
+    expect(cellsOf()[1][4].style.left).toBe('496px');
+  });
   it('draws the cellBorders line of a pinned cell itself, with its row line', async () => {
     component.borders.set(true);
     component.sticky.set(1);
