@@ -218,3 +218,15 @@ export const Validation: Story = {
     );
   },
 };
+
+/** A long error wrapping onto several lines: the icon stays on the first line, not centred on the block. */
+export const WrappingError: Story = {
+  render: () => ({
+    template: `
+      <cw-field class="w-72" invalid>
+        <label cwFieldLabel>Workspace prefix</label>
+        <input cwInput value="PLAT" />
+        <cw-field-error>This prefix is already used by another space in your organization, so pick a different one before saving.</cw-field-error>
+      </cw-field>`,
+  }),
+};

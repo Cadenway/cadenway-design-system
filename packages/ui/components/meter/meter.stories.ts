@@ -409,3 +409,15 @@ export const Tones: Story = {
       </section>`,
   }),
 };
+
+/** Long notes wrapping onto several lines: the icon stays on the first line, not centred on the block. */
+export const WrappingNotes: Story = {
+  render: () => ({
+    template: `
+      <div class="grid w-64 gap-6">
+        <cw-meter label="Storage" [value]="82" note="Almost full: free some space or upgrade your plan before new attachments are refused." />
+        <cw-meter label="Invited members" [value]="97" note="The organization is close to its plan limit, so new members cannot be invited until a seat is freed." />
+        <cw-meter label="Sprint load" [value]="40" [max]="45" [low]="30" [high]="45" [optimum]="40" note="The load is right for the sprint: the team can commit to every planned task." />
+      </div>`,
+  }),
+};

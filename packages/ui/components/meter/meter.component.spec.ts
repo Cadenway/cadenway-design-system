@@ -399,3 +399,74 @@ describe('CwMeter header, tones and range', () => {
     ]);
   });
 });
+
+describe('CwMeter note layout', () => {
+  /**
+   * Component Host
+   *
+   * @description
+   * Hosts one gauge per note icon, each with a note long enough to wrap onto several lines.
+   */
+  @Component({
+    imports: [CwMeter],
+    template: `
+      <cw-meter label="Seats" [value]="82" [note]="longNote" />
+      <cw-meter label="Invited members" [value]="97" [note]="longNote" />
+      <cw-meter
+        label="Sprint load"
+        [value]="40"
+        [max]="45"
+        [low]="30"
+        [high]="45"
+        [optimum]="40"
+        [note]="longNote"
+      />
+      <cw-meter label="Storage" [value]="30" [note]="longNote" />
+    `,
+  })
+  class Host {
+    // #region Properties
+    /**
+     * Property longNote
+     * @readonly
+     *
+     * @description
+     * Note that wraps when the gauge is narrow.
+     *
+     * @type {string}
+     */
+    public readonly longNote: string =
+      'The organization is close to its plan limit, so new members cannot be invited until a seat is freed.';
+    // #endregion
+  }
+
+  it('pins the note icon to the first line of a wrapping note', async () => {
+    const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const host: HTMLElement = fixture.nativeElement as HTMLElement;
+
+    for (const name of ['Seats', 'Invited members', 'Sprint load']) {
+      const noteId: string = meterNamed(host, name).getAttribute('aria-describedby') ?? '';
+      const note: HTMLElement | null = host.querySelector<HTMLElement>(`[id="${noteId}"]`);
+      const icon: Element | null | undefined = note?.querySelector('ng-icon');
+
+      expect(note?.classList.contains('items-start')).toBe(true);
+      expect(note?.classList.contains('items-center')).toBe(false);
+      expect(icon?.classList.contains('shrink-0')).toBe(true);
+      expect(icon?.classList.contains('mt-px')).toBe(true);
+    }
+  });
+
+  it('keeps a note without an icon on the same row layout', async () => {
+    const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const host: HTMLElement = fixture.nativeElement as HTMLElement;
+    const noteId: string = meterNamed(host, 'Storage').getAttribute('aria-describedby') ?? '';
+    const note: HTMLElement | null = host.querySelector<HTMLElement>(`[id="${noteId}"]`);
+
+    expect(note?.classList.contains('items-start')).toBe(true);
+    expect(note?.querySelector('ng-icon')).toBeNull();
+  });
+});
