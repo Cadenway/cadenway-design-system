@@ -63,7 +63,11 @@
         <ng-container *ngTemplateOutlet="custom.template; context: triggerContext()" />
       </span>
     } @else {
-      <ng-icon name="phosphorCalendarBlankBold" class="text-muted-foreground" aria-hidden="true" />
+      <ng-icon
+        name="phosphorCalendarBlankBold"
+        class="[--ng-icon__color:var(--muted-foreground)]"
+        aria-hidden="true"
+      />
       <span class="truncate">{{ display() || placeholder() }}</span>
     }
   </button>

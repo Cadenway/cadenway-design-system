@@ -103,7 +103,7 @@ const NOTE_TEXTS: Record<CwMeterZone, string> = {
  */
 const NOTE_ICONS: Record<CwMeterZone, { name: string; tone: string } | null> = {
   normal: null,
-  high: { name: 'phosphorWarningFill', tone: 'mt-px shrink-0 text-balise' },
+  high: { name: 'phosphorWarningFill', tone: 'mt-px shrink-0 [--ng-icon__color:var(--balise)]' },
   critical: { name: 'phosphorWarningCircleFill', tone: 'mt-px shrink-0' },
   optimum: { name: 'phosphorCheckCircleFill', tone: 'mt-px shrink-0' },
 };

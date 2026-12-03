@@ -24,7 +24,7 @@ import { SIDEBAR_SPACE } from '../sidebar-space.token';
 import type { CwSidebarSpace } from '../sidebar-space/sidebar-space.component';
 import type { CwSidebarItemBadge } from '../sidebar-item-badge/sidebar-item-badge.directive';
 import { CwSidebar } from '../sidebar.component';
-import { SIDEBAR_COLORS } from '../sidebar.styles';
+import { SIDEBAR_ICON_COLORS } from '../sidebar.styles';
 import type { CwSidebarSpaceColor } from '../sidebar.types';
 
 /* Literal class strings (Sidebar sheet and preview of the Design System artifact): a row of the
@@ -379,8 +379,10 @@ export class CwSidebarItem {
    */
   protected readonly iconClasses: Signal<string> = computed(() => {
     const color: CwSidebarSpaceColor | undefined = this.color();
-    if (color && color !== 'neutral') return SIDEBAR_COLORS[color];
-    return this.active() ? 'text-primary' : 'text-muted-foreground';
+    if (color && color !== 'neutral') return SIDEBAR_ICON_COLORS[color];
+    return this.active()
+      ? '[--ng-icon__color:var(--primary)]'
+      : '[--ng-icon__color:var(--muted-foreground)]';
   });
 
   /**

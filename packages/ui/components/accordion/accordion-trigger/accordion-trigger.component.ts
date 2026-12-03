@@ -19,7 +19,7 @@ import type { CwAccordionVariant } from '../accordion.types';
  */
 const BASE: string =
   'relative isolate flex w-full flex-1 items-center gap-2 overflow-hidden py-2.5 text-left text-sm font-medium transition-colors hover:bg-accent ' +
-  'disabled:pointer-events-none disabled:opacity-50 [&_ng-icon]:shrink-0 [&_ng-icon]:[--ng-icon__size:1rem] [&>ng-icon]:text-muted-foreground ' +
+  'disabled:pointer-events-none disabled:opacity-50 [&_ng-icon]:shrink-0 [&_ng-icon]:[--ng-icon__size:1rem] [&>ng-icon]:[--ng-icon__color:var(--muted-foreground)] ' +
   ɵFOCUS_INSET;
 
 /**

@@ -59,7 +59,7 @@ const ITEM_FOCUS: Record<'offset' | 'inset', string> = {
  *
  * @description
  * Visual classes for each group variant. Mockup `App.dc.html`: a selected outline chip is violet
- * (`border-primary/50 bg-primary/5`, its icon `text-primary`; the activity type chips), a swatch
+ * (`border-primary/50 bg-primary/5`, its icon colored through `--ng-icon__color`; the activity type chips), a swatch
  * is a 32 px circle ringed in violet when chosen (the onboarding space colors).
  *
  * @type {Record<CwToggleGroupVariant, string>}
@@ -71,7 +71,7 @@ const ITEM_VARIANTS: Record<CwToggleGroupVariant, string> = {
   outline:
     'border border-input bg-transparent text-muted-foreground hover:bg-accent hover:text-foreground ' +
     'data-[state=on]:border-primary/50 data-[state=on]:bg-primary/5 data-[state=on]:text-foreground data-[state=on]:hover:bg-primary/5 ' +
-    'data-[state=on]:[&_ng-icon]:text-primary',
+    'data-[state=on]:[&_ng-icon]:[--ng-icon__color:var(--primary)]',
   swatch:
     'size-8 shrink-0 rounded-full p-0.5 ring-2 ring-transparent data-[state=on]:ring-primary/60 ' +
     '*:size-full *:rounded-full',

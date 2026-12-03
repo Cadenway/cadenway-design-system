@@ -49,7 +49,43 @@ function light(canvasElement: HTMLElement): HTMLElement {
   return scope;
 }
 
-/** The four types as cards: image, PDF, file (icon by extension), link (domain). */
+/**
+ * Function tokenColor
+ *
+ * @description
+ * Resolves a design token to the `rgb()` color it paints inside a scope, so an icon color can be
+ * compared with the token it is meant to show.
+ *
+ * @param {HTMLElement} scope - Themed container the token is resolved in.
+ * @param {string} token - Token name without the leading dashes, such as `jade`.
+ *
+ * @returns {string} Computed `rgb()` value of the token.
+ */
+function tokenColor(scope: HTMLElement, token: string): string {
+  const probe: HTMLSpanElement = document.createElement('span');
+  probe.style.color = `var(--${token})`;
+  scope.append(probe);
+  const color: string = getComputedStyle(probe).color;
+  probe.remove();
+  return color;
+}
+
+/**
+ * Function colorOf
+ *
+ * @description
+ * Reads the computed `color` of an element the story expects to exist.
+ *
+ * @param {Element | null} element - Element to read, typically an `ng-icon`.
+ *
+ * @returns {string} Computed `rgb()` color of the element.
+ *
+ * @throws {Error} When the element is missing.
+ */
+function colorOf(element: Element | null): string {
+  if (!element) throw new Error('Element missing');
+  return getComputedStyle(element).color;
+} /** The four types as cards: image, PDF, file (icon by extension), link (domain). */
 export const Types: Story = {
   render: () => ({
     template: `
@@ -72,6 +108,15 @@ export const UploadStates: Story = {
         <cw-attachment name="demo-import.mp4" state="error" error="Trop volumineux (max. 50 Mo)" />
       </div>`,
   }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: HTMLElement = light(canvasElement);
+    const destructive: string = tokenColor(scope, 'destructive');
+    const icons: HTMLElement[] = Array.from(
+      scope.querySelectorAll<HTMLElement>('cw-attachment[data-state="error"] ng-icon'),
+    );
+    await expect(icons.length).toBeGreaterThan(0);
+    await expect(icons.map((icon) => colorOf(icon))).toContain(destructive);
+  },
 };
 
 /** Compact chips of the composer, in every type and state. */

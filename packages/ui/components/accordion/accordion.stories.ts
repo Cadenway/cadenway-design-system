@@ -94,6 +94,43 @@ function light(canvasElement: HTMLElement): HTMLElement {
 }
 
 /**
+ * Function tokenColor
+ *
+ * @description
+ * Resolves a design token to the `rgb()` color it paints inside a scope, so an icon color can be
+ * compared with the token it is meant to show.
+ *
+ * @param {HTMLElement} scope - Themed container the token is resolved in.
+ * @param {string} token - Token name without the leading dashes, such as `jade`.
+ *
+ * @returns {string} Computed `rgb()` value of the token.
+ */
+function tokenColor(scope: HTMLElement, token: string): string {
+  const probe: HTMLSpanElement = document.createElement('span');
+  probe.style.color = `var(--${token})`;
+  scope.append(probe);
+  const color: string = getComputedStyle(probe).color;
+  probe.remove();
+  return color;
+}
+
+/**
+ * Function colorOf
+ *
+ * @description
+ * Reads the computed `color` of an element the story expects to exist.
+ *
+ * @param {Element | null} element - Element to read, typically an `ng-icon`.
+ *
+ * @returns {string} Computed `rgb()` color of the element.
+ *
+ * @throws {Error} When the element is missing.
+ */
+function colorOf(element: Element | null): string {
+  if (!element) throw new Error('Element missing');
+  return getComputedStyle(element).color;
+}
+/**
  * Constant DETAIL_SECTIONS
  *
  * @description
@@ -116,7 +153,7 @@ const DETAIL_SECTIONS: string = `
     <button cwAccordionTrigger>Dépendances</button>
     <cw-accordion-content>
       <p class="flex items-center gap-2">
-        <ng-icon name="phosphorProhibitBold" class="text-grenat" aria-hidden="true" />Bloquée par
+        <ng-icon name="phosphorProhibitBold" class="[--ng-icon__color:var(--grenat)]" aria-hidden="true" />Bloquée par
         <span class="font-mono text-xs text-muted-foreground">CAD-471</span>
       </p>
     </cw-accordion-content>
@@ -146,7 +183,7 @@ export const Multiple: Story = {
           </button>
           <cw-accordion-content>
             <p class="flex items-center gap-2">
-              <ng-icon name="phosphorProhibitBold" class="text-grenat" aria-hidden="true" />Bloquée par
+              <ng-icon name="phosphorProhibitBold" class="[--ng-icon__color:var(--grenat)]" aria-hidden="true" />Bloquée par
               <span class="font-mono text-xs text-muted-foreground">CAD-471</span>
             </p>
           </cw-accordion-content>
@@ -168,6 +205,15 @@ export const Multiple: Story = {
         </cw-accordion-item>
       </cw-accordion>`,
   }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: HTMLElement = light(canvasElement);
+    const muted: string = tokenColor(scope, 'muted-foreground');
+    const icons: HTMLElement[] = Array.from(
+      scope.querySelectorAll<HTMLElement>('button[cwAccordionTrigger] > ng-icon'),
+    );
+    await expect(icons.length).toBeGreaterThan(1);
+    await expect(icons.map((icon) => colorOf(icon))).toEqual(icons.map(() => muted));
+  },
 };
 
 /** `card` variant: a framed FAQ, full-width triggers. */

@@ -14,7 +14,11 @@
         (mousedown)="$event.preventDefault()"
       >
         <span>{{ typeLabel() }}</span>
-        <ng-icon name="phosphorCaretDownBold" class="text-muted-foreground" aria-hidden="true" />
+        <ng-icon
+          name="phosphorCaretDownBold"
+          class="[--ng-icon__color:var(--muted-foreground)]"
+          aria-hidden="true"
+        />
       </button>
       <cw-toolbar-separator />
       @for (button of marks(); track button.mark) {
@@ -80,7 +84,11 @@
       @for (type of typeEntries(); track type.kind) {
         <button cwMenuItemRadio [value]="type.kind">
           @if (type.icon) {
-            <ng-icon [name]="type.icon" class="text-muted-foreground" aria-hidden="true" />
+            <ng-icon
+              [name]="type.icon"
+              class="[--ng-icon__color:var(--muted-foreground)]"
+              aria-hidden="true"
+            />
           }
           {{ type.label }}
         </button>
@@ -134,7 +142,7 @@
               @if (type.icon) {
                 <ng-icon
                   [name]="type.icon"
-                  class="shrink-0 text-muted-foreground"
+                  class="shrink-0 [--ng-icon__color:var(--muted-foreground)]"
                   aria-hidden="true"
                 />
               }

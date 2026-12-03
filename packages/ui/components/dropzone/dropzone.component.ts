@@ -95,9 +95,9 @@ const TILE: Record<CwDropzoneState, string> = {
  * @type {Record<CwDropzoneState, string>}
  */
 const COMPACT_ICON: Record<CwDropzoneState, string> = {
-  idle: 'shrink-0 text-muted-foreground',
-  over: 'shrink-0 text-foreground',
-  reject: 'shrink-0 text-destructive',
+  idle: 'shrink-0 [--ng-icon__color:var(--muted-foreground)]',
+  over: 'shrink-0 [--ng-icon__color:var(--foreground)]',
+  reject: 'shrink-0 [--ng-icon__color:var(--destructive)]',
 };
 
 /* MIME types of the common extensions, so a refused type can be shown while it is still dragged:

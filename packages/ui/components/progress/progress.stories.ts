@@ -184,7 +184,7 @@ export const SubtasksAndQuota: Story = {
           <div class="flex items-center justify-between gap-3 text-sm">
             <span class="font-medium">Checklist de recette</span>
             <span class="flex items-center gap-1.5 text-muted-foreground tabular-nums">
-              5 / 5 <ng-icon name="phosphorCheckCircleFill" size="0.875rem" class="text-jade" aria-hidden="true" /> Terminé
+              5 / 5 <ng-icon name="phosphorCheckCircleFill" size="0.875rem" class="[--ng-icon__color:var(--jade)]" aria-hidden="true" /> Terminé
             </span>
           </div>
           <cw-progress variant="success" [value]="5" [max]="5" ariaLabel="Checklist de recette" valueText="5 sur 5, terminé" />

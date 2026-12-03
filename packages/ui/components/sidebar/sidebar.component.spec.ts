@@ -822,12 +822,15 @@ describe('CwSidebar colors and badges', () => {
   });
 
   it('colors the icon of an item, current or not, and keeps the tones without a color', () => {
-    expect(link(host, 'Budget').querySelector('ng-icon')?.classList).toContain('text-jade');
-    expect(link(host, 'OKR').querySelector('ng-icon')?.classList).toContain('text-jade');
-    expect(link(host, 'OKR').querySelector('ng-icon')?.classList).not.toContain('text-primary');
-    expect(link(host, 'Notes').querySelector('ng-icon')?.classList).toContain('text-primary');
+    const jade: string = '[--ng-icon__color:var(--jade)]';
+    const primary: string = '[--ng-icon__color:var(--primary)]';
+
+    expect(link(host, 'Budget').querySelector('ng-icon')?.classList).toContain(jade);
+    expect(link(host, 'OKR').querySelector('ng-icon')?.classList).toContain(jade);
+    expect(link(host, 'OKR').querySelector('ng-icon')?.classList).not.toContain(primary);
+    expect(link(host, 'Notes').querySelector('ng-icon')?.classList).toContain(primary);
     expect(link(host, 'Flux*').querySelector('ng-icon')?.classList).toContain(
-      'text-muted-foreground',
+      '[--ng-icon__color:var(--muted-foreground)]',
     );
   });
 

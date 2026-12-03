@@ -116,7 +116,43 @@ function light(canvasElement: HTMLElement): HTMLElement {
   return scope;
 }
 
-/** Incoming, outgoing and a `default` system notice. */
+/**
+ * Function tokenColor
+ *
+ * @description
+ * Resolves a design token to the `rgb()` color it paints inside a scope, so an icon color can be
+ * compared with the token it is meant to show.
+ *
+ * @param {HTMLElement} scope - Themed container the token is resolved in.
+ * @param {string} token - Token name without the leading dashes, such as `jade`.
+ *
+ * @returns {string} Computed `rgb()` value of the token.
+ */
+function tokenColor(scope: HTMLElement, token: string): string {
+  const probe: HTMLSpanElement = document.createElement('span');
+  probe.style.color = `var(--${token})`;
+  scope.append(probe);
+  const color: string = getComputedStyle(probe).color;
+  probe.remove();
+  return color;
+}
+
+/**
+ * Function colorOf
+ *
+ * @description
+ * Reads the computed `color` of an element the story expects to exist.
+ *
+ * @param {Element | null} element - Element to read, typically an `ng-icon`.
+ *
+ * @returns {string} Computed `rgb()` color of the element.
+ *
+ * @throws {Error} When the element is missing.
+ */
+function colorOf(element: Element | null): string {
+  if (!element) throw new Error('Element missing');
+  return getComputedStyle(element).color;
+} /** Incoming, outgoing and a `default` system notice. */
 export const Variants: Story = {
   render: () => ({
     props: { incoming: ago(90), outgoing: ago(85) },
@@ -212,6 +248,17 @@ export const StateNotes: Story = {
         </cw-message>
       </div>`,
   }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: HTMLElement = light(canvasElement);
+    const tones: string[] = ['primary', 'jade', 'balise'];
+    const noteIcons: (HTMLElement | null)[] = Array.from(
+      scope.querySelectorAll('cw-message-note'),
+    ).map((note) => note.querySelector<HTMLElement>('ng-icon'));
+    await expect(noteIcons).toHaveLength(tones.length);
+    for (const [index, icon] of noteIcons.entries()) {
+      await expect(colorOf(icon)).toBe(tokenColor(scope, tones[index]));
+    }
+  },
 };
 
 /** Sending (« Envoi… ») and failed sending (Réessayer, Supprimer). */
@@ -241,6 +288,17 @@ export const SystemTones: Story = {
         <cw-message variant="system" tone="error" action="Réessayer" title="Impossible de charger les 12 messages précédents.">Vérifiez votre connexion, puis réessayez.</cw-message>
       </div>`,
   }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: HTMLElement = light(canvasElement);
+    const tones: string[] = ['primary', 'jade', 'balise', 'destructive'];
+    const icons: (HTMLElement | null)[] = Array.from(scope.querySelectorAll('cw-message')).map(
+      (message) => message.querySelector<HTMLElement>('ng-icon'),
+    );
+    await expect(icons).toHaveLength(tones.length);
+    for (const [index, icon] of icons.entries()) {
+      await expect(colorOf(icon)).toBe(tokenColor(scope, tones[index]));
+    }
+  },
 };
 
 /** Keyboard: Tab reaches the action bar, which appears; the arrows move through it. */
