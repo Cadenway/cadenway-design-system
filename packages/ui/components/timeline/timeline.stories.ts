@@ -1,8 +1,26 @@
 import { CwAvatar } from '@cadenway/ui/components/avatar';
 import { CwButton } from '@cadenway/ui/components/button';
+import {
+  CwEmpty,
+  CwEmptyContent,
+  CwEmptyDescription,
+  CwEmptyHeader,
+  CwEmptyMedia,
+  CwEmptyTitle,
+} from '@cadenway/ui/components/empty';
 import { CwToggle } from '@cadenway/ui/components/toggle';
 import { CwToggleGroup, CwToggleGroupItem } from '@cadenway/ui/components/toggle-group';
-import { type Meta, type StoryObj, moduleMetadata } from '@storybook/angular-vite';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import {
+  phosphorChartBarHorizontalBold,
+  phosphorFunnelSimpleBold,
+} from '@ng-icons/phosphor-icons/bold';
+import {
+  type Meta,
+  type StoryObj,
+  applicationConfig,
+  moduleMetadata,
+} from '@storybook/angular-vite';
 import { expect, userEvent, within } from 'storybook/test';
 
 import { CwTimelineBarLabelDef } from './timeline-bar-label/timeline-bar-label.directive';
@@ -41,7 +59,17 @@ const meta: Meta = {
         CwToggle,
         CwToggleGroup,
         CwToggleGroupItem,
+        CwEmpty,
+        CwEmptyContent,
+        CwEmptyDescription,
+        CwEmptyHeader,
+        CwEmptyMedia,
+        CwEmptyTitle,
+        NgIcon,
       ],
+    }),
+    applicationConfig({
+      providers: [provideIcons({ phosphorChartBarHorizontalBold, phosphorFunnelSimpleBold })],
     }),
   ],
 };
@@ -445,14 +473,217 @@ export const Loading: Story = {
   },
 };
 
-/** Empty: no item matches, the ruler stays and the `empty` text shows under it. */
+/**
+ * Function frame
+ *
+ * @description
+ * Wraps a timeline in a fixed-height frame, as the Gantt page does, so the grid has a height to
+ * fill: 420 px high, full width, or 375 px wide for the phone.
+ *
+ * @param {string} timeline - Timeline markup.
+ * @param {boolean} [phone] - Whether the frame is 375 px wide.
+ *
+ * @returns {string} Framed markup.
+ */
+function frame(timeline: string, phone: boolean = false): string {
+  return `<div data-frame class="flex h-[420px] flex-col ${phone ? 'w-[375px] max-w-full' : 'w-full'}">${timeline}</div>`;
+}
+
+/**
+ * Constant MANY_ITEMS
+ *
+ * @description
+ * Twenty-four dated items, more than the frame shows, for the scrolled grid.
+ *
+ * @type {CwTimelineItem[]}
+ */
+const MANY_ITEMS: CwTimelineItem[] = Array.from(
+  { length: 24 },
+  (_: unknown, index: number): CwTimelineItem => ({
+    id: `CAD-${String(600 + index)}`,
+    name: `Tâche ${String(index + 1)}`,
+    status: index % 3 === 0 ? 'done' : index % 3 === 1 ? 'progress' : 'todo',
+    progress: (index * 13) % 100,
+    start: day(9 + (index % 10)),
+    end: day(11 + (index % 10)),
+  }),
+);
+
+/**
+ * Constant EMPTY_FILTERED
+ *
+ * @description
+ * The empty state of a filtered Gantt, with its way out, for `emptyTemplate`.
+ *
+ * @type {string}
+ */
+const EMPTY_FILTERED: string = `
+  <ng-template #filteredEmpty>
+  <cw-empty size="sm" role="status">
+    <cw-empty-header>
+      <cw-empty-media><ng-icon name="phosphorFunnelSimpleBold" aria-hidden="true" /></cw-empty-media>
+      <cw-empty-title>Aucune tâche ne correspond à la recherche ou aux filtres.</cw-empty-title>
+      <cw-empty-description>2 filtres actifs</cw-empty-description>
+    </cw-empty-header>
+    <cw-empty-content>
+      <button cwButton variant="outline" size="sm">Effacer les filtres</button>
+    </cw-empty-content>
+  </cw-empty>
+  </ng-template>`;
+
+/**
+ * Function checkFill
+ *
+ * @description
+ * Checks in the light copy that the weekend and week columns and the today line reach the bottom
+ * of the grid's visible area, whatever the number of rows.
+ *
+ * @param {HTMLElement} canvasElement - Story canvas containing the themed examples.
+ * @returns {Promise<void>} Resolves once the checks ran.
+ */
+async function checkFill(canvasElement: HTMLElement): Promise<void> {
+  const scope: HTMLElement = light(canvasElement);
+  const grid: HTMLElement = within(scope).getByRole('treegrid');
+  const columns: HTMLElement | null = scope.querySelector<HTMLElement>('[data-timeline-columns]');
+  const todayLine: SVGLineElement | null = scope.querySelector<SVGLineElement>('[data-today-line]');
+  const visibleBottom: number = grid.getBoundingClientRect().top + grid.clientHeight;
+  await expect(columns?.getBoundingClientRect().bottom ?? 0).toBeGreaterThanOrEqual(
+    visibleBottom - 1,
+  );
+  await expect(todayLine?.getBoundingClientRect().bottom ?? 0).toBeGreaterThanOrEqual(
+    visibleBottom - 1,
+  );
+}
+
+/**
+ * Function checkCentred
+ *
+ * @description
+ * Checks in the light copy that the empty state is centred over the grid under the ruler.
+ *
+ * @param {HTMLElement} canvasElement - Story canvas containing the themed examples.
+ * @returns {Promise<void>} Resolves once the checks ran.
+ */
+async function checkCentred(canvasElement: HTMLElement): Promise<void> {
+  const scope: HTMLElement = light(canvasElement);
+  const grid: DOMRect = within(scope).getByRole('treegrid').getBoundingClientRect();
+  const header: DOMRect = within(scope).getAllByRole('row')[0].getBoundingClientRect();
+  const empty: DOMRect = within(scope).getByRole('status').getBoundingClientRect();
+  await expect(
+    Math.abs((empty.left + empty.right) / 2 - (grid.left + grid.right) / 2),
+  ).toBeLessThanOrEqual(2);
+  await expect(
+    Math.abs((empty.top + empty.bottom) / 2 - (header.bottom + grid.bottom) / 2),
+  ).toBeLessThanOrEqual(2);
+}
+
+/** Empty: no item, the ruler stays, the grid fills the frame and the `empty` title sits in its centre. */
 export const Empty: Story = {
   render: () => ({
     props: { ...PROPS, range: { start: day(9), end: day(22) } },
-    template: `
-      <cw-timeline class="w-full" ariaLabel="Diagramme de Gantt" [items]="[]" [today]="today"
-                   [range]="range" />`,
+    template: frame(`
+      <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" [items]="[]" [today]="today"
+                   [range]="range" />`),
   }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await expect(within(light(canvasElement)).getByRole('status')).toHaveTextContent(
+      'Aucune tâche ne correspond à la recherche ou aux filtres.',
+    );
+    await checkFill(canvasElement);
+    await checkCentred(canvasElement);
+  },
+};
+
+/** Empty and filtered: an `emptyTemplate` holding a `cw-empty` with its icon, description and « Effacer les filtres ». */
+export const EmptyFiltered: Story = {
+  render: () => ({
+    props: { ...PROPS, range: { start: day(9), end: day(22) } },
+    template: frame(`
+      <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" [items]="[]" [today]="today"
+                   [range]="range" [emptyTemplate]="filteredEmpty" />${EMPTY_FILTERED}`),
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await expect(
+      within(light(canvasElement)).getByRole('button', { name: 'Effacer les filtres' }),
+    ).toBeVisible();
+    await checkFill(canvasElement);
+    await checkCentred(canvasElement);
+  },
+};
+
+/** Empty on a 375 px phone: the empty state stays centred over the narrow grid. */
+export const EmptyPhone: Story = {
+  render: () => ({
+    props: { ...PROPS, range: { start: day(9), end: day(22) } },
+    template: frame(
+      `
+      <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" [nameColumnWidth]="176"
+                   [items]="[]" [today]="today" [range]="range" [emptyTemplate]="filteredEmpty" />${EMPTY_FILTERED}`,
+      true,
+    ),
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await checkFill(canvasElement);
+    await checkCentred(canvasElement);
+  },
+};
+
+/** A few rows: the day columns, weekends, week lines and today run down to the bottom of the frame. */
+export const FewRows: Story = {
+  render: () => ({
+    props: { ...PROPS, items: ITEMS.slice(0, 3), range: { start: day(9), end: day(22) } },
+    template: frame(`
+      <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" [items]="items" [today]="today"
+                   [range]="range" (itemChange)="items = move(items, $event)" />`),
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await checkFill(canvasElement);
+  },
+};
+
+/** A few rows on a 375 px phone. */
+export const FewRowsPhone: Story = {
+  render: () => ({
+    props: { ...PROPS, items: ITEMS.slice(0, 3), range: { start: day(9), end: day(22) } },
+    template: frame(
+      `
+      <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" [nameColumnWidth]="176"
+                   [items]="items" [today]="today" [range]="range" />`,
+      true,
+    ),
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await checkFill(canvasElement);
+  },
+};
+
+/** More rows than the frame: the grid scrolls and the columns follow every row. */
+export const ManyRows: Story = {
+  render: () => ({
+    props: { ...PROPS, items: MANY_ITEMS, range: { start: day(9), end: day(22) } },
+    template: frame(`
+      <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" [items]="items" [today]="today"
+                   [range]="range" (itemChange)="items = move(items, $event)" />`),
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await checkFill(canvasElement);
+  },
+};
+
+/** More rows than the frame on a 375 px phone. */
+export const ManyRowsPhone: Story = {
+  render: () => ({
+    props: { ...PROPS, items: MANY_ITEMS, range: { start: day(9), end: day(22) } },
+    template: frame(
+      `
+      <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" [nameColumnWidth]="176"
+                   [items]="items" [today]="today" [range]="range" />`,
+      true,
+    ),
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await checkFill(canvasElement);
+  },
 };
 
 /**

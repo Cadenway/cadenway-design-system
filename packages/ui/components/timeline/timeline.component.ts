@@ -22,6 +22,7 @@ import {
   type WritableSignal,
 } from '@angular/core';
 import { CwAvatar } from '@cadenway/ui/components/avatar';
+import { CwEmpty, CwEmptyHeader, CwEmptyTitle } from '@cadenway/ui/components/empty';
 import { CwSkeleton } from '@cadenway/ui/components/skeleton';
 import {
   ɵLOCALE,
@@ -1657,7 +1658,10 @@ function arrowHead(x: number, y: number): string {
  * draws milestones as dashed lines across the grid with a marker in the ruler instead of rows;
  * `showOffWindow` marks the rows whose bar is outside the window with a chip (« ‹ 3 nov. »,
  * « 2 déc. › ») that brings it into view, also with Enter on the row; `loading` draws a skeleton
- * named by the `loading` text; with no row, the `empty` text is drawn under the ruler.
+ * named by the `loading` text. The grid fills the height of the timeline: day columns, weekends,
+ * week lines, milestone lines and the today line run down to the bottom whatever the number of
+ * rows. With no row, an empty state is centred over the grid under the ruler: `emptyTemplate`
+ * (a `cw-empty` with its way out), or a `cw-empty` titled with the `empty` text.
  *
  * Accessibility: a named `role="treegrid"` with one tab stop; ↑ ↓ move between rows, Home and End
  * jump; on a group ← → collapse and expand; on a bar ← → move it by one unit of the scale, Shift
@@ -1672,7 +1676,16 @@ function arrowHead(x: number, y: number): string {
  */
 @Component({
   selector: 'cw-timeline',
-  imports: [NgIcon, NgTemplateOutlet, CwAvatar, CwSkeleton, CwStatusIcon],
+  imports: [
+    NgIcon,
+    NgTemplateOutlet,
+    CwAvatar,
+    CwEmpty,
+    CwEmptyHeader,
+    CwEmptyTitle,
+    CwSkeleton,
+    CwStatusIcon,
+  ],
   providers: [
     provideIcons({
       phosphorCalendarPlusBold,
@@ -1868,6 +1881,21 @@ export class CwTimeline {
    * @type {InputSignal<string>}
    */
   public readonly ariaLabel: InputSignal<string> = input.required<string>();
+
+  /**
+   * Property emptyTemplate
+   * @readonly
+   *
+   * @description
+   * Empty state drawn centred over the grid when there is no row and nothing loads, usually an
+   * `ng-template` holding a `cw-empty` with its icon, title, description and way out (« Effacer
+   * les filtres » when filters hide every task, « Créer une tâche » otherwise). Null draws a
+   * `cw-empty` titled with the `empty` text.
+   *
+   * @type {InputSignal<TemplateRef<unknown> | null>}
+   */
+  public readonly emptyTemplate: InputSignal<TemplateRef<unknown> | null> =
+    input<TemplateRef<unknown> | null>(null);
 
   /**
    * Property nameHeader
@@ -2408,25 +2436,12 @@ export class CwTimeline {
   );
 
   /**
-   * Property bodyHeight
-   * @readonly
-   *
-   * @description
-   * Height occupied by visible rows.
-   *
-   * @type {Signal<number>}
-   */
-  protected readonly bodyHeight: Signal<number> = computed(
-    () => this.visibleRows().length * ROW_HEIGHT,
-  );
-
-  /**
    * Property empty
    * @readonly
    *
    * @description
-   * Whether there is no row to draw, which shows the `empty` text; the grid itself then takes the
-   * tab stop, so its scrollable ruler stays reachable from the keyboard.
+   * Whether there is no row to draw, which shows the empty state over the grid; the grid itself
+   * then takes the tab stop, so its scrollable ruler stays reachable from the keyboard.
    *
    * @type {Signal<boolean>}
    */

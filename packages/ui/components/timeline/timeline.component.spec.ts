@@ -810,7 +810,7 @@ describe('CwTimeline planning', () => {
     expect(component.range()).toEqual({ start: day(9), end: day(22) });
   });
 
-  it('draws a named busy skeleton while loading, and the empty text without rows', async () => {
+  it('draws a named busy skeleton while loading, and the empty state without rows', async () => {
     component.loading.set(true);
     await fixture.whenStable();
     const status: HTMLElement | null = host.querySelector('[role="status"]');
@@ -822,10 +822,85 @@ describe('CwTimeline planning', () => {
     component.items.set([]);
     await fixture.whenStable();
     const grid: HTMLElement | null = host.querySelector('[role="treegrid"]');
-    expect(grid?.textContent).toContain(
+    expect(host.querySelector('[role="status"]')?.textContent.trim()).toBe(
       'Aucune tâche ne correspond à la recherche ou aux filtres.',
     );
     expect(grid?.tabIndex).toBe(0);
+
+    component.items.set(ITEMS.slice(0, 1));
+    await fixture.whenStable();
+    expect(host.querySelector('[role="status"]')).toBeNull();
+  });
+});
+
+/**
+ * Class EmptyHost
+ *
+ * @description
+ * Hosts a timeline without rows and an `emptyTemplate` with its way out.
+ */
+@Component({
+  imports: [CwTimeline],
+  template: `
+    <cw-timeline
+      ariaLabel="Diagramme de Gantt"
+      [items]="[]"
+      [today]="today"
+      [emptyTemplate]="empty"
+    />
+    <ng-template #empty>
+      <div role="status">
+        <p>Aucune tâche planifiée</p>
+        <button type="button" (click)="cleared.set(true)">Effacer les filtres</button>
+      </div>
+    </ng-template>
+  `,
+})
+class EmptyHost {
+  // #region Properties
+  /**
+   * Property today
+   * @readonly
+   *
+   * @description
+   * Current day of the fixture.
+   *
+   * @type {Date}
+   */
+  public readonly today: Date = day(12);
+
+  /**
+   * Property cleared
+   * @readonly
+   *
+   * @description
+   * Whether the projected way out was used.
+   *
+   * @type {WritableSignal<boolean>}
+   */
+  public readonly cleared: WritableSignal<boolean> = signal(false);
+  // #endregion
+}
+
+describe('CwTimeline emptyTemplate', () => {
+  it('draws the template instead of the default title, and keeps its action', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: LiveAnnouncer, useValue: { announce: vi.fn(() => Promise.resolve()) } },
+      ],
+    });
+    const fixture: ComponentFixture<EmptyHost> = TestBed.createComponent(EmptyHost);
+    await fixture.whenStable();
+    const host: HTMLElement = fixture.nativeElement as HTMLElement;
+
+    const statuses: NodeListOf<HTMLElement> = host.querySelectorAll('[role="status"]');
+    expect(statuses).toHaveLength(1);
+    expect(statuses[0].textContent).toContain('Aucune tâche planifiée');
+    expect(host.textContent).not.toContain('Aucune tâche ne correspond');
+
+    const button: HTMLButtonElement | null = host.querySelector('button');
+    button?.click();
+    expect(fixture.componentInstance.cleared()).toBe(true);
   });
 });
 
