@@ -17,6 +17,7 @@ describe('@cadenway/ui/data-table public API', () => {
       'CwDataTablePagination',
       'CwDataTableToolbar',
       'CwFooterCellDef',
+      'CwHeaderCellDef',
       'provideCwDataTableTexts',
     ]);
   });

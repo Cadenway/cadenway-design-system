@@ -19,7 +19,8 @@
         [attr.aria-busy]="loading() ? 'true' : null"
         [attr.data-density]="density()"
         class="w-full table-fixed text-sm"
-        [class]="phoneBlock()"
+        [class]="tableClasses()"
+        [style.--cw-data-table-min-width]="tableMinWidth()"
         (keydown)="onKeydown($event)"
         (focusin)="onFocusin($event)"
         (focusout)="onFocusout($event)"
@@ -34,7 +35,7 @@
             <col class="w-10" />
           }
           @for (column of visibleColumns(); track column.key; let first = $first) {
-            <col [style.width.px]="widthOf(column)" [class]="colClasses(column, first)" />
+            <col [style.width.px]="renderedWidth(column)" [class]="colClasses(column, first)" />
           }
         </colgroup>
 
@@ -59,7 +60,8 @@
                 data-cw-cell
                 [attr.data-cw-col]="selectKey"
                 aria-colindex="1"
-                [class]="selectHeadClasses"
+                [class]="selectHeadClasses()"
+                [style.left.px]="pinnedLeft(selectKey)"
               >
                 <cw-checkbox
                   class="align-middle"
@@ -85,6 +87,8 @@
                 [attr.aria-sort]="ariaSort(column)"
                 [attr.title]="column.headerTitle"
                 [class]="headClasses(column)"
+                [style.left.px]="pinnedLeft(column.key)"
+                [style.scroll-margin-left.px]="scrollMarginOf(column.key)"
                 cdkDrag
                 [cdkDragDisabled]="first || !reorderableColumns()"
                 cdkDragPreviewClass="bg-popover shadow-lg"
@@ -97,7 +101,16 @@
                     (click)="onSortClick($event, column)"
                     (keydown)="onSortKeydown($event, column)"
                   >
-                    <span [class.sr-only]="column.headerHidden">{{ column.header }}</span>
+                    @if (column.headerCell) {
+                      <span [class]="headerLabelClasses(column)">
+                        <ng-container
+                          [ngTemplateOutlet]="column.headerCell"
+                          [ngTemplateOutletContext]="headerContext(column)"
+                        />
+                      </span>
+                    } @else {
+                      <span [class.sr-only]="column.headerHidden">{{ column.header }}</span>
+                    }
                     @switch (sortDir(column.key)) {
                       @case ('asc') {
                         <ng-icon name="phosphorArrowUpBold" aria-hidden="true" />
@@ -126,6 +139,13 @@
                       }}</span>
                     }
                   </button>
+                } @else if (column.headerCell) {
+                  <span [class]="headerLabelClasses(column)">
+                    <ng-container
+                      [ngTemplateOutlet]="column.headerCell"
+                      [ngTemplateOutletContext]="headerContext(column)"
+                    />
+                  </span>
                 } @else {
                   <span [class.sr-only]="column.headerHidden">{{ column.header }}</span>
                 }
@@ -208,13 +228,18 @@
                   <td
                     role="gridcell"
                     class="w-10 pr-1 pl-3 align-middle"
-                    [class]="cards() ? 'max-md:p-0' : ''"
+                    [class]="skeletonSelectClasses()"
+                    [style.left.px]="pinnedLeft(selectKey)"
                   >
                     <div cwSkeleton animation="shimmer" class="size-4 rounded-[4px]"></div>
                   </td>
                 }
                 @for (column of visibleColumns(); track column.key; let columnIndex = $index) {
-                  <td role="gridcell" [class]="skeletonCellClasses(column)">
+                  <td
+                    role="gridcell"
+                    [class]="skeletonCellClasses(column)"
+                    [style.left.px]="pinnedLeft(column.key)"
+                  >
                     <div
                       cwSkeleton
                       animation="shimmer"
@@ -378,6 +403,7 @@
                       [attr.data-cw-col]="selectKey"
                       aria-colindex="1"
                       [class]="selectCellClasses()"
+                      [style.left.px]="pinnedLeft(selectKey)"
                     >
                       <cw-checkbox
                         data-cw-select
@@ -401,6 +427,8 @@
                       [attr.aria-colindex]="index + (selectable() ? 2 : 1)"
                       [attr.data-editing]="isEditing(entry, column) ? '' : null"
                       [class]="cellClasses(column, first)"
+                      [style.left.px]="pinnedLeft(column.key)"
+                      [style.scroll-margin-left.px]="scrollMarginOf(column.key)"
                       (dblclick)="onCellDblclick(entry, column)"
                     >
                       @if (isEditing(entry, column) && column.editor) {
@@ -484,6 +512,7 @@
                   [attr.data-cw-col]="selectKey"
                   aria-colindex="1"
                   [class]="footerSelectClasses()"
+                  [style.left.px]="pinnedLeft(selectKey)"
                 ></td>
               }
               @for (column of visibleColumns(); track column.key; let index = $index) {
@@ -493,6 +522,8 @@
                   [attr.data-cw-col]="column.key"
                   [attr.aria-colindex]="index + (selectable() ? 2 : 1)"
                   [class]="footerCellClasses(column)"
+                  [style.left.px]="pinnedLeft(column.key)"
+                  [style.scroll-margin-left.px]="scrollMarginOf(column.key)"
                 >
                   @if (column.footerCell) {
                     <ng-container

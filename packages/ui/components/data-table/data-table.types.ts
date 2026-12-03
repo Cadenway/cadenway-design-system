@@ -660,11 +660,68 @@ export interface CwGroupDef {
  * @description
  * Layout of the table below 768 px: `cards` (default) wraps each row into a card and hides the
  * header; `grid` keeps a compact grid of the first data column and the `phoneColumns`, with its
- * header (the three-column list of the mockup `App.dc.html` on a phone).
+ * header (the three-column list of the mockup `App.dc.html` on a phone); `scroll` keeps the
+ * desktop grid, every column at its width, and scrolls it sideways (the sheet of the mockup
+ * `App.dc.html` on a phone, with `stickyColumns` keeping the name in view).
  *
- * @type {'cards' | 'grid'}
+ * @type {'cards' | 'grid' | 'scroll'}
  */
-export type CwDataTablePhoneLayout = 'cards' | 'grid';
+export type CwDataTablePhoneLayout = 'cards' | 'grid' | 'scroll';
+
+/**
+ * Interface CwHeaderCellContext
+ *
+ * @description
+ * Context of a `ng-template[cwHeaderCell]`: `let-header` (the implicit value, the column's
+ * `header`), `let-key="key"` and `let-sort="sort"` (the column's current sort direction).
+ */
+export interface CwHeaderCellContext {
+  // #region Properties
+  /**
+   * Property $implicit
+   *
+   * @description
+   * The column's `header` label (its `key` without one).
+   *
+   * @type {string}
+   * @readonly
+   */
+  readonly $implicit: string;
+
+  /**
+   * Property header
+   *
+   * @description
+   * The column's `header` label, under a name.
+   *
+   * @type {string}
+   * @readonly
+   */
+  readonly header: string;
+
+  /**
+   * Property key
+   *
+   * @description
+   * Key of the column.
+   *
+   * @type {string}
+   * @readonly
+   */
+  readonly key: string;
+
+  /**
+   * Property sort
+   *
+   * @description
+   * Direction the column is sorted in, `null` when it is not sorted.
+   *
+   * @type {CwSortDirection | null}
+   * @readonly
+   */
+  readonly sort: CwSortDirection | null;
+  // #endregion
+}
 
 /**
  * Interface CwGroupContext

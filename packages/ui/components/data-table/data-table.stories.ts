@@ -11,7 +11,12 @@ import { CwMenu, CwMenuItem, CwMenuSeparator } from '@cadenway/ui/components/men
 import { CwPriorityIcon } from '@cadenway/ui/components/priority-icon';
 import { CwStatusIcon } from '@cadenway/ui/components/status-icon';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { phosphorDotsThreeBold, phosphorFunnelSimpleBold } from '@ng-icons/phosphor-icons/bold';
+import {
+  phosphorDotsThreeBold,
+  phosphorFunnelSimpleBold,
+  phosphorHashBold,
+  phosphorTextTBold,
+} from '@ng-icons/phosphor-icons/bold';
 import { phosphorWarningCircleFill } from '@ng-icons/phosphor-icons/fill';
 import {
   type Meta,
@@ -28,6 +33,7 @@ import { CwDataTableEmpty } from './data-table-empty/data-table-empty.directive'
 import { CwDataTableGroup } from './data-table-group/data-table-group.directive';
 import { CwDataTable } from './data-table.component';
 import { CwFooterCellDef } from './footer-cell/footer-cell.directive';
+import { CwHeaderCellDef } from './header-cell/header-cell.directive';
 import type { CwBulkAction, CwSort } from './data-table.types';
 
 /**
@@ -57,6 +63,7 @@ const meta: Meta = {
         CwEmptyMedia,
         CwEmptyTitle,
         CwFooterCellDef,
+        CwHeaderCellDef,
         CwMenu,
         CwMenuItem,
         CwMenuSeparator,
@@ -70,6 +77,8 @@ const meta: Meta = {
         provideIcons({
           phosphorDotsThreeBold,
           phosphorFunnelSimpleBold,
+          phosphorHashBold,
+          phosphorTextTBold,
           phosphorWarningCircleFill,
         }),
       ],
@@ -956,5 +965,292 @@ export const HeaderTitlesAndLateColumns: Story = {
     await expect(
       await within(light(canvasElement)).findByRole('columnheader', { name: /^Points/ }),
     ).toHaveAttribute('title', 'Champ personnalisé · Points');
+  },
+};
+
+/**
+ * Constant SHEET_VIEWPORTS
+ *
+ * @description
+ * The two widths the sheet is reviewed at: the mockup's 1440 px desktop artboard and a 375 px
+ * phone.
+ *
+ * @type {Record<string, { name: string; styles: { width: string; height: string }; type: 'desktop' | 'mobile' }>}
+ */
+const SHEET_VIEWPORTS: Record<
+  string,
+  { name: string; styles: { width: string; height: string }; type: 'desktop' | 'mobile' }
+> = {
+  desktop1440: {
+    name: 'Desktop 1440',
+    styles: { width: '1440px', height: '900px' },
+    type: 'desktop',
+  },
+  phone375: { name: 'Phone 375', styles: { width: '375px', height: '812px' }, type: 'mobile' },
+};
+
+/**
+ * Constant SHEET_PROPS
+ *
+ * @description
+ * Rows of the sheet with its two custom fields, « Points » (number) and « Client » (text), and the
+ * footer aggregates (mockup `App.dc.html`, `TBL_COLS`).
+ *
+ * @type {Record<string, unknown>}
+ */
+const SHEET_PROPS: Record<string, unknown> = {
+  ...PROPS,
+  tasks: TASKS.map((task, index: number) => ({
+    ...task,
+    points: [5, 3, 2, 5, 3][index],
+    client: ['Atelier Nord', 'Interne', 'Atelier Nord', 'Brasserie du Port', 'Interne'][index],
+  })),
+  estimateSum: (rows: readonly { estimate: number }[]): string =>
+    `Σ ${String(rows.reduce((total, row) => total + row.estimate, 0))} h`,
+  pointsSum: (rows: readonly { points: number }[]): string =>
+    `Σ ${String(rows.reduce((total, row) => total + row.points, 0))}`,
+};
+
+/* The sheet of the mockup (`App.dc.html`, « Feuille », `TBL_COLS`): the name pinned at the left,
+   then the task fields and the two custom fields, whose headers carry their type icon. */
+/**
+ * Constant SHEET_GRID_COLUMNS
+ *
+ * @description
+ * Columns of the sheet grid, at the mockup's widths, with header templates and footer aggregates.
+ *
+ * @type {string}
+ */
+const SHEET_GRID_COLUMNS: string = `
+  <cw-data-table-column key="name" header="Nom" sortable [width]="320">
+    <ng-template cwCell let-t>
+      <span class="flex min-w-0 items-center gap-1.5">
+        <cw-status-icon [status]="t.status" /><span class="truncate font-medium">{{ t.name }}</span>
+        <span class="shrink-0 font-mono text-xs text-muted-foreground">{{ t.id }}</span>
+      </span>
+    </ng-template>
+    <ng-template cwFooterCell let-rows>{{ rows.length }} {{ rows.length > 1 ? 'tâches' : 'tâche' }}</ng-template>
+  </cw-data-table-column>
+  <cw-data-table-column key="status" header="Statut" sortable [width]="148">
+    <ng-template cwCell let-t>
+      <span class="flex items-center gap-1.5"><cw-status-icon [status]="t.status" />{{ statusLabels[t.status] }}</span>
+    </ng-template>
+  </cw-data-table-column>
+  <cw-data-table-column key="priority" header="Priorité" sortable [width]="128">
+    <ng-template cwCell let-t>
+      <span class="flex items-center gap-1.5"><cw-priority-icon [priority]="t.priority" />{{ priorityLabels[t.priority] }}</span>
+    </ng-template>
+  </cw-data-table-column>
+  <cw-data-table-column key="due" header="Échéance" sortable [width]="136">
+    <ng-template cwCell let-t><span [class.text-grenat-text]="t.late">{{ t.dueLabel }}</span></ng-template>
+  </cw-data-table-column>
+  <cw-data-table-column key="estimate" header="Estimation" align="end" sortable [width]="112" [footer]="estimateSum">
+    <ng-template cwCell let-t>{{ t.estimate }} h</ng-template>
+  </cw-data-table-column>
+  <cw-data-table-column key="points" header="Points" align="end" sortable [width]="96" [footer]="pointsSum"
+                        headerTitle="Champ personnalisé · Trier par points">
+    <ng-template cwHeaderCell let-header>
+      <ng-icon name="phosphorHashBold" size="12" aria-hidden="true" /><span class="truncate">{{ header }}</span>
+    </ng-template>
+  </cw-data-table-column>
+  <cw-data-table-column key="client" header="Client" sortable [width]="172"
+                        headerTitle="Champ personnalisé · Trier par client">
+    <ng-template cwHeaderCell let-header>
+      <ng-icon name="phosphorTextTBold" size="12" aria-hidden="true" /><span class="truncate">{{ header }}</span>
+    </ng-template>
+  </cw-data-table-column>`;
+
+/**
+ * Constant SHEET_TEMPLATE
+ *
+ * @description
+ * The sheet grid: a line on every cell, the name pinned, the whole grid on a phone.
+ *
+ * @type {string}
+ */
+const SHEET_TEMPLATE: string = `
+  <cw-data-table class="h-96 w-full" ariaLabel="Feuille des tâches de Produit" [data]="tasks"
+                 [page]="null" [rowLabel]="rowLabel" [selectable]="false" editOn="click"
+                 cellBorders [stickyColumns]="1" phoneLayout="scroll">
+    ${SHEET_GRID_COLUMNS}
+  </cw-data-table>`;
+
+/**
+ * Interface SheetParts
+ *
+ * @description
+ * The parts of a sheet story that its play function checks.
+ */
+interface SheetParts {
+  // #region Properties
+  /**
+   * Property grid
+   *
+   * @description
+   * The grid of the light theme.
+   *
+   * @type {HTMLElement}
+   * @readonly
+   */
+  readonly grid: HTMLElement;
+
+  /**
+   * Property scroller
+   *
+   * @description
+   * The element that scrolls the grid.
+   *
+   * @type {HTMLElement}
+   * @readonly
+   */
+  readonly scroller: HTMLElement;
+
+  /**
+   * Property names
+   *
+   * @description
+   * The name cells of the header, first data and footer rows.
+   *
+   * @type {HTMLElement[]}
+   * @readonly
+   */
+  readonly names: HTMLElement[];
+
+  /**
+   * Property statuses
+   *
+   * @description
+   * The status cells of the header, first data and footer rows.
+   *
+   * @type {HTMLElement[]}
+   * @readonly
+   */
+  readonly statuses: HTMLElement[];
+  // #endregion
+}
+
+/**
+ * Function sheetParts
+ *
+ * @description
+ * Finds the parts of the light sheet a play function checks.
+ *
+ * @param {HTMLElement} canvasElement - Canvas containing the themed examples.
+ * @returns {SheetParts} The grid, its scroller, and the name and status cells of the header, first data and footer rows.
+ */
+function sheetParts(canvasElement: HTMLElement): SheetParts {
+  const grid: HTMLElement = within(light(canvasElement)).getByRole('grid', {
+    name: 'Feuille des tâches de Produit',
+  });
+  const scroller: HTMLElement | null = grid.parentElement;
+  const rows: (HTMLElement | null)[] = [
+    grid.querySelector<HTMLElement>('thead tr'),
+    grid.querySelector<HTMLElement>('tbody tr[data-cw-row^="r:"]'),
+    grid.querySelector<HTMLElement>('tfoot tr'),
+  ];
+  const cell: (row: HTMLElement | null, key: string) => HTMLElement = (
+    row: HTMLElement | null,
+    key: string,
+  ): HTMLElement => {
+    const found: HTMLElement | null =
+      row?.querySelector<HTMLElement>(`[data-cw-col="${key}"]`) ?? null;
+    if (!found) throw new Error(`Sheet cell ${key} missing`);
+    return found;
+  };
+  if (!scroller) throw new Error('Sheet scroller missing');
+  return {
+    grid,
+    scroller,
+    names: rows.map((row) => cell(row, 'name')),
+    statuses: rows.map((row) => cell(row, 'status')),
+  };
+}
+
+/**
+ * Function checkPinnedName
+ *
+ * @description
+ * Scrolls the sheet sideways and checks that the header, body and footer name cells stay at the
+ * left edge while the status cells move under them.
+ *
+ * @param {HTMLElement} canvasElement - Canvas containing the themed examples.
+ */
+async function checkPinnedName(canvasElement: HTMLElement): Promise<void> {
+  const { scroller, names, statuses }: SheetParts = sheetParts(canvasElement);
+  await expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
+  // The rows' entrance animation moves them for a moment: measure once they are in place.
+  await Promise.all(scroller.getAnimations({ subtree: true }).map((motion) => motion.finished));
+  scroller.scrollLeft = 0;
+  await waitFor(() => expect(scroller.scrollLeft).toBe(0));
+  const before: number[] = names.map((cell) => cell.getBoundingClientRect().left);
+  const statusBefore: number = statuses[1].getBoundingClientRect().left;
+  scroller.scrollLeft = 200;
+  await waitFor(() => expect(scroller.scrollLeft).toBeGreaterThan(190));
+  const moved: number = scroller.scrollLeft;
+  await expect(
+    names.map((cell, index: number) =>
+      Math.round(cell.getBoundingClientRect().left - before[index]),
+    ),
+  ).toEqual([0, 0, 0]);
+  await expect(
+    Math.abs(statuses[1].getBoundingClientRect().left - (statusBefore - moved)),
+  ).toBeLessThan(1);
+  // The pinned cell is opaque: the scrolled status cell passes under it.
+  const name: DOMRect = names[1].getBoundingClientRect();
+  const hit: Element | null = document.elementFromPoint(name.left + 8, name.top + name.height / 2);
+  await expect(names[1].contains(hit)).toBe(true);
+}
+
+/**
+ * The sheet of the mockup (`App.dc.html`, « Feuille ») at 1440 px: a line on every header, body and
+ * footer cell (`cellBorders`), the name pinned at the left while the grid scrolls sideways
+ * (`stickyColumns`), and the type icon of the custom fields before their label
+ * (`ng-template[cwHeaderCell]`), inside the built-in sort button.
+ */
+export const Sheet: Story = {
+  parameters: { viewport: { options: SHEET_VIEWPORTS } },
+  globals: { viewport: { value: 'desktop1440', isRotated: false } },
+  render: () => ({ props: SHEET_PROPS, template: SHEET_TEMPLATE }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const { grid, scroller, names, statuses }: SheetParts = sheetParts(canvasElement);
+    for (const cell of statuses) {
+      await expect(getComputedStyle(cell).borderRightWidth).toBe('1px');
+    }
+    // A pinned cell draws its right line itself, so that it moves with the cell.
+    for (const cell of names) await expect(getComputedStyle(cell).boxShadow).toContain('inset');
+    const points: HTMLElement = within(grid).getByRole('columnheader', { name: /Points/ });
+    await expect(points.querySelector('button ng-icon[name="phosphorHashBold"]')).not.toBeNull();
+    await expect(points).toHaveAttribute('aria-sort', 'none');
+    await userEvent.click(within(points).getByRole('button', { name: /Points/ }));
+    await expect(points).toHaveAttribute('aria-sort', 'ascending');
+
+    await checkPinnedName(canvasElement);
+    // A focused cell of a scrolled column comes out from under the pinned name.
+    names[1].focus();
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(statuses[1]).toHaveFocus();
+    await waitFor(() =>
+      expect(statuses[1].getBoundingClientRect().left).toBeGreaterThanOrEqual(
+        names[1].getBoundingClientRect().right - 1,
+      ),
+    );
+    await expect(scroller.scrollLeft).toBeLessThan(190);
+  },
+};
+
+/**
+ * The same sheet on a 375 px phone with `phoneLayout="scroll"`: the whole grid under its header,
+ * scrolling sideways with the name pinned, instead of cards.
+ */
+export const SheetPhone: Story = {
+  parameters: { viewport: { options: SHEET_VIEWPORTS } },
+  globals: { viewport: { value: 'phone375', isRotated: false } },
+  render: () => ({ props: SHEET_PROPS, template: SHEET_TEMPLATE }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const { grid, names }: SheetParts = sheetParts(canvasElement);
+    await expect(within(grid).getByRole('columnheader', { name: /Client/ })).toBeInTheDocument();
+    await expect(names[0]).toBeVisible();
+    await expect(getComputedStyle(names[1]).position).toBe('sticky');
+    await checkPinnedName(canvasElement);
   },
 };

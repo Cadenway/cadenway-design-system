@@ -17,7 +17,12 @@ import {
 
 import { CwCellDef } from '../cell/cell.directive';
 import { CwCellEditorDef } from '../cell-editor/cell-editor.directive';
-import type { CwColumnAlign, CwColumnDef, CwFooterCellContext } from '../data-table.types';
+import type {
+  CwColumnAlign,
+  CwColumnDef,
+  CwFooterCellContext,
+  CwHeaderCellContext,
+} from '../data-table.types';
 
 /**
  * Function optionalNumber
@@ -49,7 +54,7 @@ function optionalBoolean(value: unknown): boolean | undefined {
  * Component CwDataTableColumn
  *
  * @description
- * Declares a column of `cw-data-table` in the template, with its cell rendering (`ng-template[cwCell]`), its editor (`ng-template[cwCellEditor]`) and its footer cell (`ng-template[cwFooterCell]`) (DataTable sheet of the Design System artifact). It renders nothing itself. Its inputs are those of `CwColumnDef`; when the table also receives a `columns` array, a child column with the same `key` only brings its templates and overrides the fields it sets.
+ * Declares a column of `cw-data-table` in the template, with its cell rendering (`ng-template[cwCell]`), its editor (`ng-template[cwCellEditor]`), its header label (`ng-template[cwHeaderCell]`) and its footer cell (`ng-template[cwFooterCell]`) (DataTable sheet of the Design System artifact). It renders nothing itself. Its inputs are those of `CwColumnDef`; when the table also receives a `columns` array, a child column with the same `key` only brings its templates and overrides the fields it sets.
  */
 @Component({
   selector: 'cw-data-table-column',
@@ -302,6 +307,18 @@ export class CwDataTableColumn {
    */
   public readonly ɵfooterCell: WritableSignal<TemplateRef<CwFooterCellContext<unknown>> | null> =
     signal<TemplateRef<CwFooterCellContext<unknown>> | null>(null);
+
+  /**
+   * Property ɵheaderCell
+   *
+   * @description
+   * The header label template, set by the `ng-template[cwHeaderCell]` inside this column, which registers itself as the footer cell template does. Not public API.
+   *
+   * @type {WritableSignal<TemplateRef<CwHeaderCellContext> | null>}
+   * @readonly
+   */
+  public readonly ɵheaderCell: WritableSignal<TemplateRef<CwHeaderCellContext> | null> =
+    signal<TemplateRef<CwHeaderCellContext> | null>(null);
 
   /**
    * Property definition
