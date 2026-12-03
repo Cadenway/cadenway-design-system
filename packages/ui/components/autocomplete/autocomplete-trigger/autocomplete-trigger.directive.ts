@@ -1,5 +1,6 @@
 import {
   booleanAttribute,
+  computed,
   DestroyRef,
   Directive,
   ElementRef,
@@ -9,6 +10,7 @@ import {
   numberAttribute,
   type InputSignal,
   type InputSignalWithTransform,
+  type Signal,
 } from '@angular/core';
 
 import type { CwAutocompleteOption } from '../autocomplete-option/autocomplete-option.component';
@@ -126,14 +128,14 @@ interface Search {
     role: 'combobox',
     'aria-autocomplete': 'list',
     '[attr.autocomplete]': 'nativeAutocomplete',
-    '[attr.aria-expanded]': 'panel().isOpen()',
-    '[attr.aria-controls]': 'panel().isOpen() ? panel().listboxId : null',
-    '[attr.aria-activedescendant]': 'panel().isOpen() ? panel().activeId() : null',
+    '[attr.aria-expanded]': 'expanded()',
+    '[attr.aria-controls]': 'expanded() ? panel().listboxId : null',
+    '[attr.aria-activedescendant]': 'expanded() ? panel().activeId() : null',
     '(input)': 'onInput()',
     '(keydown)': 'onKeydown($event)',
     '(focus)': 'openWhenEmpty()',
     '(click)': 'openWhenEmpty()',
-    '(blur)': 'panel().hide()',
+    '(blur)': 'collapse()',
   },
 })
 export class CwAutocompleteTrigger {
@@ -268,6 +270,19 @@ export class CwAutocompleteTrigger {
    * @type {InputSignal<CwAutocomplete>}
    */
   protected readonly panel: InputSignal<CwAutocomplete> = this.cwAutocomplete;
+
+  /**
+   * Property expanded
+   * @readonly
+   *
+   * @description
+   * Whether the panel is open for this field: fields sharing one panel are not all expanded.
+   *
+   * @type {Signal<boolean>}
+   */
+  protected readonly expanded: Signal<boolean> = computed(
+    () => this.panel().isOpen() && this.panel().openedFor() === this.field,
+  );
   // #endregion
 
   // #region Constructor
@@ -280,7 +295,7 @@ export class CwAutocompleteTrigger {
    */
   public constructor() {
     inject(DestroyRef).onDestroy(() => {
-      this.panel().hide();
+      this.collapse();
     });
   }
   // #endregion
@@ -314,8 +329,18 @@ export class CwAutocompleteTrigger {
    * presses other keys.
    */
   protected openWhenEmpty(): void {
-    if (this.panel().isOpen() || !this.opensEmpty()) return;
+    if (this.expanded() || !this.opensEmpty()) return;
     this.open({ start: 0, end: 0, text: '' });
+  }
+
+  /**
+   * Method collapse
+   *
+   * @description
+   * Closes the panel when it is open for this field, leaving it open for another field sharing it.
+   */
+  protected collapse(): void {
+    if (this.expanded()) this.panel().hide();
   }
 
   /**
@@ -328,7 +353,7 @@ export class CwAutocompleteTrigger {
    */
   protected onKeydown(event: KeyboardEvent): void {
     const panel: CwAutocomplete = this.panel();
-    if (!panel.isOpen()) {
+    if (!this.expanded()) {
       if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         const search: Search | null = this.readSearch();
         if (!search) return;

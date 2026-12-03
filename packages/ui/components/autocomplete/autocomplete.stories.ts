@@ -442,3 +442,105 @@ export const OpenOnFocus: Story = {
     await expect(field).toHaveAttribute('aria-expanded', 'false');
   },
 };
+
+/** One panel shared by two fields: focus moving between them during the exit re-anchors it. */
+export const SharedPanel: Story = {
+  render: () => {
+    const query: WritableSignal<string> = signal('');
+    return {
+      props: { query, matches: () => matching(PRESETS, (preset) => preset, query()) },
+      template: `
+        <div class="grid h-80 w-60 content-start gap-6">
+          <input cwInput [cwAutocomplete]="shared" cwAutocompleteOpenOnFocus aria-label="Statut du matin" />
+          <input cwInput [cwAutocomplete]="shared" cwAutocompleteOpenOnFocus aria-label="Statut du soir" />
+          <cw-autocomplete #shared (query)="query.set($event)">
+            @for (preset of matches(); track preset) {
+              <cw-autocomplete-option [value]="preset">{{ preset }}</cw-autocomplete-option>
+            }
+          </cw-autocomplete>
+        </div>`,
+    };
+  },
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: HTMLElement = light(canvasElement);
+    const morning: HTMLElement = within(scope).getByRole('combobox', { name: 'Statut du matin' });
+    const evening: HTMLElement = within(scope).getByRole('combobox', { name: 'Statut du soir' });
+    await userEvent.click(morning);
+    await expect(morning).toHaveAttribute('aria-expanded', 'true');
+
+    // Tab closes the panel of the first field and focuses the second while it is still fading out.
+    await userEvent.tab();
+    await expect(evening).toHaveFocus();
+    await expect(evening).toHaveAttribute('aria-expanded', 'true');
+    await expect(morning).toHaveAttribute('aria-expanded', 'false');
+    const listbox: HTMLElement = within(scope).getByRole('listbox', { name: 'Suggestions' });
+    await waitFor(() =>
+      expect(
+        Math.round(listbox.parentElement?.getBoundingClientRect().top ?? 0),
+      ).toBeGreaterThanOrEqual(Math.round(evening.getBoundingClientRect().bottom)),
+    );
+
+    // A press in the second field is no outside press: with text typed it keeps the panel open.
+    await userEvent.keyboard('En');
+    await userEvent.click(evening);
+    await expect(evening).toHaveAttribute('aria-expanded', 'true');
+
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    await waitFor(() => expect(evening).toHaveValue('En réunion'));
+    await expect(morning).toHaveValue('');
+  },
+};
+
+/** The origin changes while the panel fades out: it reopens aligned to the new origin. */
+export const OriginChange: Story = {
+  render: () => {
+    const wide: WritableSignal<boolean> = signal(false);
+    return {
+      props: { wide, presets: PRESETS },
+      template: `
+        <div class="h-72 w-80">
+          <div #group data-testid="group" class="mb-2 w-80 rounded-md border p-1">
+            <div class="w-40">
+              <input
+                cwInput
+                [cwAutocomplete]="statuses"
+                cwAutocompleteOpenOnFocus
+                [cwAutocompleteOrigin]="wide() ? group : null"
+                aria-label="Statut"
+              />
+            </div>
+          </div>
+          <button type="button" data-testid="widen" (mousedown)="$event.preventDefault()" (click)="wide.set(true)">Groupe</button>
+          <cw-autocomplete #statuses>
+            @for (preset of presets; track preset) {
+              <cw-autocomplete-option [value]="preset">{{ preset }}</cw-autocomplete-option>
+            }
+          </cw-autocomplete>
+        </div>`,
+    };
+  },
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: HTMLElement = light(canvasElement);
+    const field: HTMLElement = within(scope).getByRole('combobox', { name: 'Statut' });
+    await userEvent.click(field);
+    await expect(field).toHaveAttribute('aria-expanded', 'true');
+    const narrow: number = Math.round(field.getBoundingClientRect().width);
+    await expect(narrow).toBeLessThan(
+      Math.round(within(scope).getByTestId('group').getBoundingClientRect().width),
+    );
+
+    // The press on the button closes the panel and widens the origin without taking the focus;
+    // ArrowDown reopens the panel during its 240 ms exit.
+    await userEvent.click(within(scope).getByTestId('widen'));
+    await expect(field).toHaveFocus();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(field).toHaveAttribute('aria-expanded', 'true');
+    const group: DOMRect = within(scope).getByTestId('group').getBoundingClientRect();
+    const listbox: HTMLElement = within(scope).getByRole('listbox', { name: 'Suggestions' });
+    await waitFor(() =>
+      expect(
+        Math.round(listbox.parentElement?.getBoundingClientRect().width ?? 0),
+      ).toBeGreaterThanOrEqual(Math.round(group.width)),
+    );
+  },
+};

@@ -297,6 +297,29 @@ export class CwAutocomplete<T = unknown> implements AutocompleteHost {
   private chosen: ((option: CwAutocompleteOption) => void) | null = null;
 
   /**
+   * Property shownField
+   * @readonly
+   *
+   * @description
+   * Field the panel was last opened for, or null before the first opening.
+   *
+   * @type {WritableSignal<HTMLElement | null>}
+   */
+  private readonly shownField: WritableSignal<HTMLElement | null> = signal<HTMLElement | null>(
+    null,
+  );
+
+  /**
+   * Property shownAnchor
+   *
+   * @description
+   * Element the attached overlay is positioned against, or null before the first opening.
+   *
+   * @type {HTMLElement | null}
+   */
+  private shownAnchor: HTMLElement | null = null;
+
+  /**
    * Property overlay
    * @readonly
    *
@@ -392,6 +415,20 @@ export class CwAutocomplete<T = unknown> implements AutocompleteHost {
    * @type {WritableSignal<boolean>}
    */
   public readonly isOpen: WritableSignal<boolean> = signal(false);
+
+  /**
+   * Property openedFor
+   * @readonly
+   *
+   * @description
+   * Field the panel was last opened for; with isOpen, tells which of the fields sharing this
+   * panel is expanded.
+   *
+   * @internal
+   *
+   * @type {Signal<HTMLElement | null>}
+   */
+  public readonly openedFor: Signal<HTMLElement | null> = this.shownField.asReadonly();
 
   /**
    * Property options
@@ -562,6 +599,15 @@ export class CwAutocomplete<T = unknown> implements AutocompleteHost {
     chosen: (option: CwAutocompleteOption) => void,
   ): void {
     this.chosen = chosen;
+    // The overlay keeps the position and outside-press handler of the field it opened for, also
+    // while it plays its exit animation: for another field or anchor (focus moving between fields
+    // sharing this panel, an origin changed during the exit), it is rebuilt rather than reused.
+    if (this.overlay.attached() && (field !== this.shownField() || anchor !== this.shownAnchor)) {
+      this.overlay.dispose();
+      this.isOpen.set(false);
+    }
+    this.shownField.set(field);
+    this.shownAnchor = anchor;
     this.stack.open(this.stacked, field);
     if (!this.isOpen()) this.entering.set(true);
     this.isOpen.set(true);
