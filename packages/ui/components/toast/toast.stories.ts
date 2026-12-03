@@ -1,5 +1,13 @@
 import { inject, provideAppInitializer } from '@angular/core';
 import { CwButton } from '@cadenway/ui/components/button';
+import { provideIcons } from '@ng-icons/core';
+import {
+  phosphorArchiveBold,
+  phosphorArrowBendUpRightBold,
+  phosphorLinkSimpleBold,
+  phosphorTrashBold,
+  phosphorWifiSlashBold,
+} from '@ng-icons/phosphor-icons/bold';
 import {
   type Meta,
   type StoryObj,
@@ -53,6 +61,14 @@ const meta: Meta = {
     moduleMetadata({ imports: [CwButton, CwToastItem, CwToaster] }),
     applicationConfig({
       providers: [
+        // The icons the examples name, as an application registers them with provideCadenwayIcons().
+        provideIcons({
+          phosphorArchiveBold,
+          phosphorArrowBendUpRightBold,
+          phosphorLinkSimpleBold,
+          phosphorTrashBold,
+          phosphorWifiSlashBold,
+        }),
         provideAppInitializer(() => {
           toasts = inject(CwToastService);
         }),
@@ -172,6 +188,60 @@ export const Tones: Story = {
           'Connexion perdue. Nouvel essai dans 10 s.',
         ),
         toast('t6', 'loading', 'Import de 48 tâches…', 'Espace Produit · export-trello.json'),
+      ],
+    },
+    template: `
+      <ol class="grid w-full max-w-[356px] gap-3">
+        @for (item of toasts; track item.id) {
+          <li><cw-toast-item [toast]="item" /></li>
+        }
+      </ol>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    // The tone colors the icon: the `ng-icon` host style must not reset it to the text color.
+    const colors: Record<string, string> = {};
+    for (const item of Array.from(canvasElement.querySelectorAll<HTMLElement>('cw-toast-item'))) {
+      const icon: Element | null = item.querySelector('ng-icon');
+      const tone: string | null = item.getAttribute('data-tone');
+      if (icon && tone) colors[tone] ??= getComputedStyle(icon).color;
+    }
+    const text: string = getComputedStyle(
+      canvasElement.querySelector('cw-toast-item') ?? canvasElement,
+    ).color;
+    for (const tone of ['success', 'info', 'warning', 'error', 'default']) {
+      await expect(colors[tone]).toBeDefined();
+      await expect(colors[tone]).not.toBe(text);
+    }
+    await expect(new Set(Object.values(colors)).size).toBe(5);
+  },
+};
+
+/**
+ * The icon a toast names, drawn in its tone's color instead of the tone's icon: the neutral
+ * actions (« Tâche supprimée », « Déplacée vers Archives », « Lien copié ») and an error.
+ */
+export const CustomIcons: Story = {
+  render: () => ({
+    props: {
+      toasts: [
+        {
+          ...toast('i1', 'default', 'CAD-466 supprimée', 'Conservée 30 jours dans la corbeille.'),
+          icon: 'phosphorTrashBold',
+          action: { label: 'Annuler', run: () => undefined },
+        },
+        {
+          ...toast('i2', 'default', 'CAD-466 archivée', 'Retrouvez-la dans les Archives.'),
+          icon: 'phosphorArchiveBold',
+        },
+        { ...toast('i3', 'default', 'Lien de la liste copié'), icon: 'phosphorLinkSimpleBold' },
+        {
+          ...toast('i4', 'default', 'CAD-466 déplacée', 'Vers Sprint 14.'),
+          icon: 'phosphorArrowBendUpRightBold',
+        },
+        {
+          ...toast('i5', 'error', 'Hors ligne', 'Les modifications sont mises en file.'),
+          icon: 'phosphorWifiSlashBold',
+        },
       ],
     },
     template: `

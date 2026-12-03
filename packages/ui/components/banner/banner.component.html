@@ -1,4 +1,4 @@
-<ng-icon [name]="iconName()" [class]="iconClasses()" size="1rem" aria-hidden="true" />
+<span [class]="iconClasses()"><ng-icon [name]="iconName()" size="1rem" aria-hidden="true" /></span>
 <p [class]="messageClasses()">
   <span [class]="titleClasses()">{{ title() }}</span>
   @if (description()) {

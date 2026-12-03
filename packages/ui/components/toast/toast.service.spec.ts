@@ -121,4 +121,20 @@ describe('CwToastService', () => {
     vi.advanceTimersByTime(6000);
     expect(titles()).toEqual([]);
   });
+
+  it('keeps the icon a toast names, and drops it when a new tone comes without one', () => {
+    const id: string = service.show('Lien copié', { icon: 'phosphorLinkSimpleBold' });
+    expect(service.toasts()[0]).toEqual(
+      expect.objectContaining({ icon: 'phosphorLinkSimpleBold' }),
+    );
+
+    service.update(id, { title: 'Lien de la liste copié' });
+    expect(service.toasts()[0]?.icon).toBe('phosphorLinkSimpleBold');
+
+    service.update(id, { icon: 'phosphorCopyBold' });
+    expect(service.toasts()[0]?.icon).toBe('phosphorCopyBold');
+
+    service.update(id, { tone: 'error', title: 'Copie impossible' });
+    expect(service.toasts()[0]).not.toHaveProperty('icon');
+  });
 });

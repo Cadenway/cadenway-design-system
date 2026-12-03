@@ -103,15 +103,17 @@ const ICONS: Record<CwBannerTone, string> = {
  *
  * @description
  * Icon color classes for each banner tone.
+ * The classes go on a span around the icon: the host style of `ng-icon` (`color: var(--ng-icon__color, currentColor)`),
+ * unlayered, outranks a Tailwind `text-*` utility set on the icon itself, so the icon inherits the span's color.
  *
  * @type {Record<CwBannerTone, string>}
  */
 const ICON_TONES: Record<CwBannerTone, string> = {
-  info: 'shrink-0 text-primary',
-  success: 'shrink-0 text-jade',
-  warning: 'shrink-0 text-balise',
-  error: 'shrink-0 text-destructive',
-  neutral: 'shrink-0 text-muted-foreground',
+  info: 'flex shrink-0 text-primary',
+  success: 'flex shrink-0 text-jade',
+  warning: 'flex shrink-0 text-balise',
+  error: 'flex shrink-0 text-destructive',
+  neutral: 'flex shrink-0 text-muted-foreground',
 };
 
 /**

@@ -2,7 +2,8 @@
  * Type CwToastTone
  *
  * @description
- * Selects its icon and default duration; loading uses a spinner and stays until updated.
+ * Selects its icon, icon color and default duration; loading uses a spinner and stays until
+ * updated. The default tone draws a muted check circle unless the toast names its own icon.
  * @type {'default' | 'success' | 'info' | 'warning' | 'error' | 'loading'}
  */
 export type CwToastTone = 'default' | 'success' | 'info' | 'warning' | 'error' | 'loading';
@@ -104,6 +105,18 @@ export interface CwToastOptions {
    * @readonly
    */
   readonly closable?: boolean;
+
+  /**
+   * Property icon
+   *
+   * @description
+   * Name of an `ng-icon` drawn instead of the tone's icon, in the tone's color; ignored by the
+   * loading tone, which keeps its spinner. The consumer registers it (for example with
+   * `provideCadenwayIcons()` of `@cadenway/icons`, Phosphor Bold): an unregistered name draws nothing.
+   * @type {string | undefined}
+   * @readonly
+   */
+  readonly icon?: string;
   // #endregion
 }
 
@@ -111,7 +124,8 @@ export interface CwToastOptions {
  * Interface CwToastChanges
  *
  * @description
- * A new tone or duration restarts its timer.
+ * A new tone or duration restarts its timer. A new tone without an icon also drops the custom icon,
+ * so the toast shows the new tone's icon.
  */
 export interface CwToastChanges extends CwToastOptions {
   // #region Properties
@@ -273,6 +287,16 @@ export interface CwToast {
    * @readonly
    */
   readonly closable: boolean;
+
+  /**
+   * Property icon
+   *
+   * @description
+   * Registered `ng-icon` name drawn instead of the tone's icon; absent for the tone's own icon.
+   * @type {string | undefined}
+   * @readonly
+   */
+  readonly icon?: string;
 
   /**
    * Property state

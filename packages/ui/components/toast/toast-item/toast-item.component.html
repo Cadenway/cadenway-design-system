@@ -1,7 +1,7 @@
 @if (toast().tone === 'loading') {
   <span class="mt-0.5 flex text-muted-foreground"><svg cwSpinner></svg></span>
 } @else if (icon(); as name) {
-  <ng-icon [name]="name" [class]="iconClasses()" size="1rem" aria-hidden="true" />
+  <span [class]="iconClasses()"><ng-icon [name]="name" size="1rem" aria-hidden="true" /></span>
 }
 <div class="flex min-w-0 flex-1 flex-col gap-0.5">
   <div class="truncate leading-5 font-medium">{{ toast().title }}</div>
