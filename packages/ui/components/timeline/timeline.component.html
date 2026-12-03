@@ -556,7 +556,7 @@
         class="pointer-events-none sticky left-0 z-20 col-start-1 row-start-1 flex justify-self-start pt-[61px]"
         [style.width.px]="emptyWidth()"
       >
-        <div role="gridcell" class="flex flex-1 items-center justify-center p-4">
+        <div role="gridcell" class="flex flex-1 items-center-safe justify-center-safe p-4">
           <div class="pointer-events-auto max-w-sm rounded-xl bg-background">
             @if (emptyTemplate(); as template) {
               <ng-container [ngTemplateOutlet]="template" />
