@@ -616,6 +616,112 @@ describe('CwRadioGroup', () => {
     });
   });
 
+  describe('card with the indicator at the end', () => {
+    /**
+     * Class EndHost
+     *
+     * @description
+     * Hosts choice cards whose group places the radio at the end, one card overriding it.
+     */
+    @Component({
+      imports: [CwRadioGroup, CwRadioGroupItem],
+      template: `
+        <cw-radio-group ariaLabel="Reason" indicatorPosition="end" [(value)]="reason">
+          <cw-radio-group-item variant="card" value="duplicate">
+            <span>Duplicate</span><span>Already tracked elsewhere.</span>
+          </cw-radio-group-item>
+          <cw-radio-group-item variant="card" value="wont-do">
+            <span>Won't do</span><span>Out of scope.</span>
+          </cw-radio-group-item>
+          <cw-radio-group-item variant="card" value="other" indicatorPosition="start">
+            <span>Other</span><span>Another reason.</span>
+          </cw-radio-group-item>
+        </cw-radio-group>
+        <cw-radio-group ariaLabel="Default" [(value)]="reason">
+          <cw-radio-group-item variant="card" value="duplicate">Plain</cw-radio-group-item>
+        </cw-radio-group>
+      `,
+    })
+    class EndHost {
+      // #region Properties
+      /**
+       * Property reason
+       * @readonly
+       *
+       * @description
+       * Selected reason.
+       *
+       * @type {WritableSignal<string | null>}
+       */
+      public readonly reason: WritableSignal<string | null> = signal<string | null>('duplicate');
+      // #endregion
+    }
+
+    /**
+     * Function follows
+     *
+     * @description
+     * Whether a radio comes after the content of its card, the order in which it is laid out.
+     *
+     * @param {HTMLElement} scope - Fixture containing the cards.
+     * @param {HTMLButtonElement} control - Radio labelled by its card.
+     *
+     * @returns {boolean} Whether the radio follows the card's content.
+     */
+    function follows(scope: HTMLElement, control: HTMLButtonElement): boolean {
+      const content: Element | null | undefined = scope.querySelector(
+        `label[for="${control.id}"]`,
+      )?.firstElementChild;
+      if (!content) throw new Error('No card content');
+      return content !== control;
+    }
+
+    let host: HTMLElement;
+    let fixture: ComponentFixture<EndHost>;
+    let component: EndHost;
+
+    beforeEach(async () => {
+      fixture = TestBed.createComponent(EndHost);
+      fixture.autoDetectChanges();
+      await fixture.whenStable();
+      host = fixture.nativeElement as HTMLElement;
+      component = fixture.componentInstance;
+    });
+
+    it('places the radio after the content, unless the option or the group keeps the start', () => {
+      expect(follows(host, radio(host, 'Duplicate'))).toBe(true);
+      expect(follows(host, radio(host, "Won't do"))).toBe(true);
+      expect(follows(host, radio(host, 'Other'))).toBe(false);
+      expect(follows(host, radio(host, 'Plain'))).toBe(false);
+    });
+
+    it('keeps each card a named radio, selected from anywhere in the card', async () => {
+      const wontDo: HTMLButtonElement = radio(host, "Won't do");
+      expect(radio(host, 'Duplicate').getAttribute('aria-checked')).toBe('true');
+      expect(radio(host, 'Duplicate').tabIndex).toBe(0);
+
+      host.querySelector<HTMLLabelElement>(`label[for="${wontDo.id}"]`)?.click();
+      await fixture.whenStable();
+
+      expect(component.reason()).toBe('wont-do');
+      expect(wontDo.getAttribute('aria-checked')).toBe('true');
+      expect(wontDo.tabIndex).toBe(0);
+    });
+
+    it('moves the selection and the focus with the arrows', async () => {
+      radio(host, 'Duplicate').focus();
+
+      press(radio(host, 'Duplicate'), 'ArrowDown');
+      await fixture.whenStable();
+      expect(component.reason()).toBe('wont-do');
+      expect(document.activeElement).toBe(radio(host, "Won't do"));
+
+      press(radio(host, "Won't do"), 'ArrowDown');
+      await fixture.whenStable();
+      expect(component.reason()).toBe('other');
+      expect(document.activeElement).toBe(radio(host, 'Other'));
+    });
+  });
   it('is the value accessor of a reactive form control and reports its invalid state', async () => {
     /**
      * Class ReactiveHost

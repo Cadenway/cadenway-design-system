@@ -1,6 +1,13 @@
 import { CwField, CwFieldError, CwFieldLabel } from '@cadenway/ui/components/field';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { phosphorGlobeBold, phosphorLockBold } from '@ng-icons/phosphor-icons/bold';
+import {
+  phosphorClockCounterClockwiseBold,
+  phosphorCopyBold,
+  phosphorDotsThreeBold,
+  phosphorGlobeBold,
+  phosphorLockBold,
+  phosphorProhibitBold,
+} from '@ng-icons/phosphor-icons/bold';
 import {
   type Meta,
   type StoryObj,
@@ -29,7 +36,18 @@ const meta: Meta = {
     moduleMetadata({
       imports: [CwRadioGroup, CwRadioGroupItem, CwField, CwFieldError, CwFieldLabel, NgIcon],
     }),
-    applicationConfig({ providers: [provideIcons({ phosphorGlobeBold, phosphorLockBold })] }),
+    applicationConfig({
+      providers: [
+        provideIcons({
+          phosphorClockCounterClockwiseBold,
+          phosphorCopyBold,
+          phosphorDotsThreeBold,
+          phosphorGlobeBold,
+          phosphorLockBold,
+          phosphorProhibitBold,
+        }),
+      ],
+    }),
   ],
 };
 
@@ -60,6 +78,37 @@ function light(canvasElement: HTMLElement): HTMLElement {
     canvasElement.querySelector<HTMLElement>('[data-theme="light"]');
   if (!scope) throw new Error('Light theme scope missing');
   return scope;
+}
+
+/**
+ * Function cornerGap
+ *
+ * @description
+ * Measures how far a card's radio is from a top corner of the card's content box (inside its
+ * border and padding), so a play function can pin where the indicator sits.
+ *
+ * @param {HTMLElement} control - Radio of the card.
+ * @param {'left' | 'right'} side - Corner the radio should touch.
+ *
+ * @returns {{ top: number; side: number }} Distances in pixels from the corner's top and side edges.
+ */
+function cornerGap(control: HTMLElement, side: 'left' | 'right'): { top: number; side: number } {
+  const card: HTMLLabelElement | null = control.closest('label');
+  if (!card) throw new Error('Radio outside a card');
+  const box: DOMRect = card.getBoundingClientRect();
+  const style: CSSStyleDeclaration = getComputedStyle(card);
+  const inset: (property: string) => number = (property: string): number =>
+    parseFloat(style.getPropertyValue(property));
+  const radio: DOMRect = control.getBoundingClientRect();
+  const top: number = box.top + inset('border-top-width') + inset('padding-top');
+  const edge: number =
+    side === 'right'
+      ? box.right - inset('border-right-width') - inset('padding-right')
+      : box.left + inset('border-left-width') + inset('padding-left');
+  return {
+    top: Math.abs(radio.top - top),
+    side: Math.abs((side === 'right' ? radio.right : radio.left) - edge),
+  };
 }
 
 /** Vertical with descriptions; the third option disabled. */
@@ -175,8 +224,102 @@ export const ChoiceCards: Story = {
     } = within(light(canvasElement));
     const publicSpace: HTMLElement = scope.getByRole('radio', { name: /Public/ });
 
+    // The default position is unchanged: the radio opens the card, on its start edge.
+    await expect(cornerGap(publicSpace, 'left').side).toBeLessThanOrEqual(1);
     await userEvent.click(scope.getByText("Tous les membres de l'instance."));
     await expect(publicSpace).toHaveAttribute('aria-checked', 'true');
+  },
+};
+
+/**
+ * Choice cards with the radio in their top end corner (`indicatorPosition="end"` on the group): the
+ * content takes the full width, an icon row stays top left, in line with the radio. With and
+ * without icons, and right to left, where the radio moves to the top left corner. English source
+ * copy, as the webapp writes it.
+ */
+export const CardIndicatorEnd: Story = {
+  render: () => ({
+    template: `
+      <cw-radio-group ariaLabel="Cancel reason" indicatorPosition="end" value="duplicate" class="grid w-96 gap-2">
+        <cw-radio-group-item variant="card" value="duplicate">
+          <ng-icon name="phosphorCopyBold" size="1rem" class="text-muted-foreground" aria-hidden="true" />
+          <span class="text-sm font-medium">Duplicate</span>
+          <span class="text-xs text-muted-foreground">Another task already covers it.</span>
+        </cw-radio-group-item>
+        <cw-radio-group-item variant="card" value="wont-do">
+          <ng-icon name="phosphorProhibitBold" size="1rem" class="text-muted-foreground" aria-hidden="true" />
+          <span class="text-sm font-medium">Won't do</span>
+          <span class="text-xs text-muted-foreground">The team decided not to do it.</span>
+        </cw-radio-group-item>
+        <cw-radio-group-item variant="card" value="obsolete">
+          <ng-icon name="phosphorClockCounterClockwiseBold" size="1rem" class="text-muted-foreground" aria-hidden="true" />
+          <span class="text-sm font-medium">Obsolete</span>
+          <span class="text-xs text-muted-foreground">No longer relevant.</span>
+        </cw-radio-group-item>
+        <cw-radio-group-item variant="card" value="other" disabled>
+          <ng-icon name="phosphorDotsThreeBold" size="1rem" class="text-muted-foreground" aria-hidden="true" />
+          <span class="text-sm font-medium">Other</span>
+          <span class="text-xs text-muted-foreground">Unavailable here.</span>
+        </cw-radio-group-item>
+      </cw-radio-group>
+      <cw-radio-group ariaLabel="Team size" indicatorPosition="end" value="small" class="grid w-96 gap-2">
+        <cw-radio-group-item variant="card" value="solo">
+          <span class="text-sm leading-5 font-medium">Just me</span>
+          <span class="text-xs text-muted-foreground">A personal workspace.</span>
+        </cw-radio-group-item>
+        <cw-radio-group-item variant="card" value="small">
+          <span class="text-sm leading-5 font-medium">2 to 10</span>
+          <span class="text-xs text-muted-foreground">A small team.</span>
+        </cw-radio-group-item>
+      </cw-radio-group>
+      <div dir="rtl">
+        <cw-radio-group ariaLabel="Visibility, right to left" indicatorPosition="end" value="public" class="grid w-96 gap-2">
+          <cw-radio-group-item variant="card" value="public">
+            <ng-icon name="phosphorGlobeBold" size="1rem" class="text-muted-foreground" aria-hidden="true" />
+            <span class="text-sm font-medium">Public</span>
+            <span class="text-xs text-muted-foreground">Every member of the instance.</span>
+          </cw-radio-group-item>
+          <cw-radio-group-item variant="card" value="private">
+            <ng-icon name="phosphorLockBold" size="1rem" class="text-muted-foreground" aria-hidden="true" />
+            <span class="text-sm font-medium">Private</span>
+            <span class="text-xs text-muted-foreground">Invited members only.</span>
+          </cw-radio-group-item>
+        </cw-radio-group>
+      </div>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: {
+      getAllByRole(role: string): HTMLElement[];
+      getByRole(role: string, options?: { name?: string | RegExp }): HTMLElement;
+      getByText(text: string): HTMLElement;
+    } = within(light(canvasElement));
+
+    // Every radio, in both themes, sits in the top end corner of its card's content box.
+    for (const control of within(canvasElement).getAllByRole('radio')) {
+      const gap: { top: number; side: number } = cornerGap(
+        control,
+        control.closest('[dir="rtl"]') ? 'left' : 'right',
+      );
+      await expect(gap.top).toBeLessThanOrEqual(1);
+      await expect(gap.side).toBeLessThanOrEqual(1);
+    }
+
+    const duplicate: HTMLElement = scope.getByRole('radio', { name: /Duplicate/ });
+    const wontDo: HTMLElement = scope.getByRole('radio', { name: /Won't do/ });
+    const obsolete: HTMLElement = scope.getByRole('radio', { name: /Obsolete/ });
+
+    await userEvent.click(scope.getByText('The team decided not to do it.'));
+    await expect(wontDo).toHaveAttribute('aria-checked', 'true');
+    await expect(duplicate).toHaveAttribute('aria-checked', 'false');
+
+    wontDo.focus();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(obsolete).toHaveFocus();
+    await expect(obsolete).toBeChecked();
+    // The disabled card is skipped: the selection wraps around to the first card.
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(duplicate).toHaveFocus();
+    await expect(duplicate).toBeChecked();
   },
 };
 

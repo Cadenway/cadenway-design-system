@@ -18,7 +18,7 @@ import { NgTemplateOutlet } from '@angular/common';
 
 import { RADIO_GROUP_ITEM } from '../radio-group-item.token';
 import { CwRadioGroup } from '../radio-group.component';
-import type { CwRadioGroupItemVariant } from '../radio-group.types';
+import type { CwRadioGroupIndicatorPosition, CwRadioGroupItemVariant } from '../radio-group.types';
 
 /* Literal class strings (Radio Group sheet and preview of the Design System artifact), so Tailwind
    finds them in the compiled package. */
@@ -45,6 +45,20 @@ const RADIOS: Record<CwRadioGroupItemVariant, string> = {
   default: RADIO,
   // In a card the radio sits on the first 20 px line of the title.
   card: `${RADIO} mt-0.5`,
+};
+
+/**
+ * Constant CONTENTS
+ *
+ * @description
+ * Classes of a card's projected content for each indicator position: at the end, the content
+ * takes the full width so the radio stays in the card's top end corner.
+ *
+ * @type {Record<CwRadioGroupIndicatorPosition, string>}
+ */
+const CONTENTS: Record<CwRadioGroupIndicatorPosition, string> = {
+  start: 'flex min-w-0 flex-col gap-0.5',
+  end: 'flex min-w-0 flex-1 flex-col gap-0.5',
 };
 
 /**
@@ -153,7 +167,9 @@ class RadioOption implements FocusableOption {
  * (title, description) in a bordered card, `bg-accent` on hover, violet once selected
  * (`bg-primary/5` with a `primary/50` border). `[indicator]="false"` hides the dot of a card, which then
  * shows its selection by its fill and border alone and draws the focus ring, the disabled dimming
- * and the invalid border itself; the radio stays the focused, announced control. A disabled option
+ * and the invalid border itself; the radio stays the focused, announced control. With
+ * `indicatorPosition="end"` (on the group, or on the option to override it) the card's radio sits
+ * in its top end corner and the content takes the full width. A disabled option
  * is dimmed and skipped by the arrows. Options may come from a `@for`: until Angular has set an
  * option's `value`, the group leaves it out of its Tab stop (`hasValue`).
  */
@@ -232,6 +248,21 @@ export class CwRadioGroupItem {
   });
 
   /**
+   * Property indicatorPosition
+   * @readonly
+   *
+   * @description
+   * Where the radio of this `card` sits, overriding the group's `indicatorPosition`: before the
+   * content (`start`) or in the card's top end corner (`end`). Unset, the option follows its group.
+   * Ignored by the bare `default` radio and by a card without indicator.
+   *
+   * @type {InputSignal<CwRadioGroupIndicatorPosition | undefined>}
+   */
+  public readonly indicatorPosition: InputSignal<CwRadioGroupIndicatorPosition | undefined> = input<
+    CwRadioGroupIndicatorPosition | undefined
+  >(undefined);
+
+  /**
    * Property group
    * @readonly
    *
@@ -298,9 +329,37 @@ export class CwRadioGroupItem {
    *
    * @type {Signal<string>}
    */
-  protected readonly radioClasses: Signal<string> = computed(() =>
-    this.variant() === 'card' && !this.indicator() ? 'sr-only' : RADIOS[this.variant()],
+  protected readonly radioClasses: Signal<string> = computed(() => {
+    if (this.variant() !== 'card') return RADIOS[this.variant()];
+    if (!this.indicator()) return 'sr-only';
+    // At the end, the radio follows the content in the row (the top left in a right-to-left page)
+    // and stays flush with the content box's top, in line with a 16 px icon row.
+    return this.position() === 'end' ? RADIO : RADIOS.card;
+  });
+
+  /**
+   * Property position
+   * @readonly
+   *
+   * @description
+   * Indicator position in effect: the option's own, else its group's.
+   *
+   * @type {Signal<CwRadioGroupIndicatorPosition>}
+   */
+  protected readonly position: Signal<CwRadioGroupIndicatorPosition> = computed(
+    () => this.indicatorPosition() ?? this.group.indicatorPosition(),
   );
+
+  /**
+   * Property contentClasses
+   * @readonly
+   *
+   * @description
+   * Classes of the card's content column for the indicator position in effect.
+   *
+   * @type {Signal<string>}
+   */
+  protected readonly contentClasses: Signal<string> = computed(() => CONTENTS[this.position()]);
 
   /**
    * Property cardClasses

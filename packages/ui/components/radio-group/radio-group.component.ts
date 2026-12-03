@@ -26,7 +26,7 @@ import type { Observable, Subscription } from 'rxjs';
 
 import type { CwRadioGroupItem } from './radio-group-item/radio-group-item.component';
 import { RADIO_GROUP_ITEM } from './radio-group-item.token';
-import type { CwRadioGroupOrientation } from './radio-group.types';
+import type { CwRadioGroupIndicatorPosition, CwRadioGroupOrientation } from './radio-group.types';
 
 /* Literal class strings (Radio Group sheet and preview of the Design System artifact), so Tailwind
    finds them in the compiled package. */
@@ -119,6 +119,20 @@ export class CwRadioGroup implements FormValueControl<string | null>, ControlVal
    */
   public readonly orientation: InputSignal<CwRadioGroupOrientation> =
     input<CwRadioGroupOrientation>('vertical');
+
+  /**
+   * Property indicatorPosition
+   * @readonly
+   *
+   * @description
+   * Where the radio of each `card` option sits: before its content (`start`, the default) or in
+   * the card's top end corner (`end`), the content then taking the full width. An option's own
+   * `indicatorPosition` overrides it; the bare `default` radio ignores it.
+   *
+   * @type {InputSignal<CwRadioGroupIndicatorPosition>}
+   */
+  public readonly indicatorPosition: InputSignal<CwRadioGroupIndicatorPosition> =
+    input<CwRadioGroupIndicatorPosition>('start');
 
   /**
    * Property disabled

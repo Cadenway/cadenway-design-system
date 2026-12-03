@@ -17,3 +17,14 @@ export type CwRadioGroupOrientation = 'vertical' | 'horizontal';
  * @type {'default' | 'card'}
  */
 export type CwRadioGroupItemVariant = 'default' | 'card';
+
+/**
+ * Type CwRadioGroupIndicatorPosition
+ *
+ * @description
+ * Side of a choice card where its radio sits: before the content (`start`), or in the top end
+ * corner (`end`, the top right in a left-to-right page).
+ *
+ * @type {'start' | 'end'}
+ */
+export type CwRadioGroupIndicatorPosition = 'start' | 'end';
