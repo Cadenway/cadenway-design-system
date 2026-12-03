@@ -314,7 +314,83 @@ export const CompactRows: Story = {
     await expect(within(scope).getByText('À répartir')).toBeVisible();
     const person: number = rowHeight(scope, 'cm');
     await expect(person).toBe(rowHeight(scope, 'none'));
-    await expect(person).toBeLessThanOrEqual(48);
+    await expect(person).toBe(48);
+  },
+};
+
+/**
+ * Function assertContained
+ *
+ * @description
+ * Checks that every visible box of each total cell stays inside that cell, and that each row
+ * starts at or below the end of the previous one, so a tall total grows its row instead of
+ * overlapping the cell above or below.
+ *
+ * @param {HTMLElement} scope - Themed section holding the grid.
+ * @returns {Promise<void>} Resolves once every row is checked.
+ */
+async function assertContained(scope: HTMLElement): Promise<void> {
+  const rows: HTMLElement[] = [...scope.querySelectorAll<HTMLElement>('tbody tr[data-cw-row]')];
+  let previousBottom: number = Number.NEGATIVE_INFINITY;
+  for (const row of rows) {
+    const rowBox: DOMRect = row.getBoundingClientRect();
+    await expect(rowBox.top).toBeGreaterThanOrEqual(previousBottom - 0.5);
+    previousBottom = rowBox.bottom;
+    const cell: Element | null = row.lastElementChild;
+    if (!cell) throw new Error('Total cell missing');
+    const cellBox: DOMRect = cell.getBoundingClientRect();
+    for (const part of cell.querySelectorAll<HTMLElement>('*:not(.sr-only)')) {
+      const box: DOMRect = part.getBoundingClientRect();
+      if (box.height === 0) continue;
+      await expect(box.top).toBeGreaterThanOrEqual(cellBox.top - 0.5);
+      await expect(box.bottom).toBeLessThanOrEqual(cellBox.bottom + 0.5);
+    }
+  }
+}
+
+/**
+ * Taller totals: a projected total wrapping on two lines and one in a larger font grow their row
+ * past the 48 px minimum instead of overlapping the row above or below, also with the text enlarged
+ * to 200 %.
+ */
+export const TallTotals: Story = {
+  render: () => ({
+    props: {
+      ...PROPS,
+      people: [
+        { key: 'cm', label: 'Camille Martin', capacity: 60, cells: load([6, 7.5, 4], []) },
+        { key: 'ir', label: 'Inès Roux', capacity: 60, cells: load([3, 2, 5.5], []) },
+        { key: 'hd', label: 'Hugo Durand', capacity: 60, cells: load([8, 6, 7], []) },
+      ],
+      days: DAYS.slice(0, 3),
+    },
+    template: `
+      <cw-heat-grid class="w-full" ariaLabel="Charge de travail" [rows]="people" [columns]="days"
+                    [capacity]="6" [valueFormat]="hours" [labels]="total">
+        <ng-template cwHeatGridTotal let-row>
+          @if (row.key === 'cm') {
+            <span class="w-16 text-xs text-muted-foreground">Passé : 12 h sur deux semaines</span>
+          } @else if (row.key === 'ir') {
+            <span class="text-2xl whitespace-nowrap text-muted-foreground">12 h</span>
+          }
+        </ng-template>
+      </cw-heat-grid>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: HTMLElement = light(canvasElement);
+    await expect(rowHeight(scope, 'cm')).toBeGreaterThan(48);
+    await expect(rowHeight(scope, 'ir')).toBeGreaterThan(48);
+    await expect(rowHeight(scope, 'hd')).toBe(48);
+    await assertContained(scope);
+    const root: HTMLElement = document.documentElement;
+    const size: string = root.style.fontSize;
+    root.style.fontSize = '200%';
+    try {
+      await new Promise<number>((resolve) => requestAnimationFrame(resolve));
+      await assertContained(scope);
+    } finally {
+      root.style.fontSize = size;
+    }
   },
 };
 

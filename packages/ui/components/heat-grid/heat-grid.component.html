@@ -213,7 +213,7 @@
                   }
                 </div>
                 @if (entry.capacity !== null || totalTemplate()) {
-                  <div class="flex h-4 items-center gap-2 text-xs empty:hidden">
+                  <div class="flex min-h-4 items-center gap-2 text-xs empty:hidden">
                     @if (entry.capacity !== null) {
                       <cw-meter
                         class="min-w-10 flex-1"
