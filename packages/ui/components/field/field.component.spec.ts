@@ -274,3 +274,37 @@ describe('CwField', () => {
     expect(group?.closest('cw-field')?.getAttribute('data-orientation')).toBe('horizontal');
   });
 });
+
+describe('CwFieldError layout', () => {
+  /**
+   * Component Host
+   *
+   * @description
+   * Hosts an error whose message is long enough to wrap onto several lines.
+   */
+  @Component({
+    imports: [CwFieldError],
+    template: `
+      <cw-field-error>
+        This workspace prefix is already used by another space in your organization, so pick a
+        different one before saving.
+      </cw-field-error>
+    `,
+  })
+  class Host {}
+
+  it('pins the icon to the first line of a wrapping message', async () => {
+    const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const error: HTMLElement | null = (fixture.nativeElement as HTMLElement).querySelector(
+      'cw-field-error',
+    );
+    const icon: Element | null | undefined = error?.querySelector('ng-icon');
+
+    expect(error?.classList.contains('items-start')).toBe(true);
+    expect(error?.classList.contains('items-center')).toBe(false);
+    expect(icon?.classList.contains('shrink-0')).toBe(true);
+    expect(icon?.classList.contains('mt-px')).toBe(true);
+  });
+});

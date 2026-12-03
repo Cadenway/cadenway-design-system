@@ -103,9 +103,9 @@ const NOTE_TEXTS: Record<CwMeterZone, string> = {
  */
 const NOTE_ICONS: Record<CwMeterZone, { name: string; tone: string } | null> = {
   normal: null,
-  high: { name: 'phosphorWarningFill', tone: 'shrink-0 text-balise' },
-  critical: { name: 'phosphorWarningCircleFill', tone: 'shrink-0' },
-  optimum: { name: 'phosphorCheckCircleFill', tone: 'shrink-0' },
+  high: { name: 'phosphorWarningFill', tone: 'mt-px shrink-0 text-balise' },
+  critical: { name: 'phosphorWarningCircleFill', tone: 'mt-px shrink-0' },
+  optimum: { name: 'phosphorCheckCircleFill', tone: 'mt-px shrink-0' },
 };
 
 /**
@@ -1024,7 +1024,7 @@ export class CwMeter {
    * @type {Signal<string>}
    */
   protected readonly noteClasses: Signal<string> = computed(
-    () => `mt-1.5 flex items-center gap-1 text-xs ${NOTE_TEXTS[this.currentZone()]}`,
+    () => `mt-1.5 flex items-start gap-1 text-xs ${NOTE_TEXTS[this.currentZone()]}`,
   );
 
   /**

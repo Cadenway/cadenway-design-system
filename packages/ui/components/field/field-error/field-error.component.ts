@@ -47,8 +47,7 @@ function isErrorList(errors: CwFieldErrors): errors is readonly CwFieldErrorItem
   providers: [provideIcons({ phosphorWarningCircleBold })],
   host: {
     '[attr.id]': 'id',
-    '[class]':
-      'shown() ? "flex items-center gap-1 text-xs font-medium text-destructive" : "hidden"',
+    '[class]': 'shown() ? "flex items-start gap-1 text-xs font-medium text-destructive" : "hidden"',
   },
   templateUrl: './field-error.component.html',
 })
