@@ -21,7 +21,7 @@ import {
   applicationConfig,
   moduleMetadata,
 } from '@storybook/angular-vite';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { CwTimelineBarLabelDef } from './timeline-bar-label/timeline-bar-label.directive';
 import { CwTimelineNameDef } from './timeline-name/timeline-name.directive';
@@ -1135,5 +1135,71 @@ export const SubtasksAndBarLabels: Story = {
       : undefined;
     await expect(nameCell).toHaveTextContent('Camille Martin');
     await expect(nameCell?.closest('[aria-hidden="true"]')).toBeNull();
+  },
+};
+
+/**
+ * Constant GANTT_NAME
+ *
+ * @description
+ * Name cell of the Gantt page: the name, then the task key.
+ *
+ * @type {string}
+ */
+const GANTT_NAME: string = `
+  <ng-template cwTimelineName let-item>
+    <span class="min-w-0 flex-1 truncate text-sm font-medium">{{ item.name }}</span>
+    <span class="shrink-0 font-mono text-xs text-muted-foreground">{{ item.id }}</span>
+  </ng-template>`;
+
+/**
+ * Scrolled sideways, as on the Gantt page: the name column, its « Durée » included, stays pinned
+ * at the same width in the header, the group rows and the task rows, opaque over the bars.
+ */
+export const StickyNameColumn: Story = {
+  render: () => ({
+    props: { ...PROPS, range: { start: day(16), end: new Date(2027, 1, 7) } },
+    template: frame(`
+      <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" showDuration
+                   [nameColumnWidth]="288" [items]="items" [groups]="groups" [today]="today"
+                   [range]="range" (itemChange)="items = move(items, $event)">${GANTT_NAME}
+      </cw-timeline>`),
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: HTMLElement = light(canvasElement);
+    const grid: HTMLElement = within(scope).getByRole('treegrid');
+    grid.scrollLeft = 400;
+    await waitFor(() => expect(grid.scrollLeft).toBeGreaterThan(0));
+    const header: DOMRect = within(scope).getAllByRole('columnheader')[0].getBoundingClientRect();
+    const rows: HTMLElement[] = within(scope).getAllByRole('row').slice(1);
+    await expect(rows.length).toBeGreaterThan(2);
+    for (const row of rows) {
+      const cell: DOMRect = within(row).getAllByRole('gridcell')[0].getBoundingClientRect();
+      await expect(Math.abs(cell.left - header.left)).toBeLessThanOrEqual(1);
+      await expect(Math.abs(cell.width - header.width)).toBeLessThanOrEqual(1);
+    }
+  },
+};
+
+/**
+ * `fillWidth`: a short period on a wide screen gets more weeks after its end, so the ruler and its
+ * month labels run to the right edge with no empty strip; the bars keep their place.
+ */
+export const FillWidth: Story = {
+  render: () => ({
+    props: { ...PROPS, range: { start: day(16), end: day(29) } },
+    template: frame(`
+      <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" scale="week" showDuration
+                   fillWidth [nameColumnWidth]="288" [items]="items" [groups]="groups" [today]="today"
+                   [range]="range" (itemChange)="items = move(items, $event)">${GANTT_NAME}
+      </cw-timeline>`),
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const grid: HTMLElement = within(light(canvasElement)).getByRole('treegrid');
+    const ruler: HTMLElement = within(light(canvasElement)).getAllByRole('columnheader')[1];
+    const right: number = grid.getBoundingClientRect().left + grid.clientLeft + grid.clientWidth;
+    await waitFor(() =>
+      expect(ruler.getBoundingClientRect().right).toBeGreaterThanOrEqual(right - 1),
+    );
   },
 };

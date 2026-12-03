@@ -1660,10 +1660,12 @@ function arrowHead(x: number, y: number): string {
  * `fit()` picks the scale and the window that show every dated item; `milestoneDisplay="lines"`
  * draws milestones as dashed lines across the grid with a marker in the ruler instead of rows;
  * `showOffWindow` marks the rows whose bar is outside the window with a chip (« ‹ 3 nov. »,
- * « 2 déc. › ») that brings it into view, also with Enter on the row; `loading` draws a skeleton
- * named by the `loading` text. The grid fills the height of the timeline: day columns, weekends,
- * week lines, milestone lines and the today line run down to the bottom whatever the number of
- * rows. With no row, an empty state is centred over the grid under the ruler: `emptyTemplate`
+ * « 2 déc. › ») that brings it into view, also with Enter on the row; `fillWidth` adds columns
+ * after the end of the window until the ruler reaches the right edge; `loading` draws a skeleton
+ * named by the `loading` text. The name column, durations included, stays pinned at the same width
+ * in the header and every row while the grid scrolls sideways. The grid fills the height of the
+ * timeline: day columns, weekends, week lines, milestone lines and the today line run down to the
+ * bottom whatever the number of rows. With no row, an empty state is centred over the grid under the ruler: `emptyTemplate`
  * (a `cw-empty` with its way out), or a `cw-empty` titled with the `empty` text. Its centring is
  * safe: on a grid shorter than the empty state, it starts under the ruler and the grid scrolls
  * natively (touch, wheel, keyboard) to its way out instead of cutting it off.
@@ -1985,6 +1987,22 @@ export class CwTimeline {
   });
 
   /**
+   * Property fillWidth
+   * @readonly
+   *
+   * @description
+   * Adds columns after the end of `range`, whole days, weeks or months of the scale, until the
+   * ruler reaches the right edge of the timeline, so a short period leaves no empty strip on a wide
+   * screen. The start, and so the position of every bar, stays; the added columns are measured
+   * again when the timeline is resized, and `range` itself never changes. Off by default.
+   *
+   * @type {InputSignalWithTransform<boolean, unknown>}
+   */
+  public readonly fillWidth: InputSignalWithTransform<boolean, unknown> = input(false, {
+    transform: booleanAttribute,
+  });
+
+  /**
    * Property loading
    * @readonly
    *
@@ -2277,7 +2295,8 @@ export class CwTimeline {
    * @readonly
    *
    * @description
-   * Computed axis geometry for the current range and scale.
+   * Computed axis geometry for the current range and scale; with `fillWidth`, its end moves later
+   * until the ruler is as wide as the visible track, its start kept.
    *
    * @type {Signal<Axis>}
    */
@@ -2287,9 +2306,27 @@ export class CwTimeline {
     const unit: number = UNIT_WIDTHS[scale] * zoom;
     const range: CwTimelineRange = this.effectiveRange();
     const today: Date = this.todayDate();
-    if (scale === 'day') return this.dayAxis(range, unit, today);
-    if (scale === 'week') return this.weekAxis(range, unit, today);
-    return this.monthAxis(range, unit, today);
+    const build: (shown: CwTimelineRange) => Axis = (shown: CwTimelineRange): Axis => {
+      if (scale === 'day') return this.dayAxis(shown, unit, today);
+      if (scale === 'week') return this.weekAxis(shown, unit, today);
+      return this.monthAxis(shown, unit, today);
+    };
+    let axis: Axis = build(range);
+    const track: number = this.fillWidth() ? (this.gridWidth() ?? 0) - this.nameColumnWidth() : 0;
+    while (axis.width < track) {
+      const missing: number = Math.ceil((track - axis.width) / unit);
+      const end: Date =
+        scale === 'month'
+          ? ɵaddMonths(ɵstartOfMonth(axis.end), missing)
+          : scale === 'week'
+            ? ɵaddDays(axis.end, missing * 7)
+            : this.columnsAfter(axis.end, missing);
+      const next: Axis = build({ start: range.start, end });
+      // Each pass adds at least one column; the guard only stops a ruler that cannot grow.
+      if (next.width <= axis.width) break;
+      axis = next;
+    }
+    return axis;
   });
 
   /**
@@ -2668,17 +2705,18 @@ export class CwTimeline {
   protected readonly columnCell: Signal<string> = computed(() => COLUMN_CELLS[this.scale()]);
 
   /**
-   * Property emptyWidth
+   * Property gridWidth
    * @readonly
    *
    * @description
-   * Visible width of the grid, in pixels, given to the empty state so that it stays centred in
-   * view while the ruler scrolls sideways; null before the first measure or without
-   * `ResizeObserver`, when the empty state spans the whole grid.
+   * Visible width of the grid, in pixels, without its border and scrollbar. The empty state takes
+   * it so that it stays centred in view while the ruler scrolls sideways, and `fillWidth` extends
+   * the axis to it; null before the first measure, when the empty state spans the whole grid and
+   * the axis keeps its range.
    *
    * @type {WritableSignal<number | null>}
    */
-  protected readonly emptyWidth: WritableSignal<number | null> = signal<number | null>(null);
+  protected readonly gridWidth: WritableSignal<number | null> = signal<number | null>(null);
 
   /**
    * Property destroyRef
@@ -2690,6 +2728,39 @@ export class CwTimeline {
    * @type {DestroyRef}
    */
   private readonly destroyRef: DestroyRef = inject(DestroyRef);
+
+  /**
+   * Property resizes
+   *
+   * @description
+   * Observer of the grid's size, created with the first grid; null before it or without
+   * `ResizeObserver`.
+   *
+   * @type {ResizeObserver | null}
+   */
+  private resizes: ResizeObserver | null = null;
+
+  /**
+   * Property observedGrid
+   *
+   * @description
+   * Grid element currently observed; the loading skeleton replaces it, so it changes with
+   * `loading`.
+   *
+   * @type {HTMLElement | null}
+   */
+  private observedGrid: HTMLElement | null = null;
+
+  /**
+   * Property injector
+   * @readonly
+   *
+   * @description
+   * Schedules the scroll that centres the viewed day after a scale change renders.
+   *
+   * @type {Injector}
+   */
+  private readonly injector: Injector = inject(Injector);
   // #endregion
 
   // #region Constructor
@@ -2698,40 +2769,79 @@ export class CwTimeline {
    * @constructor
    *
    * @description
-   * Measures the visible width of the grid for the empty state after each render that shows it,
-   * including the render that replaces the loading skeleton, and whenever the timeline is resized.
-   * The empty state sits in the grid's flow (so it gives an unsized timeline its height and wheel
-   * and scroll still reach the grid), which makes it as wide as the scrolled content unless it is
-   * given the visible width.
+   * Measures the visible width of the grid after each render that shows the empty state or fills
+   * the width (`fillWidth`), including the render that replaces the loading skeleton, and whenever
+   * the grid's content box changes: a resized timeline, or a vertical scrollbar that appears or
+   * goes as rows are added, removed, expanded or collapsed. The empty state sits in the grid's flow
+   * (so it gives an unsized timeline its height and wheel and scroll still reach the grid), which
+   * makes it as wide as the scrolled content unless it is given the visible width.
    */
   public constructor() {
     afterRenderEffect(() => {
-      if (!this.loading() && this.empty()) this.measureEmpty();
+      const loading: boolean = this.loading();
+      this.observeGrid();
+      if (!loading && (this.empty() || this.fillWidth())) this.measureGrid();
     });
-    afterNextRender(() => {
-      if (typeof ResizeObserver === 'undefined') return;
-      const resizes: ResizeObserver = new ResizeObserver(() => {
-        this.measureEmpty();
-      });
-      resizes.observe(this.host);
-      this.destroyRef.onDestroy(() => {
-        resizes.disconnect();
-      });
+    this.destroyRef.onDestroy(() => {
+      this.resizes?.disconnect();
     });
   }
   // #endregion
 
   // #region Methods
   /**
-   * Method measureEmpty
-   * @method measureEmpty
+   * Method observeGrid
+   * @method observeGrid
+   *
+   * @description
+   * Watches the size of the rendered grid, not the host: the grid's content box also narrows when
+   * its vertical scrollbar appears, which the host's size does not show.
+   */
+  private observeGrid(): void {
+    if (typeof ResizeObserver === 'undefined') return;
+    this.resizes ??= new ResizeObserver(() => {
+      this.measureGrid();
+    });
+    const grid: HTMLElement | null = this.host.querySelector<HTMLElement>('[role="treegrid"]');
+    if (grid === this.observedGrid) return;
+    if (this.observedGrid) this.resizes.unobserve(this.observedGrid);
+    if (grid) this.resizes.observe(grid);
+    this.observedGrid = grid;
+  }
+
+  /**
+   * Method columnsAfter
+   * @method columnsAfter
+   *
+   * @description
+   * Returns the day that adds a number of day-scale columns after another: calendar days, or
+   * working days when the weekends are hidden (`showWeekends` false), which have no column.
+   *
+   * @param {Date} end - Last day of the current axis.
+   * @param {number} count - Number of columns to add, at least one.
+   *
+   * @returns {Date} New last day of the axis.
+   */
+  private columnsAfter(end: Date, count: number): Date {
+    if (this.showWeekends()) return ɵaddDays(end, count);
+    let day: Date = end;
+    for (let added: number = 0; added < count;) {
+      day = ɵaddDays(day, 1);
+      if (!isWeekend(day)) added++;
+    }
+    return day;
+  }
+
+  /**
+   * Method measureGrid
+   * @method measureGrid
    *
    * @description
    * Stores the visible width of the grid, without its border and scrollbar.
    */
-  private measureEmpty(): void {
+  private measureGrid(): void {
     const grid: HTMLElement | null = this.host.querySelector<HTMLElement>('[role="treegrid"]');
-    this.emptyWidth.set(grid ? grid.clientWidth : null);
+    this.gridWidth.set(grid ? grid.clientWidth : null);
   }
 
   /**
@@ -3874,6 +3984,35 @@ export class CwTimeline {
   }
 
   /**
+   * Method viewedMiddle
+   * @method viewedMiddle
+   *
+   * @description
+   * With `fillWidth`, returns the day in the middle of the visible track, and once the new window
+   * built around it renders, scrolls the grid to centre that day again: the axis runs past `range`,
+   * so the middle of `range` can lie far from what is in view. Null without `fillWidth` or before
+   * the grid is measured, when the middle of `range` is kept.
+   *
+   * @returns {Date | null} Day in the middle of the view, or null.
+   */
+  private viewedMiddle(): Date | null {
+    if (!this.fillWidth()) return null;
+    const grid: HTMLElement | null = this.host.querySelector<HTMLElement>('[role="treegrid"]');
+    const track: number = grid ? grid.clientWidth - this.nameColumnWidth() : 0;
+    if (!grid || track <= 0) return null;
+    const middle: Date = this.dateAt(grid.scrollLeft + track / 2);
+    afterNextRender(
+      () => {
+        const axis: Axis = this.axis();
+        const x: number = axis.xOf(middle) + axis.dayWidth / 2 - track / 2;
+        grid.scrollLeft = Math.max(0, Math.min(grid.scrollWidth - grid.clientWidth, x));
+      },
+      { injector: this.injector },
+    );
+    return middle;
+  }
+
+  /**
    * Method zoomBy
    * @method zoomBy
    *
@@ -3910,10 +4049,9 @@ export class CwTimeline {
     const current: CwTimelineScale = this.scale();
     if (scale !== current) {
       const range: CwTimelineRange = this.effectiveRange();
-      const middle: Date = ɵaddDays(
-        range.start,
-        Math.floor(ɵdaysBetween(range.start, range.end) / 2),
-      );
+      const middle: Date =
+        this.viewedMiddle() ??
+        ɵaddDays(range.start, Math.floor(ɵdaysBetween(range.start, range.end) / 2));
       this.scale.set(scale);
       this.zoom.set(zoom);
       // Keep the middle of the period in view when the scale changes (mockup `App.dc.html`, `go`).

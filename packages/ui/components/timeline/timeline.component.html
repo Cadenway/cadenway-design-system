@@ -270,7 +270,7 @@
             [class]="section.expanded ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'"
             [attr.inert]="section.expanded ? null : ''"
           >
-            <div class="min-h-0 overflow-hidden">
+            <div class="min-h-0 overflow-clip">
               @for (row of section.rows; track row.key) {
                 @if (row.kind === 'item') {
                   <div
@@ -554,7 +554,7 @@
         role="row"
         data-timeline-empty
         class="pointer-events-none sticky left-0 z-20 col-start-1 row-start-1 flex justify-self-start pt-[61px]"
-        [style.width.px]="emptyWidth()"
+        [style.width.px]="gridWidth()"
       >
         <div role="gridcell" class="flex flex-1 items-center-safe justify-center-safe p-4">
           <div class="pointer-events-auto max-w-sm rounded-xl bg-background">

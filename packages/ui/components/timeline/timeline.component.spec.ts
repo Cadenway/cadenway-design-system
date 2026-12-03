@@ -1039,3 +1039,386 @@ describe('CwTimeline subtasks, milestones and bar labels', () => {
     expect(rowOf('Raccourcis de la Liste').querySelector('[data-bar-label]')).toBeNull();
   });
 });
+
+/**
+ * Class FillHost
+ *
+ * @description
+ * Hosts a short window, two weeks on the week scale by default, filling the width or not.
+ */
+@Component({
+  imports: [CwTimeline],
+  template: `
+    <cw-timeline
+      ariaLabel="Diagramme de Gantt"
+      [scale]="scale()"
+      [showWeekends]="weekends()"
+      [nameColumnWidth]="288"
+      [fillWidth]="fill()"
+      [items]="items"
+      [today]="today"
+      [range]="range()"
+    />
+  `,
+})
+class FillHost {
+  // #region Properties
+  /**
+   * Property fill
+   * @readonly
+   *
+   * @description
+   * Value given to `fillWidth`.
+   *
+   * @type {WritableSignal<boolean>}
+   */
+  public readonly fill: WritableSignal<boolean> = signal(false);
+
+  /**
+   * Property scale
+   * @readonly
+   *
+   * @description
+   * Scale of the axis.
+   *
+   * @type {WritableSignal<CwTimelineScale>}
+   */
+  public readonly scale: WritableSignal<CwTimelineScale> = signal<CwTimelineScale>('week');
+
+  /**
+   * Property weekends
+   * @readonly
+   *
+   * @description
+   * Value given to `showWeekends`.
+   *
+   * @type {WritableSignal<boolean>}
+   */
+  public readonly weekends: WritableSignal<boolean> = signal(true);
+
+  /**
+   * Property items
+   * @readonly
+   *
+   * @description
+   * One dated item inside the window.
+   *
+   * @type {CwTimelineItem[]}
+   */
+  public readonly items: CwTimelineItem[] = [
+    { id: 'release', name: 'Préparer la version', status: 'todo', start: day(17), end: day(19) },
+  ];
+
+  /**
+   * Property today
+   * @readonly
+   *
+   * @description
+   * Current day of the fixture.
+   *
+   * @type {Date}
+   */
+  public readonly today: Date = day(12);
+
+  /**
+   * Property range
+   * @readonly
+   *
+   * @description
+   * Window shown, two weeks by default: 16 to 29 November.
+   *
+   * @type {WritableSignal<CwTimelineRange>}
+   */
+  public readonly range: WritableSignal<CwTimelineRange> = signal<CwTimelineRange>({
+    start: day(16),
+    end: day(29),
+  });
+  // #endregion
+}
+
+/**
+ * Class FakeResizeObserver
+ *
+ * @description
+ * Stands in for `ResizeObserver`, which jsdom lacks: records the observed elements and reports a
+ * resize of one element to the observers watching it.
+ */
+class FakeResizeObserver {
+  // #region Properties
+  /**
+   * Property instances
+   * @readonly
+   *
+   * @description
+   * Every observer created by the fixture.
+   *
+   * @type {FakeResizeObserver[]}
+   */
+  public static readonly instances: FakeResizeObserver[] = [];
+
+  /**
+   * Property observed
+   * @readonly
+   *
+   * @description
+   * Elements this observer watches.
+   *
+   * @type {Set<Element>}
+   */
+  public readonly observed: Set<Element> = new Set<Element>();
+
+  /**
+   * Property callback
+   * @readonly
+   *
+   * @description
+   * Callback given by the timeline.
+   *
+   * @type {() => void}
+   */
+  private readonly callback: () => void;
+  // #endregion
+
+  // #region Constructor
+  /**
+   * Constructor
+   * @constructor
+   *
+   * @description
+   * Keeps the callback and registers the observer.
+   *
+   * @param {() => void} callback - Callback given by the timeline.
+   */
+  public constructor(callback: () => void) {
+    this.callback = callback;
+    FakeResizeObserver.instances.push(this);
+  }
+  // #endregion
+
+  // #region Methods
+  /**
+   * Method resize
+   * @method resize
+   *
+   * @description
+   * Reports a size change of an element to the observers watching it.
+   *
+   * @param {Element} element - Element whose size changed.
+   */
+  public static resize(element: Element): void {
+    for (const observer of FakeResizeObserver.instances) {
+      if (observer.observed.has(element)) observer.callback();
+    }
+  }
+
+  /**
+   * Method observe
+   * @method observe
+   *
+   * @description
+   * Starts watching an element.
+   *
+   * @param {Element} element - Element to watch.
+   */
+  public observe(element: Element): void {
+    this.observed.add(element);
+  }
+
+  /**
+   * Method unobserve
+   * @method unobserve
+   *
+   * @description
+   * Stops watching an element.
+   *
+   * @param {Element} element - Element to stop watching.
+   */
+  public unobserve(element: Element): void {
+    this.observed.delete(element);
+  }
+
+  /**
+   * Method disconnect
+   * @method disconnect
+   *
+   * @description
+   * Stops watching every element.
+   */
+  public disconnect(): void {
+    this.observed.clear();
+  }
+  // #endregion
+}
+
+describe('CwTimeline fillWidth', () => {
+  let host: HTMLElement;
+  let component: FillHost;
+  let fixture: ComponentFixture<FillHost>;
+
+  /**
+   * Function ruler
+   *
+   * @description
+   * Finds the time ruler, the header cell right of the name column.
+   *
+   * @returns {HTMLElement} The ruler header cell.
+   */
+  function ruler(): HTMLElement {
+    const found: HTMLElement | undefined = Array.from(
+      host.querySelectorAll<HTMLElement>('[role="columnheader"]'),
+    ).at(1);
+    if (!found) throw new Error('No ruler');
+    return found;
+  }
+
+  let width: ReturnType<typeof vi.fn<() => number>>;
+
+  beforeEach(() => {
+    FakeResizeObserver.instances.length = 0;
+    vi.stubGlobal('ResizeObserver', FakeResizeObserver);
+    // jsdom has no layout: the grid is 1 000 px wide, 712 px of it right of the name column.
+    width = vi.fn<() => number>(() => 1000);
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(() => width());
+    fixture = TestBed.createComponent(FillHost);
+    fixture.autoDetectChanges();
+    host = fixture.nativeElement as HTMLElement;
+    component = fixture.componentInstance;
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it('keeps the window as given without fillWidth', async () => {
+    await fixture.whenStable();
+    expect(ruler().style.width).toBe('152px');
+    expect(ruler().textContent).not.toContain('déc.');
+  });
+
+  it('adds weeks after the window up to the right edge, the bars kept in place', async () => {
+    await fixture.whenStable();
+    const bar: HTMLElement | null = host.querySelector<HTMLElement>('[role="button"]');
+    const left: string | undefined = bar?.style.left;
+
+    component.fill.set(true);
+    await fixture.whenStable();
+
+    // Ten weeks of 76 px cover the 712 px: 16 November to 24 January.
+    expect(ruler().style.width).toBe('760px');
+    expect(ruler().textContent).toContain('janv.');
+    expect(ruler().textContent).toContain('S3');
+    expect(host.querySelector<HTMLElement>('[role="button"]')?.style.left).toBe(left);
+  });
+
+  it('counts working days on the day scale with hidden weekends, from a Saturday', async () => {
+    // 21 working days of 36 px cover a 756 px track, from Saturday 21 November.
+    width.mockReturnValue(288 + 756);
+    component.scale.set('day');
+    component.weekends.set(false);
+    component.range.set({ start: day(21), end: day(21) });
+    component.fill.set(true);
+    await fixture.whenStable();
+
+    expect(ruler().style.width).toBe('756px');
+  });
+
+  it('keeps the viewed middle of the filled axis in view when the scale changes', async () => {
+    component.fill.set(true);
+    await fixture.whenStable();
+    const grid: HTMLElement | null = host.querySelector<HTMLElement>('[role="treegrid"]');
+    if (!grid) throw new Error('No grid');
+    // jsdom does not scroll: the grid keeps the offset it is given.
+    let offset: number = 40;
+    Object.defineProperty(grid, 'scrollLeft', {
+      configurable: true,
+      get: () => offset,
+      set: (value: number) => {
+        offset = value;
+      },
+    });
+
+    // 16 November to 24 January is filled; scrolled by 40 px, 22 December is in the middle.
+    const bar: HTMLElement | null = host.querySelector<HTMLElement>('[role="button"]');
+    if (!bar) throw new Error('No bar');
+    key(bar, 'j');
+    await fixture.whenStable();
+
+    expect(ruler().textContent).toContain('Semaine 52');
+    expect(ruler().textContent).not.toContain('Semaine 47');
+    expect(grid.scrollLeft).toBe(0);
+  });
+
+  /**
+   * Function scrollable
+   *
+   * @description
+   * Gives the grid a scroll offset and a scroll width that jsdom lacks: the name column plus the
+   * ruler, as laid out.
+   *
+   * @param {number} start - Initial horizontal scroll offset, in pixels.
+   *
+   * @returns {HTMLElement} The grid.
+   */
+  function scrollable(start: number): HTMLElement {
+    const grid: HTMLElement | null = host.querySelector<HTMLElement>('[role="treegrid"]');
+    if (!grid) throw new Error('No grid');
+    let offset: number = start;
+    Object.defineProperty(grid, 'scrollLeft', {
+      configurable: true,
+      get: () => offset,
+      set: (value: number) => {
+        offset = value;
+      },
+    });
+    Object.defineProperty(grid, 'scrollWidth', {
+      configurable: true,
+      get: () => 288 + parseFloat(ruler().style.width),
+    });
+    return grid;
+  }
+
+  it('centres the viewed day on a narrow track, from the week to the day scale', async () => {
+    // A 100 px track: scrolled by 20 px on the week scale, Sunday 22 November is in the middle.
+    width.mockReturnValue(388);
+    component.fill.set(true);
+    await fixture.whenStable();
+    const grid: HTMLElement = scrollable(20);
+
+    key(grid, 'j');
+    await fixture.whenStable();
+
+    // Day scale from Monday 16 November: Sunday's column is 216 to 252 px, its middle 234 px.
+    expect(grid.scrollLeft).toBe(234 - 50);
+  });
+
+  it('centres the viewed day on a narrow track, from the day to the week scale', async () => {
+    width.mockReturnValue(388);
+    component.scale.set('day');
+    component.fill.set(true);
+    await fixture.whenStable();
+    // Scrolled by 200 px on the day scale, Sunday 22 November is in the middle.
+    const grid: HTMLElement = scrollable(200);
+
+    key(grid, 's');
+    await fixture.whenStable();
+
+    // Week scale from Monday 2 November: 22 November lies 20 days of 76 / 7 px in, plus half a day.
+    expect(grid.scrollLeft).toBeCloseTo((20.5 * 76) / 7 - 50, 5);
+  });
+
+  it('follows the width of the grid itself, as when its vertical scrollbar goes', async () => {
+    component.fill.set(true);
+    await fixture.whenStable();
+    expect(ruler().style.width).toBe('760px');
+
+    // Same host size, a grid 100 px wider: eleven weeks for 812 px.
+    width.mockReturnValue(1100);
+    const grid: Element | null = host.querySelector('[role="treegrid"]');
+    if (!grid) throw new Error('No grid');
+    FakeResizeObserver.resize(grid);
+    await fixture.whenStable();
+
+    expect(ruler().style.width).toBe('836px');
+  });
+});
