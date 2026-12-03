@@ -1,5 +1,12 @@
 # @cadenway/ui
 
+## 0.23.1
+
+### Patch Changes
+
+- d0878f2: `cwTab`: in a `segmented` list, the counter now sits on its label's baseline (« Tous 1 », « En ligne 1 ») instead of being centred about 1 px above it. The bare number keeps the tab's font in its box, so its line is the label's line; leading icons and presence dots stay centred, and the `bar` and vertical pills are unchanged. Consumers need no change.
+- 15152b8: `cw-timeline`: the empty state is centred safely (`items-center-safe`, `justify-center-safe`). When it fits the grid under the ruler it stays centred exactly as before; when it is taller (a short phone Gantt), it starts under the ruler instead of overflowing upwards under it, and the grid scrolls natively (touch, wheel, keyboard) to its way out. Ctrl + wheel zoom and the keyboard guard of the empty state are unchanged.
+
 ## 0.23.0
 
 ### Minor Changes
