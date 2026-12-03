@@ -1294,24 +1294,26 @@ const PINNED_RIGHT_LINE: string =
 const PINNED_RIGHT_LINE_DESKTOP: string =
   'md:after:pointer-events-none md:after:absolute md:after:inset-y-0 md:after:right-0 md:after:border-r md:after:border-(--color-border)';
 
-/* Under a body row, the collapsed row line is shared between the pinned cell and the cell of the
-   next row, and each sticky cell is rasterized on its own layer: at some fractional device pixel
-   ratios (90 %, 110 %, 125 %) the two halves of the anti-aliased line come out at a fifth of its
-   ink under the pinned column. A pinned body cell therefore hides that collapsed edge
-   (`border-bottom-style: hidden` wins the conflict, so the line is not drawn twice) and draws the
-   row line itself, a 1 px border on its `::before`, snapped to whole device pixels. The header,
-   filler and footer lines keep the rows' own borders, which measured as the other lines'. */
+/* Under a body row the collapsed row line is shared between two pinned cells, each a sticky cell
+   rasterized on its own layer, and the later row's opaque cell can cover the earlier row's half:
+   at fractional device pixel ratios the line faded or vanished under the pinned column. A pinned
+   body cell therefore makes the collapsed edge above it transparent (a cell border wins over a
+   row border of the same width and style, so the line is not drawn twice, and the edge keeps its
+   1 px so the row does not shift) and draws that line itself, a 1 px border on its
+   `::before` along its top, snapped to whole device pixels and painted above the row before. The
+   first row of a row group keeps the collapsed edge it shares with the header, the banner or a
+   group header row. */
 /**
  * Constant PINNED_ROW_LINE
  *
  * @description
- * Row line of a pinned body cell: its collapsed bottom edge hidden and a 1 px border on an
- * `::before` along its bottom, in `--color-border`.
+ * Row line of a pinned body cell after the first row of its group: its collapsed top edge
+ * transparent and a 1 px border on an `::before` along its top, in `--color-border`.
  *
  * @type {string}
  */
 const PINNED_ROW_LINE: string =
-  '[border-bottom-style:hidden] before:pointer-events-none before:absolute before:inset-x-0 before:bottom-0 before:border-b before:border-(--color-border)';
+  '[tr:not(:first-child)>&]:border-t [tr:not(:first-child)>&]:border-t-transparent [tr:not(:first-child)>&]:before:pointer-events-none [tr:not(:first-child)>&]:before:absolute [tr:not(:first-child)>&]:before:inset-x-0 [tr:not(:first-child)>&]:before:top-0 [tr:not(:first-child)>&]:before:border-t [tr:not(:first-child)>&]:before:border-(--color-border)';
 
 /**
  * Constant PINNED_ROW_LINE_DESKTOP
@@ -1322,8 +1324,83 @@ const PINNED_ROW_LINE: string =
  * @type {string}
  */
 const PINNED_ROW_LINE_DESKTOP: string =
-  'md:[border-bottom-style:hidden] md:before:pointer-events-none md:before:absolute md:before:inset-x-0 md:before:bottom-0 md:before:border-b md:before:border-(--color-border)';
+  'md:[tr:not(:first-child)>&]:border-t md:[tr:not(:first-child)>&]:border-t-transparent md:[tr:not(:first-child)>&]:before:pointer-events-none md:[tr:not(:first-child)>&]:before:absolute md:[tr:not(:first-child)>&]:before:inset-x-0 md:[tr:not(:first-child)>&]:before:top-0 md:[tr:not(:first-child)>&]:before:border-t md:[tr:not(:first-child)>&]:before:border-(--color-border)';
 
+/**
+ * Constant PINNED_FILL_LINE
+ *
+ * @description
+ * Line above the pinned cell of the `fillHeight` filler, along the last row: the same transparent
+ * collapsed edge and `::before` top border as a pinned body cell, the filler row being the first
+ * and only row of its group. The empty trailing spacer of `virtual` leaves the layout, so that this
+ * edge stays the one the last row shares with the filler and the line is not drawn twice.
+ *
+ * @type {string}
+ */
+const PINNED_FILL_LINE: string =
+  'border-t border-t-transparent before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:border-t before:border-(--color-border)';
+
+/**
+ * Constant PINNED_FILL_LINE_DESKTOP
+ *
+ * @description
+ * Line above the pinned filler cell from 768 px up, where the `cards` and `grid` layouts pin.
+ *
+ * @type {string}
+ */
+const PINNED_FILL_LINE_DESKTOP: string =
+  'md:border-t md:border-t-transparent md:before:pointer-events-none md:before:absolute md:before:inset-x-0 md:before:top-0 md:before:border-t md:before:border-(--color-border)';
+/* The header and the footer stick to the scroller while the rows scroll under them, and a
+   collapsed border stays with the table's grid: the line under the header and the one above the
+   footer were left behind, under every column, once the grid scrolled. Every header and footer
+   cell makes that collapsed edge transparent and draws the line itself on its `::before`, so it
+   moves with the stuck row; the edge being transparent, the row next to it does not draw it a second time. */
+/**
+ * Constant HEAD_LINE
+ *
+ * @description
+ * Line under a header cell: its collapsed bottom edge transparent and a 1 px border on an `::before`
+ * along its bottom, in `--color-border`.
+ *
+ * @type {string}
+ */
+const HEAD_LINE: string =
+  'relative border-b border-b-transparent before:pointer-events-none before:absolute before:inset-x-0 before:bottom-0 before:border-b before:border-(--color-border)';
+
+/**
+ * Constant HEAD_LINE_DESKTOP
+ *
+ * @description
+ * Line under a header cell from 768 px up, where the `cards` layout shows its header.
+ *
+ * @type {string}
+ */
+const HEAD_LINE_DESKTOP: string =
+  'relative md:border-b md:border-b-transparent md:before:pointer-events-none md:before:absolute md:before:inset-x-0 md:before:bottom-0 md:before:border-b md:before:border-(--color-border)';
+
+/**
+ * Constant FOOT_LINE
+ *
+ * @description
+ * Line above a footer cell: its collapsed top edge transparent and a 1 px border on an `::before` along
+ * its top, in `--color-border`.
+ *
+ * @type {string}
+ */
+const FOOT_LINE: string =
+  'relative border-t border-t-transparent before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:border-t before:border-(--color-border)';
+
+/**
+ * Constant FOOT_LINE_DESKTOP
+ *
+ * @description
+ * Line above a footer cell from 768 px up; below, the `cards` layout keeps the footer row's own
+ * line under the cards.
+ *
+ * @type {string}
+ */
+const FOOT_LINE_DESKTOP: string =
+  'relative md:border-t md:border-t-transparent md:before:pointer-events-none md:before:absolute md:before:inset-x-0 md:before:top-0 md:before:border-t md:before:border-(--color-border)';
 /**
  * Constant PINNED_PHONE_BORDER
  *
@@ -3830,12 +3907,16 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    *
    * @description
    * Classes of the footer group: sticky at the bottom of the scroller; a static block under the cards below 768 px.
+   * The footer keeps its own compositing layer (`will-change: transform`): resting at the end of
+   * the rows at a fractional device pixel ratio, Chromium otherwise dropped the line its cells draw
+   * along its top edge.
    *
    * @type {Signal<string>}
    * @readonly
    */
   protected readonly footerGroupClasses: Signal<string> = computed(
-    () => `sticky bottom-0 z-10 bg-background${this.cards() ? ' max-md:static max-md:block' : ''}`,
+    () =>
+      `sticky bottom-0 z-10 bg-background will-change-transform ${this.cards() ? 'max-md:static max-md:block max-md:will-change-auto' : ''}`,
   );
 
   /**
@@ -4324,27 +4405,34 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * Method edgeClasses
    *
    * @description
-   * Builds the `cellBorders` line and the pinned classes of a header, body or footer cell: a
-   * pinned cell is sticky, opaque (a body cell with its row's veils and its own row line) and,
-   * last of the pinned columns, ends with a vertical line.
+   * Builds the `cellBorders` line, the header or footer line and the pinned classes of a header,
+   * body or footer cell: a header or footer cell draws the line along its row itself; a pinned cell
+   * is sticky, opaque (a body cell with its row's veils and its own row line) and, last of the
+   * pinned columns, ends with a vertical line.
    *
    * @param {string} key - Key of the cell's column (the selection column's key included).
-   * @param {'head' | 'body' | 'foot' | 'fill'} part - Row group of the cell (`fill`: the `fillHeight` filler, without a row line).
-   * @returns {string} Classes to add to the cell, empty without either option.
+   * @param {'head' | 'body' | 'foot' | 'fill'} part - Row group of the cell (`fill`: the `fillHeight` filler, its pinned cell drawing the line along the last row).
+   * @returns {string} Classes to add to the cell, empty for a body or filler cell without either option.
    */
   private edgeClasses(key: string, part: 'head' | 'body' | 'foot' | 'fill'): string {
     const border: string = this.cellBorder();
     const pinned: PinnedLayout = this.pinned();
-    if (!pinned.left.has(key)) return border;
+    const groupLines: Record<'head' | 'body' | 'foot' | 'fill', string> = this.cards()
+      ? { head: HEAD_LINE_DESKTOP, body: '', foot: FOOT_LINE_DESKTOP, fill: '' }
+      : { head: HEAD_LINE, body: '', foot: FOOT_LINE, fill: '' };
+    const groupLine: string = groupLines[part];
+    if (!pinned.left.has(key)) return `${border} ${groupLine}`;
     const fill: string = part === 'body' ? PINNED_BODY : 'bg-background';
     const right: boolean = border !== '' || key === pinned.last;
     const scroll: boolean = this.phoneLayout() === 'scroll';
     const lines: string = right ? (scroll ? PINNED_RIGHT_LINE : PINNED_RIGHT_LINE_DESKTOP) : '';
-    const rowLine: string =
-      part === 'body' ? (scroll ? PINNED_ROW_LINE : PINNED_ROW_LINE_DESKTOP) : '';
+    const rowLines: Record<'head' | 'body' | 'foot' | 'fill', string> = scroll
+      ? { head: '', body: PINNED_ROW_LINE, foot: '', fill: PINNED_FILL_LINE }
+      : { head: '', body: PINNED_ROW_LINE_DESKTOP, foot: '', fill: PINNED_FILL_LINE_DESKTOP };
+    const rowLine: string = rowLines[part];
     // Below 768 px the `grid` layout does not pin: its cells keep their plain line there.
     const phone: string = this.phoneGrid() && border !== '' ? PINNED_PHONE_BORDER : '';
-    return `${this.pinnedPosition()} ${fill} ${lines} ${rowLine} ${phone}`;
+    return `${this.pinnedPosition()} ${fill} ${lines} ${rowLine} ${groupLine} ${phone}`;
   }
 
   /**

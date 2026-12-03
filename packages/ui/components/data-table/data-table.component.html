@@ -486,7 +486,11 @@
             </tbody>
           }
           @if (virtual()) {
-            <tbody aria-hidden="true" [class]="phoneBlock()">
+            <tbody
+              aria-hidden="true"
+              [class]="phoneBlock()"
+              [style.display]="virtualSegments().bottom > 0 ? null : 'none'"
+            >
               <tr [class]="phoneBlock()">
                 <td
                   [class]="phoneBlock()"

@@ -3111,18 +3111,32 @@ describe('CwDataTable sheet options', () => {
       expect(cell.classList).not.toContain('md:after:border-b');
       expect(cell.classList).not.toContain('md:after:border-t');
     }
-    // A pinned body cell hides its collapsed bottom edge and draws the row line itself, once;
-    // the header and footer cells leave theirs to the rows' own borders.
+    // After the first row of its group, a pinned body cell makes the collapsed edge above it transparent and
+    // draws that row line itself, once, along its top.
+    const after: string = 'md:[tr:not(:first-child)>&]';
     for (const cell of [body[0], body[1]]) {
-      expect(cell.classList).toContain('md:[border-bottom-style:hidden]');
-      expect(cell.classList).toContain('md:before:absolute');
+      expect(cell.classList).toContain(`${after}:border-t-transparent`);
+      expect(cell.classList).toContain(`${after}:before:absolute`);
+      expect(cell.classList).toContain(`${after}:before:top-0`);
+      expect(cell.classList).toContain(`${after}:before:border-t`);
+      expect(cell.classList).toContain(`${after}:before:border-(--color-border)`);
+    }
+    expect(body[2].classList).not.toContain(`${after}:before:border-t`);
+    // Every header and footer cell, pinned or not, draws the line along its row so that it moves
+    // with the stuck header and footer.
+    for (const cell of [...header, ...footer]) {
+      expect(shadowLine(cell)).toBe(false);
+      expect(cell.classList).toContain('relative');
+    }
+    for (const cell of header) {
+      expect(cell.classList).toContain('md:border-b-transparent');
       expect(cell.classList).toContain('md:before:bottom-0');
       expect(cell.classList).toContain('md:before:border-b');
-      expect(cell.classList).toContain('md:before:border-(--color-border)');
     }
-    for (const cell of [header[0], header[1], footer[0], footer[1], body[2]]) {
-      expect(cell.classList).not.toContain('md:before:border-b');
-      expect(cell.classList).not.toContain('md:[border-bottom-style:hidden]');
+    for (const cell of footer) {
+      expect(cell.classList).toContain('md:border-t-transparent');
+      expect(cell.classList).toContain('md:before:top-0');
+      expect(cell.classList).toContain('md:before:border-t');
     }
     expect(body[2].classList).toContain('md:border-r');
     component.phoneLayout.set('scroll');
@@ -3132,10 +3146,13 @@ describe('CwDataTable sheet options', () => {
       expect(cell.classList).toContain('after:absolute');
       expect(shadowLine(cell)).toBe(false);
     }
-    for (const cell of cellsOf()[1].slice(0, 2)) {
-      expect(cell.classList).toContain('[border-bottom-style:hidden]');
-      expect(cell.classList).toContain('before:border-b');
+    const [scrollHeader, scrollBody, scrollFooter]: HTMLElement[][] = cellsOf();
+    for (const cell of scrollBody.slice(0, 2)) {
+      expect(cell.classList).toContain('[tr:not(:first-child)>&]:border-t-transparent');
+      expect(cell.classList).toContain('[tr:not(:first-child)>&]:before:border-t');
     }
+    for (const cell of scrollHeader) expect(cell.classList).toContain('before:border-b');
+    for (const cell of scrollFooter) expect(cell.classList).toContain('before:border-t');
   });
   it('keeps the whole grid on a phone with phoneLayout="scroll", pinned there too', async () => {
     const original: PropertyDescriptor | undefined = Object.getOwnPropertyDescriptor(
@@ -3244,7 +3261,7 @@ describe('CwDataTable sheet options', () => {
     expect(filler.classList).not.toContain('max-md:hidden');
   });
 
-  it('pins the filler cells of pinned columns, with their right line and no row line', async () => {
+  it('pins the filler cells of pinned columns, with their right line and the last row line', async () => {
     component.fill.set(true);
     component.sticky.set(1);
     await fixture.whenStable();
@@ -3261,6 +3278,13 @@ describe('CwDataTable sheet options', () => {
     expect(name.style.left).toBe('40px');
     expect(rightLine(name)).toBe(true);
     expect(shadowLine(name)).toBe(false);
+    // The pinned filler cell draws the line along the last row itself, over a transparent edge.
+    for (const cell of [select, name]) {
+      expect(cell.classList).toContain('md:border-t-transparent');
+      expect(cell.classList).toContain('md:before:top-0');
+      expect(cell.classList).toContain('md:before:border-t');
+    }
+    expect(status.classList).not.toContain('md:before:border-t');
     expect(status.classList).not.toContain('md:sticky');
   });
 
