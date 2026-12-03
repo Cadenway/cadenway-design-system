@@ -1120,3 +1120,92 @@ export const EmptyColumnsTall: Story = {
     await expectDropIntoEmptyColumn(canvasElement);
   },
 };
+
+/**
+ * Function expectOverflowingEmptyStateReachable
+ *
+ * @description
+ * Asserts, in both themes, that an empty state taller than its column body starts below the
+ * header, keeps the drop list as the pointer target, scrolls with the wheel forwarded by the cell,
+ * and leaves the « Ajouter une tâche » button reachable and clickable.
+ *
+ * @param {HTMLElement} canvasElement - Canvas containing the themed boards.
+ * @returns {Promise<void>} Resolves once both boards have been checked.
+ */
+async function expectOverflowingEmptyStateReachable(canvasElement: HTMLElement): Promise<void> {
+  const layers: HTMLElement[] = Array.from(
+    canvasElement.querySelectorAll<HTMLElement>('[data-kanban-empty]'),
+  );
+  await expect(layers.length).toBe(2);
+  for (const layer of layers) {
+    const body: HTMLElement | null = layer.parentElement;
+    const group: HTMLElement | null = layer.closest<HTMLElement>('cw-kanban-column');
+    const list: HTMLElement | null = body?.querySelector<HTMLElement>('.cdk-drop-list') ?? null;
+    const first: Element | null = layer.firstElementChild;
+    const button: HTMLElement | null = layer.querySelector<HTMLElement>('button');
+    if (!body || !group || !list || !first || !button)
+      throw new Error('Empty column parts missing');
+    layer.scrollIntoView({ block: 'center' });
+    const header: DOMRect =
+      group.firstElementChild?.getBoundingClientRect() ?? body.getBoundingClientRect();
+    await expect(layer.scrollHeight).toBeGreaterThan(layer.clientHeight + 40);
+    await expect(layer.scrollTop).toBe(0);
+    await expect(layer.getBoundingClientRect().top).toBeGreaterThanOrEqual(header.bottom - 1);
+    await expect(first.getBoundingClientRect().top).toBeGreaterThanOrEqual(header.bottom);
+    const title: DOMRect = first.getBoundingClientRect();
+    const onTitle: Element | null = document.elementFromPoint(
+      title.left + title.width / 2,
+      title.top + title.height / 2,
+    );
+    await expect(onTitle?.closest('.cdk-drop-list')).toBe(list);
+    list.dispatchEvent(new WheelEvent('wheel', { deltaY: 40, bubbles: true, cancelable: true }));
+    await expect(layer.scrollTop).toBeGreaterThan(0);
+    layer.scrollTop = 0;
+    await expect(button.getBoundingClientRect().bottom).toBeGreaterThan(
+      layer.getBoundingClientRect().bottom,
+    );
+    button.scrollIntoView({ block: 'nearest' });
+    const area: DOMRect = layer.getBoundingClientRect();
+    const reach: DOMRect = button.getBoundingClientRect();
+    await expect(reach.top).toBeGreaterThanOrEqual(area.top - 1);
+    await expect(reach.bottom).toBeLessThanOrEqual(area.bottom + 1);
+    const onButton: Element | null = document.elementFromPoint(
+      reach.left + reach.width / 2,
+      reach.top + reach.height / 2,
+    );
+    await expect(onButton?.closest('button')).toBe(button);
+    layer.scrollTop = 0;
+  }
+  const scope: { getByText: (text: string) => HTMLElement } = within(light(canvasElement));
+  const lightButton: HTMLElement | null = light(canvasElement).querySelector<HTMLElement>(
+    '[data-kanban-empty] button',
+  );
+  if (!lightButton) throw new Error('Add button missing');
+  lightButton.scrollIntoView({ block: 'nearest' });
+  await userEvent.click(lightButton);
+  await waitFor(() => expect(scope.getByText('Requested: blocked')).toBeVisible());
+}
+
+/** An empty column shorter than its long empty text: the text starts below the header, the drop
+ *  list stays the pointer target and the « Ajouter une tâche » button is reached by scrolling. */
+export const EmptyColumnShortFrame: Story = {
+  render: () => ({
+    props: { ...props, emptyColumns: [columns[2]], none: [] as StoryTask[], requested: '' },
+    template: `
+      <div class="flex h-[180px] w-full flex-col">
+        <cw-kanban ${NAME} [columns]="emptyColumns" [items]="none" [trackBy]="id"
+          [groupBy]="status" [itemLabel]="label" [columnWidth]="236" class="h-full w-full"
+          (addRequest)="requested = $event.column">
+          <p cwKanbanToolbar class="text-sm text-muted-foreground" aria-live="polite">Requested: {{ requested || '—' }}</p>
+          ${CARD}
+          <ng-template cwKanbanEmpty>
+            <div class="text-sm font-medium">Aucune tâche bloquée pour le moment</div>
+            <p class="text-xs/relaxed text-muted-foreground">Quand une tâche est bloquée par une autre, elle apparaît ici avec la raison du blocage et la personne à contacter. Glissez une carte ici ou créez-en une.</p>
+          </ng-template>
+        </cw-kanban>
+      </div>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await expectOverflowingEmptyStateReachable(canvasElement);
+  },
+};
