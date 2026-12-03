@@ -1,10 +1,13 @@
 import { FocusKeyManager, type FocusableOption, LiveAnnouncer } from '@angular/cdk/a11y';
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  afterNextRender,
+  afterRenderEffect,
   booleanAttribute,
   Component,
   computed,
   contentChild,
+  DestroyRef,
   ElementRef,
   inject,
   Injector,
@@ -22,6 +25,7 @@ import {
   type WritableSignal,
 } from '@angular/core';
 import { CwAvatar } from '@cadenway/ui/components/avatar';
+import { CwEmpty, CwEmptyHeader, CwEmptyTitle } from '@cadenway/ui/components/empty';
 import { CwSkeleton } from '@cadenway/ui/components/skeleton';
 import {
   ɵLOCALE,
@@ -1657,7 +1661,10 @@ function arrowHead(x: number, y: number): string {
  * draws milestones as dashed lines across the grid with a marker in the ruler instead of rows;
  * `showOffWindow` marks the rows whose bar is outside the window with a chip (« ‹ 3 nov. »,
  * « 2 déc. › ») that brings it into view, also with Enter on the row; `loading` draws a skeleton
- * named by the `loading` text; with no row, the `empty` text is drawn under the ruler.
+ * named by the `loading` text. The grid fills the height of the timeline: day columns, weekends,
+ * week lines, milestone lines and the today line run down to the bottom whatever the number of
+ * rows. With no row, an empty state is centred over the grid under the ruler: `emptyTemplate`
+ * (a `cw-empty` with its way out), or a `cw-empty` titled with the `empty` text.
  *
  * Accessibility: a named `role="treegrid"` with one tab stop; ↑ ↓ move between rows, Home and End
  * jump; on a group ← → collapse and expand; on a bar ← → move it by one unit of the scale, Shift
@@ -1672,7 +1679,16 @@ function arrowHead(x: number, y: number): string {
  */
 @Component({
   selector: 'cw-timeline',
-  imports: [NgIcon, NgTemplateOutlet, CwAvatar, CwSkeleton, CwStatusIcon],
+  imports: [
+    NgIcon,
+    NgTemplateOutlet,
+    CwAvatar,
+    CwEmpty,
+    CwEmptyHeader,
+    CwEmptyTitle,
+    CwSkeleton,
+    CwStatusIcon,
+  ],
   providers: [
     provideIcons({
       phosphorCalendarPlusBold,
@@ -1868,6 +1884,21 @@ export class CwTimeline {
    * @type {InputSignal<string>}
    */
   public readonly ariaLabel: InputSignal<string> = input.required<string>();
+
+  /**
+   * Property emptyTemplate
+   * @readonly
+   *
+   * @description
+   * Empty state drawn centred over the grid when there is no row and nothing loads, usually an
+   * `ng-template` holding a `cw-empty` with its icon, title, description and way out (« Effacer
+   * les filtres » when filters hide every task, « Créer une tâche » otherwise). Null draws a
+   * `cw-empty` titled with the `empty` text.
+   *
+   * @type {InputSignal<TemplateRef<unknown> | null>}
+   */
+  public readonly emptyTemplate: InputSignal<TemplateRef<unknown> | null> =
+    input<TemplateRef<unknown> | null>(null);
 
   /**
    * Property nameHeader
@@ -2408,25 +2439,12 @@ export class CwTimeline {
   );
 
   /**
-   * Property bodyHeight
-   * @readonly
-   *
-   * @description
-   * Height occupied by visible rows.
-   *
-   * @type {Signal<number>}
-   */
-  protected readonly bodyHeight: Signal<number> = computed(
-    () => this.visibleRows().length * ROW_HEIGHT,
-  );
-
-  /**
    * Property empty
    * @readonly
    *
    * @description
-   * Whether there is no row to draw, which shows the `empty` text; the grid itself then takes the
-   * tab stop, so its scrollable ruler stays reachable from the keyboard.
+   * Whether there is no row to draw, which shows the empty state over the grid; the grid itself
+   * then takes the tab stop, so its scrollable ruler stays reachable from the keyboard.
    *
    * @type {Signal<boolean>}
    */
@@ -2646,9 +2664,74 @@ export class CwTimeline {
    * @type {Signal<string>}
    */
   protected readonly columnCell: Signal<string> = computed(() => COLUMN_CELLS[this.scale()]);
+
+  /**
+   * Property emptyWidth
+   * @readonly
+   *
+   * @description
+   * Visible width of the grid, in pixels, given to the empty state so that it stays centred in
+   * view while the ruler scrolls sideways; null before the first measure or without
+   * `ResizeObserver`, when the empty state spans the whole grid.
+   *
+   * @type {WritableSignal<number | null>}
+   */
+  protected readonly emptyWidth: WritableSignal<number | null> = signal<number | null>(null);
+
+  /**
+   * Property destroyRef
+   * @readonly
+   *
+   * @description
+   * Disconnects the resize observer with the timeline.
+   *
+   * @type {DestroyRef}
+   */
+  private readonly destroyRef: DestroyRef = inject(DestroyRef);
+  // #endregion
+
+  // #region Constructor
+  /**
+   * Constructor
+   * @constructor
+   *
+   * @description
+   * Measures the visible width of the grid for the empty state after each render that shows it,
+   * including the render that replaces the loading skeleton, and whenever the timeline is resized.
+   * The empty state sits in the grid's flow (so it gives an unsized timeline its height and wheel
+   * and scroll still reach the grid), which makes it as wide as the scrolled content unless it is
+   * given the visible width.
+   */
+  public constructor() {
+    afterRenderEffect(() => {
+      if (!this.loading() && this.empty()) this.measureEmpty();
+    });
+    afterNextRender(() => {
+      if (typeof ResizeObserver === 'undefined') return;
+      const resizes: ResizeObserver = new ResizeObserver(() => {
+        this.measureEmpty();
+      });
+      resizes.observe(this.host);
+      this.destroyRef.onDestroy(() => {
+        resizes.disconnect();
+      });
+    });
+  }
   // #endregion
 
   // #region Methods
+  /**
+   * Method measureEmpty
+   * @method measureEmpty
+   *
+   * @description
+   * Stores the visible width of the grid, without its border and scrollbar.
+   */
+  private measureEmpty(): void {
+    const grid: HTMLElement | null = this.host.querySelector<HTMLElement>('[role="treegrid"]');
+    this.emptyWidth.set(grid ? grid.clientWidth : null);
+  }
+
   /**
    * Method scheduleX
    * @method scheduleX
@@ -2687,11 +2770,13 @@ export class CwTimeline {
    * @method onKeydown
    *
    * @description
-   * Handles timeline keyboard navigation and shortcuts.
+   * Handles timeline keyboard navigation and shortcuts. Keys from inside the empty state are left
+   * alone, so a field, button or link projected through `emptyTemplate` keeps its native keys.
    *
    * @param {KeyboardEvent} event - Keyboard event from the timeline.
    */
   protected onKeydown(event: KeyboardEvent): void {
+    if (event.target instanceof Element && event.target.closest('[data-timeline-empty]')) return;
     if (this.globalShortcut(event)) {
       event.preventDefault();
       return;

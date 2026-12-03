@@ -42,13 +42,16 @@
   <div
     role="treegrid"
     [attr.tabindex]="empty() ? 0 : -1"
-    class="min-h-0 flex-1 overflow-auto rounded-lg border bg-background"
+    class="grid min-h-0 flex-1 overflow-auto rounded-lg border bg-background"
     [attr.aria-label]="ariaLabel()"
     (keydown)="onKeydown($event)"
     (focusin)="onFocusin($event)"
     (wheel)="onWheel($event)"
   >
-    <div class="relative min-w-full" [style.width.px]="nameWidth + ax.width">
+    <div
+      class="relative col-start-1 row-start-1 flex min-w-full flex-col"
+      [style.width.px]="nameWidth + ax.width"
+    >
       <div role="row" class="sticky top-0 z-30 flex border-b bg-background">
         <div
           role="columnheader"
@@ -132,9 +135,10 @@
         </div>
       </div>
 
-      <div class="relative">
+      <div data-timeline-body class="relative flex flex-1 flex-col">
         <div
           aria-hidden="true"
+          data-timeline-columns
           class="pointer-events-none absolute inset-y-0"
           [style.left.px]="nameWidth"
           [style.width.px]="ax.width"
@@ -155,18 +159,16 @@
         <svg
           aria-hidden="true"
           focusable="false"
-          class="pointer-events-none absolute top-0"
+          class="pointer-events-none absolute inset-y-0 h-full"
           [style.left.px]="nameWidth"
           [attr.width]="ax.width"
-          [attr.height]="bodyHeight()"
-          [attr.viewBox]="'0 0 ' + ax.width + ' ' + bodyHeight()"
         >
           @for (line of milestoneLines(); track line.key) {
             <line
               [attr.x1]="line.x"
               [attr.x2]="line.x"
               y1="0"
-              [attr.y2]="bodyHeight()"
+              y2="100%"
               class="stroke-primary/40"
               stroke-width="1"
               stroke-dasharray="4 3"
@@ -177,7 +179,8 @@
               [attr.x1]="x"
               [attr.x2]="x"
               y1="0"
-              [attr.y2]="bodyHeight()"
+              y2="100%"
+              data-today-line
               class="stroke-primary"
               stroke-width="1.5"
             />
@@ -400,14 +403,20 @@
                               aria-hidden="true"
                               class="absolute inset-y-0 left-0 flex w-2 cursor-ew-resize items-center justify-center opacity-0 group-hover/bar:opacity-100"
                             >
-                              <span class="h-3 w-[3px] rounded-full bg-muted-foreground"></span>
+                              <span
+                                data-handle
+                                class="h-3 w-[3px] rounded-full bg-current/70"
+                              ></span>
                             </span>
                             <span
                               data-edge="end"
                               aria-hidden="true"
                               class="absolute inset-y-0 right-0 flex w-2 cursor-ew-resize items-center justify-center opacity-0 group-hover/bar:opacity-100"
                             >
-                              <span class="h-3 w-[3px] rounded-full bg-muted-foreground"></span>
+                              <span
+                                data-handle
+                                class="h-3 w-[3px] rounded-full bg-current/70"
+                              ></span>
                             </span>
                           }
                         </div>
@@ -532,15 +541,35 @@
             </div>
           </div>
         }
-        @if (empty()) {
-          <p
-            class="sticky left-0 px-3 py-8 text-sm text-muted-foreground"
+        <div aria-hidden="true" class="flex flex-1">
+          <div
+            class="sticky left-0 z-20 shrink-0 border-r bg-background"
             [style.width.px]="nameWidth"
-          >
-            {{ texts.empty }}
-          </p>
-        }
+          ></div>
+        </div>
       </div>
     </div>
+    @if (empty()) {
+      <div
+        role="row"
+        data-timeline-empty
+        class="pointer-events-none sticky left-0 z-20 col-start-1 row-start-1 flex justify-self-start pt-[61px]"
+        [style.width.px]="emptyWidth()"
+      >
+        <div role="gridcell" class="flex flex-1 items-center justify-center p-4">
+          <div class="pointer-events-auto max-w-sm rounded-xl bg-background">
+            @if (emptyTemplate(); as template) {
+              <ng-container [ngTemplateOutlet]="template" />
+            } @else {
+              <cw-empty size="sm" role="status">
+                <cw-empty-header>
+                  <cw-empty-title>{{ texts.empty }}</cw-empty-title>
+                </cw-empty-header>
+              </cw-empty>
+            }
+          </div>
+        </div>
+      </div>
+    }
   </div>
 }

@@ -1,8 +1,26 @@
 import { CwAvatar } from '@cadenway/ui/components/avatar';
 import { CwButton } from '@cadenway/ui/components/button';
+import {
+  CwEmpty,
+  CwEmptyContent,
+  CwEmptyDescription,
+  CwEmptyHeader,
+  CwEmptyMedia,
+  CwEmptyTitle,
+} from '@cadenway/ui/components/empty';
 import { CwToggle } from '@cadenway/ui/components/toggle';
 import { CwToggleGroup, CwToggleGroupItem } from '@cadenway/ui/components/toggle-group';
-import { type Meta, type StoryObj, moduleMetadata } from '@storybook/angular-vite';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import {
+  phosphorChartBarHorizontalBold,
+  phosphorFunnelSimpleBold,
+} from '@ng-icons/phosphor-icons/bold';
+import {
+  type Meta,
+  type StoryObj,
+  applicationConfig,
+  moduleMetadata,
+} from '@storybook/angular-vite';
 import { expect, userEvent, within } from 'storybook/test';
 
 import { CwTimelineBarLabelDef } from './timeline-bar-label/timeline-bar-label.directive';
@@ -41,7 +59,17 @@ const meta: Meta = {
         CwToggle,
         CwToggleGroup,
         CwToggleGroupItem,
+        CwEmpty,
+        CwEmptyContent,
+        CwEmptyDescription,
+        CwEmptyHeader,
+        CwEmptyMedia,
+        CwEmptyTitle,
+        NgIcon,
       ],
+    }),
+    applicationConfig({
+      providers: [provideIcons({ phosphorChartBarHorizontalBold, phosphorFunnelSimpleBold })],
     }),
   ],
 };
@@ -445,14 +473,464 @@ export const Loading: Story = {
   },
 };
 
-/** Empty: no item matches, the ruler stays and the `empty` text shows under it. */
+/**
+ * Function frame
+ *
+ * @description
+ * Wraps a timeline in a fixed-height frame, as the Gantt page does, so the grid has a height to
+ * fill: 420 px high, full width, or 375 px wide for the phone.
+ *
+ * @param {string} timeline - Timeline markup.
+ * @param {boolean} [phone] - Whether the frame is 375 px wide.
+ *
+ * @returns {string} Framed markup.
+ */
+function frame(timeline: string, phone: boolean = false): string {
+  return `<div data-frame class="flex h-[420px] flex-col ${phone ? 'w-[375px] max-w-full' : 'w-full'}">${timeline}</div>`;
+}
+
+/**
+ * Constant MANY_ITEMS
+ *
+ * @description
+ * Twenty-four dated items, more than the frame shows, for the scrolled grid.
+ *
+ * @type {CwTimelineItem[]}
+ */
+const MANY_ITEMS: CwTimelineItem[] = Array.from(
+  { length: 24 },
+  (_: unknown, index: number): CwTimelineItem => ({
+    id: `CAD-${String(600 + index)}`,
+    name: `Tâche ${String(index + 1)}`,
+    status: index % 3 === 0 ? 'done' : index % 3 === 1 ? 'progress' : 'todo',
+    progress: (index * 13) % 100,
+    start: day(9 + (index % 10)),
+    end: day(11 + (index % 10)),
+  }),
+);
+
+/**
+ * Constant EMPTY_FILTERED
+ *
+ * @description
+ * The empty state of a filtered Gantt, with its way out, for `emptyTemplate`.
+ *
+ * @type {string}
+ */
+const EMPTY_FILTERED: string = `
+  <ng-template #filteredEmpty>
+  <cw-empty size="sm" role="status">
+    <cw-empty-header>
+      <cw-empty-media><ng-icon name="phosphorFunnelSimpleBold" aria-hidden="true" /></cw-empty-media>
+      <cw-empty-title>Aucune tâche ne correspond à la recherche ou aux filtres.</cw-empty-title>
+      <cw-empty-description>2 filtres actifs</cw-empty-description>
+    </cw-empty-header>
+    <cw-empty-content>
+      <button cwButton variant="outline" size="sm">Effacer les filtres</button>
+    </cw-empty-content>
+  </cw-empty>
+  </ng-template>`;
+
+/**
+ * Function checkFill
+ *
+ * @description
+ * Checks in the light copy that the weekend and week columns and the today line reach the bottom
+ * of the grid's visible area, whatever the number of rows.
+ *
+ * @param {HTMLElement} canvasElement - Story canvas containing the themed examples.
+ * @returns {Promise<void>} Resolves once the checks ran.
+ */
+async function checkFill(canvasElement: HTMLElement): Promise<void> {
+  const scope: HTMLElement = light(canvasElement);
+  const grid: HTMLElement = within(scope).getByRole('treegrid');
+  const columns: HTMLElement | null = scope.querySelector<HTMLElement>('[data-timeline-columns]');
+  const todayLine: SVGLineElement | null = scope.querySelector<SVGLineElement>('[data-today-line]');
+  const visibleBottom: number = grid.getBoundingClientRect().top + grid.clientHeight;
+  await expect(columns?.getBoundingClientRect().bottom ?? 0).toBeGreaterThanOrEqual(
+    visibleBottom - 1,
+  );
+  await expect(todayLine?.getBoundingClientRect().bottom ?? 0).toBeGreaterThanOrEqual(
+    visibleBottom - 1,
+  );
+}
+
+/**
+ * Function checkCentred
+ *
+ * @description
+ * Checks in the light copy that the empty state is centred over the grid under the ruler.
+ *
+ * @param {HTMLElement} canvasElement - Story canvas containing the themed examples.
+ * @returns {Promise<void>} Resolves once the checks ran.
+ */
+async function checkCentred(canvasElement: HTMLElement): Promise<void> {
+  const scope: HTMLElement = light(canvasElement);
+  const grid: DOMRect = within(scope).getByRole('treegrid').getBoundingClientRect();
+  const header: DOMRect = within(scope).getAllByRole('row')[0].getBoundingClientRect();
+  const empty: DOMRect = within(scope).getByRole('status').getBoundingClientRect();
+  await expect(
+    Math.abs((empty.left + empty.right) / 2 - (grid.left + grid.right) / 2),
+  ).toBeLessThanOrEqual(2);
+  await expect(
+    Math.abs((empty.top + empty.bottom) / 2 - (header.bottom + grid.bottom) / 2),
+  ).toBeLessThanOrEqual(2);
+}
+
+/** Empty: no item, the ruler stays, the grid fills the frame and the `empty` title sits in its centre. */
 export const Empty: Story = {
   render: () => ({
     props: { ...PROPS, range: { start: day(9), end: day(22) } },
-    template: `
-      <cw-timeline class="w-full" ariaLabel="Diagramme de Gantt" [items]="[]" [today]="today"
-                   [range]="range" />`,
+    template: frame(`
+      <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" [items]="[]" [today]="today"
+                   [range]="range" />`),
   }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await expect(within(light(canvasElement)).getByRole('status')).toHaveTextContent(
+      'Aucune tâche ne correspond à la recherche ou aux filtres.',
+    );
+    await checkFill(canvasElement);
+    await checkCentred(canvasElement);
+  },
+};
+
+/** Empty and filtered: an `emptyTemplate` holding a `cw-empty` with its icon, description and « Effacer les filtres ». */
+export const EmptyFiltered: Story = {
+  render: () => ({
+    props: { ...PROPS, range: { start: day(9), end: day(22) } },
+    template: frame(`
+      <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" [items]="[]" [today]="today"
+                   [range]="range" [emptyTemplate]="filteredEmpty" />${EMPTY_FILTERED}`),
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await expect(
+      within(light(canvasElement)).getByRole('button', { name: 'Effacer les filtres' }),
+    ).toBeVisible();
+    await checkFill(canvasElement);
+    await checkCentred(canvasElement);
+  },
+};
+
+/** Empty on a 375 px phone: the empty state stays centred over the narrow grid. */
+export const EmptyPhone: Story = {
+  render: () => ({
+    props: { ...PROPS, range: { start: day(9), end: day(22) } },
+    template: frame(
+      `
+      <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" [nameColumnWidth]="176"
+                   [items]="[]" [today]="today" [range]="range" [emptyTemplate]="filteredEmpty" />${EMPTY_FILTERED}`,
+      true,
+    ),
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await checkFill(canvasElement);
+    await checkCentred(canvasElement);
+  },
+};
+
+/**
+ * Empty without a height from its container: the empty state, in the grid's flow, gives the
+ * timeline its height, so the grid wraps it and the content that follows comes after it.
+ */
+export const EmptyAutoHeight: Story = {
+  render: () => ({
+    props: { ...PROPS, range: { start: day(9), end: day(22) } },
+    template: `
+      <div class="flex w-full flex-col gap-2">
+        <cw-timeline ariaLabel="Diagramme de Gantt" [items]="[]" [today]="today" [range]="range"
+                     [emptyTemplate]="filteredEmpty" />${EMPTY_FILTERED}
+        <p data-after class="text-sm text-muted-foreground">Contenu suivant</p>
+      </div>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: HTMLElement = light(canvasElement);
+    const grid: DOMRect = within(scope).getByRole('treegrid').getBoundingClientRect();
+    const empty: DOMRect = within(scope).getByRole('status').getBoundingClientRect();
+    const after: DOMRect | undefined = scope
+      .querySelector<HTMLElement>('[data-after]')
+      ?.getBoundingClientRect();
+    await expect(empty.top).toBeGreaterThanOrEqual(grid.top + 60);
+    await expect(empty.bottom).toBeLessThanOrEqual(grid.bottom);
+    await expect(after?.top ?? 0).toBeGreaterThanOrEqual(grid.bottom);
+    await checkFill(canvasElement);
+    await checkCentred(canvasElement);
+  },
+};
+
+/**
+ * Empty on a phone, the ruler wider than the grid: the wheel over the empty state reaches the grid
+ * (Ctrl + wheel zooms the timeline), and the empty state stays centred as the ruler scrolls.
+ */
+export const EmptyWheel: Story = {
+  render: () => ({
+    props: { ...PROPS, range: { start: day(9), end: day(22) } },
+    template: frame(
+      `
+      <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" [nameColumnWidth]="176"
+                   [items]="[]" [today]="today" [range]="range" [emptyTemplate]="filteredEmpty" />${EMPTY_FILTERED}`,
+      true,
+    ),
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: HTMLElement = light(canvasElement);
+    const grid: HTMLElement = within(scope).getByRole('treegrid');
+    const action: HTMLElement = within(scope).getByRole('button', { name: 'Effacer les filtres' });
+    const box: DOMRect = action.getBoundingClientRect();
+    const hit: Element | null = document.elementFromPoint(
+      (box.left + box.right) / 2,
+      (box.top + box.bottom) / 2,
+    );
+    await expect(hit !== null && grid.contains(hit)).toBe(true);
+    const wheel: WheelEvent = new WheelEvent('wheel', {
+      deltaY: -100,
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    action.dispatchEvent(wheel);
+    await expect(wheel.defaultPrevented).toBe(true);
+    grid.scrollLeft = 200;
+    await expect(grid.scrollLeft).toBeGreaterThan(0);
+    await checkCentred(canvasElement);
+  },
+};
+
+/**
+ * Empty with a field in its template: typing, the arrows and the keys the timeline uses as
+ * shortcuts (Page Down, Ctrl + -, Escape) stay with the field instead of moving or zooming the
+ * timeline.
+ */
+export const EmptyFieldKeys: Story = {
+  render: () => ({
+    props: { ...PROPS, range: { start: day(9), end: day(22) } },
+    template: frame(`
+      <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" [items]="[]" [today]="today"
+                   [range]="range" [emptyTemplate]="searchEmpty" />
+      <ng-template #searchEmpty>
+        <cw-empty size="sm" role="status">
+          <cw-empty-header><cw-empty-title>Aucune tâche planifiée</cw-empty-title></cw-empty-header>
+          <cw-empty-content>
+            <input aria-label="Rechercher" class="rounded-md border px-2 py-1 text-sm" />
+          </cw-empty-content>
+        </cw-empty>
+      </ng-template>`),
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: HTMLElement = light(canvasElement);
+    const field: HTMLInputElement = within(scope).getByRole<HTMLInputElement>('textbox', {
+      name: 'Rechercher',
+    });
+    await userEvent.click(field);
+    await userEvent.keyboard('abc{ArrowLeft}{ArrowLeft}-{Home}+');
+    await expect(field).toHaveValue('+a-bc');
+    for (const init of [
+      { key: 'PageDown' },
+      { key: '-', ctrlKey: true },
+      { key: '0', ctrlKey: true },
+      { key: 'Escape' },
+    ]) {
+      const event: KeyboardEvent = new KeyboardEvent('keydown', {
+        ...init,
+        bubbles: true,
+        cancelable: true,
+      });
+      field.dispatchEvent(event);
+      await expect(event.defaultPrevented).toBe(false);
+    }
+  },
+};
+
+/**
+ * Loading, then empty: the empty state is centred on the first render after the skeleton, with
+ * no resize of the timeline to remeasure it.
+ */
+export const LoadingThenEmpty: Story = {
+  render: () => ({
+    props: { ...PROPS, range: { start: day(9), end: day(22) }, loading: true },
+    template: `
+      <button data-finish type="button" class="mb-2 text-sm underline" (click)="loading = false">
+        Terminer le chargement
+      </button>
+      ${frame(`
+      <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" [items]="[]" [today]="today"
+                   [range]="range" [loading]="loading" [emptyTemplate]="filteredEmpty" />${EMPTY_FILTERED}`)}`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: HTMLElement = light(canvasElement);
+    await expect(within(scope).queryByRole('treegrid')).toBeNull();
+    const finish: HTMLElement | null = scope.querySelector<HTMLElement>('[data-finish]');
+    if (!finish) throw new Error('Finish button missing');
+    await userEvent.click(finish);
+    await new Promise<void>((resolve: () => void) => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          resolve();
+        });
+      });
+    });
+    await expect(within(scope).getByRole('treegrid')).toBeVisible();
+    await checkCentred(canvasElement);
+  },
+};
+
+/**
+ * Function paint
+ *
+ * @description
+ * Paints CSS colours on top of each other in a one-pixel canvas and reads the result, so that
+ * any computed colour syntax (`rgb`, `oklab`, `color-mix`) and its alpha are resolved.
+ *
+ * @param {string[]} layers - Computed colours, bottom first.
+ * @returns {number[]} Red, green and blue channels, 0 to 255.
+ */
+function paint(layers: string[]): number[] {
+  const canvas: HTMLCanvasElement = document.createElement('canvas');
+  canvas.width = 1;
+  canvas.height = 1;
+  const context: CanvasRenderingContext2D | null = canvas.getContext('2d');
+  if (!context) throw new Error('Canvas 2D context missing');
+  for (const layer of layers) {
+    context.fillStyle = layer;
+    context.fillRect(0, 0, 1, 1);
+  }
+  return Array.from(context.getImageData(0, 0, 1, 1).data.slice(0, 3));
+}
+
+/**
+ * Function luminance
+ *
+ * @description
+ * Relative luminance of an sRGB colour (WCAG 2.2).
+ *
+ * @param {number[]} rgb - Red, green and blue channels, 0 to 255.
+ * @returns {number} Relative luminance, 0 to 1.
+ */
+function luminance(rgb: number[]): number {
+  const linear: number[] = rgb.map((channel: number): number => {
+    const value: number = channel / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+
+/**
+ * Function contrast
+ *
+ * @description
+ * Contrast ratio of two sRGB colours (WCAG 2.2).
+ *
+ * @param {number[]} a - First colour.
+ * @param {number[]} b - Second colour.
+ * @returns {number} Contrast ratio, 1 to 21.
+ */
+function contrast(a: number[], b: number[]): number {
+  const high: number = Math.max(luminance(a), luminance(b));
+  const low: number = Math.min(luminance(a), luminance(b));
+  return (high + 0.05) / (low + 0.05);
+}
+
+/**
+ * Every bar fill (in progress, done, blocked and the neutral one of the other statuses), one bar
+ * selected: the resize handles take the bar's own ink, so they contrast with every fill in both
+ * themes (at least 3:1, WCAG 1.4.11).
+ */
+export const BarHandles: Story = {
+  render: () => ({
+    props: {
+      ...PROPS,
+      items: [
+        {
+          id: 'p',
+          name: 'En cours',
+          status: 'progress',
+          progress: 40,
+          start: day(10),
+          end: day(13),
+        },
+        { id: 'd', name: 'Terminée', status: 'done', progress: 100, start: day(10), end: day(13) },
+        { id: 'b', name: 'Bloquée', status: 'blocked', progress: 30, start: day(10), end: day(13) },
+        { id: 't', name: 'À faire', status: 'todo', progress: 0, start: day(10), end: day(13) },
+        { id: 'r', name: 'En revue', status: 'review', progress: 80, start: day(10), end: day(13) },
+      ],
+      selection: ['d'],
+      range: { start: day(9), end: day(22) },
+    },
+    template: `
+      <cw-timeline class="w-full" ariaLabel="Poignées des barres" [items]="items" [today]="today"
+                   [range]="range" [(selection)]="selection" (itemChange)="items = move(items, $event)" />`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const bars: HTMLElement[] = Array.from(
+      canvasElement.querySelectorAll<HTMLElement>('[data-bar-id]'),
+    );
+    await expect(bars).toHaveLength(10);
+    await expect(canvasElement.querySelectorAll('[data-bar-id] [data-handle]')).toHaveLength(20);
+    for (const bar of bars) {
+      const fill: string = getComputedStyle(bar).backgroundColor;
+      for (const handle of Array.from(bar.querySelectorAll<HTMLElement>('[data-handle]'))) {
+        const ink: number[] = paint([fill, getComputedStyle(handle).backgroundColor]);
+        await expect(contrast(ink, paint([fill]))).toBeGreaterThanOrEqual(3);
+      }
+    }
+  },
+};
+
+/** A few rows: the day columns, weekends, week lines and today run down to the bottom of the frame. */
+export const FewRows: Story = {
+  render: () => ({
+    props: { ...PROPS, items: ITEMS.slice(0, 3), range: { start: day(9), end: day(22) } },
+    template: frame(`
+      <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" [items]="items" [today]="today"
+                   [range]="range" (itemChange)="items = move(items, $event)" />`),
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await checkFill(canvasElement);
+  },
+};
+
+/** A few rows on a 375 px phone. */
+export const FewRowsPhone: Story = {
+  render: () => ({
+    props: { ...PROPS, items: ITEMS.slice(0, 3), range: { start: day(9), end: day(22) } },
+    template: frame(
+      `
+      <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" [nameColumnWidth]="176"
+                   [items]="items" [today]="today" [range]="range" />`,
+      true,
+    ),
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await checkFill(canvasElement);
+  },
+};
+
+/** More rows than the frame: the grid scrolls and the columns follow every row. */
+export const ManyRows: Story = {
+  render: () => ({
+    props: { ...PROPS, items: MANY_ITEMS, range: { start: day(9), end: day(22) } },
+    template: frame(`
+      <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" [items]="items" [today]="today"
+                   [range]="range" (itemChange)="items = move(items, $event)" />`),
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await checkFill(canvasElement);
+  },
+};
+
+/** More rows than the frame on a 375 px phone. */
+export const ManyRowsPhone: Story = {
+  render: () => ({
+    props: { ...PROPS, items: MANY_ITEMS, range: { start: day(9), end: day(22) } },
+    template: frame(
+      `
+      <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" [nameColumnWidth]="176"
+                   [items]="items" [today]="today" [range]="range" />`,
+      true,
+    ),
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await checkFill(canvasElement);
+  },
 };
 
 /**
