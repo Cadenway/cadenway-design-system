@@ -241,6 +241,11 @@ export const CurrentTrailing: Story = {
         <button cwMenuItem selected><ng-icon name="phosphorListBulletsBold" /> <span class="truncate">Sprint 14</span> <span class="ml-auto pl-3 text-xs text-muted-foreground">Produit</span></button>
         <button cwMenuItem><ng-icon name="phosphorListBulletsBold" /> <span class="truncate">Lancement v2</span> <span class="ml-auto pl-3 text-xs text-muted-foreground">Marketing</span></button>
         <button cwMenuItem aria-keyshortcuts="F2"><ng-icon name="phosphorPencilSimpleBold" /> Renommer <cw-menu-shortcut>F2</cw-menu-shortcut></button>
+        <button cwMenuItem [cwMenuTriggerFor]="themes"><ng-icon name="phosphorMoonBold" /> Thème <cw-menu-item-value>Sombre</cw-menu-item-value></button>
+      </cw-menu>
+      <cw-menu #themes>
+        <button cwMenuItem>Clair</button>
+        <button cwMenuItem selected>Sombre</button>
       </cw-menu>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -249,7 +254,7 @@ export const CurrentTrailing: Story = {
     const trailing: number[] = rows.map((row: HTMLElement) =>
       Math.round(
         within(row)
-          .getByText(/^(Produit|Marketing|F2)$/)
+          .getByText(/^(Produit|Marketing|F2|Sombre)$/)
           .getBoundingClientRect().right,
       ),
     );
