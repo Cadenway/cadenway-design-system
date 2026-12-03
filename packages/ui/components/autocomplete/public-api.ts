@@ -11,4 +11,4 @@ export { CwAutocompleteTrigger } from './autocomplete-trigger/autocomplete-trigg
 
 export { CW_AUTOCOMPLETE_LABELS } from './autocomplete.constants';
 export { provideCwAutocompleteLabels } from './autocomplete.providers';
-export type { CwAutocompleteLabels } from './autocomplete.types';
+export type { CwAutocompleteLabels, CwAutocompleteOrigin } from './autocomplete.types';

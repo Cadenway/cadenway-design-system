@@ -81,9 +81,9 @@ interface KeyOption extends Highlightable {
  * text stays valid: nothing is forced.
  *
  * Declare it once and point a field at it: `<input cwInput [cwAutocomplete]="panel">`. The field
- * (`CwAutocompleteTrigger`) opens it while the user types; this panel holds the suggestions
- * (`cw-autocomplete-option`, `cw-autocomplete-group`) in a CDK overlay at least as wide as the
- * field, with the typed part of each label in bold (`highlight`). It does not filter: listen to
+ * (`CwAutocompleteTrigger`) opens it while the user types (or on focus when it opts in); this panel
+ * holds the suggestions (`cw-autocomplete-option`, `cw-autocomplete-group`) in a CDK overlay at
+ * least as wide as the field (or the field's `cwAutocompleteOrigin`), with the typed part of each label in bold (`highlight`). It does not filter: listen to
  * `query`, emitted at each keystroke, and give the matching suggestions (`loading` shows the
  * spinner and `loadingText` meanwhile). Without a suggestion it shows `emptyText(query)`.
  * Choosing one emits `optionSelected` with its value. The number of suggestions, the loading and
@@ -540,17 +540,39 @@ export class CwAutocomplete<T = unknown> implements AutocompleteHost {
    * @param {(option: CwAutocompleteOption) => void} chosen - Callback writing the selected suggestion to that input.
    */
   public show(origin: HTMLElement, chosen: (option: CwAutocompleteOption) => void): void {
+    this.showAnchored(origin, origin, chosen);
+  }
+
+  /**
+   * Method showAnchored
+   *
+   * @description
+   * Opens the panel for an input but aligns it to another element, such as the input group around
+   * the field, and registers its selection callback.
+   *
+   * @internal
+   *
+   * @param {HTMLElement} field - Input element receiving the query.
+   * @param {HTMLElement} anchor - Element the panel aligns to and is at least as wide as.
+   * @param {(option: CwAutocompleteOption) => void} chosen - Callback writing the selected suggestion to that input.
+   */
+  public showAnchored(
+    field: HTMLElement,
+    anchor: HTMLElement,
+    chosen: (option: CwAutocompleteOption) => void,
+  ): void {
     this.chosen = chosen;
-    this.stack.open(this.stacked, origin);
+    this.stack.open(this.stacked, field);
     if (!this.isOpen()) this.entering.set(true);
     this.isOpen.set(true);
     this.overlay.open({
-      origin,
+      origin: anchor,
       template: this.panelTemplate(),
       viewContainerRef: this.viewContainerRef,
       outsideClick: (event) => {
-        // A press in the field keeps the panel: the caret moves, the user keeps typing.
-        if (!event.composedPath().includes(origin)) this.hide();
+        // A press in the field or its group keeps the panel: the caret moves, the user keeps typing.
+        const path: EventTarget[] = event.composedPath();
+        if (!path.includes(field) && !path.includes(anchor)) this.hide();
       },
     });
   }

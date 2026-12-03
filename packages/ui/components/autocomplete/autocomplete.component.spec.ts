@@ -479,6 +479,220 @@ describe('CwAutocomplete', () => {
   });
 });
 
+/**
+ * Constant PRESETS
+ *
+ * @description
+ * Status message presets shown in full on an empty field.
+ *
+ * @type {string[]}
+ */
+const PRESETS: string[] = ['En réunion', 'En déplacement', 'Malade'];
+
+/**
+ * Component PresetHost
+ *
+ * @description
+ * Exercises the opt-in empty-field opening, the non-clashing minimum length and the origin with
+ * Signal Forms, next to a field keeping the legacy `minLength`. `pnpm typecheck` compiles this
+ * template ahead of time, where a `minLength` on the `[formField]` input fails with NG8022: the
+ * alias must keep compiling there.
+ */
+@Component({
+  imports: [CwAutocomplete, CwAutocompleteOption, CwAutocompleteTrigger, FormField],
+  template: `
+    <div #group data-testid="group">
+      <input
+        [cwAutocomplete]="presets"
+        [formField]="status.message"
+        cwAutocompleteOpenOnFocus
+        [cwAutocompleteMinLength]="0"
+        [cwAutocompleteOrigin]="group"
+        aria-label="Statut"
+      />
+    </div>
+    <cw-autocomplete #presets (query)="query.set($event)" (optionSelected)="picked.set($event)">
+      @for (preset of matches(); track preset) {
+        <cw-autocomplete-option [value]="preset">{{ preset }}</cw-autocomplete-option>
+      }
+    </cw-autocomplete>
+
+    <input [cwAutocomplete]="cities" minLength="3" aria-label="Ville" />
+    <cw-autocomplete #cities>
+      <cw-autocomplete-option value="Lyon">Lyon</cw-autocomplete-option>
+    </cw-autocomplete>
+  `,
+})
+class PresetHost {
+  // #region Properties
+  /**
+   * Property model
+   * @readonly
+   *
+   * @description
+   * Signal Forms model for the status message.
+   *
+   * @type {WritableSignal<{ message: string }>}
+   */
+  public readonly model: WritableSignal<{ message: string }> = signal({ message: '' });
+
+  /**
+   * Property status
+   * @readonly
+   *
+   * @description
+   * Signal Forms tree for the status.
+   *
+   * @type {FieldTree<{ message: string }>}
+   */
+  public readonly status: FieldTree<{ message: string }> = form(this.model);
+
+  /**
+   * Property query
+   * @readonly
+   *
+   * @description
+   * Current preset query.
+   *
+   * @type {WritableSignal<string | null>}
+   */
+  public readonly query: WritableSignal<string | null> = signal<string | null>(null);
+
+  /**
+   * Property picked
+   * @readonly
+   *
+   * @description
+   * Selected preset.
+   *
+   * @type {WritableSignal<unknown>}
+   */
+  public readonly picked: WritableSignal<unknown> = signal<unknown>(null);
+
+  /**
+   * Property matches
+   * @readonly
+   *
+   * @description
+   * Presets matching the query, all of them for the empty query.
+   *
+   * @type {Signal<string[]>}
+   */
+  public readonly matches: Signal<string[]> = computed(() =>
+    PRESETS.filter((preset) => preset.toLowerCase().includes((this.query() ?? '').toLowerCase())),
+  );
+  // #endregion
+}
+
+describe('CwAutocompleteTrigger options', () => {
+  let host: HTMLElement;
+  let component: PresetHost;
+  let fixture: ComponentFixture<PresetHost>;
+
+  beforeEach(async () => {
+    fixture = TestBed.createComponent(PresetHost);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    host = fixture.nativeElement as HTMLElement;
+    component = fixture.componentInstance;
+  });
+
+  afterEach(() => {
+    fixture.destroy();
+  });
+
+  it('opens an empty field on focus with every option and nothing highlighted', async () => {
+    const status: HTMLInputElement = field(host, 'Statut');
+    status.focus();
+    status.dispatchEvent(new FocusEvent('focus'));
+    await fixture.whenStable();
+
+    expect(component.query()).toBe('');
+    expect(status.getAttribute('aria-expanded')).toBe('true');
+    expect(status.getAttribute('aria-controls')).toBe(listbox()?.id);
+    expect(status.hasAttribute('aria-activedescendant')).toBe(false);
+    expect(listbox()?.querySelectorAll('[role="option"]')).toHaveLength(PRESETS.length);
+
+    key(status, 'ArrowDown');
+    await fixture.whenStable();
+    expect(status.getAttribute('aria-activedescendant')).toBe(option('En réunion').id);
+  });
+
+  it('chooses a preset into the Signal Forms field', async () => {
+    const status: HTMLInputElement = field(host, 'Statut');
+    status.click();
+    await fixture.whenStable();
+    option('Malade').click();
+    await fixture.whenStable();
+
+    expect(component.picked()).toBe('Malade');
+    expect(component.model().message).toBe('Malade');
+  });
+
+  it('stays closed after Escape until the next click or arrow, not on other keys', async () => {
+    const status: HTMLInputElement = field(host, 'Statut');
+    status.click();
+    await fixture.whenStable();
+    key(status, 'Escape');
+    await fixture.whenStable();
+    expect(status.getAttribute('aria-expanded')).toBe('false');
+
+    key(status, 'Shift');
+    key(status, 'Home');
+    await fixture.whenStable();
+    expect(status.getAttribute('aria-expanded')).toBe('false');
+
+    status.click();
+    await fixture.whenStable();
+    expect(status.getAttribute('aria-expanded')).toBe('true');
+
+    key(status, 'Escape');
+    key(status, 'ArrowDown');
+    await fixture.whenStable();
+    expect(status.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('filters while typing and shows every option again once cleared', async () => {
+    const status: HTMLInputElement = field(host, 'Statut');
+    type(status, 'dé');
+    await fixture.whenStable();
+    expect(listbox()?.querySelectorAll('[role="option"]')).toHaveLength(1);
+
+    type(status, '');
+    await fixture.whenStable();
+    expect(status.getAttribute('aria-expanded')).toBe('true');
+    expect(listbox()?.querySelectorAll('[role="option"]')).toHaveLength(PRESETS.length);
+  });
+
+  it('keeps the panel open on a press inside the origin group', async () => {
+    const status: HTMLInputElement = field(host, 'Statut');
+    status.click();
+    await fixture.whenStable();
+    const group: HTMLElement | null = host.querySelector<HTMLElement>('[data-testid="group"]');
+    group?.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+    group?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await fixture.whenStable();
+    expect(status.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('keeps the legacy minLength and the closed-on-focus default without the options', async () => {
+    const city: HTMLInputElement = field(host, 'Ville');
+    city.focus();
+    city.click();
+    key(city, 'ArrowDown');
+    await fixture.whenStable();
+    expect(city.getAttribute('aria-expanded')).toBe('false');
+
+    type(city, 'Ly');
+    await fixture.whenStable();
+    expect(city.getAttribute('aria-expanded')).toBe('false');
+
+    type(city, 'Lyo');
+    await fixture.whenStable();
+    expect(city.getAttribute('aria-expanded')).toBe('true');
+  });
+});
+
 describe('provideCwAutocompleteLabels', () => {
   it('replaces the default texts below its injector', async () => {
     TestBed.configureTestingModule({

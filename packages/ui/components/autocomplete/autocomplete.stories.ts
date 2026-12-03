@@ -2,8 +2,21 @@ import { signal, type WritableSignal } from '@angular/core';
 import { CwAvatar } from '@cadenway/ui/components/avatar';
 import { CwField, CwFieldError, CwFieldLabel } from '@cadenway/ui/components/field';
 import { CwInput } from '@cadenway/ui/components/input';
+import {
+  CwInputGroup,
+  CwInputGroupAddon,
+  CwInputGroupInput,
+  CwInputGroupText,
+} from '@cadenway/ui/components/input-group';
 import { CwStatusIcon } from '@cadenway/ui/components/status-icon';
-import { type Meta, type StoryObj, moduleMetadata } from '@storybook/angular-vite';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { phosphorSmileyBold } from '@ng-icons/phosphor-icons/bold';
+import {
+  type Meta,
+  type StoryObj,
+  applicationConfig,
+  moduleMetadata,
+} from '@storybook/angular-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { CwAutocompleteGroup } from './autocomplete-group/autocomplete-group.component';
@@ -36,8 +49,14 @@ const meta: Meta = {
         CwField,
         CwFieldLabel,
         CwFieldError,
+        CwInputGroup,
+        CwInputGroupAddon,
+        CwInputGroupInput,
+        CwInputGroupText,
+        NgIcon,
       ],
     }),
+    applicationConfig({ providers: [provideIcons({ phosphorSmileyBold })] }),
   ],
 };
 
@@ -344,5 +363,82 @@ export const NoSuggestion: Story = {
     );
     await userEvent.keyboard('{Enter}');
     await expect(field).toHaveValue('Revue Q4');
+  },
+};
+
+/**
+ * Constant PRESETS
+ *
+ * @description
+ * Status message presets of the examples.
+ *
+ * @type {readonly string[]}
+ */
+const PRESETS: readonly string[] = ['En réunion', 'En déplacement', 'Malade', 'En congés'];
+
+/** Presets: an empty field opens on focus with every suggestion, aligned to its input group. */
+export const OpenOnFocus: Story = {
+  render: () => {
+    const query: WritableSignal<string> = signal('');
+    return {
+      props: { query, matches: () => matching(PRESETS, (preset) => preset, query()) },
+      template: `
+        <div class="h-64 w-80">
+          <div #group data-testid="group">
+            <cw-input-group>
+              <cw-input-group-addon><ng-icon name="phosphorSmileyBold" aria-hidden="true" /></cw-input-group-addon>
+              <input
+                cwInputGroupInput
+                [cwAutocomplete]="presets"
+                cwAutocompleteOpenOnFocus
+                [cwAutocompleteMinLength]="0"
+                [cwAutocompleteOrigin]="group"
+                maxlength="80"
+                aria-label="Statut"
+              />
+              <cw-input-group-addon align="inline-end"><cw-input-group-text>0/80</cw-input-group-text></cw-input-group-addon>
+            </cw-input-group>
+          </div>
+          <cw-autocomplete #presets (query)="query.set($event)">
+            @for (preset of matches(); track preset) {
+              <cw-autocomplete-option [value]="preset">{{ preset }}</cw-autocomplete-option>
+            }
+          </cw-autocomplete>
+        </div>`,
+    };
+  },
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: HTMLElement = light(canvasElement);
+    const field: HTMLElement = within(scope).getByRole('combobox', { name: 'Statut' });
+    await userEvent.click(field);
+    await expect(field).toHaveAttribute('aria-expanded', 'true');
+    await expect(field).not.toHaveAttribute('aria-activedescendant');
+    const listbox: HTMLElement = within(scope).getByRole('listbox', { name: 'Suggestions' });
+    await expect(within(listbox).getAllByRole('option')).toHaveLength(PRESETS.length);
+
+    // The panel aligns to the input group, icon and counter included, and is at least as wide.
+    const group: DOMRect = within(scope).getByTestId('group').getBoundingClientRect();
+    const panel: HTMLElement | null = listbox.parentElement;
+    await waitFor(() =>
+      expect(Math.round(panel?.getBoundingClientRect().left ?? 0)).toBe(Math.round(group.left)),
+    );
+    await waitFor(() =>
+      expect(Math.round(panel?.getBoundingClientRect().width ?? 0)).toBeGreaterThanOrEqual(
+        Math.round(group.width),
+      ),
+    );
+
+    await userEvent.keyboard('{Escape}');
+    await expect(field).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.keyboard('{Shift}');
+    await expect(field).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(field).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.keyboard('{ArrowDown}');
+    const first: HTMLElement = within(scope).getByRole('option', { name: 'En réunion' });
+    await expect(field).toHaveAttribute('aria-activedescendant', first.id);
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(field).toHaveValue('En réunion'));
+    await expect(field).toHaveAttribute('aria-expanded', 'false');
   },
 };
