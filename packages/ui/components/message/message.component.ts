@@ -21,17 +21,14 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   phosphorArrowBendUpLeftBold,
   phosphorArrowClockwiseBold,
+  phosphorCheckCircleBold,
   phosphorDotsThreeBold,
+  phosphorInfoBold,
   phosphorSmileyBold,
+  phosphorWarningBold,
+  phosphorWarningCircleBold,
 } from '@ng-icons/phosphor-icons/bold';
-import {
-  phosphorCheckCircleFill,
-  phosphorInfoFill,
-  phosphorLightningFill,
-  phosphorUsersFill,
-  phosphorWarningCircleFill,
-  phosphorWarningFill,
-} from '@ng-icons/phosphor-icons/fill';
+import { phosphorLightningFill, phosphorUsersFill } from '@ng-icons/phosphor-icons/fill';
 
 import { CwMessageActions } from './message-actions/message-actions.component';
 import { CwMessageFooter } from './message-footer/message-footer.component';
@@ -169,14 +166,14 @@ const SPACING: Record<'none' | 'run' | 'gap', string> = {
     provideIcons({
       phosphorArrowBendUpLeftBold,
       phosphorArrowClockwiseBold,
-      phosphorCheckCircleFill,
+      phosphorCheckCircleBold,
       phosphorDotsThreeBold,
-      phosphorInfoFill,
+      phosphorInfoBold,
       phosphorLightningFill,
       phosphorSmileyBold,
       phosphorUsersFill,
-      phosphorWarningCircleFill,
-      phosphorWarningFill,
+      phosphorWarningCircleBold,
+      phosphorWarningBold,
     }),
     { provide: MESSAGE, useExisting: CwMessage },
     {

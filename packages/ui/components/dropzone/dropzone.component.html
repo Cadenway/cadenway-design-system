@@ -22,7 +22,7 @@
 </ng-template>
 @if (size() === 'compact') {
   <ng-icon
-    [name]="state() === 'reject' ? 'phosphorWarningCircleFill' : 'phosphorUploadSimpleBold'"
+    [name]="state() === 'reject' ? 'phosphorWarningCircleBold' : 'phosphorUploadSimpleBold'"
     size="1rem"
     [class]="compactIconClasses()"
     aria-hidden="true"
@@ -48,7 +48,7 @@
 } @else {
   <div [class]="tileClasses()">
     <ng-icon
-      [name]="state() === 'reject' ? 'phosphorWarningCircleFill' : 'phosphorUploadSimpleBold'"
+      [name]="state() === 'reject' ? 'phosphorWarningCircleBold' : 'phosphorUploadSimpleBold'"
       size="1.25rem"
       aria-hidden="true"
     />

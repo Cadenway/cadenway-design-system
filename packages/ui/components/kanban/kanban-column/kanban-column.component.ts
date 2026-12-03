@@ -15,8 +15,8 @@ import {
   phosphorArrowsInLineHorizontalBold,
   phosphorArrowsOutLineHorizontalBold,
   phosphorPlusBold,
+  phosphorWarningCircleBold,
 } from '@ng-icons/phosphor-icons/bold';
-import { phosphorWarningCircleFill } from '@ng-icons/phosphor-icons/fill';
 
 import { CwRipple } from '@cadenway/ui/core';
 import { CwStatusIcon } from '@cadenway/ui/components/status-icon';
@@ -95,7 +95,7 @@ const FOOTER_BUTTON: string =
       phosphorArrowsInLineHorizontalBold,
       phosphorArrowsOutLineHorizontalBold,
       phosphorPlusBold,
-      phosphorWarningCircleFill,
+      phosphorWarningCircleBold,
     }),
   ],
   host: {

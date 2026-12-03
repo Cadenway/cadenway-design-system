@@ -1,8 +1,11 @@
 import { signal, type WritableSignal } from '@angular/core';
 import { CwButton } from '@cadenway/ui/components/button';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { phosphorArchiveBold, phosphorTrashBold } from '@ng-icons/phosphor-icons/bold';
-import { phosphorWarningCircleFill } from '@ng-icons/phosphor-icons/fill';
+import {
+  phosphorArchiveBold,
+  phosphorTrashBold,
+  phosphorWarningCircleBold,
+} from '@ng-icons/phosphor-icons/bold';
 import {
   type Meta,
   type StoryObj,
@@ -49,7 +52,7 @@ const meta: Meta = {
     }),
     applicationConfig({
       providers: [
-        provideIcons({ phosphorArchiveBold, phosphorTrashBold, phosphorWarningCircleFill }),
+        provideIcons({ phosphorArchiveBold, phosphorTrashBold, phosphorWarningCircleBold }),
       ],
     }),
   ],
@@ -203,7 +206,7 @@ export const SmallWithMedia: Story = {
     template: `
       <button cwButton variant="outline" [cwAlertDialogTrigger]="leave">Retirer Samuel Roux</button>
       <cw-alert-dialog #leave variant="destructive" size="sm">
-        <cw-alert-dialog-media><ng-icon name="phosphorWarningCircleFill" /></cw-alert-dialog-media>
+        <cw-alert-dialog-media><ng-icon name="phosphorWarningCircleBold" /></cw-alert-dialog-media>
         <h2 cwAlertDialogTitle>Retirer Samuel Roux ?</h2>
         <p cwAlertDialogDescription>Il perd l'accès à l'espace Produit. Ses 6 tâches restent assignées.</p>
         <button cwButton variant="outline" cwAlertDialogCancel>Annuler</button>

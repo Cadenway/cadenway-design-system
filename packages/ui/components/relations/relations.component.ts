@@ -33,9 +33,9 @@ import {
   phosphorDotsThreeBold,
   phosphorLinkSimpleBold,
   phosphorPlusBold,
+  phosphorWarningBold,
   phosphorXBold,
 } from '@ng-icons/phosphor-icons/bold';
-import { phosphorWarningFill } from '@ng-icons/phosphor-icons/fill';
 
 import { RELATIONS_LABELS } from './relations-labels.token';
 import { CwRelationLeading } from './relation-leading/relation-leading.directive';
@@ -168,7 +168,7 @@ interface Group {
       phosphorDotsThreeBold,
       phosphorLinkSimpleBold,
       phosphorPlusBold,
-      phosphorWarningFill,
+      phosphorWarningBold,
       phosphorXBold,
     }),
   ],

@@ -20,7 +20,7 @@ import { LiveAnnouncer, _IdGenerator } from '@angular/cdk/a11y';
 import { type ControlValueAccessor, NgControl } from '@angular/forms';
 import type { FormValueControl } from '@angular/forms/signals';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { phosphorWarningCircleFill } from '@ng-icons/phosphor-icons/fill';
+import { phosphorWarningCircleBold } from '@ng-icons/phosphor-icons/bold';
 
 import { QUESTIONNAIRE_LABELS } from '../questionnaire-labels.token';
 import {
@@ -47,7 +47,7 @@ import type {
   selector: 'fieldset[cwQuestionnaireQuestion]',
   imports: [NgIcon],
   providers: [
-    provideIcons({ phosphorWarningCircleFill }),
+    provideIcons({ phosphorWarningCircleBold }),
     { provide: QUESTIONNAIRE_QUESTION, useExisting: CwQuestionnaireQuestion },
   ],
   host: {

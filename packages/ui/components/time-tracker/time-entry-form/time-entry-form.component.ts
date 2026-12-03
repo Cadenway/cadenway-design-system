@@ -23,7 +23,7 @@ import { CwCheckbox } from '@cadenway/ui/components/checkbox';
 import { CwDatePicker, type CwDatePickerValue } from '@cadenway/ui/components/date-picker';
 import { CwInput } from '@cadenway/ui/components/input';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { phosphorWarningCircleFill } from '@ng-icons/phosphor-icons/fill';
+import { phosphorWarningCircleBold } from '@ng-icons/phosphor-icons/bold';
 
 import { TIME_ENTRY_FORM_LABELS } from '../time-entry-form-labels.token';
 import { formatDuration, parseDuration } from '../duration';
@@ -84,7 +84,7 @@ function emptyDraft(): CwTimeEntryDraft {
 @Component({
   selector: 'cw-time-entry-form',
   imports: [NgIcon, CwButton, CwCheckbox, CwDatePicker, CwInput],
-  providers: [provideIcons({ phosphorWarningCircleFill })],
+  providers: [provideIcons({ phosphorWarningCircleBold })],
   host: {
     class: 'block',
     '(keydown)': 'onKeydown($event)',

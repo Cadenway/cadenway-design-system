@@ -19,13 +19,13 @@ import {
 import { isPlatformBrowser } from '@angular/common';
 import { CwButton } from '@cadenway/ui/components/button';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { phosphorInfoBold, phosphorXBold } from '@ng-icons/phosphor-icons/bold';
 import {
-  phosphorCheckCircleFill,
-  phosphorInfoFill,
-  phosphorWarningCircleFill,
-  phosphorWarningFill,
-} from '@ng-icons/phosphor-icons/fill';
+  phosphorCheckCircleBold,
+  phosphorInfoBold,
+  phosphorWarningBold,
+  phosphorWarningCircleBold,
+  phosphorXBold,
+} from '@ng-icons/phosphor-icons/bold';
 
 import { BANNER_LABELS } from './banner-labels.token';
 import type { CwBannerPlacement, CwBannerTone } from './banner.types';
@@ -91,10 +91,10 @@ const LAYOUTS: Readonly<{ single: string; multiline: string }> = {
  * @type {Record<CwBannerTone, string>}
  */
 const ICONS: Record<CwBannerTone, string> = {
-  info: 'phosphorInfoFill',
-  success: 'phosphorCheckCircleFill',
-  warning: 'phosphorWarningFill',
-  error: 'phosphorWarningCircleFill',
+  info: 'phosphorInfoBold',
+  success: 'phosphorCheckCircleBold',
+  warning: 'phosphorWarningBold',
+  error: 'phosphorWarningCircleBold',
   neutral: 'phosphorInfoBold',
 };
 
@@ -159,11 +159,10 @@ const FOCUSABLE: string =
   imports: [CwButton, NgIcon],
   providers: [
     provideIcons({
-      phosphorCheckCircleFill,
+      phosphorCheckCircleBold,
       phosphorInfoBold,
-      phosphorInfoFill,
-      phosphorWarningCircleFill,
-      phosphorWarningFill,
+      phosphorWarningCircleBold,
+      phosphorWarningBold,
       phosphorXBold,
     }),
   ],

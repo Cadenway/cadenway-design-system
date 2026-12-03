@@ -27,8 +27,11 @@ import type { FormValueControl } from '@angular/forms/signals';
 import { CwKbd } from '@cadenway/ui/components/kbd';
 import { CwSpinner } from '@cadenway/ui/components/spinner';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { phosphorLockSimpleBold, phosphorPencilSimpleBold } from '@ng-icons/phosphor-icons/bold';
-import { phosphorWarningCircleFill } from '@ng-icons/phosphor-icons/fill';
+import {
+  phosphorLockSimpleBold,
+  phosphorPencilSimpleBold,
+  phosphorWarningCircleBold,
+} from '@ng-icons/phosphor-icons/bold';
 
 import { INLINE_EDIT_LABELS } from './inline-edit-labels.token';
 import type { CwInlineEditLabels, CwInlineEditState } from './inline-edit.types';
@@ -138,7 +141,7 @@ function optionalLength(value: unknown): number | undefined {
   selector: 'cw-inline-edit',
   imports: [NgIcon, CwKbd, CwSpinner],
   providers: [
-    provideIcons({ phosphorLockSimpleBold, phosphorPencilSimpleBold, phosphorWarningCircleFill }),
+    provideIcons({ phosphorLockSimpleBold, phosphorPencilSimpleBold, phosphorWarningCircleBold }),
   ],
   host: {
     class: 'block min-w-0',

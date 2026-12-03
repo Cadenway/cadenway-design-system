@@ -28,9 +28,9 @@ import {
   phosphorFilePdfBold,
   phosphorFileZipBold,
   phosphorLinkSimpleBold,
+  phosphorWarningCircleBold,
   phosphorXBold,
 } from '@ng-icons/phosphor-icons/bold';
-import { phosphorWarningCircleFill } from '@ng-icons/phosphor-icons/fill';
 
 import type { CwAttachmentProvidedLabels } from './attachment.types';
 import { ATTACHMENT_LABELS } from './attachment-labels.token';
@@ -120,7 +120,7 @@ const NAME: Record<Layout, string> = {
       phosphorFilePdfBold,
       phosphorFileZipBold,
       phosphorLinkSimpleBold,
-      phosphorWarningCircleFill,
+      phosphorWarningCircleBold,
       phosphorXBold,
     }),
   ],
