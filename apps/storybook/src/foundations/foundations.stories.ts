@@ -220,3 +220,152 @@ export const Motion: Story = {
       </ul>`),
   }),
 };
+
+/** How far a panel's outer shadows reach past each edge of its border box, in pixels. */
+interface ShadowReach {
+  readonly top: number;
+  readonly right: number;
+  readonly bottom: number;
+  readonly left: number;
+}
+
+/** Splits a CSS list on the separator outside parentheses (`rgb(…)`, `calc(…)`). */
+function splitOutside(value: string, separator: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let current = '';
+  for (const char of value) {
+    if (char === '(') depth++;
+    if (char === ')') depth--;
+    if (char === separator && depth === 0) {
+      if (current.trim()) parts.push(current.trim());
+      current = '';
+    } else {
+      current += char;
+    }
+  }
+  if (current.trim()) parts.push(current.trim());
+  return parts;
+}
+
+/** The reach of the computed outer box-shadows: offset plus blur plus spread on each side. */
+function shadowReach(panel: HTMLElement): ShadowReach {
+  const reach = { top: 0, right: 0, bottom: 0, left: 0 };
+  for (const shadow of splitOutside(getComputedStyle(panel).boxShadow, ',')) {
+    if (shadow.includes('inset')) continue;
+    const [x = 0, y = 0, blur = 0, spread = 0] = splitOutside(shadow, ' ')
+      .filter((part) => /^-?[\d.]+px$/.test(part))
+      .map(parseFloat);
+    reach.top = Math.max(reach.top, blur + spread - y);
+    reach.right = Math.max(reach.right, blur + spread + x);
+    reach.bottom = Math.max(reach.bottom, blur + spread + y);
+    reach.left = Math.max(reach.left, blur + spread - x);
+  }
+  return reach;
+}
+
+/**
+ * The four insets of the panel's computed `inset()` clip-path in pixels (negative: outside the
+ * border box). Percentages and `calc()` resolve through a positioned probe of the panel's size.
+ */
+function clipInsets(panel: HTMLElement): ShadowReach {
+  const clip = getComputedStyle(panel).clipPath;
+  const inner = /^inset\((.*)\)$/.exec(clip)?.[1];
+  if (!inner) throw new Error(`Expected an inset() clip-path, got ${clip}`);
+  const lengths = splitOutside(inner.split(' round ')[0], ' ');
+  const [top, right = top, bottom = top, left = right] = lengths;
+  const box = document.createElement('div');
+  box.style.cssText = `position:fixed;visibility:hidden;width:${String(panel.offsetWidth)}px;height:${String(panel.offsetHeight)}px`;
+  const probe = document.createElement('div');
+  probe.style.position = 'absolute';
+  box.append(probe);
+  document.body.append(box);
+  const resolve = (value: string, side: 'top' | 'left'): number => {
+    probe.style[side] = value;
+    return parseFloat(getComputedStyle(probe)[side]);
+  };
+  const insets = {
+    top: resolve(top, 'top'),
+    right: resolve(right, 'left'),
+    bottom: resolve(bottom, 'top'),
+    left: resolve(left, 'left'),
+  };
+  box.remove();
+  return insets;
+}
+
+/** Replays the panel's CSS animation and freezes it at a fraction of its duration. */
+function freezeAt(panel: HTMLElement, fraction: number): void {
+  // The entrance may be over before the play function runs: restart it.
+  panel.style.animation = 'none';
+  panel.getBoundingClientRect();
+  panel.style.animation = '';
+  const animation = panel.getAnimations().at(0);
+  if (!animation) throw new Error('The panel has no running animation');
+  animation.pause();
+  animation.currentTime = Number(animation.effect?.getComputedTiming().duration) * fraction;
+}
+
+/**
+ * A menu panel (`shadow-md`, opened under its trigger's start corner as `ɵmenuFrom` gives it)
+ * frozen during `animate-menu-in` and `animate-menu-out`: the reveal mask leaves the shadow
+ * visible on the trigger side as it opens, and around the whole panel at the end, so the shadow
+ * never appears at once when the clip is dropped.
+ */
+export const MenuRevealShadow: Story = {
+  render: () => ({
+    props: { themes: THEMES, from: 'inset(0 calc(100% - 16px) calc(100% - 16px) 0 round 10px)' },
+    template: inBothThemes(`
+      <div class="flex gap-12 pb-10">
+        @for (utility of ['animate-menu-in', 'animate-menu-out']; track utility) {
+          <div class="flex h-32 w-48 flex-col gap-1 rounded-lg border bg-popover p-3 text-popover-foreground shadow-md {{ utility }}"
+               [style.--menu-from]="from" [attr.data-panel]="utility">
+            <code class="font-mono text-xs">{{ utility }}</code>
+          </div>
+        }
+      </div>`),
+  }),
+  play: async ({ canvasElement }) => {
+    for (const theme of THEMES) {
+      const panel = (utility: string): HTMLElement => {
+        const element = canvasElement.querySelector<HTMLElement>(
+          `[data-theme="${theme}"] [data-panel="${utility}"]`,
+        );
+        if (!element) throw new Error(`${utility} panel missing in the ${theme} theme`);
+        return element;
+      };
+
+      const opening = panel('animate-menu-in');
+      const reach = shadowReach(opening);
+      // At rest the panel carries its full shadow and no clip.
+      for (const animation of opening.getAnimations()) animation.finish();
+      await expect(reach.bottom).toBeGreaterThan(0);
+      await expect(getComputedStyle(opening).clipPath).toBe('none');
+
+      // Under reduced motion the global rule of `@cadenway/tokens` shortens every animation to
+      // 0.01 ms, so there is no frame to freeze: only the resting panel above applies.
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) continue;
+
+      // 30 % into the entrance: the mask still grows away from the trigger corner, but the
+      // shadow on the trigger side (top and start edges) is already drawn.
+      freezeAt(opening, 0.3);
+      const early = clipInsets(opening);
+      await expect(early.top).toBeLessThanOrEqual(-reach.top);
+      await expect(early.left).toBeLessThanOrEqual(-reach.left);
+      // The last frame already shows the whole shadow, so dropping the clip changes nothing.
+      freezeAt(opening, 0.999);
+      const settled = clipInsets(opening);
+      for (const side of ['top', 'right', 'bottom', 'left'] as const) {
+        await expect(settled[side]).toBeLessThanOrEqual(-reach[side]);
+      }
+
+      // The exit starts from that open state: the shadow stays until the mask closes over it.
+      const closing = panel('animate-menu-out');
+      freezeAt(closing, 0.001);
+      const leaving = clipInsets(closing);
+      for (const side of ['top', 'right', 'bottom', 'left'] as const) {
+        await expect(leaving[side]).toBeLessThanOrEqual(-reach[side]);
+      }
+    }
+  },
+};
