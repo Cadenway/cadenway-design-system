@@ -693,6 +693,74 @@ describe('CwAutocompleteTrigger options', () => {
   });
 });
 
+/**
+ * Component SharedHost
+ *
+ * @description
+ * Two empty fields sharing one panel, the choice in the first moving the focus to the second.
+ */
+@Component({
+  imports: [CwAutocomplete, CwAutocompleteOption, CwAutocompleteTrigger],
+  template: `
+    <input [cwAutocomplete]="shared" cwAutocompleteOpenOnFocus aria-label="Statut du matin" />
+    <input
+      #evening
+      [cwAutocomplete]="shared"
+      cwAutocompleteOpenOnFocus
+      aria-label="Statut du soir"
+    />
+    <cw-autocomplete #shared (optionSelected)="evening.focus()">
+      @for (preset of presets; track preset) {
+        <cw-autocomplete-option [value]="preset">{{ preset }}</cw-autocomplete-option>
+      }
+    </cw-autocomplete>
+  `,
+})
+class SharedHost {
+  // #region Properties
+  /**
+   * Property presets
+   * @readonly
+   *
+   * @description
+   * Presets offered in both fields.
+   *
+   * @type {string[]}
+   */
+  public readonly presets: string[] = PRESETS;
+  // #endregion
+}
+
+describe('CwAutocomplete shared by two fields', () => {
+  it('stays open for the field an optionSelected handler focuses', async () => {
+    const fixture: ComponentFixture<SharedHost> = TestBed.createComponent(SharedHost);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const host: HTMLElement = fixture.nativeElement as HTMLElement;
+    const morning: HTMLInputElement = field(host, 'Statut du matin');
+    const evening: HTMLInputElement = field(host, 'Statut du soir');
+
+    morning.focus();
+    await fixture.whenStable();
+    expect(morning.getAttribute('aria-expanded')).toBe('true');
+
+    option('Malade').click();
+    await fixture.whenStable();
+    expect(morning.value).toBe('Malade');
+    expect(document.activeElement).toBe(evening);
+    expect(morning.getAttribute('aria-expanded')).toBe('false');
+    expect(evening.getAttribute('aria-expanded')).toBe('true');
+    expect(evening.getAttribute('aria-controls')).toBe(listbox()?.id);
+    expect(listbox()?.querySelectorAll('[role="option"]')).toHaveLength(PRESETS.length);
+
+    option('En réunion').click();
+    await fixture.whenStable();
+    expect(evening.value).toBe('En réunion');
+    expect(morning.value).toBe('Malade');
+    fixture.destroy();
+  });
+});
+
 describe('provideCwAutocompleteLabels', () => {
   it('replaces the default texts below its injector', async () => {
     TestBed.configureTestingModule({

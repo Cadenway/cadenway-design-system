@@ -297,6 +297,16 @@ export class CwAutocomplete<T = unknown> implements AutocompleteHost {
   private chosen: ((option: CwAutocompleteOption) => void) | null = null;
 
   /**
+   * Property openings
+   *
+   * @description
+   * Number of times the panel was shown, so a choice closes only the opening it was made in.
+   *
+   * @type {number}
+   */
+  private openings: number = 0;
+
+  /**
    * Property shownField
    * @readonly
    *
@@ -608,6 +618,7 @@ export class CwAutocomplete<T = unknown> implements AutocompleteHost {
     }
     this.shownField.set(field);
     this.shownAnchor = anchor;
+    this.openings += 1;
     this.stack.open(this.stacked, field);
     if (!this.isOpen()) this.entering.set(true);
     this.isOpen.set(true);
@@ -711,9 +722,12 @@ export class CwAutocomplete<T = unknown> implements AutocompleteHost {
    */
   public choose(option: CwAutocompleteOption): void {
     if (option.disabled()) return;
+    const opening: number = this.openings;
     this.chosen?.(option);
     this.optionSelected.emit(option.value() as T);
-    this.hide();
+    // A handler of `optionSelected` may move the focus to another field sharing this panel, which
+    // reopens it there: only the opening that led to this choice is closed.
+    if (this.openings === opening) this.hide();
   }
 
   /**
