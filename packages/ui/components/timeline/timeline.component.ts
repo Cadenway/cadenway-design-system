@@ -1,7 +1,6 @@
 import { FocusKeyManager, type FocusableOption, LiveAnnouncer } from '@angular/cdk/a11y';
 import { NgTemplateOutlet } from '@angular/common';
 import {
-  afterNextRender,
   afterRenderEffect,
   booleanAttribute,
   Component,
@@ -272,15 +271,6 @@ const UNIT_WIDTHS: Record<CwTimelineScale, number> = { day: 36, week: 76, month:
  * @type {number}
  */
 const ROW_HEIGHT: number = 36;
-/**
- * Constant FILL_ROUNDS
- *
- * @description
- * Most extensions of the axis end tried by `fillWidth` before the ruler is accepted as it is.
- *
- * @type {number}
- */
-const FILL_ROUNDS: number = 4;
 // Integration guide, Gantt: « zoom sur 8 crans (boutons, Ctrl + molette, Ctrl + et −) »; the steps
 // of the mockup (`App.dc.html`, `G_LADDER`): month to day, each widening its columns.
 /**
@@ -2322,14 +2312,18 @@ export class CwTimeline {
     };
     let axis: Axis = build(range);
     const track: number = this.fillWidth() ? (this.gridWidth() ?? 0) - this.nameColumnWidth() : 0;
-    // Hidden weekends can make an added day add no column, hence a few rounds.
-    for (let round: number = 0; axis.width < track && round < FILL_ROUNDS; round++) {
+    while (axis.width < track) {
       const missing: number = Math.ceil((track - axis.width) / unit);
       const end: Date =
         scale === 'month'
           ? ɵaddMonths(ɵstartOfMonth(axis.end), missing)
-          : ɵaddDays(axis.end, scale === 'week' ? missing * 7 : missing);
-      axis = build({ start: range.start, end });
+          : scale === 'week'
+            ? ɵaddDays(axis.end, missing * 7)
+            : this.columnsAfter(axis.end, missing);
+      const next: Axis = build({ start: range.start, end });
+      // Each pass adds at least one column; the guard only stops a ruler that cannot grow.
+      if (next.width <= axis.width) break;
+      axis = next;
     }
     return axis;
   });
@@ -2733,6 +2727,28 @@ export class CwTimeline {
    * @type {DestroyRef}
    */
   private readonly destroyRef: DestroyRef = inject(DestroyRef);
+
+  /**
+   * Property resizes
+   *
+   * @description
+   * Observer of the grid's size, created with the first grid; null before it or without
+   * `ResizeObserver`.
+   *
+   * @type {ResizeObserver | null}
+   */
+  private resizes: ResizeObserver | null = null;
+
+  /**
+   * Property observedGrid
+   *
+   * @description
+   * Grid element currently observed; the loading skeleton replaces it, so it changes with
+   * `loading`.
+   *
+   * @type {HTMLElement | null}
+   */
+  private observedGrid: HTMLElement | null = null;
   // #endregion
 
   // #region Constructor
@@ -2743,28 +2759,67 @@ export class CwTimeline {
    * @description
    * Measures the visible width of the grid after each render that shows the empty state or fills
    * the width (`fillWidth`), including the render that replaces the loading skeleton, and whenever
-   * the timeline is resized. The empty state sits in the grid's flow (so it gives an unsized
-   * timeline its height and wheel and scroll still reach the grid), which makes it as wide as the
-   * scrolled content unless it is given the visible width.
+   * the grid's content box changes: a resized timeline, or a vertical scrollbar that appears or
+   * goes as rows are added, removed, expanded or collapsed. The empty state sits in the grid's flow
+   * (so it gives an unsized timeline its height and wheel and scroll still reach the grid), which
+   * makes it as wide as the scrolled content unless it is given the visible width.
    */
   public constructor() {
     afterRenderEffect(() => {
-      if (!this.loading() && (this.empty() || this.fillWidth())) this.measureGrid();
+      const loading: boolean = this.loading();
+      this.observeGrid();
+      if (!loading && (this.empty() || this.fillWidth())) this.measureGrid();
     });
-    afterNextRender(() => {
-      if (typeof ResizeObserver === 'undefined') return;
-      const resizes: ResizeObserver = new ResizeObserver(() => {
-        this.measureGrid();
-      });
-      resizes.observe(this.host);
-      this.destroyRef.onDestroy(() => {
-        resizes.disconnect();
-      });
+    this.destroyRef.onDestroy(() => {
+      this.resizes?.disconnect();
     });
   }
   // #endregion
 
   // #region Methods
+  /**
+   * Method observeGrid
+   * @method observeGrid
+   *
+   * @description
+   * Watches the size of the rendered grid, not the host: the grid's content box also narrows when
+   * its vertical scrollbar appears, which the host's size does not show.
+   */
+  private observeGrid(): void {
+    if (typeof ResizeObserver === 'undefined') return;
+    this.resizes ??= new ResizeObserver(() => {
+      this.measureGrid();
+    });
+    const grid: HTMLElement | null = this.host.querySelector<HTMLElement>('[role="treegrid"]');
+    if (grid === this.observedGrid) return;
+    if (this.observedGrid) this.resizes.unobserve(this.observedGrid);
+    if (grid) this.resizes.observe(grid);
+    this.observedGrid = grid;
+  }
+
+  /**
+   * Method columnsAfter
+   * @method columnsAfter
+   *
+   * @description
+   * Returns the day that adds a number of day-scale columns after another: calendar days, or
+   * working days when the weekends are hidden (`showWeekends` false), which have no column.
+   *
+   * @param {Date} end - Last day of the current axis.
+   * @param {number} count - Number of columns to add, at least one.
+   *
+   * @returns {Date} New last day of the axis.
+   */
+  private columnsAfter(end: Date, count: number): Date {
+    if (this.showWeekends()) return ɵaddDays(end, count);
+    let day: Date = end;
+    for (let added: number = 0; added < count;) {
+      day = ɵaddDays(day, 1);
+      if (!isWeekend(day)) added++;
+    }
+    return day;
+  }
+
   /**
    * Method measureGrid
    * @method measureGrid

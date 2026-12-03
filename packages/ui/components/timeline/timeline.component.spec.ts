@@ -1044,19 +1044,20 @@ describe('CwTimeline subtasks, milestones and bar labels', () => {
  * Class FillHost
  *
  * @description
- * Hosts a two-week window on the week scale, filling the width or not.
+ * Hosts a short window, two weeks on the week scale by default, filling the width or not.
  */
 @Component({
   imports: [CwTimeline],
   template: `
     <cw-timeline
       ariaLabel="Diagramme de Gantt"
-      scale="week"
+      [scale]="scale()"
+      [showWeekends]="weekends()"
       [nameColumnWidth]="288"
       [fillWidth]="fill()"
       [items]="items"
       [today]="today"
-      [range]="range"
+      [range]="range()"
     />
   `,
 })
@@ -1072,6 +1073,28 @@ class FillHost {
    * @type {WritableSignal<boolean>}
    */
   public readonly fill: WritableSignal<boolean> = signal(false);
+
+  /**
+   * Property scale
+   * @readonly
+   *
+   * @description
+   * Scale of the axis.
+   *
+   * @type {WritableSignal<CwTimelineScale>}
+   */
+  public readonly scale: WritableSignal<CwTimelineScale> = signal<CwTimelineScale>('week');
+
+  /**
+   * Property weekends
+   * @readonly
+   *
+   * @description
+   * Value given to `showWeekends`.
+   *
+   * @type {WritableSignal<boolean>}
+   */
+  public readonly weekends: WritableSignal<boolean> = signal(true);
 
   /**
    * Property items
@@ -1102,11 +1125,128 @@ class FillHost {
    * @readonly
    *
    * @description
-   * Window of two weeks: 16 to 29 November.
+   * Window shown, two weeks by default: 16 to 29 November.
    *
-   * @type {CwTimelineRange}
+   * @type {WritableSignal<CwTimelineRange>}
    */
-  public readonly range: CwTimelineRange = { start: day(16), end: day(29) };
+  public readonly range: WritableSignal<CwTimelineRange> = signal<CwTimelineRange>({
+    start: day(16),
+    end: day(29),
+  });
+  // #endregion
+}
+
+/**
+ * Class FakeResizeObserver
+ *
+ * @description
+ * Stands in for `ResizeObserver`, which jsdom lacks: records the observed elements and reports a
+ * resize of one element to the observers watching it.
+ */
+class FakeResizeObserver {
+  // #region Properties
+  /**
+   * Property instances
+   * @readonly
+   *
+   * @description
+   * Every observer created by the fixture.
+   *
+   * @type {FakeResizeObserver[]}
+   */
+  public static readonly instances: FakeResizeObserver[] = [];
+
+  /**
+   * Property observed
+   * @readonly
+   *
+   * @description
+   * Elements this observer watches.
+   *
+   * @type {Set<Element>}
+   */
+  public readonly observed: Set<Element> = new Set<Element>();
+
+  /**
+   * Property callback
+   * @readonly
+   *
+   * @description
+   * Callback given by the timeline.
+   *
+   * @type {() => void}
+   */
+  private readonly callback: () => void;
+  // #endregion
+
+  // #region Constructor
+  /**
+   * Constructor
+   * @constructor
+   *
+   * @description
+   * Keeps the callback and registers the observer.
+   *
+   * @param {() => void} callback - Callback given by the timeline.
+   */
+  public constructor(callback: () => void) {
+    this.callback = callback;
+    FakeResizeObserver.instances.push(this);
+  }
+  // #endregion
+
+  // #region Methods
+  /**
+   * Method resize
+   * @method resize
+   *
+   * @description
+   * Reports a size change of an element to the observers watching it.
+   *
+   * @param {Element} element - Element whose size changed.
+   */
+  public static resize(element: Element): void {
+    for (const observer of FakeResizeObserver.instances) {
+      if (observer.observed.has(element)) observer.callback();
+    }
+  }
+
+  /**
+   * Method observe
+   * @method observe
+   *
+   * @description
+   * Starts watching an element.
+   *
+   * @param {Element} element - Element to watch.
+   */
+  public observe(element: Element): void {
+    this.observed.add(element);
+  }
+
+  /**
+   * Method unobserve
+   * @method unobserve
+   *
+   * @description
+   * Stops watching an element.
+   *
+   * @param {Element} element - Element to stop watching.
+   */
+  public unobserve(element: Element): void {
+    this.observed.delete(element);
+  }
+
+  /**
+   * Method disconnect
+   * @method disconnect
+   *
+   * @description
+   * Stops watching every element.
+   */
+  public disconnect(): void {
+    this.observed.clear();
+  }
   // #endregion
 }
 
@@ -1131,9 +1271,14 @@ describe('CwTimeline fillWidth', () => {
     return found;
   }
 
+  let width: ReturnType<typeof vi.fn<() => number>>;
+
   beforeEach(() => {
+    FakeResizeObserver.instances.length = 0;
+    vi.stubGlobal('ResizeObserver', FakeResizeObserver);
     // jsdom has no layout: the grid is 1 000 px wide, 712 px of it right of the name column.
-    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1000);
+    width = vi.fn<() => number>(() => 1000);
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(() => width());
     fixture = TestBed.createComponent(FillHost);
     fixture.autoDetectChanges();
     host = fixture.nativeElement as HTMLElement;
@@ -1142,6 +1287,7 @@ describe('CwTimeline fillWidth', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it('keeps the window as given without fillWidth', async () => {
@@ -1163,5 +1309,32 @@ describe('CwTimeline fillWidth', () => {
     expect(ruler().textContent).toContain('janv.');
     expect(ruler().textContent).toContain('S3');
     expect(host.querySelector<HTMLElement>('[role="button"]')?.style.left).toBe(left);
+  });
+
+  it('counts working days on the day scale with hidden weekends, from a Saturday', async () => {
+    // 21 working days of 36 px cover a 756 px track, from Saturday 21 November.
+    width.mockReturnValue(288 + 756);
+    component.scale.set('day');
+    component.weekends.set(false);
+    component.range.set({ start: day(21), end: day(21) });
+    component.fill.set(true);
+    await fixture.whenStable();
+
+    expect(ruler().style.width).toBe('756px');
+  });
+
+  it('follows the width of the grid itself, as when its vertical scrollbar goes', async () => {
+    component.fill.set(true);
+    await fixture.whenStable();
+    expect(ruler().style.width).toBe('760px');
+
+    // Same host size, a grid 100 px wider: eleven weeks for 812 px.
+    width.mockReturnValue(1100);
+    const grid: Element | null = host.querySelector('[role="treegrid"]');
+    if (!grid) throw new Error('No grid');
+    FakeResizeObserver.resize(grid);
+    await fixture.whenStable();
+
+    expect(ruler().style.width).toBe('836px');
   });
 });
