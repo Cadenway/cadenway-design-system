@@ -1407,6 +1407,52 @@ describe('CwTimeline fillWidth', () => {
     expect(grid.scrollLeft).toBeCloseTo((20.5 * 76) / 7 - 50, 5);
   });
 
+  it('centres the viewed end of February, from the month to the day scale', async () => {
+    width.mockReturnValue(388);
+    component.scale.set('month');
+    component.range.set({ start: new Date(2027, 0, 1), end: new Date(2027, 2, 31) });
+    component.fill.set(true);
+    await fixture.whenStable();
+    // February is 114 to 228 px; scrolled by 172 px, 222 px is in its 27th of 28 days.
+    const grid: HTMLElement = scrollable(172);
+
+    key(grid, 'j');
+    await fixture.whenStable();
+
+    // Day scale from Monday 22 February: Saturday 27 February is 180 to 216 px, its middle 198 px.
+    expect(grid.scrollLeft).toBe(198 - 50);
+  });
+
+  it('centres the viewed day of a scrolled multi-year month axis, on the week scale', async () => {
+    width.mockReturnValue(388);
+    component.scale.set('month');
+    component.range.set({ start: new Date(2025, 0, 1), end: new Date(2026, 11, 31) });
+    component.fill.set(true);
+    await fixture.whenStable();
+    // March 2026 is the fifteenth month, from 1 596 px; 1 598 px is still on its first day.
+    const grid: HTMLElement = scrollable(1548);
+
+    key(grid, 's');
+    await fixture.whenStable();
+
+    // Week scale from Monday 9 February: 1 March lies 20 days of 76 / 7 px in, plus half a day.
+    expect(grid.scrollLeft).toBeCloseTo((20.5 * 76) / 7 - 50, 5);
+  });
+
+  it('centres the viewed day on a wide track, from the week to the day scale', async () => {
+    // A 1 200 px track: scrolled by 10 px on the week scale, Monday 11 January is in the middle.
+    width.mockReturnValue(288 + 1200);
+    component.fill.set(true);
+    await fixture.whenStable();
+    const grid: HTMLElement = scrollable(10);
+
+    key(grid, 'j');
+    await fixture.whenStable();
+
+    // Seventeen days before it, from Monday 21 December: 11 January is 756 to 792 px.
+    expect(grid.scrollLeft).toBe(774 - 600);
+  });
+
   it('follows the width of the grid itself, as when its vertical scrollbar goes', async () => {
     component.fill.set(true);
     await fixture.whenStable();

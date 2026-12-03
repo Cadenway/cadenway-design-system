@@ -2833,6 +2833,29 @@ export class CwTimeline {
   }
 
   /**
+   * Method columnsBefore
+   * @method columnsBefore
+   *
+   * @description
+   * Returns the day that adds a number of day-scale columns before another, the mirror of
+   * `columnsAfter`: calendar days, or working days when the weekends are hidden.
+   *
+   * @param {Date} start - Day the columns are counted back from.
+   * @param {number} count - Number of columns to add, at least one.
+   *
+   * @returns {Date} Day the given number of columns earlier.
+   */
+  private columnsBefore(start: Date, count: number): Date {
+    if (this.showWeekends()) return ɵaddDays(start, -count);
+    let day: Date = start;
+    for (let added: number = 0; added < count;) {
+      day = ɵaddDays(day, -1);
+      if (!isWeekend(day)) added++;
+    }
+    return day;
+  }
+
+  /**
    * Method measureGrid
    * @method measureGrid
    *
@@ -3717,7 +3740,8 @@ export class CwTimeline {
    * @method dateAt
    *
    * @description
-   * Finds the date at a horizontal position on the axis.
+   * Finds the date at a horizontal position on the axis, the inverse of `xOf`: on the month scale,
+   * the month column under the position, then the day within it by that month's own length.
    *
    * @param {number} x - Horizontal axis position in pixels.
    *
@@ -3729,6 +3753,17 @@ export class CwTimeline {
       const column: Column =
         axis.columns[Math.max(0, Math.min(axis.columns.length - 1, Math.floor(x / axis.dayWidth)))];
       return column.date;
+    }
+    if (axis.scale === 'month') {
+      // Months differ in length: dividing by the 30.44-day average drifts, past February into March.
+      const index: number = Math.max(
+        0,
+        Math.min(axis.columns.length - 1, Math.floor(x / axis.columns[0].width)),
+      );
+      const column: Column = axis.columns[index];
+      const length: number = ɵdaysInMonth(column.date);
+      const offset: number = Math.floor(((x - column.x) / column.width) * length);
+      return ɵaddDays(column.date, Math.max(0, Math.min(length - 1, offset)));
     }
     return ɵaddDays(axis.start, Math.max(0, Math.floor(x / axis.dayWidth)));
   }
@@ -3984,23 +4019,46 @@ export class CwTimeline {
   }
 
   /**
-   * Method viewedMiddle
-   * @method viewedMiddle
+   * Method viewedRange
+   * @method viewedRange
    *
    * @description
-   * With `fillWidth`, returns the day in the middle of the visible track, and once the new window
-   * built around it renders, scrolls the grid to centre that day again: the axis runs past `range`,
-   * so the middle of `range` can lie far from what is in view. Null without `fillWidth` or before
-   * the grid is measured, when the middle of `range` is kept.
+   * With `fillWidth`, builds the window of the new scale around the day in the middle of the
+   * visible track, with at least half the track's columns on each side, and once it renders,
+   * scrolls the grid to centre that day again: the axis runs past `range`, so the middle of `range`
+   * can lie far from what is in view. Null without `fillWidth` or before the grid is measured,
+   * when the middle of `range` is kept.
    *
-   * @returns {Date | null} Day in the middle of the view, or null.
+   * @param {CwTimelineScale} scale - Scale being applied.
+   * @param {number} zoom - Zoom being applied.
+   *
+   * @returns {CwTimelineRange | null} Window around the day in the middle of the view, or null.
    */
-  private viewedMiddle(): Date | null {
+  private viewedRange(scale: CwTimelineScale, zoom: number): CwTimelineRange | null {
     if (!this.fillWidth()) return null;
     const grid: HTMLElement | null = this.host.querySelector<HTMLElement>('[role="treegrid"]');
     const track: number = grid ? grid.clientWidth - this.nameColumnWidth() : 0;
     if (!grid || track <= 0) return null;
     const middle: Date = this.dateAt(grid.scrollLeft + track / 2);
+    // The default window starts at most a few columns before the day: on a wide track, centring it
+    // would need a negative scroll, which clamps to zero and shifts the viewed day.
+    const half: number = Math.ceil(track / 2 / (UNIT_WIDTHS[scale] * (zoom > 0 ? zoom : 1)));
+    const fallback: CwTimelineRange = rangeFor(scale, middle);
+    const room: CwTimelineRange =
+      scale === 'day'
+        ? {
+            start: ɵstartOfWeek(this.columnsBefore(middle, half)),
+            end: this.columnsAfter(middle, half),
+          }
+        : scale === 'week'
+          ? {
+              start: ɵaddDays(ɵstartOfWeek(middle), -7 * half),
+              end: ɵaddDays(middle, 7 * half),
+            }
+          : {
+              start: ɵaddMonths(ɵstartOfMonth(middle), -half),
+              end: ɵaddMonths(ɵstartOfMonth(middle), half),
+            };
     afterNextRender(
       () => {
         const axis: Axis = this.axis();
@@ -4009,7 +4067,10 @@ export class CwTimeline {
       },
       { injector: this.injector },
     );
-    return middle;
+    return {
+      start: room.start < fallback.start ? room.start : fallback.start,
+      end: room.end > fallback.end ? room.end : fallback.end,
+    };
   }
 
   /**
@@ -4049,13 +4110,16 @@ export class CwTimeline {
     const current: CwTimelineScale = this.scale();
     if (scale !== current) {
       const range: CwTimelineRange = this.effectiveRange();
-      const middle: Date =
-        this.viewedMiddle() ??
-        ɵaddDays(range.start, Math.floor(ɵdaysBetween(range.start, range.end) / 2));
+      // Keep the middle of the period in view when the scale changes (mockup `App.dc.html`, `go`).
+      const next: CwTimelineRange =
+        this.viewedRange(scale, zoom) ??
+        rangeFor(
+          scale,
+          ɵaddDays(range.start, Math.floor(ɵdaysBetween(range.start, range.end) / 2)),
+        );
       this.scale.set(scale);
       this.zoom.set(zoom);
-      // Keep the middle of the period in view when the scale changes (mockup `App.dc.html`, `go`).
-      this.range.set(rangeFor(scale, middle));
+      this.range.set(next);
       void this.announcer.announce(this.providedLabels.scale(scale), 'polite');
       return;
     }
