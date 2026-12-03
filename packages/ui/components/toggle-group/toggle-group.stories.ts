@@ -184,6 +184,62 @@ export const Swatches: Story = {
   },
 };
 
+/**
+ * `segmented`: the compact value switch of the mockup (`App.dc.html`, the Gantt "Échelle de temps"),
+ * a 28 px muted track of 24 px `text-xs` radios, the chosen one a raised pill. The track is a
+ * bordered canvas in dark. The arrows move and select, wrapping at the ends.
+ */
+export const Segmented: Story = {
+  render: () => ({
+    props: { scale: 'week' },
+    template: `
+      <cw-toggle-group variant="segmented" ariaLabel="Échelle de temps" [(value)]="scale">
+        <button cwToggleGroupItem value="day">Jour</button>
+        <button cwToggleGroupItem value="week">Semaine</button>
+        <button cwToggleGroupItem value="month">Mois</button>
+      </cw-toggle-group>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: { getByRole(role: string, options?: { name?: string }): HTMLElement } = within(
+      light(canvasElement),
+    );
+    const track: HTMLElement = scope.getByRole('radiogroup', { name: 'Échelle de temps' });
+    const day: HTMLElement = scope.getByRole('radio', { name: 'Jour' });
+    const week: HTMLElement = scope.getByRole('radio', { name: 'Semaine' });
+    const month: HTMLElement = scope.getByRole('radio', { name: 'Mois' });
+
+    await expect(Math.round(track.getBoundingClientRect().height)).toBe(28);
+    await expect(Math.round(week.getBoundingClientRect().height)).toBe(24);
+    await expect(track).toHaveClass(
+      'bg-muted',
+      'rounded-lg',
+      'p-0.5',
+      'dark:border',
+      'dark:bg-canvas',
+    );
+    await expect(week).toHaveClass(
+      'text-xs',
+      'rounded-md',
+      'border-transparent',
+      'data-[state=on]:bg-background',
+      'dark:data-[state=on]:bg-secondary',
+    );
+    await expect(week).toHaveAttribute('aria-checked', 'true');
+    await expect(week).toHaveAttribute('data-state', 'on');
+    await expect(day).toHaveAttribute('aria-checked', 'false');
+
+    await userEvent.tab();
+    await expect(week).toHaveFocus();
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(month).toHaveFocus();
+    await expect(month).toHaveAttribute('aria-checked', 'true');
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(day).toHaveFocus();
+    await expect(day).toHaveAttribute('aria-checked', 'true');
+    await expect(month).toHaveAttribute('aria-checked', 'false');
+  },
+};
+
 /** The three sizes; `sm` items keep `rounded-md` corners. */
 export const Sizes: Story = {
   render: () => ({

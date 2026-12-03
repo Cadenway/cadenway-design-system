@@ -15,11 +15,14 @@ export type CwToggleGroupType = 'single' | 'multiple';
  * Look of the items: `default` without border, selected grey (`bg-selected`); `outline` with the
  * `input` border, selected violet (`border-primary/50 bg-primary/5`, icon `text-primary`); `swatch`
  * 32 px circles ringed in violet when chosen (`ring-primary/60`), for colors, always spaced and
- * wrapping (8 px), whatever `size` and `spacing`.
+ * wrapping (8 px), whatever `size` and `spacing`; `segmented` the compact value switch of the mockup
+ * (`App.dc.html`, the Gantt time scale): a 28 px track (`bg-muted`, a bordered `bg-canvas` in dark)
+ * holding 24 px `text-xs` items, the chosen one a raised `bg-background` pill (`bg-secondary` in
+ * dark). Its look is fixed, whatever `size`, `spacing` and `orientation`.
  *
- * @type {'default' | 'outline' | 'swatch'}
+ * @type {'default' | 'outline' | 'swatch' | 'segmented'}
  */
-export type CwToggleGroupVariant = 'default' | 'outline' | 'swatch';
+export type CwToggleGroupVariant = 'default' | 'outline' | 'swatch' | 'segmented';
 
 /**
  * Type CwToggleGroupSize
