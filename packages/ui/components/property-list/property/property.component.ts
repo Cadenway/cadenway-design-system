@@ -13,8 +13,7 @@ import {
 import { _IdGenerator } from '@angular/cdk/a11y';
 import { NgTemplateOutlet } from '@angular/common';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { phosphorLockSimpleBold } from '@ng-icons/phosphor-icons/bold';
-import { phosphorWarningCircleFill } from '@ng-icons/phosphor-icons/fill';
+import { phosphorLockSimpleBold, phosphorWarningCircleBold } from '@ng-icons/phosphor-icons/bold';
 
 import { PROPERTY_LIST_LABELS } from '../property-list-labels.token';
 import { PROPERTY_LIST, type PropertyListHost } from '../property-list.token';
@@ -111,7 +110,7 @@ const OPENING_KEYS: Set<string> = new Set<string>(['Enter', ' ', 'ArrowDown', 'A
   selector: 'cw-property',
   imports: [NgIcon, NgTemplateOutlet],
   providers: [
-    provideIcons({ phosphorLockSimpleBold, phosphorWarningCircleFill }),
+    provideIcons({ phosphorLockSimpleBold, phosphorWarningCircleBold }),
     { provide: PROPERTY, useFactory: () => inject(CwProperty) as PropertyHost },
   ],
   host: {

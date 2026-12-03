@@ -17,8 +17,7 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { phosphorUploadSimpleBold } from '@ng-icons/phosphor-icons/bold';
-import { phosphorWarningCircleFill } from '@ng-icons/phosphor-icons/fill';
+import { phosphorUploadSimpleBold, phosphorWarningCircleBold } from '@ng-icons/phosphor-icons/bold';
 
 import { ɵextensionOf, ɵformatFileSizeIn, ɵLOCALE } from '@cadenway/ui/core';
 
@@ -149,7 +148,7 @@ const EXTENSION_TYPES: Record<string, string> = {
 @Component({
   selector: 'cw-dropzone',
   imports: [NgIcon, NgTemplateOutlet],
-  providers: [provideIcons({ phosphorUploadSimpleBold, phosphorWarningCircleFill })],
+  providers: [provideIcons({ phosphorUploadSimpleBold, phosphorWarningCircleBold })],
   host: {
     '[class]': 'classes()',
     '[attr.data-state]': 'state()',

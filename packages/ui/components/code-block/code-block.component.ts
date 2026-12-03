@@ -21,8 +21,11 @@ import { Clipboard } from '@angular/cdk/clipboard';
 import { CwButton } from '@cadenway/ui/components/button';
 import { ɵFOCUS_INSET } from '@cadenway/ui/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { phosphorCheckBold, phosphorCopyBold } from '@ng-icons/phosphor-icons/bold';
-import { phosphorWarningCircleFill } from '@ng-icons/phosphor-icons/fill';
+import {
+  phosphorCheckBold,
+  phosphorCopyBold,
+  phosphorWarningCircleBold,
+} from '@ng-icons/phosphor-icons/bold';
 
 import { CODE_BLOCK_LABELS } from './code-block-labels.token';
 import type {
@@ -214,7 +217,7 @@ const COMMENT: RegExp = /^\s*(#|\/\/)/;
 @Component({
   selector: 'cw-code-block',
   imports: [CwButton, NgIcon],
-  providers: [provideIcons({ phosphorCheckBold, phosphorCopyBold, phosphorWarningCircleFill })],
+  providers: [provideIcons({ phosphorCheckBold, phosphorCopyBold, phosphorWarningCircleBold })],
   host: {
     '[class]': 'frameClasses()',
     '[attr.data-variant]': 'variant()',

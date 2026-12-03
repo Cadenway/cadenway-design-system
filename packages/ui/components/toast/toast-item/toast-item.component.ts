@@ -18,19 +18,19 @@ import { CwButton } from '@cadenway/ui/components/button';
 import { ɵafterExitAnimation } from '@cadenway/ui/core';
 import { CwSpinner } from '@cadenway/ui/components/spinner';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { phosphorXBold } from '@ng-icons/phosphor-icons/bold';
 import {
-  phosphorCheckCircleFill,
-  phosphorInfoFill,
-  phosphorWarningCircleFill,
-  phosphorWarningFill,
-} from '@ng-icons/phosphor-icons/fill';
+  phosphorCheckCircleBold,
+  phosphorInfoBold,
+  phosphorWarningBold,
+  phosphorWarningCircleBold,
+  phosphorXBold,
+} from '@ng-icons/phosphor-icons/bold';
 
 import { TOAST_LABELS } from '../toast-labels.token';
 import type { CwToast, CwToastTone } from '../toast.types';
 
 /* Literal class strings (Toast sheet and preview of the Design System artifact): every tone on
-   `bg-popover`, the tone carried by the filled icon and the words, never by a colored background.
+   `bg-popover`, the tone carried by the outline icon and the words, never by a colored background.
    A folded toast behind the front one keeps its background and hides its content. */
 /**
  * Constant BASE
@@ -62,10 +62,10 @@ const FOLDED: string = '*:opacity-0';
  * @type {Partial<Record<CwToastTone, string>>}
  */
 const ICONS: Partial<Record<CwToastTone, string>> = {
-  success: 'phosphorCheckCircleFill',
-  info: 'phosphorInfoFill',
-  warning: 'phosphorWarningFill',
-  error: 'phosphorWarningCircleFill',
+  success: 'phosphorCheckCircleBold',
+  info: 'phosphorInfoBold',
+  warning: 'phosphorWarningBold',
+  error: 'phosphorWarningCircleBold',
 };
 
 // Yellow is never a text: only the warning icon is `balise`.
@@ -106,10 +106,10 @@ const EXIT_FALLBACK_MS: number = 300;
   imports: [CwButton, CwSpinner, NgIcon],
   providers: [
     provideIcons({
-      phosphorCheckCircleFill,
-      phosphorInfoFill,
-      phosphorWarningCircleFill,
-      phosphorWarningFill,
+      phosphorCheckCircleBold,
+      phosphorInfoBold,
+      phosphorWarningCircleBold,
+      phosphorWarningBold,
       phosphorXBold,
     }),
   ],

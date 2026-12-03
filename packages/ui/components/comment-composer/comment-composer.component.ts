@@ -36,8 +36,8 @@ import {
   phosphorPaperclipBold,
   phosphorTextBBold,
   phosphorTextItalicBold,
+  phosphorWarningCircleBold,
 } from '@ng-icons/phosphor-icons/bold';
-import { phosphorWarningCircleFill } from '@ng-icons/phosphor-icons/fill';
 
 import type { CwCommentComposerProvidedLabels } from './comment-composer.types';
 import { COMMENT_COMPOSER_LABELS } from './comment-composer-labels.token';
@@ -123,7 +123,7 @@ const TOOL: 'text-muted-foreground hover:text-foreground aria-pressed:bg-selecte
       phosphorPaperclipBold,
       phosphorTextBBold,
       phosphorTextItalicBold,
-      phosphorWarningCircleFill,
+      phosphorWarningCircleBold,
     }),
   ],
   host: {

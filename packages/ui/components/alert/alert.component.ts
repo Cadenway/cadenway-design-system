@@ -16,13 +16,13 @@ import {
 } from '@angular/core';
 import { CwButton } from '@cadenway/ui/components/button';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { phosphorXBold } from '@ng-icons/phosphor-icons/bold';
 import {
-  phosphorCheckCircleFill,
-  phosphorInfoFill,
-  phosphorWarningCircleFill,
-  phosphorWarningFill,
-} from '@ng-icons/phosphor-icons/fill';
+  phosphorCheckCircleBold,
+  phosphorInfoBold,
+  phosphorWarningBold,
+  phosphorWarningCircleBold,
+  phosphorXBold,
+} from '@ng-icons/phosphor-icons/bold';
 
 import { ALERT_LABELS } from './alert-labels.token';
 import type { CwAlertSize, CwAlertVariant } from './alert.types';
@@ -71,15 +71,15 @@ const SIZES: Record<CwAlertSize, string> = {
  * Constant ICONS
  *
  * @description
- * Filled Phosphor icon names associated with each alert tone.
+ * Outline (bold weight) Phosphor icon names associated with each alert tone.
  *
  * @type {Record<CwAlertVariant, string>}
  */
 const ICONS: Record<CwAlertVariant, string> = {
-  info: 'phosphorInfoFill',
-  success: 'phosphorCheckCircleFill',
-  warning: 'phosphorWarningFill',
-  destructive: 'phosphorWarningCircleFill',
+  info: 'phosphorInfoBold',
+  success: 'phosphorCheckCircleBold',
+  warning: 'phosphorWarningBold',
+  destructive: 'phosphorWarningCircleBold',
 };
 
 /**
@@ -133,7 +133,7 @@ const FOCUSABLE: string =
  * Compose it with `cw-alert-title`, `cw-alert-description` and `cw-alert-actions` (`outline` or
  * `ghost` `sm` buttons). `info` and `success` are `role="status"`, `warning` and `destructive`
  * `role="alert"`; the icon is decorative, the title says the meaning. `icon` replaces the tone's
- * filled icon (register it with `provideIcons`), `null` removes it. `dismissible` adds the « Fermer »
+ * outline icon (register it with `provideIcons`), `null` removes it. `dismissible` adds the « Fermer »
  * button; it and Escape inside the alert hide it for the life of the component, emit `dismissed`,
  * and move a focus that was inside it to the next focusable element.
  */
@@ -142,10 +142,10 @@ const FOCUSABLE: string =
   imports: [CwButton, NgIcon],
   providers: [
     provideIcons({
-      phosphorCheckCircleFill,
-      phosphorInfoFill,
-      phosphorWarningCircleFill,
-      phosphorWarningFill,
+      phosphorCheckCircleBold,
+      phosphorInfoBold,
+      phosphorWarningCircleBold,
+      phosphorWarningBold,
       phosphorXBold,
     }),
   ],

@@ -1,11 +1,11 @@
 import { Component, inject, computed, input, type InputSignal, type Signal } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
-  phosphorCheckCircleFill,
-  phosphorInfoFill,
-  phosphorWarningCircleFill,
-  phosphorWarningFill,
-} from '@ng-icons/phosphor-icons/fill';
+  phosphorCheckCircleBold,
+  phosphorInfoBold,
+  phosphorWarningBold,
+  phosphorWarningCircleBold,
+} from '@ng-icons/phosphor-icons/bold';
 
 import { MESSAGE_TONE_LABELS } from '../message-tone-labels.token';
 import { TONE_ICONS, toneRole } from '../message.styles';
@@ -18,7 +18,7 @@ import type { CwMessageTone, CwMessageToneLabels } from '../message.types';
  * A state note under the bubbles of a message: private comment, converted to a task, flagged link,
  * blocked attachment, failed sending (Message sheet of the Design System artifact, « Note d'état »).
  *
- * Shows the filled icon of its `tone`, whose word is read first (« Avertissement : »), then the
+ * Shows the outline icon of its `tone`, whose word is read first (« Avertissement : »), then the
  * projected text and `link` buttons. `error` is an alert in `text-destructive`; `info`, `success`
  * and `warning` are statuses; `default` has no icon and no live role. Projected into a
  * `cw-message`, it replaces the note the message draws from its `title`.
@@ -28,10 +28,10 @@ import type { CwMessageTone, CwMessageToneLabels } from '../message.types';
   imports: [NgIcon],
   providers: [
     provideIcons({
-      phosphorCheckCircleFill,
-      phosphorInfoFill,
-      phosphorWarningCircleFill,
-      phosphorWarningFill,
+      phosphorCheckCircleBold,
+      phosphorInfoBold,
+      phosphorWarningCircleBold,
+      phosphorWarningBold,
     }),
   ],
   host: {
@@ -101,7 +101,7 @@ export class CwMessageNote {
    * @readonly
    *
    * @description
-   * Filled icon and color for the current tone, or null for the default tone.
+   * Outline icon and color for the current tone, or null for the default tone.
    *
    * @type {Signal<{ name: string; color: string } | null>}
    */

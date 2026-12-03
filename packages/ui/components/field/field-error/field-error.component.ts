@@ -9,7 +9,7 @@ import {
 } from '@angular/core';
 import { _IdGenerator } from '@angular/cdk/a11y';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { phosphorWarningCircleFill } from '@ng-icons/phosphor-icons/fill';
+import { phosphorWarningCircleBold } from '@ng-icons/phosphor-icons/bold';
 
 import { FieldContext, registerFieldPart } from '../field-context/field-context.service';
 import type { CwFieldErrorItem, CwFieldErrors } from '../field.types';
@@ -32,7 +32,7 @@ function isErrorList(errors: CwFieldErrors): errors is readonly CwFieldErrorItem
  * Component CwFieldError
  *
  * @description
- * The error of a field: a filled `warning-circle` and a sentence that says what to do, in
+ * The error of a field: an outline (bold) `warning-circle` and a sentence that says what to do, in
  * `text-destructive` (Field sheet).
  *
  * In a `cw-field` it is shown only while the field is invalid (the control invalid and touched, or
@@ -44,7 +44,7 @@ function isErrorList(errors: CwFieldErrors): errors is readonly CwFieldErrorItem
 @Component({
   selector: 'cw-field-error',
   imports: [NgIcon],
-  providers: [provideIcons({ phosphorWarningCircleFill })],
+  providers: [provideIcons({ phosphorWarningCircleBold })],
   host: {
     '[attr.id]': 'id',
     '[class]':

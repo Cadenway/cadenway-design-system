@@ -1,7 +1,7 @@
 /*
  * Tone icons and words shared by the message and its note. Literal class strings (Message sheet and
  * preview of the Design System artifact), so Tailwind finds them in the compiled package. Icons are
- * always filled; yellow is never a text color.
+ * outline (bold weight), like every feedback icon; yellow is never a text color.
  */
 
 import type { CwMessageTone } from './message.types';
@@ -10,7 +10,7 @@ import type { CwMessageTone } from './message.types';
  * Constant TONE_ICONS
  *
  * @description
- * Filled icon and color for each non-default message tone.
+ * Outline icon and color for each non-default message tone.
  *
  * @type {typeof TONE_ICONS}
  */
@@ -18,10 +18,10 @@ export const TONE_ICONS: Record<
   Exclude<CwMessageTone, 'default'>,
   { name: string; color: string }
 > = {
-  info: { name: 'phosphorInfoFill', color: 'shrink-0 text-primary' },
-  success: { name: 'phosphorCheckCircleFill', color: 'shrink-0 text-jade' },
-  warning: { name: 'phosphorWarningFill', color: 'shrink-0 text-balise' },
-  error: { name: 'phosphorWarningCircleFill', color: 'shrink-0 text-destructive' },
+  info: { name: 'phosphorInfoBold', color: 'shrink-0 text-primary' },
+  success: { name: 'phosphorCheckCircleBold', color: 'shrink-0 text-jade' },
+  warning: { name: 'phosphorWarningBold', color: 'shrink-0 text-balise' },
+  error: { name: 'phosphorWarningCircleBold', color: 'shrink-0 text-destructive' },
 };
 
 /**

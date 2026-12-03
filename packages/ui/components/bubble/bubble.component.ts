@@ -10,11 +10,11 @@ import {
 } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
-  phosphorCheckCircleFill,
-  phosphorInfoFill,
-  phosphorWarningCircleFill,
-  phosphorWarningFill,
-} from '@ng-icons/phosphor-icons/fill';
+  phosphorCheckCircleBold,
+  phosphorInfoBold,
+  phosphorWarningBold,
+  phosphorWarningCircleBold,
+} from '@ng-icons/phosphor-icons/bold';
 
 import { BUBBLE_LABELS } from './bubble-labels.token';
 import {
@@ -109,10 +109,10 @@ const CORNERS: Record<CwBubbleAlign, Record<CwBubblePosition, string>> = {
  * @type {Record<Exclude<CwBubbleTone, 'default'>, { name: string; color: string }>}
  */
 const TONE_ICONS: Record<Exclude<CwBubbleTone, 'default'>, { name: string; color: string }> = {
-  info: { name: 'phosphorInfoFill', color: 'shrink-0 text-primary' },
-  success: { name: 'phosphorCheckCircleFill', color: 'shrink-0 text-jade' },
-  warning: { name: 'phosphorWarningFill', color: 'shrink-0 text-balise' },
-  error: { name: 'phosphorWarningCircleFill', color: 'shrink-0 text-destructive' },
+  info: { name: 'phosphorInfoBold', color: 'shrink-0 text-primary' },
+  success: { name: 'phosphorCheckCircleBold', color: 'shrink-0 text-jade' },
+  warning: { name: 'phosphorWarningBold', color: 'shrink-0 text-balise' },
+  error: { name: 'phosphorWarningCircleBold', color: 'shrink-0 text-destructive' },
 };
 
 /**
@@ -125,7 +125,7 @@ const TONE_ICONS: Record<Exclude<CwBubbleTone, 'default'>, { name: string; color
  *
  * `variant` defaults to what the surrounding `cw-message` gives (`muted` for the others,
  * `secondary` for oneself), else `muted`; `align` likewise (`start`, `end`). A `tone` with a
- * `title` adds a filled tone icon, whose tone word is read first (« Avertissement : »), and mutes
+ * `title` adds an outline tone icon, whose tone word is read first (« Avertissement : »), and mutes
  * the text; `error` turns the surface to `grenat-soft`. Project a `cw-bubble-quote` first, then the
  * text (inline `<code>`, links and mentions are styled), then a `cw-bubble-reactions` row, drawn
  * under the surface on the bubble's side; its add button emits `reactionAdd`. Inside a
@@ -137,10 +137,10 @@ const TONE_ICONS: Record<Exclude<CwBubbleTone, 'default'>, { name: string; color
   imports: [NgIcon],
   providers: [
     provideIcons({
-      phosphorCheckCircleFill,
-      phosphorInfoFill,
-      phosphorWarningCircleFill,
-      phosphorWarningFill,
+      phosphorCheckCircleBold,
+      phosphorInfoBold,
+      phosphorWarningCircleBold,
+      phosphorWarningBold,
     }),
     { provide: BUBBLE, useExisting: CwBubble },
   ],

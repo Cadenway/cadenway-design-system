@@ -34,7 +34,7 @@ const TONES: Readonly<Record<'destructive' | 'default', string>> = {
  * Component CwAlertDialogMedia
  *
  * @description
- * The optional icon of a `cw-alert-dialog`, above its title: `phosphorWarningCircleFill` for a
+ * The optional icon of a `cw-alert-dialog`, above its title: `phosphorWarningCircleBold` for a
  * destructive action, mostly in the `sm` size.
  *
  * Decorative (`aria-hidden`): the title and the action carry the meaning. Colored by the dialog's
