@@ -231,6 +231,36 @@ export const Options: Story = {
   },
 };
 
+/** Current item with trailing text: each list shows its space on the right (`ml-auto`); the
+ *  current list keeps its space aligned with the other rows and its check after it, at the edge. */
+export const CurrentTrailing: Story = {
+  render: () => ({
+    template: `
+      <cw-menu inline ariaLabel="Liste" minWidth="56">
+        <button cwMenuItem><ng-icon name="phosphorListBulletsBold" /> <span class="truncate">Backlog</span> <span class="ml-auto pl-3 text-xs text-muted-foreground">Produit</span></button>
+        <button cwMenuItem selected><ng-icon name="phosphorListBulletsBold" /> <span class="truncate">Sprint 14</span> <span class="ml-auto pl-3 text-xs text-muted-foreground">Produit</span></button>
+        <button cwMenuItem><ng-icon name="phosphorListBulletsBold" /> <span class="truncate">Lancement v2</span> <span class="ml-auto pl-3 text-xs text-muted-foreground">Marketing</span></button>
+        <button cwMenuItem aria-keyshortcuts="F2"><ng-icon name="phosphorPencilSimpleBold" /> Renommer <cw-menu-shortcut>F2</cw-menu-shortcut></button>
+      </cw-menu>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const menu: HTMLElement = within(light(canvasElement)).getByRole('menu', { name: 'Liste' });
+    const rows: HTMLElement[] = within(menu).getAllByRole('menuitem');
+    const trailing: number[] = rows.map((row: HTMLElement) =>
+      Math.round(
+        within(row)
+          .getByText(/^(Produit|Marketing|F2)$/)
+          .getBoundingClientRect().right,
+      ),
+    );
+    await expect(new Set(trailing).size).toBe(1);
+    const current: HTMLElement = within(menu).getByRole('menuitem', { name: /Sprint 14/ });
+    const check: Element | null = current.querySelector('ng-icon[name="phosphorCheckBold"]');
+    if (!check) throw new Error('Check of the current item missing');
+    await expect(Math.round(check.getBoundingClientRect().left)).toBeGreaterThan(trailing[0] ?? 0);
+  },
+};
+
 /** Minimum width: `minWidth="56"` keeps a menu of short items at 224 px (mockup `App.dc.html`,
  *  the sort menu); the width still follows longer content up to `max-w-sm`. */
 export const MinWidth: Story = {
