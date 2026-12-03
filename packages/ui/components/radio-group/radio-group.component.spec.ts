@@ -623,22 +623,31 @@ describe('CwRadioGroup', () => {
      * @description
      * Hosts choice cards whose group places the radio at the end, one card overriding it.
      */
+    /**
+     * Class EndHost
+     *
+     * @description
+     * Hosts choice cards whose indicator position is bound on the group and on one card, one card
+     * without indicator.
+     */
     @Component({
       imports: [CwRadioGroup, CwRadioGroupItem],
       template: `
-        <cw-radio-group ariaLabel="Reason" indicatorPosition="end" [(value)]="reason">
+        <cw-radio-group
+          ariaLabel="Reason"
+          [indicatorPosition]="groupPosition()"
+          [(value)]="reason"
+          (touch)="touches.set(touches() + 1)"
+        >
           <cw-radio-group-item variant="card" value="duplicate">
             <span>Duplicate</span><span>Already tracked elsewhere.</span>
           </cw-radio-group-item>
-          <cw-radio-group-item variant="card" value="wont-do">
+          <cw-radio-group-item variant="card" value="wont-do" [indicatorPosition]="itemPosition()">
             <span>Won't do</span><span>Out of scope.</span>
           </cw-radio-group-item>
-          <cw-radio-group-item variant="card" value="other" indicatorPosition="start">
+          <cw-radio-group-item variant="card" value="other" [indicator]="false">
             <span>Other</span><span>Another reason.</span>
           </cw-radio-group-item>
-        </cw-radio-group>
-        <cw-radio-group ariaLabel="Default" [(value)]="reason">
-          <cw-radio-group-item variant="card" value="duplicate">Plain</cw-radio-group-item>
         </cw-radio-group>
       `,
     })
@@ -654,26 +663,44 @@ describe('CwRadioGroup', () => {
        * @type {WritableSignal<string | null>}
        */
       public readonly reason: WritableSignal<string | null> = signal<string | null>('duplicate');
-      // #endregion
-    }
 
-    /**
-     * Function follows
-     *
-     * @description
-     * Whether a radio comes after the content of its card, the order in which it is laid out.
-     *
-     * @param {HTMLElement} scope - Fixture containing the cards.
-     * @param {HTMLButtonElement} control - Radio labelled by its card.
-     *
-     * @returns {boolean} Whether the radio follows the card's content.
-     */
-    function follows(scope: HTMLElement, control: HTMLButtonElement): boolean {
-      const content: Element | null | undefined = scope.querySelector(
-        `label[for="${control.id}"]`,
-      )?.firstElementChild;
-      if (!content) throw new Error('No card content');
-      return content !== control;
+      /**
+       * Property groupPosition
+       * @readonly
+       *
+       * @description
+       * Indicator position bound on the group.
+       *
+       * @type {WritableSignal<'start' | 'end'>}
+       */
+      public readonly groupPosition: WritableSignal<'start' | 'end'> = signal<'start' | 'end'>(
+        'end',
+      );
+
+      /**
+       * Property itemPosition
+       * @readonly
+       *
+       * @description
+       * Indicator position bound on the second card; unset, it follows the group.
+       *
+       * @type {WritableSignal<'start' | 'end' | undefined>}
+       */
+      public readonly itemPosition: WritableSignal<'start' | 'end' | undefined> = signal<
+        'start' | 'end' | undefined
+      >(undefined);
+
+      /**
+       * Property touches
+       * @readonly
+       *
+       * @description
+       * Number of times the group reported focus leaving it.
+       *
+       * @type {WritableSignal<number>}
+       */
+      public readonly touches: WritableSignal<number> = signal(0);
+      // #endregion
     }
 
     let host: HTMLElement;
@@ -688,11 +715,42 @@ describe('CwRadioGroup', () => {
       component = fixture.componentInstance;
     });
 
-    it('places the radio after the content, unless the option or the group keeps the start', () => {
-      expect(follows(host, radio(host, 'Duplicate'))).toBe(true);
-      expect(follows(host, radio(host, "Won't do"))).toBe(true);
-      expect(follows(host, radio(host, 'Other'))).toBe(false);
-      expect(follows(host, radio(host, 'Plain'))).toBe(false);
+    it('keeps the focused radio and the arrows when the group or the card changes position', async () => {
+      const duplicate: HTMLButtonElement = radio(host, 'Duplicate');
+      duplicate.focus();
+
+      component.groupPosition.set('start');
+      await fixture.whenStable();
+      expect(radio(host, 'Duplicate')).toBe(duplicate);
+      expect(document.activeElement).toBe(duplicate);
+
+      press(duplicate, 'ArrowDown');
+      await fixture.whenStable();
+      const wontDo: HTMLButtonElement = radio(host, "Won't do");
+      expect(document.activeElement).toBe(wontDo);
+
+      component.itemPosition.set('end');
+      await fixture.whenStable();
+      component.itemPosition.set('start');
+      await fixture.whenStable();
+      expect(radio(host, "Won't do")).toBe(wontDo);
+      expect(document.activeElement).toBe(wontDo);
+
+      press(wontDo, 'ArrowDown');
+      await fixture.whenStable();
+      const other: HTMLButtonElement = radio(host, 'Other');
+      expect(document.activeElement).toBe(other);
+
+      component.groupPosition.set('end');
+      await fixture.whenStable();
+      expect(radio(host, 'Other')).toBe(other);
+      expect(document.activeElement).toBe(other);
+
+      press(other, 'ArrowDown');
+      await fixture.whenStable();
+      expect(component.reason()).toBe('duplicate');
+      expect(document.activeElement).toBe(duplicate);
+      expect(component.touches()).toBe(0);
     });
 
     it('keeps each card a named radio, selected from anywhere in the card', async () => {

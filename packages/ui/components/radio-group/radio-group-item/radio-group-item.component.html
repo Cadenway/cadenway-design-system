@@ -22,13 +22,8 @@
 </ng-template>
 @if (variant() === 'card') {
   <label [for]="id()" [class]="cardClasses()">
-    @if (position() === 'start') {
-      <ng-container [ngTemplateOutlet]="radio" />
-    }
+    <ng-container [ngTemplateOutlet]="radio" />
     <span [class]="contentClasses()"><ng-content /></span>
-    @if (position() === 'end') {
-      <ng-container [ngTemplateOutlet]="radio" />
-    }
   </label>
 } @else {
   <ng-container [ngTemplateOutlet]="radio" />

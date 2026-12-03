@@ -47,6 +47,22 @@ const RADIOS: Record<CwRadioGroupItemVariant, string> = {
   card: `${RADIO} mt-0.5`,
 };
 
+/* The radio stays first in the DOM and only moves visually (`order-last`): changing the position
+   then keeps the same button, so a focused radio keeps its focus and the arrows keep working. The
+   card is the radio's label and names it by its content, so the reading order of the card's text
+   is unaffected. */
+/**
+ * Constant RADIO_AT_END
+ *
+ * @description
+ * Radio classes of a card whose indicator sits in its top end corner: last in the row (the top
+ * left in a right-to-left page) and flush with the content box's top, in line with a 16 px icon
+ * row.
+ *
+ * @type {string}
+ */
+const RADIO_AT_END: string = `${RADIO} order-last`;
+
 /**
  * Constant CONTENTS
  *
@@ -332,9 +348,7 @@ export class CwRadioGroupItem {
   protected readonly radioClasses: Signal<string> = computed(() => {
     if (this.variant() !== 'card') return RADIOS[this.variant()];
     if (!this.indicator()) return 'sr-only';
-    // At the end, the radio follows the content in the row (the top left in a right-to-left page)
-    // and stays flush with the content box's top, in line with a 16 px icon row.
-    return this.position() === 'end' ? RADIO : RADIOS.card;
+    return this.position() === 'end' ? RADIO_AT_END : RADIOS.card;
   });
 
   /**
