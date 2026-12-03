@@ -259,6 +259,65 @@ export const Workload: Story = {
   }),
 };
 
+/**
+ * Function rowHeight
+ *
+ * @description
+ * Reads the rendered height of a body row, found by its row key.
+ *
+ * @param {HTMLElement} scope - Themed section holding the grid.
+ * @param {string} key - Row key, as written in `data-cw-row`.
+ * @returns {number} Height of the row in CSS pixels, rounded.
+ */
+function rowHeight(scope: HTMLElement, key: string): number {
+  const row: HTMLElement | null = scope.querySelector<HTMLElement>(`[data-cw-row="${key}"]`);
+  if (!row) throw new Error(`Row ${key} missing`);
+  return Math.round(row.getBoundingClientRect().height);
+}
+
+/**
+ * Compact rows: a person's total holds the total, the capacity and the note on its first line, the
+ * meter and the projected « Passé » line on its second; « Non assigné », without capacity, shows only
+ * the first line. Both rows keep the height of a day cell, 48 px.
+ */
+export const CompactRows: Story = {
+  render: () => ({
+    props: {
+      ...PROPS,
+      people: [
+        { key: 'cm', label: 'Camille Martin', capacity: 60, cells: load([6, 7.5, 4, 6, 3], []) },
+        {
+          key: 'none',
+          label: 'Non assigné',
+          placeholder: true,
+          cells: load([0, 2, 0, 0, 3], []),
+        },
+      ],
+      days: DAYS.slice(0, 5),
+    },
+    template: `
+      <cw-heat-grid class="w-full" ariaLabel="Charge de travail" [rows]="people" [columns]="days"
+                    [capacity]="6" [valueFormat]="hours" [labels]="total">
+        <ng-template cwHeatGridTotal let-row>
+          @if (!row.placeholder) {
+            <span class="text-xs whitespace-nowrap text-muted-foreground tabular-nums">Passé : 12 h</span>
+          }
+        </ng-template>
+      </cw-heat-grid>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: HTMLElement = light(canvasElement);
+    await expect(
+      within(scope).getByRole('meter', { name: 'Charge de Camille Martin : 26,5 h sur 60 h' }),
+    ).toBeVisible();
+    await expect(within(scope).getByText('Passé : 12 h')).toBeVisible();
+    await expect(within(scope).getByText('À répartir')).toBeVisible();
+    const person: number = rowHeight(scope, 'cm');
+    await expect(person).toBe(rowHeight(scope, 'none'));
+    await expect(person).toBeLessThanOrEqual(48);
+  },
+};
+
 /** A click on a cell opens its day popover: the title, the sum and every task; Escape closes it. */
 export const DayPopover: Story = {
   render: () => ({

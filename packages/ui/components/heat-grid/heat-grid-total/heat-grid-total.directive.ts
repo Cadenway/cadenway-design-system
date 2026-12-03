@@ -6,7 +6,7 @@ import type { CwHeatGridRow, CwHeatGridTotalContext } from '../heat-grid.types';
  * Directive CwHeatGridTotalDef
  *
  * @description
- * An extra line of the total cell of each row, between the total and its meter: `<ng-template cwHeatGridTotal let-row let-total="total">` inside a `cw-heat-grid` (mockup `App.dc.html`, workload « Passé : 12 h »). `cwHeatGridTotalOf` only types `let-row` from the grid's rows; it renders nothing.
+ * Extra content of the total cell of each row, on its second line after the meter (alone there when the row has no capacity); keep it to one short `text-xs` line so that the row keeps its height: `<ng-template cwHeatGridTotal let-row let-total="total">` inside a `cw-heat-grid` (mockup `App.dc.html`, workload « Passé : 12 h »). `cwHeatGridTotalOf` only types `let-row` from the grid's rows; it renders nothing.
  */
 @Directive({ selector: 'ng-template[cwHeatGridTotal]' })
 export class CwHeatGridTotalDef<T> {
