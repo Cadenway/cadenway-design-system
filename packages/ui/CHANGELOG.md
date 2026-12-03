@@ -1,5 +1,17 @@
 # @cadenway/ui
 
+## 0.22.0
+
+### Minor Changes
+
+- 4692db6: `cw-timeline`: the grid fills the height of the timeline whatever the number of rows. The day columns, weekends, week lines, milestone lines, today line and the sticky name column run down to the bottom of the visible area instead of stopping under the last row (or under the ruler when there is none), as in the mockup's Gantt (`App.dc.html`). Without rows, the empty state is a `cw-empty` centred over the grid under the ruler instead of a paragraph in the name column. The empty state stays in flow rather than overlaying the grid: it shares the grid's cell, sticks to the visible area while the grid scrolls sideways, and keeps the timeline's height in auto-height containers. Only its card takes the pointer, so wheel scrolling and ctrl+wheel zoom pass through to the grid. The drag and resize handles on a bar take the bar's status colour (its text colour at reduced opacity) instead of a fixed grey, so they contrast with every fill in light and dark. New optional `emptyTemplate` input: an `ng-template`, usually holding a `cw-empty` with its icon, description and way out (« Effacer les filtres », « Créer une tâche »), replaces the default title built from the `empty` text. Give the timeline a height (for example `flex-1` in a sized column) for the grid to fill it.
+- 12c5411: `cw-toggle-group`: a new `segmented` variant draws the mockup's compact value switch (`App.dc.html`, the Gantt time scale) as a single-choice radio group: a 28 px `bg-muted` track (a bordered `bg-canvas` track in dark) around 24 px `text-xs` radios, the chosen one a raised `bg-background` pill (`bg-secondary` in dark) with an inset focus ring. Its look is fixed whatever `size`, `spacing` and `orientation`. The other variants and sizes are unchanged.
+
+### Patch Changes
+
+- 8ff82a4: `cw-kanban`: the empty state of an empty column (tray, title, sentence and « Ajouter une tâche » button) is now vertically centred in the column body, between the header and the bottom of the column, at any column height. It used to sit at the bottom of the column. The empty state is now content of the column's drop list (a `listitem` filling it), not an overlay, so the list still covers the whole body as the drop target. When the column is shorter than the empty state, the list scrolls natively (touch, wheel, zoom, keyboard) and the button stays reachable.
+- 7def921: `cw-priority-icon`: the artwork is now vertically centred in its box for every priority. The bars sit in a group that moves up by 1.72 units for `basse` and `moyenne` and by 0.25 for `haute` (the bottom-anchored ghost bars left the ink about 1.7 units low), so the icon lines up with the adjacent text. `urgente`, the bar shapes, the colors and the morph between priorities are unchanged; the group offset animates with the bars and is disabled under reduced motion.
+
 ## 0.21.0
 
 ### Minor Changes
