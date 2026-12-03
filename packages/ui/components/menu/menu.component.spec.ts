@@ -177,6 +177,23 @@ class InlineHost {
 class ValueHost {}
 
 /**
+ * Component TrailingHost
+ *
+ * @description
+ * Hosts an inline menu whose items end with a secondary text, one of them current.
+ */
+@Component({
+  imports: [CwMenu, CwMenuItem],
+  template: `
+    <cw-menu inline ariaLabel="Liste">
+      <button cwMenuItem>Backlog <span class="ml-auto">Produit</span></button>
+      <button cwMenuItem selected>Sprint 14 <span class="ml-auto">Produit</span></button>
+    </cw-menu>
+  `,
+})
+class TrailingHost {}
+
+/**
  * Function key
  *
  * @description
@@ -586,6 +603,30 @@ describe('CwMenuItemValue', () => {
 
     expect(trigger.textContent.replace(/\s+/g, ' ').trim()).toBe('Thème Sombre');
     expect(value?.nextElementSibling?.getAttribute('name')).toBe('phosphorCaretRightBold');
+    fixture.destroy();
+  });
+});
+
+describe('CwMenuItem trailing text', () => {
+  it('draws the check after the trailing text and keeps an empty slot on the other items', async () => {
+    const fixture: ComponentFixture<TrailingHost> = TestBed.createComponent(TrailingHost);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const panel: HTMLElement | null = (fixture.nativeElement as HTMLElement).querySelector(
+      '[role="menu"]',
+    );
+    if (!panel) throw new Error('Inline panel missing');
+    const current: HTMLElement = item(panel, 'Sprint 14');
+    const other: HTMLElement = item(panel, 'Backlog');
+
+    expect(current.getAttribute('aria-current')).toBe('true');
+    expect(current.lastElementChild?.getAttribute('name')).toBe('phosphorCheckBold');
+    expect(current.lastElementChild?.previousElementSibling?.textContent.trim()).toBe('Produit');
+    // The slot reserves the check's width so the trailing texts line up; it stays out of the name.
+    expect(other.querySelector('ng-icon')).toBeNull();
+    expect(other.lastElementChild?.getAttribute('aria-hidden')).toBe('true');
+    expect(other.lastElementChild?.textContent).toBe('');
+    expect(other.textContent.replace(/\s+/g, ' ').trim()).toBe('Backlog Produit');
     fixture.destroy();
   });
 });

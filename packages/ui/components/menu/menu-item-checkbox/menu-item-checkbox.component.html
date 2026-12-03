@@ -1,4 +1,13 @@
 <ng-content />
 @if (checked()) {
-  <ng-icon class="ml-auto text-foreground!" name="phosphorCheckBold" aria-hidden="true" />
+  <ng-icon
+    class="ml-auto text-foreground! [.ml-auto~&]:ml-0"
+    name="phosphorCheckBold"
+    aria-hidden="true"
+  />
+} @else {
+  <span
+    class="ml-auto hidden size-4 shrink-0 [.ml-auto~&]:ml-0 [[role=menu]:has(:is([aria-current=true],[role=menuitemcheckbox],[role=menuitemradio]))_&]:block"
+    aria-hidden="true"
+  ></span>
 }

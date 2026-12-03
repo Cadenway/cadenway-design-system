@@ -1,10 +1,19 @@
 <ng-content />
 @if (hasSubmenu()) {
   <ng-icon
-    class="ml-auto text-muted-foreground [--ng-icon__size:0.875rem]! [cw-menu-item-value~&]:ml-0"
+    class="ml-auto text-muted-foreground [--ng-icon__size:0.875rem]! [.ml-auto~&]:ml-0 [[role=menu]:has(:is([aria-current=true],[role=menuitemcheckbox],[role=menuitemradio]))_.ml-auto~&]:ml-0.5"
     name="phosphorCaretRightBold"
     aria-hidden="true"
   />
 } @else if (selected()) {
-  <ng-icon class="ml-auto text-foreground!" name="phosphorCheckBold" aria-hidden="true" />
+  <ng-icon
+    class="ml-auto text-foreground! [.ml-auto~&]:ml-0"
+    name="phosphorCheckBold"
+    aria-hidden="true"
+  />
+} @else {
+  <span
+    class="ml-auto hidden size-4 shrink-0 [.ml-auto~&]:ml-0 [[role=menu]:has(:is([aria-current=true],[role=menuitemcheckbox],[role=menuitemradio]))_&]:block"
+    aria-hidden="true"
+  ></span>
 }

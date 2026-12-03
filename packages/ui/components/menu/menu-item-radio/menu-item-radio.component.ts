@@ -10,7 +10,7 @@ import { CW_MENU_ITEM } from '../menu.token';
  * Component CwMenuItemRadio
  *
  * @description
- * One exclusive choice of a `cw-menu-radio-group`: Statut, Assigné, Priorité under « Grouper par » (DropdownMenu sheet of the Design System artifact). Put it on a native `<button>` inside the group. `value` is required; a click, Enter or Space sets the group's value to it and the menu stays open. Renders `role="menuitemradio"` with `aria-checked` and, on the chosen item, the same check on the right as a `selected` `cwMenuItem` (mockup App.dc.html, the organization, status and theme choices), so a leading icon or dot stays aligned with the other items. `disabled` keeps it listed, skipped by the arrows.
+ * One exclusive choice of a `cw-menu-radio-group`: Statut, Assigné, Priorité under « Grouper par » (DropdownMenu sheet of the Design System artifact). Put it on a native `<button>` inside the group. `value` is required; a click, Enter or Space sets the group's value to it and the menu stays open. Renders `role="menuitemradio"` with `aria-checked` and, on the chosen item, the same check on the right as a `selected` `cwMenuItem` (mockup App.dc.html, the organization, status and theme choices), so a leading icon or dot stays aligned with the other items; trailing content pushed right with `ml-auto` stays before the check, and the other items keep its slot empty so trailing texts line up. `disabled` keeps it listed, skipped by the arrows.
  */
 @Component({
   selector: 'button[cwMenuItemRadio]',
