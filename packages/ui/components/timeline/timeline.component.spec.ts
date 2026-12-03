@@ -1349,6 +1349,64 @@ describe('CwTimeline fillWidth', () => {
     expect(grid.scrollLeft).toBe(0);
   });
 
+  /**
+   * Function scrollable
+   *
+   * @description
+   * Gives the grid a scroll offset and a scroll width that jsdom lacks: the name column plus the
+   * ruler, as laid out.
+   *
+   * @param {number} start - Initial horizontal scroll offset, in pixels.
+   *
+   * @returns {HTMLElement} The grid.
+   */
+  function scrollable(start: number): HTMLElement {
+    const grid: HTMLElement | null = host.querySelector<HTMLElement>('[role="treegrid"]');
+    if (!grid) throw new Error('No grid');
+    let offset: number = start;
+    Object.defineProperty(grid, 'scrollLeft', {
+      configurable: true,
+      get: () => offset,
+      set: (value: number) => {
+        offset = value;
+      },
+    });
+    Object.defineProperty(grid, 'scrollWidth', {
+      configurable: true,
+      get: () => 288 + parseFloat(ruler().style.width),
+    });
+    return grid;
+  }
+
+  it('centres the viewed day on a narrow track, from the week to the day scale', async () => {
+    // A 100 px track: scrolled by 20 px on the week scale, Sunday 22 November is in the middle.
+    width.mockReturnValue(388);
+    component.fill.set(true);
+    await fixture.whenStable();
+    const grid: HTMLElement = scrollable(20);
+
+    key(grid, 'j');
+    await fixture.whenStable();
+
+    // Day scale from Monday 16 November: Sunday's column is 216 to 252 px, its middle 234 px.
+    expect(grid.scrollLeft).toBe(234 - 50);
+  });
+
+  it('centres the viewed day on a narrow track, from the day to the week scale', async () => {
+    width.mockReturnValue(388);
+    component.scale.set('day');
+    component.fill.set(true);
+    await fixture.whenStable();
+    // Scrolled by 200 px on the day scale, Sunday 22 November is in the middle.
+    const grid: HTMLElement = scrollable(200);
+
+    key(grid, 's');
+    await fixture.whenStable();
+
+    // Week scale from Monday 2 November: 22 November lies 20 days of 76 / 7 px in, plus half a day.
+    expect(grid.scrollLeft).toBeCloseTo((20.5 * 76) / 7 - 50, 5);
+  });
+
   it('follows the width of the grid itself, as when its vertical scrollbar goes', async () => {
     component.fill.set(true);
     await fixture.whenStable();

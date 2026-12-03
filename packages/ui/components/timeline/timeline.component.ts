@@ -1,6 +1,7 @@
 import { FocusKeyManager, type FocusableOption, LiveAnnouncer } from '@angular/cdk/a11y';
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  afterNextRender,
   afterRenderEffect,
   booleanAttribute,
   Component,
@@ -2749,6 +2750,17 @@ export class CwTimeline {
    * @type {HTMLElement | null}
    */
   private observedGrid: HTMLElement | null = null;
+
+  /**
+   * Property injector
+   * @readonly
+   *
+   * @description
+   * Schedules the scroll that centres the viewed day after a scale change renders.
+   *
+   * @type {Injector}
+   */
+  private readonly injector: Injector = inject(Injector);
   // #endregion
 
   // #region Constructor
@@ -3976,10 +3988,10 @@ export class CwTimeline {
    * @method viewedMiddle
    *
    * @description
-   * With `fillWidth`, returns the day in the middle of the visible track, and scrolls the grid back
-   * to its start for the new window built around it: the axis then runs past `range`, so the middle
-   * of `range` can lie far from what is in view. Null without `fillWidth` or before the grid is
-   * measured, when the middle of `range` is kept.
+   * With `fillWidth`, returns the day in the middle of the visible track, and once the new window
+   * built around it renders, scrolls the grid to centre that day again: the axis runs past `range`,
+   * so the middle of `range` can lie far from what is in view. Null without `fillWidth` or before
+   * the grid is measured, when the middle of `range` is kept.
    *
    * @returns {Date | null} Day in the middle of the view, or null.
    */
@@ -3989,7 +4001,14 @@ export class CwTimeline {
     const track: number = grid ? grid.clientWidth - this.nameColumnWidth() : 0;
     if (!grid || track <= 0) return null;
     const middle: Date = this.dateAt(grid.scrollLeft + track / 2);
-    grid.scrollLeft = 0;
+    afterNextRender(
+      () => {
+        const axis: Axis = this.axis();
+        const x: number = axis.xOf(middle) + axis.dayWidth / 2 - track / 2;
+        grid.scrollLeft = Math.max(0, Math.min(grid.scrollWidth - grid.clientWidth, x));
+      },
+      { injector: this.injector },
+    );
     return middle;
   }
 
