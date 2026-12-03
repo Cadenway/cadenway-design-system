@@ -1,5 +1,14 @@
 # @cadenway/ui
 
+## 0.24.0
+
+### Minor Changes
+
+- 638aa09: `cw-data-table`: new `fillHeight` input. The grid stretches to the height of its scroll area, like a spreadsheet: when the rows are fewer than the area holds, an empty filler below them carries the column lines (`cellBorders` and the pinned columns' lines) down to the footer row, which then sits at the bottom of the area. The filler is hidden from assistive technologies and stays outside `aria-rowcount` and keyboard navigation; once the rows overflow it takes no height, so `virtual` scrolling is unchanged. Off by default; not drawn below 768 px in the `cards` layout.
+- 41c8262: `cw-timeline`: the name column stays pinned on every row when the grid scrolls sideways. The task rows sat in the collapse wrapper of their group, whose `overflow-hidden` made it the scroll container of their sticky name cells, so their names and « Durée » scrolled away while the header and the group rows stayed; the wrapper now clips with `overflow-clip`, which keeps the collapse animation and lets the header, the group rows, the task rows and the filler below share one pinned, opaque column of the same width.
+  
+  New `fillWidth` input (off by default): columns are added after the end of `range`, in days, weeks or months of the scale and zoom, until the ruler reaches the right edge of the timeline, so a short period leaves no empty strip on a wide screen. The start and every bar stay in place, the ruler labels (weeks, months, years) cover the added columns, the fill is measured again when the timeline is resized, and `range` itself never changes.
+
 ## 0.23.1
 
 ### Patch Changes
