@@ -1664,7 +1664,9 @@ function arrowHead(x: number, y: number): string {
  * named by the `loading` text. The grid fills the height of the timeline: day columns, weekends,
  * week lines, milestone lines and the today line run down to the bottom whatever the number of
  * rows. With no row, an empty state is centred over the grid under the ruler: `emptyTemplate`
- * (a `cw-empty` with its way out), or a `cw-empty` titled with the `empty` text.
+ * (a `cw-empty` with its way out), or a `cw-empty` titled with the `empty` text. Its centring is
+ * safe: on a grid shorter than the empty state, it starts under the ruler and the grid scrolls
+ * natively (touch, wheel, keyboard) to its way out instead of cutting it off.
  *
  * Accessibility: a named `role="treegrid"` with one tab stop; ↑ ↓ move between rows, Home and End
  * jump; on a group ← → collapse and expand; on a bar ← → move it by one unit of the scale, Shift

@@ -696,6 +696,124 @@ export const EmptyWheel: Story = {
 };
 
 /**
+ * Constant EMPTY_TALL
+ *
+ * @description
+ * An empty state taller than a short phone grid under the ruler, for `emptyTemplate`: icon, title,
+ * a description on two lines and its way out.
+ *
+ * @type {string}
+ */
+const EMPTY_TALL: string = `
+  <ng-template #tallEmpty>
+  <cw-empty size="sm" role="status">
+    <cw-empty-header>
+      <cw-empty-media><ng-icon name="phosphorChartBarHorizontalBold" aria-hidden="true" /></cw-empty-media>
+      <cw-empty-title>Aucune tâche ne correspond à la recherche ou aux filtres.</cw-empty-title>
+      <cw-empty-description>Modifiez ou effacez les filtres pour retrouver les tâches de la liste.</cw-empty-description>
+    </cw-empty-header>
+    <cw-empty-content>
+      <button cwButton variant="outline" size="sm">Effacer les filtres</button>
+    </cw-empty-content>
+  </cw-empty>
+  </ng-template>`;
+
+/**
+ * Function checkInView
+ *
+ * @description
+ * Checks that an element sits wholly in the grid's visible area under the ruler and receives the
+ * pointer at its centre.
+ *
+ * @param {HTMLElement} grid - Timeline grid, the scroll container.
+ * @param {HTMLElement} element - Element expected in view.
+ * @returns {Promise<void>} Resolves once the checks ran.
+ */
+async function checkInView(grid: HTMLElement, element: HTMLElement): Promise<void> {
+  const ruler: DOMRect = within(grid).getAllByRole('row')[0].getBoundingClientRect();
+  const visibleBottom: number =
+    grid.getBoundingClientRect().top + grid.clientTop + grid.clientHeight;
+  const box: DOMRect = element.getBoundingClientRect();
+  await expect(box.top).toBeGreaterThanOrEqual(ruler.bottom - 1);
+  await expect(box.bottom).toBeLessThanOrEqual(visibleBottom + 1);
+  const hit: Element | null = document.elementFromPoint(
+    (box.left + box.right) / 2,
+    (box.top + box.bottom) / 2,
+  );
+  await expect(hit !== null && element.contains(hit)).toBe(true);
+}
+
+/**
+ * Empty on a short phone grid (240 px, as the Gantt under 768 px): the empty state is taller than
+ * the grid under the ruler, so it starts under the ruler and the grid scrolls natively to its way
+ * out, which then works; the wheel and the keys keep their 0.22.0 behavior over it.
+ */
+export const EmptyShort: Story = {
+  render: () => ({
+    props: { ...PROPS, range: { start: day(9), end: day(22) } },
+    template: `
+      <div data-frame class="flex h-[240px] w-[375px] max-w-full flex-col">
+        <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" [nameColumnWidth]="176"
+                     [items]="[]" [today]="today" [range]="range" [emptyTemplate]="tallEmpty" />
+      </div>${EMPTY_TALL}`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: HTMLElement = light(canvasElement);
+    const grid: HTMLElement = within(scope).getByRole('treegrid');
+    const ruler: DOMRect = within(grid).getAllByRole('row')[0].getBoundingClientRect();
+    const empty: HTMLElement = within(scope).getByRole('status');
+    const action: HTMLElement = within(scope).getByRole('button', { name: 'Effacer les filtres' });
+    await expect(grid.scrollHeight).toBeGreaterThan(grid.clientHeight);
+    await expect(grid.scrollTop).toBe(0);
+    await expect(empty.getBoundingClientRect().top).toBeGreaterThanOrEqual(ruler.bottom);
+
+    grid.scrollTop = grid.scrollHeight;
+    await expect(grid.scrollTop).toBeGreaterThan(0);
+    await checkInView(grid, action);
+    let cleared: number = 0;
+    action.addEventListener('click', () => {
+      cleared += 1;
+    });
+    await userEvent.click(action);
+    await expect(cleared).toBe(1);
+
+    grid.scrollTop = 0;
+    action.blur();
+    action.scrollIntoView({ block: 'nearest' });
+    await checkInView(grid, action);
+
+    grid.scrollTop = 0;
+    grid.focus();
+    await userEvent.tab();
+    await expect(action).toHaveFocus();
+    await checkInView(grid, action);
+    const key: KeyboardEvent = new KeyboardEvent('keydown', {
+      key: 'PageDown',
+      bubbles: true,
+      cancelable: true,
+    });
+    action.dispatchEvent(key);
+    await expect(key.defaultPrevented).toBe(false);
+
+    const zoom: WheelEvent = new WheelEvent('wheel', {
+      deltaY: -100,
+      ctrlKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    action.dispatchEvent(zoom);
+    await expect(zoom.defaultPrevented).toBe(true);
+    const wheel: WheelEvent = new WheelEvent('wheel', {
+      deltaY: 100,
+      bubbles: true,
+      cancelable: true,
+    });
+    action.dispatchEvent(wheel);
+    await expect(wheel.defaultPrevented).toBe(false);
+  },
+};
+
+/**
  * Empty with a field in its template: typing, the arrows and the keys the timeline uses as
  * shortcuts (Page Down, Ctrl + -, Escape) stay with the field instead of moving or zooming the
  * timeline.
