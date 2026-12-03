@@ -236,7 +236,121 @@ class SwatchHost {
   // #endregion
 }
 
+/**
+ * Class SegmentedHost
+ *
+ * @description
+ * Hosts a `segmented` group (the Gantt time scale), sized `lg` and spaced to check that the compact
+ * look ignores both.
+ */
+@Component({
+  imports: [CwToggleGroup, CwToggleGroupItem],
+  template: `
+    <cw-toggle-group
+      variant="segmented"
+      size="lg"
+      spacing="2"
+      ariaLabel="Échelle de temps"
+      [(value)]="scale"
+    >
+      <button cwToggleGroupItem value="day">Jour</button>
+      <button cwToggleGroupItem value="week">Semaine</button>
+      <button cwToggleGroupItem value="month">Mois</button>
+    </cw-toggle-group>
+  `,
+})
+class SegmentedHost {
+  // #region Properties
+  /**
+   * Property scale
+   * @readonly
+   *
+   * @description
+   * Chosen time scale, the week first.
+   *
+   * @type {WritableSignal<CwToggleGroupValue>}
+   */
+  public readonly scale: WritableSignal<CwToggleGroupValue> = signal<CwToggleGroupValue>('week');
+  // #endregion
+}
+
 describe('CwToggleGroup', () => {
+  describe('as a segmented switch', () => {
+    it('is a radio group in a 28 px muted track of 24 px text-xs radios whatever its size', async () => {
+      const fixture: ComponentFixture<SegmentedHost> = TestBed.createComponent(SegmentedHost);
+      fixture.autoDetectChanges();
+      await fixture.whenStable();
+      const track: HTMLElement = group(fixture.nativeElement as HTMLElement, 'Échelle de temps');
+      const week: HTMLButtonElement = item(track, 'Semaine');
+      const month: HTMLButtonElement = item(track, 'Mois');
+
+      expect(track.getAttribute('role')).toBe('radiogroup');
+      for (const token of [
+        'inline-flex',
+        'h-7',
+        'gap-0.5',
+        'rounded-lg',
+        'bg-muted',
+        'p-0.5',
+        'dark:border',
+        'dark:border-border',
+        'dark:bg-canvas',
+      ]) {
+        expect(track.classList).toContain(token);
+      }
+      expect(track.classList).not.toContain('gap-1');
+      expect(week.getAttribute('role')).toBe('radio');
+      expect(week.getAttribute('aria-checked')).toBe('true');
+      expect(week.dataset['state']).toBe('on');
+      for (const token of [
+        'h-6',
+        'rounded-md',
+        'border',
+        'border-transparent',
+        'px-2',
+        'text-xs',
+        'font-medium',
+        'text-muted-foreground',
+        'hover:bg-background/50',
+        'data-[state=on]:border-border',
+        'data-[state=on]:bg-background',
+        'dark:data-[state=on]:bg-secondary',
+      ]) {
+        expect(week.classList).toContain(token);
+      }
+      expect(week.classList).not.toContain('h-9');
+
+      month.click();
+      await fixture.whenStable();
+      expect(fixture.componentInstance.scale()).toBe('month');
+      expect(month.getAttribute('aria-checked')).toBe('true');
+      expect(week.getAttribute('aria-checked')).toBe('false');
+    });
+
+    it('moves and selects with the arrows, wrapping at the ends', async () => {
+      const fixture: ComponentFixture<SegmentedHost> = TestBed.createComponent(SegmentedHost);
+      fixture.autoDetectChanges();
+      await fixture.whenStable();
+      const track: HTMLElement = group(fixture.nativeElement as HTMLElement, 'Échelle de temps');
+      const day: HTMLButtonElement = item(track, 'Jour');
+      const week: HTMLButtonElement = item(track, 'Semaine');
+      const month: HTMLButtonElement = item(track, 'Mois');
+
+      expect(week.tabIndex).toBe(0);
+      expect(day.tabIndex).toBe(-1);
+      week.focus();
+      press(week, 'ArrowRight');
+      await fixture.whenStable();
+      expect(fixture.componentInstance.scale()).toBe('month');
+      press(month, 'ArrowRight');
+      await fixture.whenStable();
+      expect(fixture.componentInstance.scale()).toBe('day');
+      press(day, 'ArrowLeft');
+      await fixture.whenStable();
+      expect(fixture.componentInstance.scale()).toBe('month');
+    });
+  });
+
   describe('as swatches', () => {
     it('is a radio group of fixed 32 px circles whatever its size', async () => {
       const fixture: ComponentFixture<SwatchHost> = TestBed.createComponent(SwatchHost);

@@ -15,7 +15,7 @@ import {
   type WritableSignal,
 } from '@angular/core';
 import type { FocusableOption } from '@angular/cdk/a11y';
-import { CwRipple } from '@cadenway/ui/core';
+import { CwRipple, ɵFOCUS_INSET } from '@cadenway/ui/core';
 
 import { CwToggleGroup } from '../toggle-group.component';
 import { TOGGLE_GROUP_ITEM } from '../toggle-group-item.token';
@@ -37,8 +37,22 @@ const ITEM_BASE: string =
   'relative isolate overflow-hidden inline-flex items-center justify-center font-medium whitespace-nowrap ' +
   'transition-[color,background-color,border-color,box-shadow] motion-reduce:transition-none ' +
   'disabled:pointer-events-none disabled:opacity-50 ' +
-  '[&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0 ' +
-  'outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
+  '[&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0';
+
+/**
+ * Constant ITEM_FOCUS
+ *
+ * @description
+ * Focus ring of every item: offset from the item, except in a `segmented` track where the ring is
+ * drawn inside the item so the track's padding does not clip it.
+ *
+ * @type {Record<'offset' | 'inset', string>}
+ */
+const ITEM_FOCUS: Record<'offset' | 'inset', string> = {
+  offset:
+    'outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+  inset: ɵFOCUS_INSET,
+};
 
 /**
  * Constant ITEM_VARIANTS
@@ -61,6 +75,10 @@ const ITEM_VARIANTS: Record<CwToggleGroupVariant, string> = {
   swatch:
     'size-8 shrink-0 rounded-full p-0.5 ring-2 ring-transparent data-[state=on]:ring-primary/60 ' +
     '*:size-full *:rounded-full',
+  // Mockup App.dc.html, Gantt "Time scale": a 24 px item in a 28 px track, the chosen one raised.
+  segmented:
+    'h-6 rounded-md border border-transparent px-2 text-xs text-muted-foreground hover:bg-background/50 hover:text-foreground ' +
+    'data-[state=on]:border-border data-[state=on]:bg-background data-[state=on]:text-foreground dark:data-[state=on]:bg-secondary',
 };
 
 /**
@@ -257,9 +275,12 @@ export class CwToggleGroupItem {
    */
   protected readonly classes: Signal<string> = computed(() => {
     const variant: CwToggleGroupVariant = this.group.variant();
-    // A swatch is a fixed 32 px circle: the group's size does not apply to it.
-    const size: string = variant === 'swatch' ? '' : ITEM_SIZES[this.group.size()];
-    return `${ITEM_BASE} ${ITEM_VARIANTS[variant]} ${size}`;
+    // A swatch is a fixed 32 px circle and a segmented item a fixed 24 px pill: the group's size does
+    // not apply to them.
+    const fixed: boolean = variant === 'swatch' || variant === 'segmented';
+    const size: string = fixed ? '' : ITEM_SIZES[this.group.size()];
+    const focus: string = ITEM_FOCUS[variant === 'segmented' ? 'inset' : 'offset'];
+    return `${ITEM_BASE} ${focus} ${ITEM_VARIANTS[variant]} ${size}`;
   });
   // #endregion
 

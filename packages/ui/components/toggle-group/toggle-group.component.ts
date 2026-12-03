@@ -87,6 +87,19 @@ const SWATCHES: Record<CwToggleGroupOrientation, string> = {
   vertical: 'flex w-fit flex-col [:where(&)]:gap-2',
 };
 
+// Mockup App.dc.html, Gantt "Time scale": the compact value switch, a muted track (a bordered
+// canvas track in dark) around 24 px items.
+/**
+ * Constant SEGMENTED
+ *
+ * @description
+ * Track classes of a `segmented` group, whatever its orientation, size and spacing.
+ *
+ * @type {string}
+ */
+const SEGMENTED: string =
+  'inline-flex h-7 items-center gap-0.5 rounded-lg bg-muted p-0.5 dark:border dark:border-border dark:bg-canvas';
+
 /**
  * Class CwToggleGroup
  * @class CwToggleGroup
@@ -101,7 +114,9 @@ const SWATCHES: Record<CwToggleGroupOrientation, string> = {
  * (roving tabindex through the CDK `FocusKeyManager`): the last focused item, else the first item
  * that is on, else the first enabled one; the arrows follow `orientation` and wrap, Home and End
  * reach the ends, disabled items are skipped. `variant` and `size` apply to every item; `spacing` 0
- * welds them, any other value spaces them by `gap-1`.
+ * welds them, any other value spaces them by `gap-1`. `variant="segmented"` is the mockup's compact
+ * value switch (the Gantt time scale): a single choice in a muted track, words only, with a fixed
+ * look that ignores `size`, `spacing` and `orientation`.
  *
  * `[(value)]` is a model (`string | null` in single, `string[]` in multiple); the group works with
  * Signal Forms (`[formField]`, it is a `FormValueControl`) and with Reactive or template-driven forms
@@ -447,6 +462,7 @@ export class CwToggleGroup implements FormValueControl<CwToggleGroupValue>, Cont
   protected readonly classes: Signal<string> = computed(() => {
     const orientation: CwToggleGroupOrientation = this.orientation();
     if (this.variant() === 'swatch') return SWATCHES[orientation];
+    if (this.variant() === 'segmented') return SEGMENTED;
     if (this.spacing() > 0) return SPACED[orientation];
     const size: CwToggleGroupSize = this.size();
     return ATTACHED[orientation][size === 'sm' || size === 'xs' ? 'sm' : 'other'];
