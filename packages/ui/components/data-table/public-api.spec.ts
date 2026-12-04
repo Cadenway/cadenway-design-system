@@ -14,6 +14,7 @@ describe('@cadenway/ui/data-table public API', () => {
       'CwDataTableColumn',
       'CwDataTableEmpty',
       'CwDataTableGroup',
+      'CwDataTableGroupSelection',
       'CwDataTablePagination',
       'CwDataTableToolbar',
       'CwFooterCellDef',

@@ -61,6 +61,7 @@ import { CwDataTableEmpty } from './data-table-empty/data-table-empty.directive'
 import { tableFoldChanges, type TableFoldGroup } from './data-table-fold-groups';
 import { measureTableFold, TableFoldMotion, type TableFoldFrame } from './data-table-fold-motion';
 import { CwDataTableGroup } from './data-table-group/data-table-group.directive';
+import { CwDataTableGroupSelection } from './data-table-group-selection/data-table-group-selection.directive';
 import { CwDataTablePagination } from './data-table-pagination/data-table-pagination.component';
 import { DATA_TABLE_TEXTS } from './data-table-texts.token';
 import { CW_DATA_TABLE_PAGE_SIZES, CW_DATA_TABLE_TEXTS } from './data-table.constants';
@@ -2338,6 +2339,18 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    */
   private readonly groupTemplate: Signal<CwDataTableGroup | undefined> =
     contentChild(CwDataTableGroup);
+
+  /**
+   * Property groupSelection
+   *
+   * @description
+   * Optional group control projected separately from the disclosure button.
+   *
+   * @type {Signal<CwDataTableGroupSelection | undefined>}
+   * @readonly
+   */
+  protected readonly groupSelection: Signal<CwDataTableGroupSelection | undefined> =
+    contentChild(CwDataTableGroupSelection);
 
   /**
    * Property projectedEmpty
