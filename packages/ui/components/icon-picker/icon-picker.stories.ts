@@ -223,6 +223,7 @@ export const OpenAndClose: Story = {
     const grid: HTMLElement = await within(document.body).findByRole('listbox', {
       name: 'Icône du message',
     });
+    await expect(getComputedStyle(grid).gap).toBe('8px');
     await waitFor(() =>
       expect(within(grid).getByRole('option', { name: 'Message' })).toHaveFocus(),
     );
@@ -364,6 +365,7 @@ export const Inline: Story = {
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const grid: HTMLElement = within(light(canvasElement)).getByRole('listbox', { name: 'Icône' });
+    await expect(getComputedStyle(grid).gap).toBe('8px');
     const rocket: HTMLElement = within(grid).getByRole('option', { name: 'Fusée' });
     await expect(rocket).toHaveAttribute('aria-selected', 'true');
     rocket.focus();
