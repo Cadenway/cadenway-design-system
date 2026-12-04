@@ -1,5 +1,12 @@
 # @cadenway/ui
 
+## 0.26.1
+
+### Patch Changes
+
+- 283f522: Keep the Kanban card aligned with the pointer during a drag. Apply the lift and tilt to the card
+  inside the drag preview so it retains the size, spacing and surface of the original card.
+
 ## 0.26.0
 
 ### Minor Changes
