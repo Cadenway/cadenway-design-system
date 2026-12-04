@@ -1,5 +1,11 @@
 # @cadenway/ui
 
+## 0.26.2
+
+### Patch Changes
+
+- fdcac25: Use the segmented toggle group for the Calendar view's month and week switch, matching the Gantt scale selector.
+
 ## 0.26.1
 
 ### Patch Changes
