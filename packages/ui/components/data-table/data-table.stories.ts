@@ -1,4 +1,5 @@
 import { CwButton } from '@cadenway/ui/components/button';
+import { CwCheckbox } from '@cadenway/ui/components/checkbox';
 import {
   CwEmpty,
   CwEmptyContent,
@@ -31,6 +32,7 @@ import { CwCellEditorDef } from './cell-editor/cell-editor.directive';
 import { CwDataTableColumn } from './data-table-column/data-table-column.component';
 import { CwDataTableEmpty } from './data-table-empty/data-table-empty.directive';
 import { CwDataTableGroup } from './data-table-group/data-table-group.directive';
+import { CwDataTableGroupSelection } from './data-table-group-selection/data-table-group-selection.directive';
 import { CwDataTable } from './data-table.component';
 import { CwFooterCellDef } from './footer-cell/footer-cell.directive';
 import { CwHeaderCellDef } from './header-cell/header-cell.directive';
@@ -50,12 +52,14 @@ const meta: Meta = {
     moduleMetadata({
       imports: [
         CwButton,
+        CwCheckbox,
         CwCellDef,
         CwCellEditorDef,
         CwDataTable,
         CwDataTableColumn,
         CwDataTableEmpty,
         CwDataTableGroup,
+        CwDataTableGroupSelection,
         CwEmpty,
         CwEmptyContent,
         CwEmptyDescription,
@@ -350,6 +354,54 @@ export const Grouped: Story = {
     await userEvent.click(todo);
     await expect(todo).toHaveAttribute('aria-expanded', 'true');
     await expect(scope.getByRole('checkbox', { name: 'Sélectionner CAD-488' })).toBeInTheDocument();
+  },
+};
+
+/** A projected group checkbox remains independent of the disclosure button. */
+export const GroupSelection: Story = {
+  render: () => ({
+    props: { ...PROPS, groupChecks: {} as Record<string, boolean> },
+    template: `
+      <cw-data-table class="w-full" ariaLabel="Tâches regroupées" [data]="tasks" groupBy="status"
+                     selectable [groupLabel]="statusLabel" [page]="null" [rowLabel]="rowLabel">
+        <ng-template cwDataTableGroupSelection let-key let-label="label">
+          <cw-checkbox [ariaLabel]="'Sélectionner le groupe ' + label" [checked]="groupChecks[key] ?? false"
+                       (checkedChange)="groupChecks[key] = $event" />
+        </ng-template>
+        ${GROUP}
+        ${COLUMNS}
+      </cw-data-table>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    for (const theme of ['light', 'dark']) {
+      const section: HTMLElement | null = canvasElement.querySelector(`[data-theme="${theme}"]`);
+      if (!section) throw new Error('Theme scope missing');
+      const scope: {
+        getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
+      } = within(section);
+      const checkbox: HTMLElement = scope.getByRole('checkbox', {
+        name: 'Sélectionner le groupe En cours',
+      });
+      const disclosure: HTMLElement = scope.getByRole('button', { name: /En cours/ });
+      await expect(checkbox).toHaveAttribute('aria-checked', 'false');
+      await expect(disclosure).toHaveAttribute('aria-expanded', 'true');
+      const cell: HTMLElement | null = disclosure.closest('[role="gridcell"]');
+      if (!cell) throw new Error('Group grid cell missing');
+      cell.focus();
+      await userEvent.tab();
+      await expect(checkbox).toHaveFocus();
+      await userEvent.keyboard(' ');
+      await expect(checkbox).toHaveAttribute('aria-checked', 'true');
+      await expect(disclosure).toHaveAttribute('aria-expanded', 'true');
+      await userEvent.tab();
+      await expect(disclosure).toHaveFocus();
+      await userEvent.keyboard('{Enter}');
+      await expect(disclosure).toHaveAttribute('aria-expanded', 'false');
+      await expect(checkbox).toHaveAttribute('aria-checked', 'true');
+      await userEvent.tab({ shift: true });
+      await userEvent.keyboard(' ');
+      await expect(checkbox).toHaveAttribute('aria-checked', 'false');
+    }
   },
 };
 

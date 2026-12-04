@@ -11,6 +11,7 @@ export { CwDataTableBulkBar } from './data-table-bulk-bar/data-table-bulk-bar.co
 export { CwDataTableColumn } from './data-table-column/data-table-column.component';
 export { CwDataTableEmpty } from './data-table-empty/data-table-empty.directive';
 export { CwDataTableGroup } from './data-table-group/data-table-group.directive';
+export { CwDataTableGroupSelection } from './data-table-group-selection/data-table-group-selection.directive';
 export { CwDataTablePagination } from './data-table-pagination/data-table-pagination.component';
 export { CwDataTableToolbar } from './data-table-toolbar/data-table-toolbar.directive';
 export { CwFooterCellDef } from './footer-cell/footer-cell.directive';

@@ -2340,6 +2340,31 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
     contentChild(CwDataTableGroup);
 
   /**
+   * Property ɵgroupSelection
+   *
+   * @description
+   * Group selection template registered by the projected directive.
+   *
+   * @type {WritableSignal<TemplateRef<CwGroupContext> | null>}
+   * @readonly
+   */
+  public readonly ɵgroupSelection: WritableSignal<TemplateRef<CwGroupContext> | null> =
+    signal(null);
+
+  /**
+   * Property groupSelection
+   *
+   * @description
+   * Selection control available to group headers when row selection is enabled.
+   *
+   * @type {Signal<TemplateRef<CwGroupContext> | null>}
+   * @readonly
+   */
+  protected readonly groupSelection: Signal<TemplateRef<CwGroupContext> | null> = computed(() =>
+    this.selectable() ? this.ɵgroupSelection() : null,
+  );
+
+  /**
    * Property projectedEmpty
    *
    * @description

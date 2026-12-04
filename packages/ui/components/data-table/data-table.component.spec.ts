@@ -9,6 +9,7 @@ import { CwCellDef } from './cell/cell.directive';
 import { CwCellEditorDef } from './cell-editor/cell-editor.directive';
 import { CwDataTableColumn } from './data-table-column/data-table-column.component';
 import { CwDataTableEmpty } from './data-table-empty/data-table-empty.directive';
+import { CwDataTableGroupSelection } from './data-table-group-selection/data-table-group-selection.directive';
 import { CwFooterCellDef } from './footer-cell/footer-cell.directive';
 import { CwHeaderCellDef } from './header-cell/header-cell.directive';
 import { CwDataTable } from './data-table.component';
@@ -106,6 +107,156 @@ const ACTIONS: readonly CwBulkAction[] = [
   { id: 'status', label: 'Statut', shortcut: 'S' },
   { id: 'delete', label: 'Supprimer', shortcut: 'Delete', variant: 'destructive' },
 ];
+
+/**
+ * Component GroupSelectionHost
+ *
+ * @description
+ * Supplies a separately controlled selection input to each group header.
+ */
+@Component({
+  imports: [CwDataTable, CwDataTableColumn, CwDataTableGroupSelection],
+  template: `
+    <cw-data-table
+      ariaLabel="Tasks"
+      [data]="data"
+      [groupBy]="groupBy()"
+      [selectable]="selectable()"
+    >
+      @if (showSelection()) {
+        <ng-template cwDataTableGroupSelection let-key>
+          <input
+            type="checkbox"
+            [attr.aria-label]="'Select group ' + key"
+            (change)="changes.set(changes() + 1)"
+          />
+        </ng-template>
+      }
+      <cw-data-table-column key="name" header="Name" />
+    </cw-data-table>
+  `,
+})
+class GroupSelectionHost {
+  // #region Properties
+  /**
+   * Property data
+   *
+   * @description
+   * Rows displayed by the grouped table.
+   *
+   * @type {readonly Task[]}
+   * @readonly
+   */
+  public readonly data: readonly Task[] = TASKS;
+
+  /**
+   * Property groupBy
+   *
+   * @description
+   * Grouping field under test.
+   *
+   * @type {WritableSignal<string | null>}
+   * @readonly
+   */
+  public readonly groupBy: WritableSignal<string | null> = signal('status');
+
+  /**
+   * Property selectable
+   *
+   * @description
+   * Controls whether group selection is available.
+   *
+   * @type {WritableSignal<boolean>}
+   * @readonly
+   */
+  public readonly selectable: WritableSignal<boolean> = signal(true);
+
+  /**
+   * Property showSelection
+   *
+   * @description
+   * Controls the lifetime of the projected group selection template.
+   *
+   * @type {WritableSignal<boolean>}
+   * @readonly
+   */
+  public readonly showSelection: WritableSignal<boolean> = signal(true);
+
+  /**
+   * Property changes
+   *
+   * @description
+   * Counts the consumer's checkbox change events.
+   *
+   * @type {WritableSignal<number>}
+   * @readonly
+   */
+  public readonly changes: WritableSignal<number> = signal(0);
+  // #endregion
+}
+
+describe('CwDataTable group selection template', () => {
+  it('projects each group key outside its independent disclosure button', async () => {
+    const fixture: ComponentFixture<GroupSelectionHost> =
+      TestBed.createComponent(GroupSelectionHost);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const host: HTMLElement = fixture.nativeElement as HTMLElement;
+    const checkbox: HTMLInputElement = required(
+      host.querySelector<HTMLInputElement>('input[aria-label="Select group progress"]'),
+    );
+    const row: HTMLElement = required(checkbox.closest<HTMLElement>('tr'));
+    const disclosure: HTMLButtonElement = required(
+      row.querySelector<HTMLButtonElement>('button[aria-expanded]'),
+    );
+    expect(disclosure.contains(checkbox)).toBe(false);
+    expect(disclosure.getAttribute('aria-expanded')).toBe('true');
+    checkbox.focus();
+    expect(document.activeElement).toBe(checkbox);
+    checkbox.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+    await fixture.whenStable();
+    expect(disclosure.getAttribute('aria-expanded')).toBe('true');
+    checkbox.click();
+    await fixture.whenStable();
+    expect(fixture.componentInstance.changes()).toBe(1);
+    expect(disclosure.getAttribute('aria-expanded')).toBe('true');
+    disclosure.click();
+    await fixture.whenStable();
+    expect(disclosure.getAttribute('aria-expanded')).toBe('false');
+    expect(checkbox.checked).toBe(true);
+  });
+
+  it('renders the group selection template only on selectable grouped tables', async () => {
+    const fixture: ComponentFixture<GroupSelectionHost> =
+      TestBed.createComponent(GroupSelectionHost);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const host: HTMLElement = fixture.nativeElement as HTMLElement;
+    expect(host.querySelectorAll('input[aria-label^="Select group "]').length).toBeGreaterThan(0);
+    fixture.componentInstance.selectable.set(false);
+    await fixture.whenStable();
+    expect(host.querySelector('input[aria-label^="Select group "]')).toBeNull();
+    fixture.componentInstance.selectable.set(true);
+    fixture.componentInstance.groupBy.set(null);
+    await fixture.whenStable();
+    expect(host.querySelector('input[aria-label^="Select group "]')).toBeNull();
+  });
+
+  it('removes and restores a conditional group selection template', async () => {
+    const fixture: ComponentFixture<GroupSelectionHost> =
+      TestBed.createComponent(GroupSelectionHost);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const host: HTMLElement = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('input[aria-label="Select group progress"]')).not.toBeNull();
+    fixture.componentInstance.showSelection.set(false);
+    await fixture.whenStable();
+    expect(host.querySelector('input[aria-label="Select group progress"]')).toBeNull();
+    fixture.componentInstance.showSelection.set(true);
+    await fixture.whenStable();
+    expect(host.querySelector('input[aria-label="Select group progress"]')).not.toBeNull();
+  });
+});
 
 /**
  * Component Host
