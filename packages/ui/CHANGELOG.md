@@ -1,5 +1,12 @@
 # @cadenway/ui
 
+## 0.25.3
+
+### Patch Changes
+
+- 06738cd: Align the row and column rules of grids with pinned columns, including the filler and sticky footer at fractional display scaling.
+- 06738cd: Use the semantic icon colors across toast tones, with blue for information and the primary accent for loading.
+
 ## 0.25.2
 
 ### Patch Changes
