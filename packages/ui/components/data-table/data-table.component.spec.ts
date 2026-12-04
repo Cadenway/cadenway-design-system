@@ -3066,6 +3066,11 @@ describe('CwDataTable sheet options', () => {
       expect(name.style.scrollMarginLeft).toBe('');
     }
     expect(cellsOf()[1][1].classList).toContain('group-hover/row:from-hover');
+    const [header, body, footer]: HTMLElement[][] = cellsOf();
+    expect(header[1].classList).toContain('md:before:border-b');
+    expect(body[1].classList).toContain('md:[tr:not(:first-child)>&]:before:border-t');
+    expect(footer[1].classList).toContain('md:before:border-t');
+    expect(one(host, 'grid', 'Sheet').classList).not.toContain('md:border-separate');
     // 40 + 240 + 120 + 96 + 64 (the minimum width of the column without one).
     expect(one(host, 'grid', 'Sheet').style.getPropertyValue('--cw-data-table-min-width')).toBe(
       '560px',

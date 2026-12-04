@@ -1262,6 +1262,10 @@ async function checkRowLine(
   await expect(computed.boxShadow).toBe('none');
   if (getComputedStyle(grid).borderCollapse === 'separate') {
     await expect(before[width]).toBe('0px');
+    if (side === 'bottom' && cell.closest('thead, tr.border-b')) {
+      await expect(computed.borderBottomWidth).toBe('1px');
+      await expect(computed.borderBottomColor).toBe(getComputedStyle(reference).borderRightColor);
+    }
     return;
   }
   await expect(computed[style]).not.toBe('hidden');
