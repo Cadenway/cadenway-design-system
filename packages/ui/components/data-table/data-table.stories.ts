@@ -376,7 +376,9 @@ export const GroupSelection: Story = {
     for (const theme of ['light', 'dark']) {
       const section: HTMLElement | null = canvasElement.querySelector(`[data-theme="${theme}"]`);
       if (!section) throw new Error('Theme scope missing');
-      const scope: ReturnType<typeof within> = within(section);
+      const scope: {
+        getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
+      } = within(section);
       const checkbox: HTMLElement = scope.getByRole('checkbox', {
         name: 'Sélectionner le groupe En cours',
       });
