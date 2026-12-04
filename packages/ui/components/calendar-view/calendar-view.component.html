@@ -66,8 +66,7 @@
   }
   @if (viewToggle()) {
     <cw-toggle-group
-      variant="outline"
-      [size]="titled() ? 'sm' : 'default'"
+      variant="segmented"
       [ariaLabel]="texts().views"
       [value]="view()"
       (valueChange)="setView($event)"
