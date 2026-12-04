@@ -1,5 +1,11 @@
 # @cadenway/ui
 
+## 0.25.2
+
+### Patch Changes
+
+- 1a2fd62: Match color swatch spacing in inline and popup icon pickers while retaining the 32-pixel targets and keyboard navigation.
+
 ## 0.25.1
 
 ### Patch Changes
