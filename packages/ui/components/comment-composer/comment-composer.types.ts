@@ -348,7 +348,7 @@ export interface CwCommentComposerLabels {
    * Property sendKeys
    *
    * @description
-   * The keys of the send shortcut, shown next to Envoyer.
+   * The keys drawn inside Envoyer in the full variant when the frame is at least 420 px wide.
    *
    * @type {readonly string[]}
    * @readonly

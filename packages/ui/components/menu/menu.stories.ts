@@ -290,8 +290,7 @@ export const MinWidth: Story = {
   },
 };
 
-/** Account: header with avatar, name and address, settings, the Thème submenu with its current
- *  value next to the chevron, sign out. */
+/** Account: a grouped menu whose sign-out action enters at the capped stagger delay. */
 export const Account: Story = {
   render: () => ({
     props: { theme: 'Clair' },
@@ -304,10 +303,15 @@ export const Account: Story = {
             <span class="truncate text-xs text-muted-foreground">lea.martin@atelier.fr</span>
           </div>
         </div>
+        <button cwMenuItem>Définir un message de statut</button>
+        <cw-menu-separator />
+        <button cwMenuItem>Statut</button>
         <cw-menu-separator />
         <button cwMenuItem><ng-icon name="phosphorUserBold" /> Profil</button>
         <button cwMenuItem aria-keyshortcuts="Control+,"><ng-icon name="phosphorGearBold" /> Réglages <cw-menu-shortcut>Ctrl ,</cw-menu-shortcut></button>
+        <button cwMenuItem>Notifications</button>
         <button cwMenuItem aria-keyshortcuts="?"><ng-icon name="phosphorKeyboardBold" /> Raccourcis clavier <cw-menu-shortcut>?</cw-menu-shortcut></button>
+        <cw-menu-separator />
         <button cwMenuItem [cwMenuTriggerFor]="themes">
           <ng-icon name="phosphorMoonBold" /> Thème <cw-menu-item-value>{{ theme }}</cw-menu-item-value>
         </button>
@@ -322,6 +326,15 @@ export const Account: Story = {
         </cw-menu-radio-group>
       </cw-menu>`,
   }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const menu: HTMLElement = within(light(canvasElement)).getByRole('menu', { name: 'Compte' });
+    const signOut: HTMLElement = within(menu).getByRole('menuitem', { name: 'Se déconnecter' });
+    const motionReduced: boolean = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const style: CSSStyleDeclaration = getComputedStyle(signOut);
+
+    await expect(style.animationName).toBe(motionReduced ? 'none' : 'menu-item');
+    await expect(style.animationDelay).toBe(motionReduced ? '0s' : '0.465s');
+  },
 };
 
 /** The `…` button of a task row (`align="end"`): a click opens the menu, an action closes it and

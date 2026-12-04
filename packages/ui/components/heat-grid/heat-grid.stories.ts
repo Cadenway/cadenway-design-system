@@ -259,6 +259,66 @@ export const Workload: Story = {
   }),
 };
 
+/** Sideways scrolling keeps the total in view when the grid has room for both side columns. */
+export const PinnedTotal: Story = {
+  ...Workload,
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const grid: HTMLElement = within(light(canvasElement)).getByRole('grid');
+    const scroller: HTMLElement | null = grid.parentElement;
+    const host: HTMLElement | null = grid.closest('cw-heat-grid');
+    const header: HTMLElement = within(grid).getByRole('columnheader', { name: 'Total · 60 h' });
+    const person: HTMLElement = within(grid).getByRole('rowheader', { name: 'Camille Martin' });
+    const row: HTMLElement | null = person.parentElement;
+    if (!scroller || !host || !row) throw new Error('Workload grid structure missing');
+    const dayCells: HTMLElement[] = within(row).getAllByRole('gridcell', {
+      name: /^Camille Martin,/,
+    });
+    const total: HTMLElement | null = within(row).getByRole('meter').closest('td');
+    const firstDay: HTMLElement = dayCells[0];
+    const lastDay: HTMLElement | undefined = dayCells.at(-1);
+    if (!total || !lastDay) throw new Error('Workload grid cells missing');
+
+    const containerWidth: string = host.style.width;
+    try {
+      host.style.width = '36rem';
+      const start: number = person.getBoundingClientRect().left;
+      const end: number =
+        scroller.getBoundingClientRect().left + scroller.clientLeft + scroller.clientWidth;
+      const day: number = firstDay.getBoundingClientRect().left;
+      scroller.scrollLeft = 200;
+      await expect(scroller.scrollLeft).toBeGreaterThan(0);
+      await expect(person.getBoundingClientRect().left).toBeCloseTo(start, 0);
+      await expect(header.getBoundingClientRect().right).toBeCloseTo(end, 0);
+      await expect(total.getBoundingClientRect().right).toBeCloseTo(end, 0);
+      await expect(firstDay.getBoundingClientRect().left).toBeLessThan(day);
+
+      total.focus();
+      await userEvent.keyboard('{ArrowLeft}');
+      await expect(lastDay).toHaveFocus();
+      await expect(lastDay.getBoundingClientRect().right).toBeLessThanOrEqual(
+        total.getBoundingClientRect().left + 1,
+      );
+
+      host.style.width = '22rem';
+      scroller.scrollLeft = 0;
+      await expect(header.getBoundingClientRect().left).toBeGreaterThan(
+        scroller.getBoundingClientRect().right,
+      );
+      await expect(firstDay.getBoundingClientRect().right).toBeLessThan(
+        scroller.getBoundingClientRect().right,
+      );
+      scroller.scrollLeft = scroller.scrollWidth;
+      await expect(total.getBoundingClientRect().right).toBeCloseTo(
+        scroller.getBoundingClientRect().left + scroller.clientLeft + scroller.clientWidth,
+        0,
+      );
+    } finally {
+      host.style.width = containerWidth;
+      scroller.scrollLeft = 0;
+    }
+  },
+};
+
 /**
  * Function rowHeight
  *
@@ -483,7 +543,7 @@ export const Empty: Story = {
 
 /**
  * The workload's reassignment: `dragItems` makes each chip a drag (at once with a mouse, after a
- * 300 ms press on a touch screen). The cell under the chip and its row header are tinted; a drop on
+ * 300 ms press on a touch screen). The cell under the chip and its side columns are tinted. A drop on
  * another cell emits `itemDrop`, which the story applies by moving the task to the target row. The
  * « … » button of each chip calls the context's `move`: the keyboard path, where the arrows choose
  * the target cell, Enter drops and Escape cancels.
@@ -544,7 +604,19 @@ export const DragToReassign: Story = {
     } = within(light(canvasElement));
     const [move]: HTMLElement[] = scope.getAllByRole('button', { name: 'Déplacer CAD-482' });
     await userEvent.click(move);
-    await userEvent.keyboard('{ArrowDown}{Enter}');
+    await userEvent.keyboard('{ArrowDown}');
+    const target: HTMLElement = within(light(canvasElement)).getByRole('rowheader', {
+      name: 'Inès Roux',
+    });
+    const row: HTMLElement | null = target.parentElement;
+    if (!row) throw new Error('Drop target row missing');
+    const total: HTMLElement | null = within(row).getByRole('meter').closest('td');
+    if (!total) throw new Error('Drop target total missing');
+    await expect(getComputedStyle(total).backgroundImage).toBe(
+      getComputedStyle(target).backgroundImage,
+    );
+    await expect(getComputedStyle(total).backgroundImage).toContain('linear-gradient');
+    await userEvent.keyboard('{Enter}');
     await expect(
       scope.getByText('Dernière réaffectation : CAD-482 : Camille Martin → Inès Roux'),
     ).toBeVisible();

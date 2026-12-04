@@ -453,7 +453,7 @@ const CELL: string = `border-b border-border ${ɵFOCUS_INSET}`;
  * Component CwHeatGrid
  *
  * @description
- * A load grid, rows × columns, coloured by how full each cell is: the workload of a list, person × day (mockup `App.dc.html`, workload view). Each row has a row header (avatar and name, or a dashed placeholder avatar for « Unassigned »), one cell per column and a total. A cell shows its formatted value (`valueFormat`), a load bar against `capacity` (jade, balise above the `high` share, grenat with a warning past the capacity), then up to `maxChips` items through `ng-template[cwHeatGridChip]` and a « +n » button. A click on a cell, or Enter / Space on it, opens a `cw-popover` titled « row · column » with its sum and every item (or `emptyCell`), and emits `cellOpen`. The total column sums the row on a first line, the level note on its right, and draws on a second line a `cw-meter` against the row's `capacity`, `ng-template[cwHeatGridTotal]` beside it (mockup `App.dc.html`, workload total, laid out compactly). Every body row is at least 48 px high, the height of a day cell (the row's `height`, which a table treats as a minimum), so that a person and « Non assigné » (no capacity) line up; the chips of a day cell, or a projected total taller than one `text-xs` line, make the row taller rather than overlap the next one. Accessibility: a native table with `role="grid"`, column headers, row headers and grid cells, named by `ariaLabel`; one tab stop roving over the body cells with the arrows, Home / End (row), Ctrl + Home / End (grid); the controls of the active cell are reached with Tab; each day cell starts with the `cell` label (visually hidden, so that its accessible name also holds its visible chips) and carries `aria-haspopup="dialog"` and `aria-expanded`. Texts come from `provideCwHeatGridLabels` and the `labels` input (French defaults from the mockup). `loading` draws skeleton rows with `aria-busy`; without rows the grid shows `emptyText`. Below 768 px the row header narrows and the grid scrolls horizontally, its header row and row headers sticky. `dragItems` makes each chip of a cell a CDK drag (at once with a mouse, after a 300 ms press on a touch screen) and each day cell a drop target: the cell under the dragged chip and its row header are tinted, and a drop on another cell emits `itemDrop` with the item, its cell and the target cell; a release outside every cell emits nothing, and the grid moves nothing itself. Without a pointer, the chip template's `move` (given while `dragItems` is on) starts a keyboard move: the focus goes to the chip's cell, the arrows choose the target cell (tinted, its name read on focus), Enter or Space drops it there with the same `itemDrop`, Escape or leaving the grid cancels, each step announced politely (`moveStart`, `moveDone`, `moveCancel`). The grid leaves Enter and Space on the chip to the consumer's control (a button opening the item): bind `move` to a « Déplacer » menu item or a key of the chip. Style hooks: `data-level` on day cells, `data-state="open"` on the cell whose popover is open, `data-drop-target` on the target cell of a drag or a keyboard move.
+ * A load grid, rows × columns, coloured by how full each cell is: the workload of a list, person × day (mockup `App.dc.html`, workload view). Each row has a row header (avatar and name, or a dashed placeholder avatar for « Unassigned »), one cell per column and a total. A cell shows its formatted value (`valueFormat`), a load bar against `capacity` (jade, balise above the `high` share, grenat with a warning past the capacity), then up to `maxChips` items through `ng-template[cwHeatGridChip]` and a « +n » button. A click on a cell, or Enter / Space on it, opens a `cw-popover` titled « row · column » with its sum and every item (or `emptyCell`), and emits `cellOpen`. The total column sums the row on a first line, the level note on its right, and draws on a second line a `cw-meter` against the row's `capacity`, `ng-template[cwHeatGridTotal]` beside it (mockup `App.dc.html`, workload total, laid out compactly). Every body row is at least 48 px high, the height of a day cell (the row's `height`, which a table treats as a minimum), so that a person and « Non assigné » (no capacity) line up; the chips of a day cell, or a projected total taller than one `text-xs` line, make the row taller rather than overlap the next one. Accessibility: a native table with `role="grid"`, column headers, row headers and grid cells, named by `ariaLabel`; one tab stop roving over the body cells with the arrows, Home / End (row), Ctrl + Home / End (grid); the controls of the active cell are reached with Tab; each day cell starts with the `cell` label (visually hidden, so that its accessible name also holds its visible chips) and carries `aria-haspopup="dialog"` and `aria-expanded`. Texts come from `provideCwHeatGridLabels` and the `labels` input (French defaults from the mockup). `loading` draws skeleton rows with `aria-busy`; without rows the grid shows `emptyText`. The header row and row headers stay visible while scrolling. The total is pinned when the grid is at least 34 rem wide, leaving room for the day columns. Below a 768 px viewport the row header narrows. `dragItems` makes each chip of a cell a CDK drag (at once with a mouse, after a 300 ms press on a touch screen) and each day cell a drop target: the cell under the dragged chip and its row header are tinted, and a drop on another cell emits `itemDrop` with the item, its cell and the target cell; a release outside every cell emits nothing, and the grid moves nothing itself. Without a pointer, the chip template's `move` (given while `dragItems` is on) starts a keyboard move: the focus goes to the chip's cell, the arrows choose the target cell (tinted, its name read on focus), Enter or Space drops it there with the same `itemDrop`, Escape or leaving the grid cancels, each step announced politely (`moveStart`, `moveDone`, `moveCancel`). The grid leaves Enter and Space on the chip to the consumer's control (a button opening the item): bind `move` to a « Déplacer » menu item or a key of the chip. Style hooks: `data-level` on day cells, `data-state="open"` on the cell whose popover is open, `data-drop-target` on the target cell of a drag or a keyboard move.
  */
 @Component({
   selector: 'cw-heat-grid',
@@ -471,7 +471,7 @@ const CELL: string = `border-b border-border ${ɵFOCUS_INSET}`;
   ],
   providers: [provideIcons({ phosphorUserBold, phosphorWarningCircleFill })],
   host: {
-    class: 'flex min-h-0 max-w-full min-w-0 flex-col',
+    class: '@container/heat-grid flex min-h-0 max-w-full min-w-0 flex-col',
     '[attr.aria-busy]': 'loading() ? "true" : null',
   },
   templateUrl: './heat-grid.component.html',
@@ -1166,8 +1166,8 @@ export class CwHeatGrid<T> {
    * @returns {string} Classes for the cell.
    */
   protected cellClasses(column: CwHeatGridColumn): string {
-    return `${CELL} w-28 min-w-28 cursor-pointer p-1.5 align-top transition-colors hover:bg-accent data-[state=open]:bg-selected data-drop-target:bg-selected motion-reduce:transition-none ${
-      column.groupStart ? 'border-l-2' : 'border-l'
+    return `${CELL} w-28 min-w-28 cursor-pointer scroll-ms-36 p-1.5 align-top transition-colors hover:bg-accent data-[state=open]:bg-selected data-drop-target:bg-selected motion-reduce:transition-none md:scroll-ms-52 @min-[34rem]/heat-grid:scroll-me-48 ${
+      column.groupStart ? 'border-s-2' : 'border-s'
     }${column.current ? ' bg-muted/60' : ''}`;
   }
 
@@ -1182,7 +1182,7 @@ export class CwHeatGrid<T> {
    */
   protected headClasses(column: CwHeatGridColumn): string {
     return `sticky top-0 z-20 w-28 min-w-28 border-b bg-background py-1.5 font-normal ${
-      column.groupStart ? 'border-l-2' : 'border-l'
+      column.groupStart ? 'border-s-2' : 'border-s'
     }`;
   }
 
@@ -1488,7 +1488,7 @@ export class CwHeatGrid<T> {
     const element: HTMLElement | null | undefined = table?.querySelector<HTMLElement>(
       `[data-cw-row="${CSS.escape(next.row)}"] [data-cw-col="${CSS.escape(next.col)}"]`,
     );
-    element?.focus();
+    element?.focus({ preventScroll: true });
     if (element && 'scrollIntoView' in element) {
       element.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }

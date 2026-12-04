@@ -15,7 +15,7 @@
         <th
           role="columnheader"
           scope="col"
-          class="sticky top-0 left-0 z-30 w-52 min-w-52 border-r border-b bg-background px-3 pb-2 text-left align-bottom text-xs font-medium whitespace-nowrap text-muted-foreground max-md:w-36 max-md:min-w-36"
+          class="sticky start-0 top-0 z-30 w-52 min-w-52 border-e border-b bg-background px-3 pb-2 text-start align-bottom text-xs font-medium whitespace-nowrap text-muted-foreground max-md:w-36 max-md:min-w-36"
         >
           {{ copy().rowHeader }}
         </th>
@@ -39,7 +39,7 @@
         <th
           role="columnheader"
           scope="col"
-          class="sticky top-0 z-20 w-48 min-w-48 border-b border-l bg-background px-3 pb-2 text-left align-bottom text-xs font-medium whitespace-nowrap text-muted-foreground"
+          class="sticky top-0 z-20 w-48 min-w-48 border-s border-b bg-background px-3 pb-2 text-start align-bottom text-xs font-medium whitespace-nowrap text-muted-foreground @min-[34rem]/heat-grid:end-0 @min-[34rem]/heat-grid:z-30"
         >
           {{ copy().totalHeader }}
         </th>
@@ -50,18 +50,20 @@
       <tbody aria-hidden="true">
         @for (index of skeletonRows; track index) {
           <tr class="h-12">
-            <td class="sticky left-0 border-r border-b bg-background px-3 py-2">
+            <td class="sticky start-0 z-10 border-e border-b bg-background px-3 py-2">
               <div class="flex items-center gap-2">
                 <div cwSkeleton class="size-6 rounded-full"></div>
                 <div cwSkeleton class="h-3 w-24"></div>
               </div>
             </td>
             @for (column of columns(); track column.key) {
-              <td class="border-b border-l p-1.5 align-top">
+              <td class="border-s border-b p-1.5 align-top">
                 <div cwSkeleton class="h-5 w-full rounded-md"></div>
               </td>
             }
-            <td class="border-b border-l px-3 py-2">
+            <td
+              class="end-0 z-10 border-s border-b bg-background px-3 py-2 @min-[34rem]/heat-grid:sticky"
+            >
               <div cwSkeleton class="h-3 w-20"></div>
             </td>
           </tr>
@@ -73,7 +75,7 @@
           <tr
             role="row"
             [attr.data-cw-row]="entry.row.key"
-            class="h-12 [&:has(>td[data-drop-target])>th]:bg-selected"
+            class="h-12 [&:has(>td[data-drop-target])>:is(th,td:last-child)]:bg-linear-to-b [&:has(>td[data-drop-target])>:is(th,td:last-child)]:from-selected [&:has(>td[data-drop-target])>:is(th,td:last-child)]:to-selected"
           >
             <th
               role="rowheader"
@@ -81,7 +83,7 @@
               data-cw-cell
               [attr.data-cw-col]="headerCol"
               [attr.tabindex]="isTabStop(entry.row.key, headerCol) ? 0 : -1"
-              class="sticky left-0 z-10 w-52 min-w-52 border-r border-b bg-background px-3 py-2 text-left font-normal outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset max-md:w-36 max-md:min-w-36"
+              class="sticky start-0 z-10 w-52 min-w-52 border-e border-b bg-background px-3 py-2 text-start font-normal outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset max-md:w-36 max-md:min-w-36"
             >
               <span class="flex min-w-0 items-center gap-2">
                 @if (entry.row.placeholder) {
@@ -181,7 +183,7 @@
               data-cw-cell
               [attr.data-cw-col]="totalCol"
               [attr.tabindex]="isTabStop(entry.row.key, totalCol) ? 0 : -1"
-              class="w-48 min-w-48 border-b border-l px-3 py-0.5 align-middle outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+              class="end-0 z-10 w-48 min-w-48 border-s border-b bg-background px-3 py-0.5 align-middle outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset @min-[34rem]/heat-grid:sticky"
             >
               <div class="flex flex-col justify-center gap-1">
                 <div class="flex items-baseline justify-between gap-2">
@@ -243,7 +245,7 @@
     <p role="status" class="sr-only">{{ copy().loading }}</p>
   }
   @if (!loading() && rows().length === 0) {
-    <p role="status" class="sticky left-0 w-72 px-3 py-6 text-sm text-muted-foreground">
+    <p role="status" class="sticky start-0 w-72 px-3 py-6 text-sm text-muted-foreground">
       {{ copy().emptyText }}
     </p>
   }

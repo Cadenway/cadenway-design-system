@@ -63,9 +63,8 @@ import type {
    between the `minWidth` floor (`min-w-32` by default) and `max-w-sm` (integration guide,
    "Placement des menus"). The CDK overlay pane is a flex box capped to the room left in the
    viewport: the panel stretches to it and scrolls. Mockup `App.dc.html`: items enter with
-   `animate-menu-item` (`animate-menu-item-up` in a menu opened upwards), 80 ms then +35 ms, and
-   none of it under reduced motion
-   (`stagger-0` to `stagger-8`), twelve at most. */
+   `animate-menu-item` (`animate-menu-item-up` in a menu opened upwards), 80 ms then +35 ms.
+   The sequence is capped at twelve steps, with later children entering with the twelfth. */
 /**
  * Constant PANEL
  *
@@ -86,7 +85,7 @@ const PANEL: string =
   'motion-safe:[&>*:nth-child(1)]:[animation-delay:80ms] motion-safe:[&>*:nth-child(2)]:[animation-delay:115ms] motion-safe:[&>*:nth-child(3)]:[animation-delay:150ms] ' +
   'motion-safe:[&>*:nth-child(4)]:[animation-delay:185ms] motion-safe:[&>*:nth-child(5)]:[animation-delay:220ms] motion-safe:[&>*:nth-child(6)]:[animation-delay:255ms] ' +
   'motion-safe:[&>*:nth-child(7)]:[animation-delay:290ms] motion-safe:[&>*:nth-child(8)]:[animation-delay:325ms] motion-safe:[&>*:nth-child(9)]:[animation-delay:360ms] ' +
-  'motion-safe:[&>*:nth-child(10)]:[animation-delay:395ms] motion-safe:[&>*:nth-child(11)]:[animation-delay:430ms] motion-safe:[&>*:nth-child(12)]:[animation-delay:465ms] ' +
+  'motion-safe:[&>*:nth-child(10)]:[animation-delay:395ms] motion-safe:[&>*:nth-child(11)]:[animation-delay:430ms] motion-safe:[&>*:nth-child(n+12)]:[animation-delay:465ms] ' +
   // A phone sheet (`provideCwPhoneSheets`) fills the width of its pane.
   'in-data-[presentation=sheet]:w-full in-data-[presentation=sheet]:max-w-none in-data-[presentation=sheet]:min-w-0';
 
