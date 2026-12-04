@@ -1,5 +1,13 @@
 # @cadenway/tokens
 
+## 0.4.0
+
+### Minor Changes
+
+- 50e99c6: Animate expanded and collapsed groups and nested rows in DataTable, including virtual tables. The
+  grid updates its accessible rows immediately and respects reduced motion. Grouped tables recognize
+  numeric row depths. An optional accessor supports custom row shapes and ungrouped hierarchies.
+
 ## 0.3.1
 
 ### Patch Changes
