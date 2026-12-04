@@ -1,5 +1,11 @@
 # @cadenway/ui
 
+## 0.27.0
+
+### Minor Changes
+
+- 5ec7813: Add the optional `cwDataTableGroupSelection` template for a selection control beside each group disclosure in selectable data tables.
+
 ## 0.26.2
 
 ### Patch Changes
