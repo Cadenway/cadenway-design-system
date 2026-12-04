@@ -54,16 +54,20 @@
         </div>
       }
       <div *cdkDragPlaceholder [class]="board.placeholderClass()"></div>
-      <div *cdkDragPreview matchSize aria-hidden="true" [class]="previewClass()">
-        @if (board.cardTemplate(); as template) {
-          <ng-container
-            [ngTemplateOutlet]="template"
-            [ngTemplateOutletContext]="board.cardContext(card)"
-          />
-        } @else {
-          <span class="min-w-0 truncate text-sm font-medium">{{ card.name }}</span>
-        }
-      </div>
+      <ng-template cdkDragPreview [matchSize]="true">
+        <div aria-hidden="true">
+          <article [class]="previewClass()">
+            @if (board.cardTemplate(); as template) {
+              <ng-container
+                [ngTemplateOutlet]="template"
+                [ngTemplateOutletContext]="board.cardContext(card)"
+              />
+            } @else {
+              <span class="min-w-0 truncate text-sm font-medium">{{ card.name }}</span>
+            }
+          </article>
+        </div>
+      </ng-template>
     </div>
   }
   @if (current.cards.length === 0 && !inLane() && !board.dragging() && !current.quickAdd) {

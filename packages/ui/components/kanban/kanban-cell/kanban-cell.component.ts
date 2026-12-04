@@ -260,7 +260,7 @@ export class KanbanCellPart {
    * Property previewClass
    *
    * @description
-   * Classes for the drag preview.
+   * Styles the inner card so its tilt does not rotate the CDK wrapper's pointer translation.
    *
    * @type {Signal<string>}
    * @readonly

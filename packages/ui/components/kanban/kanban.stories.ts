@@ -448,6 +448,83 @@ export const Detailed: Story = {
   }),
 };
 
+/** A lifted card keeps its content and pointer position while moving between columns. */
+export const DragPreview: Story = {
+  render: () => ({
+    props,
+    template: `
+      <cw-kanban ${NAME} [columns]="columns.slice(0, 3)" [items]="tasks" [trackBy]="id"
+        [groupBy]="status" [itemLabel]="label" [columnWidth]="236" class="w-full">
+        ${CARD}
+      </cw-kanban>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    for (const theme of ['light', 'dark']) {
+      const section: HTMLElement | null = canvasElement.querySelector<HTMLElement>(
+        `[data-theme="${theme}"]`,
+      );
+      if (!section) throw new Error('Theme section missing');
+      const card: HTMLElement = within(section).getByRole('article', { name: /^CAD-488/ });
+      card.scrollIntoView({ block: 'center', inline: 'nearest' });
+      await waitFor(() => expect(getComputedStyle(card).opacity).toBe('1'));
+      const before: DOMRect = card.getBoundingClientRect();
+      const start: { clientX: number; clientY: number } = {
+        clientX: before.left + before.width / 2,
+        clientY: before.top + before.height / 2,
+      };
+      const end: { clientX: number; clientY: number } = {
+        clientX: Math.min(start.clientX + 260, window.innerWidth - 20),
+        clientY: Math.min(start.clientY + 100, window.innerHeight - 20),
+      };
+      const mouse: (type: string, at: { clientX: number; clientY: number }) => MouseEvent = (
+        type: string,
+        at: { clientX: number; clientY: number },
+      ): MouseEvent =>
+        new MouseEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          button: 0,
+          buttons: type === 'mouseup' ? 0 : 1,
+          detail: 1,
+          ...at,
+        });
+      const frame: () => Promise<void> = () =>
+        new Promise((resolve) => {
+          requestAnimationFrame(() => {
+            resolve();
+          });
+        });
+      try {
+        card.dispatchEvent(mouse('mousedown', start));
+        document.dispatchEvent(
+          mouse('mousemove', { clientX: start.clientX + 12, clientY: start.clientY }),
+        );
+        await frame();
+        document.dispatchEvent(mouse('mousemove', end));
+        await frame();
+        const preview: HTMLElement | null = section.querySelector<HTMLElement>('.cdk-drag-preview');
+        const surface: HTMLElement | null =
+          preview?.querySelector<HTMLElement>(':scope > article') ?? null;
+        if (!preview || !surface) throw new Error('Card preview missing');
+        const bounds: DOMRect = preview.getBoundingClientRect();
+        await expect(Math.abs(bounds.width - before.width)).toBeLessThan(1);
+        await expect(Math.abs(bounds.height - before.height)).toBeLessThan(1);
+        await expect(Math.abs(bounds.left - (end.clientX - before.width / 2))).toBeLessThan(2);
+        await expect(Math.abs(bounds.top - (end.clientY - before.height / 2))).toBeLessThan(2);
+        await expect(getComputedStyle(preview).rotate).toBe('none');
+        await expect(getComputedStyle(surface).rotate).toBe(
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches ? '0deg' : '1deg',
+        );
+        await expect(preview.textContent).toContain('CAD-488');
+        await expect(preview.textContent).toContain('Importer les espaces depuis un export JSON');
+      } finally {
+        document.dispatchEvent(mouse('mouseup', end));
+      }
+      await waitFor(() => expect(section.querySelector('.cdk-drag-preview')).toBeNull());
+    }
+  },
+};
+
 /** The board in a 420 px high frame (`class="h-full"`): every column's track runs to its bottom,
  *  the cards scrolling inside it (mockup `App.dc.html`, the board view). */
 export const FillsHeight: Story = {
