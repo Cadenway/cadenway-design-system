@@ -61,7 +61,6 @@ import { CwDataTableEmpty } from './data-table-empty/data-table-empty.directive'
 import { tableFoldChanges, type TableFoldGroup } from './data-table-fold-groups';
 import { measureTableFold, TableFoldMotion, type TableFoldFrame } from './data-table-fold-motion';
 import { CwDataTableGroup } from './data-table-group/data-table-group.directive';
-import { CwDataTableGroupSelection } from './data-table-group-selection/data-table-group-selection.directive';
 import { CwDataTablePagination } from './data-table-pagination/data-table-pagination.component';
 import { DATA_TABLE_TEXTS } from './data-table-texts.token';
 import { CW_DATA_TABLE_PAGE_SIZES, CW_DATA_TABLE_TEXTS } from './data-table.constants';
@@ -2341,16 +2340,29 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
     contentChild(CwDataTableGroup);
 
   /**
+   * Property ɵgroupSelection
+   *
+   * @description
+   * Group selection template registered by the projected directive.
+   *
+   * @type {WritableSignal<TemplateRef<CwGroupContext> | null>}
+   * @readonly
+   */
+  public readonly ɵgroupSelection: WritableSignal<TemplateRef<CwGroupContext> | null> =
+    signal(null);
+
+  /**
    * Property groupSelection
    *
    * @description
-   * Optional group control projected separately from the disclosure button.
+   * Selection control available to group headers when row selection is enabled.
    *
-   * @type {Signal<CwDataTableGroupSelection | undefined>}
+   * @type {Signal<TemplateRef<CwGroupContext> | null>}
    * @readonly
    */
-  protected readonly groupSelection: Signal<CwDataTableGroupSelection | undefined> =
-    contentChild(CwDataTableGroupSelection);
+  protected readonly groupSelection: Signal<TemplateRef<CwGroupContext> | null> = computed(() =>
+    this.selectable() ? this.ɵgroupSelection() : null,
+  );
 
   /**
    * Property projectedEmpty

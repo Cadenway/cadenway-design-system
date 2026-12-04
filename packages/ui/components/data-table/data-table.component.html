@@ -337,10 +337,10 @@
                     [class]="groupCellClasses()"
                   >
                     <div class="flex items-center gap-2">
-                      @if (selectable() && groupSelection(); as selection) {
+                      @if (groupSelection(); as selection) {
                         <span class="flex w-8 shrink-0 items-center pl-1">
                           <ng-container
-                            [ngTemplateOutlet]="selection.template"
+                            [ngTemplateOutlet]="selection"
                             [ngTemplateOutletContext]="groupContext(group)"
                           />
                         </span>

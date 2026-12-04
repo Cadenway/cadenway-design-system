@@ -1,5 +1,6 @@
-import { Directive, TemplateRef, inject } from '@angular/core';
+import { DestroyRef, Directive, TemplateRef, inject, untracked } from '@angular/core';
 
+import { CwDataTable } from '../data-table.component';
 import type { CwGroupContext } from '../data-table.types';
 
 /**
@@ -24,6 +25,25 @@ export class CwDataTableGroupSelection {
    */
   public readonly template: TemplateRef<CwGroupContext> =
     inject<TemplateRef<CwGroupContext>>(TemplateRef);
+  // #endregion
+
+  // #region Constructor
+  /**
+   * Constructor
+   *
+   * @description
+   * Registers the selection template with the closest table until its projected view is destroyed.
+   *
+   * @constructor
+   */
+  public constructor() {
+    const table: CwDataTable<unknown> | null = inject(CwDataTable, { optional: true });
+    if (!table) return;
+    untracked(() => table.ɵgroupSelection.set(this.template));
+    inject(DestroyRef).onDestroy(() => {
+      if (untracked(table.ɵgroupSelection) === this.template) table.ɵgroupSelection.set(null);
+    });
+  }
   // #endregion
 
   // #region Methods

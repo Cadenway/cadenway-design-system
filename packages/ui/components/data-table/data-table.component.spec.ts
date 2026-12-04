@@ -117,14 +117,21 @@ const ACTIONS: readonly CwBulkAction[] = [
 @Component({
   imports: [CwDataTable, CwDataTableColumn, CwDataTableGroupSelection],
   template: `
-    <cw-data-table ariaLabel="Tasks" [data]="data" [groupBy]="groupBy()" [selectable]="selectable()">
-      <ng-template cwDataTableGroupSelection let-key>
-        <input
-          type="checkbox"
-          [attr.aria-label]="'Select group ' + key"
-          (change)="changes.set(changes() + 1)"
-        />
-      </ng-template>
+    <cw-data-table
+      ariaLabel="Tasks"
+      [data]="data"
+      [groupBy]="groupBy()"
+      [selectable]="selectable()"
+    >
+      @if (showSelection()) {
+        <ng-template cwDataTableGroupSelection let-key>
+          <input
+            type="checkbox"
+            [attr.aria-label]="'Select group ' + key"
+            (change)="changes.set(changes() + 1)"
+          />
+        </ng-template>
+      }
       <cw-data-table-column key="name" header="Name" />
     </cw-data-table>
   `,
@@ -163,6 +170,17 @@ class GroupSelectionHost {
    * @readonly
    */
   public readonly selectable: WritableSignal<boolean> = signal(true);
+
+  /**
+   * Property showSelection
+   *
+   * @description
+   * Controls the lifetime of the projected group selection template.
+   *
+   * @type {WritableSignal<boolean>}
+   * @readonly
+   */
+  public readonly showSelection: WritableSignal<boolean> = signal(true);
 
   /**
    * Property changes
@@ -222,6 +240,21 @@ describe('CwDataTable group selection template', () => {
     fixture.componentInstance.groupBy.set(null);
     await fixture.whenStable();
     expect(host.querySelector('input[aria-label^="Select group "]')).toBeNull();
+  });
+
+  it('removes and restores a conditional group selection template', async () => {
+    const fixture: ComponentFixture<GroupSelectionHost> =
+      TestBed.createComponent(GroupSelectionHost);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const host: HTMLElement = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('input[aria-label="Select group progress"]')).not.toBeNull();
+    fixture.componentInstance.showSelection.set(false);
+    await fixture.whenStable();
+    expect(host.querySelector('input[aria-label="Select group progress"]')).toBeNull();
+    fixture.componentInstance.showSelection.set(true);
+    await fixture.whenStable();
+    expect(host.querySelector('input[aria-label="Select group progress"]')).not.toBeNull();
   });
 });
 
