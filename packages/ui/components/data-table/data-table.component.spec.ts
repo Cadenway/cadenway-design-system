@@ -3094,65 +3094,27 @@ describe('CwDataTable sheet options', () => {
     expect(cols()).toEqual(['', '240px', '120px', '96px', '64px']);
     expect(cellsOf()[1][4].style.left).toBe('496px');
   });
-  it('draws the cellBorders line of a pinned cell as a border, leaving the row line to the row', async () => {
+  it('keeps native cell borders across pinned and scrolling columns', async () => {
     component.borders.set(true);
     component.sticky.set(1);
     await fixture.whenStable();
+    expect(one(host, 'grid', 'Sheet').classList).toContain('md:border-separate');
     const [header, body, footer]: HTMLElement[][] = cellsOf();
     for (const cell of [header[0], body[0], footer[0], header[1], body[1], footer[1]]) {
-      expect(rightLine(cell)).toBe(true);
-      expect(cell.classList).toContain('md:after:absolute');
-      expect(cell.classList).toContain('md:after:inset-y-0');
-      expect(cell.classList).toContain('md:after:right-0');
-      expect(cell.classList).toContain('md:after:border-(--color-border)');
-      expect(cell.classList).not.toContain('md:border-r');
-      // No box-shadow line, and no second line along the row on the right line's `::after`.
+      expect(cell.classList).toContain('md:border-r');
+      expect(rightLine(cell)).toBe(false);
       expect(shadowLine(cell)).toBe(false);
-      expect(cell.classList).not.toContain('md:after:border-b');
-      expect(cell.classList).not.toContain('md:after:border-t');
-    }
-    // After the first row of its group, a pinned body cell makes the collapsed edge above it transparent and
-    // draws that row line itself, once, along its top.
-    const after: string = 'md:[tr:not(:first-child)>&]';
-    for (const cell of [body[0], body[1]]) {
-      expect(cell.classList).toContain(`${after}:border-t-transparent`);
-      expect(cell.classList).toContain(`${after}:before:absolute`);
-      expect(cell.classList).toContain(`${after}:before:top-0`);
-      expect(cell.classList).toContain(`${after}:before:border-t`);
-      expect(cell.classList).toContain(`${after}:before:border-(--color-border)`);
-    }
-    expect(body[2].classList).not.toContain(`${after}:before:border-t`);
-    // Every header and footer cell, pinned or not, draws the line along its row so that it moves
-    // with the stuck header and footer.
-    for (const cell of [...header, ...footer]) {
-      expect(shadowLine(cell)).toBe(false);
-      expect(cell.classList).toContain('relative');
-    }
-    for (const cell of header) {
-      expect(cell.classList).toContain('md:border-b-transparent');
-      expect(cell.classList).toContain('md:before:bottom-0');
-      expect(cell.classList).toContain('md:before:border-b');
-    }
-    for (const cell of footer) {
-      expect(cell.classList).toContain('md:border-t-transparent');
-      expect(cell.classList).toContain('md:before:top-0');
-      expect(cell.classList).toContain('md:before:border-t');
     }
     expect(body[2].classList).toContain('md:border-r');
     component.phoneLayout.set('scroll');
     await fixture.whenStable();
+    expect(one(host, 'grid', 'Sheet').classList).toContain('border-separate');
     for (const cell of cellsOf().flatMap((row) => row.slice(0, 2))) {
-      expect(cell.classList).toContain('after:border-r');
-      expect(cell.classList).toContain('after:absolute');
+      expect(cell.classList).toContain('border-r');
+      expect(cell.classList).not.toContain('after:border-r');
       expect(shadowLine(cell)).toBe(false);
     }
-    const [scrollHeader, scrollBody, scrollFooter]: HTMLElement[][] = cellsOf();
-    for (const cell of scrollBody.slice(0, 2)) {
-      expect(cell.classList).toContain('[tr:not(:first-child)>&]:border-t-transparent');
-      expect(cell.classList).toContain('[tr:not(:first-child)>&]:before:border-t');
-    }
-    for (const cell of scrollHeader) expect(cell.classList).toContain('before:border-b');
-    for (const cell of scrollFooter) expect(cell.classList).toContain('before:border-t');
+    expect(required(host.querySelector('tfoot')).classList).toContain('before:border-t');
   });
   it('keeps the whole grid on a phone with phoneLayout="scroll", pinned there too', async () => {
     const original: PropertyDescriptor | undefined = Object.getOwnPropertyDescriptor(

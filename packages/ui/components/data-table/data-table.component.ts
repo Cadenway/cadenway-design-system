@@ -1228,6 +1228,53 @@ const CELL_BORDER: string = 'border-r last:border-r-0';
  */
 const CELL_BORDER_DESKTOP: string = 'md:border-r md:last:border-r-0';
 
+/**
+ * Constant PINNED_GRID
+ *
+ * @description
+ * A separated grid gives each cell its own border, so the rules scroll with the cells at either
+ * axis and meet at the same row and column boundaries. The row marker covers spanning group,
+ * banner and add cells while leaving virtual spacers and the height filler free of row rules.
+ *
+ * @type {string}
+ */
+const PINNED_GRID: string =
+  'border-separate border-spacing-0 [&>thead>tr>th]:border-b [&>thead>tr>th]:border-border [&>tbody>tr.border-b>td]:border-b [&>tbody>tr.border-b>td]:border-border';
+
+/**
+ * Constant PINNED_GRID_DESKTOP
+ *
+ * @description
+ * Native grid borders from 768 px up. On phones the card rows draw their own separators.
+ *
+ * @type {string}
+ */
+const PINNED_GRID_DESKTOP: string =
+  'md:border-separate md:border-spacing-0 md:[&>thead>tr>th]:border-b md:[&>thead>tr>th]:border-border md:[&>tbody>tr.border-b>td]:border-b md:[&>tbody>tr.border-b>td]:border-border';
+
+/**
+ * Constant PINNED_GRID_FOOT_RULE
+ *
+ * @description
+ * A single rule across the sticky footer's top. Its opaque backing replaces the preceding row's
+ * bottom rule when the rows reach the footer, avoiding two adjacent or overlapping strokes.
+ *
+ * @type {string}
+ */
+const PINNED_GRID_FOOT_RULE: string =
+  'before:pointer-events-none before:absolute before:inset-x-0 before:-top-px before:border-t before:border-border before:bg-background';
+
+/**
+ * Constant PINNED_GRID_FOOT_RULE_DESKTOP
+ *
+ * @description
+ * Sticky footer rule for the desktop grid. The mobile footer has its own row border.
+ *
+ * @type {string}
+ */
+const PINNED_GRID_FOOT_RULE_DESKTOP: string =
+  'md:before:pointer-events-none md:before:absolute md:before:inset-x-0 md:before:-top-px md:before:border-t md:before:border-border md:before:bg-background';
+
 /* Mockup `App.dc.html`, the sheet's name column: `sticky left-0 z-10 bg-background`. Above the
    scrolled cells of its row; the sticky header and footer groups (`z-10`) stay above it. */
 /**
@@ -1264,13 +1311,10 @@ const PINNED_POSITION_DESKTOP: string = 'md:sticky md:z-[1]';
 const PINNED_BODY: string =
   'bg-background group-hover/row:bg-linear-to-b group-hover/row:from-hover group-hover/row:to-hover group-aria-selected/row:bg-linear-to-b group-aria-selected/row:from-selected group-aria-selected/row:to-selected group-data-[context-menu=open]/row:bg-linear-to-b group-data-[context-menu=open]/row:from-selected group-data-[context-menu=open]/row:to-selected';
 
-/* The table collapses its borders: a pinned cell's own right line stays with its column and leaves
-   once the grid scrolls, so a pinned cell that ends the pinned columns (or any pinned cell with
-   `cellBorders`) draws its right line itself, on a pseudo-element that moves with it. The line is
-   a real 1 px border, not an inset shadow: a border width snaps to whole device pixels like the
-   table's other lines, where a 1 px shadow spreads over two device pixels at a fractional device
-   pixel ratio (125 % display scaling) and reads thicker. A row line is drawn once: an inset
-   shadow on the pinned cell came on top of the row's own collapsed border and doubled it. */
+/* In the collapsed layout, a border stays with the table grid when its pinned cell scrolls away.
+   The last pinned cell draws the right line on a pseudo-element that moves with it. A 1 px border
+   snaps to device pixels while a 1 px shadow spreads across them at fractional display scaling.
+   The inset shadow on a pinned cell also doubled the row's own collapsed border. */
 /**
  * Constant PINNED_RIGHT_LINE
  *
@@ -1401,16 +1445,6 @@ const FOOT_LINE: string =
  */
 const FOOT_LINE_DESKTOP: string =
   'relative md:border-t md:border-t-transparent md:before:pointer-events-none md:before:absolute md:before:inset-x-0 md:before:top-0 md:before:border-t md:before:border-(--color-border)';
-/**
- * Constant PINNED_PHONE_BORDER
- *
- * @description
- * The `cellBorders` line of a pinned cell below 768 px in the `grid` layout, which does not pin.
- *
- * @type {string}
- */
-const PINNED_PHONE_BORDER: string = 'max-md:border-r max-md:last:border-r-0';
-
 /* Rows enter one by one, 60 ms then +30 ms, twelve at most (cw-motion-tokens); sorting reorders
    without animation because the rows are tracked by id. */
 /**
@@ -2588,11 +2622,28 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    */
   protected readonly tableClasses: Signal<string> = computed(() => {
     const fill: string = this.fillShown() ? ` ${this.fillTableHeight()}` : '';
-    if (this.tableMinWidth() === null) return `${this.phoneBlock()}${fill}`;
+    const grid: string = this.pinnedGrid()
+      ? ` ${this.cards() ? PINNED_GRID_DESKTOP : PINNED_GRID}`
+      : '';
+    if (this.tableMinWidth() === null) return `${this.phoneBlock()}${fill}${grid}`;
     return this.phoneLayout() === 'scroll'
-      ? `min-w-(--cw-data-table-min-width)${fill}`
-      : `md:min-w-(--cw-data-table-min-width) ${this.phoneBlock()}${fill}`;
+      ? `min-w-(--cw-data-table-min-width)${fill}${grid}`
+      : `md:min-w-(--cw-data-table-min-width) ${this.phoneBlock()}${fill}${grid}`;
   });
+
+  /**
+   * Property pinnedGrid
+   *
+   * @description
+   * Whether the table has grid lines and pinned columns. Those cells paint native borders so the
+   * horizontal and vertical rules follow the same geometry across sticky and scrolling cells.
+   *
+   * @type {Signal<boolean>}
+   * @readonly
+   */
+  private readonly pinnedGrid: Signal<boolean> = computed(
+    () => this.cellBorders() && this.pinned().left.size > 0,
+  );
 
   /**
    * Property fillShown
@@ -3907,17 +3958,21 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    *
    * @description
    * Classes of the footer group: sticky at the bottom of the scroller; a static block under the cards below 768 px.
-   * The footer keeps its own compositing layer (`will-change: transform`): resting at the end of
-   * the rows at a fractional device pixel ratio, Chromium otherwise dropped the line its cells draw
-   * along its top edge.
+   * A separated grid uses a single rule across the group. In the collapsed layout its footer
+   * keeps its own compositing layer so Chromium retains the cell rules at fractional scaling.
    *
    * @type {Signal<string>}
    * @readonly
    */
-  protected readonly footerGroupClasses: Signal<string> = computed(
-    () =>
-      `sticky bottom-0 z-10 bg-background will-change-transform ${this.cards() ? 'max-md:static max-md:block max-md:will-change-auto' : ''}`,
-  );
+  protected readonly footerGroupClasses: Signal<string> = computed(() => {
+    const cards: string = this.cards() ? 'max-md:static max-md:block' : '';
+    const rule: string = this.pinnedGrid()
+      ? this.cards()
+        ? PINNED_GRID_FOOT_RULE_DESKTOP
+        : PINNED_GRID_FOOT_RULE
+      : `will-change-transform ${this.cards() ? 'max-md:will-change-auto' : ''}`;
+    return `sticky bottom-0 z-10 bg-background ${cards} ${rule}`;
+  });
 
   /**
    * Property footerRowClasses
@@ -4405,10 +4460,8 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * Method edgeClasses
    *
    * @description
-   * Builds the `cellBorders` line, the header or footer line and the pinned classes of a header,
-   * body or footer cell: a header or footer cell draws the line along its row itself; a pinned cell
-   * is sticky, opaque (a body cell with its row's veils and its own row line) and, last of the
-   * pinned columns, ends with a vertical line.
+   * Builds the cell's column rule and sticky fill. Separated grids use native borders. In a
+   * collapsed table the sticky cells draw their own row or column rules so they move with the cells.
    *
    * @param {string} key - Key of the cell's column (the selection column's key included).
    * @param {'head' | 'body' | 'foot' | 'fill'} part - Row group of the cell (`fill`: the `fillHeight` filler, its pinned cell drawing the line along the last row).
@@ -4417,22 +4470,26 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
   private edgeClasses(key: string, part: 'head' | 'body' | 'foot' | 'fill'): string {
     const border: string = this.cellBorder();
     const pinned: PinnedLayout = this.pinned();
+    const isPinned: boolean = pinned.left.has(key);
+    const fill: string = part === 'body' ? PINNED_BODY : 'bg-background';
+    if (this.pinnedGrid()) {
+      const gridBorder: string = `${border} border-border`;
+      return isPinned ? `${this.pinnedPosition()} ${fill} ${gridBorder}` : gridBorder;
+    }
+
     const groupLines: Record<'head' | 'body' | 'foot' | 'fill', string> = this.cards()
       ? { head: HEAD_LINE_DESKTOP, body: '', foot: FOOT_LINE_DESKTOP, fill: '' }
       : { head: HEAD_LINE, body: '', foot: FOOT_LINE, fill: '' };
     const groupLine: string = groupLines[part];
-    if (!pinned.left.has(key)) return `${border} ${groupLine}`;
-    const fill: string = part === 'body' ? PINNED_BODY : 'bg-background';
-    const right: boolean = border !== '' || key === pinned.last;
+    if (!isPinned) return `${border} ${groupLine}`;
+    const right: boolean = key === pinned.last;
     const scroll: boolean = this.phoneLayout() === 'scroll';
     const lines: string = right ? (scroll ? PINNED_RIGHT_LINE : PINNED_RIGHT_LINE_DESKTOP) : '';
     const rowLines: Record<'head' | 'body' | 'foot' | 'fill', string> = scroll
       ? { head: '', body: PINNED_ROW_LINE, foot: '', fill: PINNED_FILL_LINE }
       : { head: '', body: PINNED_ROW_LINE_DESKTOP, foot: '', fill: PINNED_FILL_LINE_DESKTOP };
     const rowLine: string = rowLines[part];
-    // Below 768 px the `grid` layout does not pin: its cells keep their plain line there.
-    const phone: string = this.phoneGrid() && border !== '' ? PINNED_PHONE_BORDER : '';
-    return `${this.pinnedPosition()} ${fill} ${lines} ${rowLine} ${groupLine} ${phone}`;
+    return `${this.pinnedPosition()} ${fill} ${lines} ${rowLine} ${groupLine}`;
   }
 
   /**

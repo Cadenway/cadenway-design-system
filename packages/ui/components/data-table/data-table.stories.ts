@@ -1205,21 +1205,28 @@ async function checkPinnedName(canvasElement: HTMLElement): Promise<void> {
  * Function checkPinnedLine
  *
  * @description
- * Checks that a pinned cell draws its right line as a border on its `::after`, of the width and
- * color of a scrolled cell's line, and draws no line with a box shadow.
+ * Checks that a pinned cell draws its right line with the same width and color as a scrolled
+ * cell, without a box shadow.
  *
  * @param {HTMLElement} pinned - Pinned cell whose right line is checked.
  * @param {HTMLElement} scrolled - Cell of a scrolled column with `cellBorders`, the reference line.
  */
 async function checkPinnedLine(pinned: HTMLElement, scrolled: HTMLElement): Promise<void> {
-  const line: CSSStyleDeclaration = getComputedStyle(pinned, '::after');
+  const grid: HTMLElement | null = pinned.closest('table');
+  if (!grid) throw new Error('Table missing');
+  const line: CSSStyleDeclaration =
+    getComputedStyle(grid).borderCollapse === 'separate'
+      ? getComputedStyle(pinned)
+      : getComputedStyle(pinned, '::after');
   const reference: CSSStyleDeclaration = getComputedStyle(scrolled);
   await expect(getComputedStyle(pinned).boxShadow).toBe('none');
-  await expect(line.position).toBe('absolute');
+  if (getComputedStyle(grid).borderCollapse !== 'separate') {
+    await expect(line.position).toBe('absolute');
+    await expect(line.borderBottomWidth).toBe('0px');
+  }
   await expect(line.borderRightStyle).toBe('solid');
   await expect(line.borderRightWidth).toBe(reference.borderRightWidth);
   await expect(line.borderRightColor).toBe(reference.borderRightColor);
-  await expect(line.borderBottomWidth).toBe('0px');
 }
 
 /**
@@ -1227,11 +1234,9 @@ async function checkPinnedLine(pinned: HTMLElement, scrolled: HTMLElement): Prom
  *
  * @description
  * Checks how a cell takes part in the line along one side of its row. A cell that draws the line
- * itself (`own`) makes its collapsed edge on that side transparent, so the row's own border is not
- * drawn a second time there, and draws a 1 px border of the grid's line color on its `::before`
- * along that side, which moves with the cell when it sticks. Any other cell draws nothing on its
- * `::before` along that side and keeps its collapsed edge. A play function cannot read pixels, so it
- * checks the geometry that produces them; the pull request records the pixel reads.
+ * itself (`own`) makes its collapsed edge on that side transparent and draws a 1 px border on its
+ * `::before`, which moves with the cell when it sticks. A separated grid uses native cell borders
+ * instead. A play function cannot read pixels, so the pull request records the pixel reads.
  *
  * @param {HTMLElement} cell - Cell whose line is checked.
  * @param {HTMLElement} reference - Cell with `cellBorders`, whose right line gives the line color.
@@ -1250,9 +1255,15 @@ async function checkRowLine(
     side === 'bottom' ? 'borderBottomWidth' : 'borderTopWidth';
   const style: 'borderBottomStyle' | 'borderTopStyle' =
     side === 'bottom' ? 'borderBottomStyle' : 'borderTopStyle';
+  const grid: HTMLElement | null = cell.closest('table');
+  if (!grid) throw new Error('Table missing');
   const computed: CSSStyleDeclaration = getComputedStyle(cell);
   const before: CSSStyleDeclaration = getComputedStyle(cell, '::before');
   await expect(computed.boxShadow).toBe('none');
+  if (getComputedStyle(grid).borderCollapse === 'separate') {
+    await expect(before[width]).toBe('0px');
+    return;
+  }
   await expect(computed[style]).not.toBe('hidden');
   if (own) {
     await expect(computed[width]).toBe('1px');
@@ -1284,8 +1295,7 @@ export const Sheet: Story = {
     for (const cell of statuses) {
       await expect(getComputedStyle(cell).borderRightWidth).toBe('1px');
     }
-    // A pinned cell draws its right line itself, so that it moves with the cell: a border on its
-    // `::after`, as thick as the other lines at any device pixel ratio, never a box shadow.
+    // The pinned column carries its right line as the other columns pass underneath it.
     for (const cell of names) await checkPinnedLine(cell, statuses[0]);
     const points: HTMLElement = within(grid).getByRole('columnheader', { name: /Points/ });
     await expect(points.querySelector('button ng-icon[name="phosphorHashBold"]')).not.toBeNull();
@@ -1294,9 +1304,7 @@ export const Sheet: Story = {
     await expect(points).toHaveAttribute('aria-sort', 'ascending');
 
     await checkPinnedName(canvasElement);
-    // Scrolled sideways, the header, row and footer lines run on under the pinned name, once:
-    // every header and footer cell draws its line; the first row keeps the edge it shares with the
-    // header, and a pinned cell of a later row draws the line above it instead of its row.
+    // Scrolled sideways, the header, row and footer keep their rules without extra cell shadows.
     for (const cell of [names[0], statuses[0]])
       await checkRowLine(cell, statuses[0], 'bottom', true);
     for (const cell of [names[2], statuses[2]]) await checkRowLine(cell, statuses[0], 'top', true);
@@ -1343,7 +1351,7 @@ export const SheetPhone: Story = {
 };
 
 /**
- * The sheet with a single task and `fillHeight`, in a flex column like the app's sheet view: the
+ * The sheet with three tasks and `fillHeight`, in a flex column like the app's sheet view: the
  * grid stretches to its scroll area, the column lines run down to the footer row, and the footer
  * sits at the bottom instead of right under the last row. Virtual scrolling stays on.
  */
@@ -1351,12 +1359,13 @@ export const SheetFillHeight: Story = {
   parameters: { viewport: { options: SHEET_VIEWPORTS } },
   globals: { viewport: { value: 'desktop1440', isRotated: false } },
   render: () => ({
-    props: { ...SHEET_PROPS, tasks: (SHEET_PROPS['tasks'] as unknown[]).slice(0, 1) },
+    props: { ...SHEET_PROPS, tasks: (SHEET_PROPS['tasks'] as unknown[]).slice(0, 3) },
     template: `
-      <div class="flex h-96 flex-col">
+      <div class="flex h-96 w-[600px] max-w-full flex-col">
         <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Feuille des tâches de Produit"
                        [data]="tasks" [page]="null" [rowLabel]="rowLabel" [selectable]="false"
-                       editOn="click" virtual fillHeight cellBorders [stickyColumns]="1">
+                       editOn="click" virtual fillHeight cellBorders [stickyColumns]="1"
+                       phoneLayout="scroll">
           ${SHEET_GRID_COLUMNS}
         </cw-data-table>
       </div>`,
@@ -1375,24 +1384,50 @@ export const SheetFillHeight: Story = {
     await expect(
       Math.round(scroller.getBoundingClientRect().bottom - footer.getBoundingClientRect().bottom),
     ).toBeLessThanOrEqual(1);
-    // The one data row keeps its height; the filler takes the rest and carries the lines.
-    const row: HTMLElement | null = grid.querySelector<HTMLElement>('tbody tr[data-cw-row^="r:"]');
-    await expect(Math.round(row?.getBoundingClientRect().height ?? 0)).toBe(36);
+    // The data rows keep their height; the filler takes the rest and carries the lines.
+    const rows: HTMLElement[] = Array.from(
+      grid.querySelectorAll<HTMLElement>('tbody tr[data-cw-row^="r:"]'),
+    );
+    await expect(rows).toHaveLength(3);
+    for (const row of rows) await expect(Math.round(row.getBoundingClientRect().height)).toBe(36);
     await expect(filler.getBoundingClientRect().height).toBeGreaterThan(150);
     await expect(filler).toHaveAttribute('aria-hidden', 'true');
     const [name, status]: HTMLElement[] = Array.from(filler.querySelectorAll<HTMLElement>('td'));
     await checkPinnedLine(name, status);
     await expect(getComputedStyle(status).borderRightWidth).toBe('1px');
-    // The pinned filler cell draws the line along the last row; the footer cells draw theirs.
+    // The filler follows the last row; the footer rule moves with the sticky group.
     await checkRowLine(name, status, 'top', true);
     await checkRowLine(status, status, 'top', false);
     const [footName, footStatus]: HTMLElement[] = Array.from(
       footer.querySelectorAll<HTMLElement>('td'),
     );
     for (const cell of [footName, footStatus]) await checkRowLine(cell, status, 'top', true);
-    // Rows and row count ignore the filler: one header, one task, one footer.
-    await expect(within(grid).getAllByRole('row')).toHaveLength(3);
-    await expect(grid).toHaveAttribute('aria-rowcount', '3');
+    await expect(getComputedStyle(grid).borderCollapse).toBe('separate');
+    const footerGroup: HTMLElement | null = footer.closest('tfoot');
+    if (!footerGroup) throw new Error('Footer group missing');
+    await expect(getComputedStyle(footerGroup, '::before').borderTopWidth).toBe('1px');
+    const pinned: HTMLElement[] = rows.map((row) => {
+      const cell: HTMLElement | null = row.querySelector<HTMLElement>('[data-cw-col="name"]');
+      if (!cell) throw new Error('Pinned cell missing');
+      return cell;
+    });
+    await Promise.all(scroller.getAnimations({ subtree: true }).map((motion) => motion.finished));
+    for (const left of [0, 200]) {
+      scroller.scrollLeft = left;
+      await waitFor(() => expect(Math.abs(scroller.scrollLeft - left)).toBeLessThan(2));
+      for (const cell of [...pinned, name, footName]) {
+        await expect(
+          Math.abs(cell.getBoundingClientRect().right - name.getBoundingClientRect().right),
+        ).toBeLessThan(0.5);
+        await checkPinnedLine(cell, status);
+      }
+      for (const cell of pinned) {
+        await expect(getComputedStyle(cell).borderBottomWidth).toBe('1px');
+      }
+    }
+    // Rows and row count ignore the filler: one header, three tasks, one footer.
+    await expect(within(grid).getAllByRole('row')).toHaveLength(5);
+    await expect(grid).toHaveAttribute('aria-rowcount', '5');
   },
 };
 
@@ -1456,9 +1491,9 @@ export const SheetScrolled: Story = {
         await checkRowLine(cell, statuses[0], 'top', true);
       }
     }
-    // The footer keeps its own layer, so the line along its top shows while it rests there too.
+    // The footer carries one rule across the separated grid as it sticks to the scroller.
     const foot: HTMLElement | null = names[2].closest('tfoot');
-    await expect(foot ? getComputedStyle(foot).willChange : null).toBe('transform');
+    await expect(foot ? getComputedStyle(foot, '::before').borderTopWidth : null).toBe('1px');
     // The last row above the footer keeps its edge, so the footer line never depends on it.
     await checkRowLine(lastName, statuses[0], 'bottom', false);
     await checkRowLine(lastName, statuses[0], 'top', true);
