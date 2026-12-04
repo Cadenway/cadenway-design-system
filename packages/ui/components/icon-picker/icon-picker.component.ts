@@ -45,9 +45,9 @@ import type {
   CwIconPickerVariant,
 } from './icon-picker.types';
 
-/* Literal class strings, so Tailwind finds them in the compiled package. Mockup `App.dc.html`,
-   status message pictogram: a 6-column grid of 32 px cells, `gap-0.5 p-1.5`, revealed from the
-   trigger corner (`animate-menu-in`); the space look's inline grid spaces its cells by `gap-1`. */
+/* Tailwind extracts the literal classes from the compiled package. Both grids use the spacing of
+   the color swatches. The popup retains the padding and reveal of the status message pictogram in
+   mockup `App.dc.html`. */
 /**
  * Constant PANEL
  *
@@ -57,7 +57,7 @@ import type {
  * @type {string}
  */
 const PANEL: string =
-  'grid w-max gap-0.5 rounded-lg border bg-popover p-1.5 text-popover-foreground shadow-md outline-hidden animate-menu-in motion-reduce:animate-none data-[state=closed]:animate-menu-out';
+  'grid w-max gap-2 rounded-lg border bg-popover p-1.5 text-popover-foreground shadow-md outline-hidden animate-menu-in motion-reduce:animate-none data-[state=closed]:animate-menu-out';
 
 /**
  * Constant INLINE
@@ -67,14 +67,14 @@ const PANEL: string =
  *
  * @type {string}
  */
-const INLINE: string = 'grid w-max gap-1 outline-hidden';
+const INLINE: string = 'grid w-max gap-2 outline-hidden';
 
 /**
  * Constant OPTION
  *
  * @description
- * Classes of one cell: hover `bg-accent`, selected `bg-selected` (rules/bricks.md), the focus ring
- * inside the 2 px gap of the grid as in the mockup (`focus-visible:ring-2`, no offset).
+ * Classes of one cell: hover `bg-accent`, selected `bg-selected` (rules/bricks.md) and a focus ring
+ * drawn into the grid gap without an offset.
  *
  * @type {string}
  */
