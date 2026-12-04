@@ -1,5 +1,5 @@
 @if (toast().tone === 'loading') {
-  <span class="mt-0.5 flex text-muted-foreground"><svg cwSpinner></svg></span>
+  <span [class]="iconClasses()"><svg cwSpinner></svg></span>
 } @else {
   @for (name of icons(); track name) {
     <span [class]="iconClasses()"><ng-icon [name]="name" size="1rem" aria-hidden="true" /></span>

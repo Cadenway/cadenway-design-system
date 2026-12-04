@@ -29,9 +29,8 @@ import {
 import { TOAST_LABELS } from '../toast-labels.token';
 import type { CwToast, CwToastTone } from '../toast.types';
 
-/* Literal class strings (Toast sheet and preview of the Design System artifact): every tone on
-   `bg-popover`, the tone carried by the outline icon and the words, never by a colored background.
-   A folded toast behind the front one keeps its background and hides its content. */
+/* Every tone uses `bg-popover`. A folded toast behind the front one keeps its background and
+   hides its content. */
 /**
  * Constant BASE
  *
@@ -69,23 +68,23 @@ const ICONS: Partial<Record<CwToastTone, string>> = {
   error: 'phosphorWarningCircleBold',
 };
 
-// Yellow is never a text: only the warning icon is `balise`.
 /**
  * Constant ICON_TONES
  *
  * @description
- * Maps supported tones to their icon color and layout classes.
- * The classes go on a span around the icon: the host style of `ng-icon` (`color: var(--ng-icon__color, currentColor)`),
- * unlayered, outranks a Tailwind `text-*` utility set on the icon itself, so the icon inherits the span's color.
+ * Colors the leading symbol according to the toast's purpose. Loading uses the active accent and
+ * informational notices use blue. Warning yellow is reserved for the symbol. The color goes on
+ * its wrapper so both an `ng-icon` and the spinner inherit it through `currentColor`.
  *
- * @type {Partial<Record<CwToastTone, string>>}
+ * @type {Record<CwToastTone, string>}
  */
-const ICON_TONES: Partial<Record<CwToastTone, string>> = {
-  default: 'mt-0.5 flex shrink-0 text-muted-foreground',
-  success: 'mt-0.5 flex shrink-0 text-jade',
-  info: 'mt-0.5 flex shrink-0 text-primary',
-  warning: 'mt-0.5 flex shrink-0 text-balise',
-  error: 'mt-0.5 flex shrink-0 text-destructive',
+const ICON_TONES: Record<CwToastTone, string> = {
+  default: 'text-muted-foreground',
+  success: 'text-jade',
+  info: 'text-azur',
+  warning: 'text-balise',
+  error: 'text-destructive',
+  loading: 'text-primary',
 };
 
 // Longest exit of the tokens (`fade-out` 180 ms) plus a margin, when `animationend` never comes.
@@ -244,13 +243,13 @@ export class CwToastItem {
    * Property iconClasses
    *
    * @description
-   * Selects the layout and color classes for the tone icon.
+   * Reserves the same space for the icon or spinner and applies its tone color.
    *
    * @type {Signal<string>}
    * @readonly
    */
   protected readonly iconClasses: Signal<string> = computed(
-    () => ICON_TONES[this.toast().tone] ?? '',
+    () => `mt-0.5 flex shrink-0 ${ICON_TONES[this.toast().tone]}`,
   );
 
   /**
