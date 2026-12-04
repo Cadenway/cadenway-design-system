@@ -41,6 +41,16 @@ export const CARD_DENSITIES: Record<CwKanbanDensity, string> = {
 export type CardTone = 'rest' | 'selected' | 'dimmed' | 'grabbed';
 
 /**
+ * Constant LIFTED_CARD
+ *
+ * @description
+ * The card surface and lift cue shared by pointer dragging and keyboard grabbing.
+ *
+ * @type {string}
+ */
+const LIFTED_CARD: string = 'bg-card border-input rotate-1 shadow-lg motion-reduce:rotate-0';
+
+/**
  * Constant CARD_TONES
  *
  * @description
@@ -53,20 +63,18 @@ export const CARD_TONES: Record<CardTone, string> = {
   selected: 'bg-card bg-linear-to-b from-selected to-selected border-foreground/40',
   // Dimmed without opacity: the column shows through, the template mutes the name (sheet, "États").
   dimmed: 'bg-transparent hover:bg-linear-to-b hover:from-hover hover:to-hover',
-  // A card grabbed with Space looks lifted, as the pointer preview.
-  grabbed: 'bg-card dark:bg-popover border-input rotate-1 shadow-lg motion-reduce:rotate-0',
+  grabbed: LIFTED_CARD,
 };
 
 /**
  * Constant PREVIEW
  *
  * @description
- * The pointer preview: the lifted card following the pointer.
+ * Fills the CDK preview's measured box with a lifted card surface.
  *
  * @type {string}
  */
-export const PREVIEW: string =
-  'flex min-w-0 border border-input bg-card text-card-foreground rotate-1 shadow-lg cursor-grabbing dark:bg-popover motion-reduce:rotate-0';
+export const PREVIEW: string = `flex size-full min-w-0 cursor-grabbing border text-card-foreground ${LIFTED_CARD}`;
 
 /**
  * Constant INDICATORS
