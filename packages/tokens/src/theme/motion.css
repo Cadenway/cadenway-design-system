@@ -1,6 +1,11 @@
 /* @cadenway/tokens: animations and keyframes (imported by theme.css). Ease-out without bounce, menus
    revealed by a mask, items entering one by one out of a blur (artifact README, "Mouvement"). */
 
+@theme static {
+  /* The collapsible timing applies to grouped and nested rows in the virtual table. */
+  --duration-table-fold: 300ms;
+}
+
 @theme {
   --animate-ripple: ripple 550ms cubic-bezier(0.2, 0, 0, 1) forwards;
   --animate-menu-in: menu-in 300ms cubic-bezier(0.16, 1, 0.3, 1) backwards;

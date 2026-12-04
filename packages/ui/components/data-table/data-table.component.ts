@@ -35,7 +35,14 @@ import type { ConnectedPosition } from '@angular/cdk/overlay';
 import { CwAlert, CwAlertActions, CwAlertTitle } from '@cadenway/ui/components/alert';
 import { CwButton } from '@cadenway/ui/components/button';
 import { CwCheckbox } from '@cadenway/ui/components/checkbox';
-import { CwRipple, ɵFOCUS, ɵFOCUS_INSET, ɵLOCALE, ɵperLocale } from '@cadenway/ui/core';
+import {
+  CwRipple,
+  ɵFOCUS,
+  ɵFOCUS_INSET,
+  ɵLOCALE,
+  ɵperLocale,
+  ɵprefersReducedMotion,
+} from '@cadenway/ui/core';
 import { CwEmpty, CwEmptyHeader, CwEmptyTitle } from '@cadenway/ui/components/empty';
 import type { CwMenu, CwMenuFocus, CwMenuPoint } from '@cadenway/ui/components/menu';
 import { CwSkeleton } from '@cadenway/ui/components/skeleton';
@@ -51,6 +58,8 @@ import {
 import { CwDataTableBulkBar } from './data-table-bulk-bar/data-table-bulk-bar.component';
 import { CwDataTableColumn } from './data-table-column/data-table-column.component';
 import { CwDataTableEmpty } from './data-table-empty/data-table-empty.directive';
+import { tableFoldChanges, type TableFoldGroup } from './data-table-fold-groups';
+import { measureTableFold, TableFoldMotion, type TableFoldFrame } from './data-table-fold-motion';
 import { CwDataTableGroup } from './data-table-group/data-table-group.directive';
 import { CwDataTablePagination } from './data-table-pagination/data-table-pagination.component';
 import { DATA_TABLE_TEXTS } from './data-table-texts.token';
@@ -1558,6 +1567,20 @@ function defaultTrackBy(row: unknown): string {
 }
 
 /**
+ * Function defaultRowDepth
+ *
+ * @description
+ * Reads the usual depth field of a flattened hierarchy.
+ *
+ * @param {unknown} row - Source row.
+ * @returns {number} Depth, or zero when absent.
+ */
+function defaultRowDepth(row: unknown): number {
+  const depth: unknown = (row as { depth?: unknown } | null)?.depth;
+  return typeof depth === 'number' ? depth : 0;
+}
+
+/**
  * Component CwDataTable
  *
  * @description
@@ -1706,6 +1729,35 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    */
   public readonly rowMotion: InputSignal<((row: T) => 'in' | null) | null> = input<
     ((row: T) => 'in' | null) | null
+  >(null);
+
+  /**
+   * Property foldMotion
+   *
+   * @description
+   * Animates mounted rows when a group folds or unfolds, or descendant rows marked by
+   * `rowDepth` appear or disappear. The logical rows update immediately.
+   *
+   * @type {InputSignalWithTransform<boolean, unknown>}
+   * @readonly
+   */
+  public readonly foldMotion: InputSignalWithTransform<boolean, unknown> = input(true, {
+    transform: booleanAttribute,
+  });
+
+  /**
+   * Property rowDepth
+   *
+   * @description
+   * Returns zero for a top-level row and a positive depth for a nested row. Grouped tables read
+   * `row.depth` by default. Supply an accessor to override that convention or mark nested rows
+   * in an ungrouped table. Consumers own expansion and supply their visible rows through `data`.
+   *
+   * @type {InputSignal<((row: T) => number) | null>}
+   * @readonly
+   */
+  public readonly rowDepth: InputSignal<((row: T) => number) | null> = input<
+    ((row: T) => number) | null
   >(null);
 
   /**
@@ -3438,6 +3490,38 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
   });
 
   /**
+   * Property foldGroups
+   *
+   * @description
+   * Fold state before viewport slicing, so recycling virtual rows never counts as a fold.
+   *
+   * @type {Signal<readonly TableFoldGroup[]>}
+   * @readonly
+   */
+  private readonly foldGroups: Signal<readonly TableFoldGroup[]> = computed(
+    (): readonly TableFoldGroup[] => {
+      const accessor: ((row: T) => number) | null = this.rowDepth();
+      if (!this.foldMotion() || (!accessor && this.groupBy() === null)) return [];
+      const depth: (row: T) => number = accessor ?? defaultRowDepth;
+      return this.groupEntries().map((group: GroupEntry<T>): TableFoldGroup => {
+        const roots: string[] = [];
+        const children: string[] = [];
+        for (const entry of group.rows) {
+          if (depth(entry.row) > 0) children.push(entry.key);
+          else roots.push(entry.key);
+        }
+        return {
+          key: group.rowKey,
+          collapsed: group.collapsed,
+          roots,
+          children,
+          addRow: group.addIndex > 0 ? group.addKey : null,
+        };
+      });
+    },
+  );
+
+  /**
    * Property scheduleVirtualMeasurement
    *
    * @description
@@ -4023,6 +4107,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
       if (this.menuRow() !== null) this.rowContextMenu()?.close();
     });
     if (isPlatformBrowser(inject(PLATFORM_ID))) {
+      this.observeFolds();
       // nearEnd: once per approach of the end; a new `data` (the next page) or leaving the zone arms
       // it again, so a consumer that has no more rows is not called on every scroll frame.
       let armed: boolean = true;
@@ -4298,6 +4383,53 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
   // Template helpers -------------------------------------------------------------------------
 
   // #region Methods
+  /**
+   * Method observeFolds
+   *
+   * @description
+   * Keeps a visual baseline of rendered rows and animates it only when their logical fold state
+   * changes. Measurements and any outgoing copies stay outside the virtual row model.
+   */
+  private observeFolds(): void {
+    const motion: TableFoldMotion = new TableFoldMotion();
+    inject(DestroyRef).onDestroy((): void => {
+      motion.stop();
+    });
+    let previous: { groups: readonly TableFoldGroup[]; frame: TableFoldFrame } | null = null;
+    afterRenderEffect({
+      mixedReadWrite: (): void => {
+        const groups: readonly TableFoldGroup[] = this.foldGroups();
+        if (groups.length === 0 || this.loading() || this.error() !== null) {
+          previous = null;
+          motion.stop();
+          return;
+        }
+        if (this.virtual()) this.virtualSegments();
+        const table: HTMLTableElement = this.tableRef().nativeElement;
+        const document: Document = table.ownerDocument;
+        if (
+          document.documentElement.hasAttribute('data-reduced-motion') ||
+          ɵprefersReducedMotion(document)
+        ) {
+          previous = null;
+          motion.stop();
+          return;
+        }
+        const frame: TableFoldFrame = measureTableFold(this.scroller().nativeElement, table);
+        const before: typeof previous = previous;
+        previous = { groups, frame };
+        if (!before || before.groups === groups) return;
+        const changes: ReturnType<typeof tableFoldChanges> = tableFoldChanges(
+          before.groups,
+          groups,
+        );
+        if (changes.entered.size > 0 || changes.exited.size > 0) {
+          motion.play(before.frame, frame, changes.entered, changes.exited);
+        }
+      },
+    });
+  }
+
   /**
    * Method cellClasses
    *

@@ -353,6 +353,251 @@ export const Grouped: Story = {
   },
 };
 
+/** A windowed group folds immediately while its rendered rows animate. */
+export const VirtualGroupFold: Story = {
+  render: () => ({
+    props: { ...PROPS },
+    template: `
+      <div class="flex h-96 w-full flex-col">
+        <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Tâches regroupées"
+                       [data]="tasks" groupBy="status" [groupLabel]="statusLabel"
+                       [groupOrder]="['progress', 'blocked', 'todo']" [page]="null" virtual>
+          <cw-data-table-column key="name" header="Nom" />
+        </cw-data-table>
+      </div>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: {
+      getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
+    } = within(light(canvasElement));
+    const grid: HTMLElement = scope.getByRole('grid', { name: 'Tâches regroupées' });
+    const group: HTMLElement = scope.getByRole('button', { name: /En cours/ });
+    const row: HTMLElement = scope.getByRole('gridcell', {
+      name: "Corriger l'export CSV des tâches",
+    });
+    await expect(group).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.click(group);
+    await expect(group).toHaveAttribute('aria-expanded', 'false');
+    await expect(row).not.toBeInTheDocument();
+    const following: HTMLElement | null = scope
+      .getByRole('gridcell', { name: 'Migrer les pièces jointes vers un stockage compatible S3' })
+      .closest<HTMLElement>('tr');
+    if (!following) throw new Error('Following row missing');
+    await waitFor(() => expect(following.getAnimations().length).toBeGreaterThan(0));
+    const exit: HTMLElement | null = light(canvasElement).querySelector('[data-cw-fold-exit]');
+    await expect(exit).toHaveAttribute('aria-hidden', 'true');
+    await userEvent.click(group);
+    await expect(group).toHaveAttribute('aria-expanded', 'true');
+    await expect(
+      scope.getByRole('gridcell', { name: "Corriger l'export CSV des tâches" }),
+    ).toBeInTheDocument();
+
+    const cell: HTMLElement | null = group.closest<HTMLElement>('[role="gridcell"]');
+    if (!cell) throw new Error('Group grid cell missing');
+    cell.focus();
+    await userEvent.keyboard('{ArrowLeft}');
+    await expect(group).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(group).toHaveAttribute('aria-expanded', 'true');
+    await expect(grid).toHaveAttribute('aria-rowcount', '9');
+    await waitFor(() =>
+      expect(light(canvasElement).querySelector('[data-cw-fold-exit]')).toBeNull(),
+    );
+  },
+};
+
+/**
+ * Interface FoldStoryRow
+ *
+ * @description
+ * A parent or child in the nested-row motion example.
+ */
+interface FoldStoryRow {
+  // #region Properties
+  /**
+   * Property id
+   *
+   * @description
+   * Stable row identity.
+   *
+   * @type {string}
+   */
+  id: string;
+
+  /**
+   * Property name
+   *
+   * @description
+   * Visible row name.
+   *
+   * @type {string}
+   */
+  name: string;
+
+  /**
+   * Property depth
+   *
+   * @description
+   * Nesting depth below a parent row.
+   *
+   * @type {number}
+   */
+  depth: number;
+
+  /**
+   * Property group
+   *
+   * @description
+   * Group containing the row.
+   *
+   * @type {string}
+   */
+  group: string;
+  // #endregion
+}
+
+/**
+ * Function nestedFoldExample
+ *
+ * @description
+ * A consumer-controlled hierarchy whose child can arrive after the parent opens.
+ *
+ * @param {boolean} customDepth - Whether to provide the depth accessor explicitly.
+ * @returns {object} Storybook props and template.
+ */
+function nestedFoldExample(customDepth: boolean = false): {
+  props: {
+    rows: FoldStoryRow[];
+    topRows: FoldStoryRow[];
+    loadedRows: FoldStoryRow[];
+    open: boolean;
+    loaded: boolean;
+    rowDepth: ((row: FoldStoryRow) => number) | null;
+  };
+  template: string;
+} {
+  const topRows: FoldStoryRow[] = [
+    { id: 'parent', name: 'Tâche principale', depth: 0, group: 'En cours' },
+    { id: 'next', name: 'Tâche suivante', depth: 0, group: 'En cours' },
+  ];
+  const loadedRows: FoldStoryRow[] = [
+    topRows[0],
+    { id: 'child', name: 'Sous-tâche chargée', depth: 1, group: 'En cours' },
+    { id: 'grandchild', name: 'Sous-tâche imbriquée', depth: 2, group: 'En cours' },
+    topRows[1],
+  ];
+  return {
+    props: {
+      rows: topRows,
+      topRows,
+      loadedRows,
+      open: false,
+      loaded: false,
+      rowDepth: customDepth ? (row: FoldStoryRow): number => row.depth : null,
+    },
+    template: `
+      <div class="flex h-96 w-full flex-col gap-2">
+        <button cwButton type="button" (click)="loaded = true; rows = loadedRows" [disabled]="!open">
+          Charger la sous-tâche
+        </button>
+        <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Tâches imbriquées"
+                       [data]="rows" groupBy="group" [rowDepth]="rowDepth" [page]="null" [selectable]="false" virtual>
+          <cw-data-table-column key="name" header="Nom">
+            <ng-template cwCell let-row>
+              @if (row.id === 'parent') {
+                <button type="button" [attr.aria-expanded]="open" aria-label="Sous-tâches"
+                        (click)="open = !open; rows = !open ? topRows : loaded ? loadedRows : rows">
+                  Sous-tâches
+                </button>
+              }
+              <span>{{ row.name }}</span>
+            </ng-template>
+          </cw-data-table-column>
+        </cw-data-table>
+      </div>`,
+  };
+}
+
+/** Nested rows arrive after the parent opens and leave immediately on collapse. */
+export const VirtualNestedFold: Story = {
+  render: () => nestedFoldExample(),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: {
+      getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
+      getByText: (text: string) => HTMLElement;
+      queryByText: (text: string) => HTMLElement | null;
+    } = within(light(canvasElement));
+    const grid: HTMLElement = scope.getByRole('grid', { name: 'Tâches imbriquées' });
+    const gridScope: {
+      getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
+      getAllByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement[];
+      queryByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement | null;
+    } = within(grid);
+    const toggle: HTMLElement = scope.getByRole('button', { name: 'Sous-tâches' });
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(toggle);
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(gridScope.queryByRole('gridcell', { name: 'Sous-tâche chargée' })).toBeNull();
+    await userEvent.click(scope.getByRole('button', { name: 'Charger la sous-tâche' }));
+    await expect(
+      gridScope.getByRole('gridcell', { name: 'Sous-tâche chargée' }),
+    ).toBeInTheDocument();
+    await expect(
+      gridScope.getByRole('gridcell', { name: 'Sous-tâche imbriquée' }),
+    ).toBeInTheDocument();
+    const child: HTMLElement | null = gridScope
+      .getByRole('gridcell', { name: 'Sous-tâche chargée' })
+      .closest('tr');
+    if (!child) throw new Error('Child row missing');
+    await waitFor(() => expect(child.getAnimations().length).toBeGreaterThan(0));
+    await userEvent.click(toggle);
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(gridScope.queryByRole('gridcell', { name: 'Sous-tâche chargée' })).toBeNull();
+    await expect(gridScope.queryByRole('gridcell', { name: 'Sous-tâche imbriquée' })).toBeNull();
+    const exit: HTMLElement | null = light(canvasElement).querySelector('[data-cw-fold-exit]');
+    await expect(exit).toHaveAttribute('aria-hidden', 'true');
+    await expect(exit?.getAnimations({ subtree: true }).length ?? 0).toBeGreaterThan(0);
+    await userEvent.click(toggle);
+    await expect(gridScope.getAllByRole('gridcell', { name: 'Sous-tâche chargée' })).toHaveLength(
+      1,
+    );
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  },
+};
+
+/** A consumer's reduced-motion preference keeps group and nested changes immediate. */
+export const VirtualFoldReducedMotion: Story = {
+  render: () => nestedFoldExample(true),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const root: HTMLElement = document.documentElement;
+    const before: string | null = root.getAttribute('data-reduced-motion');
+    root.setAttribute('data-reduced-motion', '');
+    try {
+      const scope: {
+        getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
+        getByText: (text: string) => HTMLElement;
+        queryByText: (text: string) => HTMLElement | null;
+      } = within(light(canvasElement));
+      const toggle: HTMLElement = scope.getByRole('button', { name: 'Sous-tâches' });
+      await userEvent.click(toggle);
+      await userEvent.click(scope.getByRole('button', { name: 'Charger la sous-tâche' }));
+      await expect(scope.getByText('Sous-tâche chargée')).toBeInTheDocument();
+      const child: HTMLElement | null = scope.getByText('Sous-tâche chargée').closest('tr');
+      if (!child) throw new Error('Child row missing');
+      await expect(child.getAnimations()).toHaveLength(0);
+      await userEvent.click(toggle);
+      await expect(scope.queryByText('Sous-tâche chargée')).toBeNull();
+      const group: HTMLElement = scope.getByRole('button', { name: /En cours/ });
+      await userEvent.click(group);
+      await expect(group).toHaveAttribute('aria-expanded', 'false');
+      await expect(light(canvasElement).querySelector('[data-cw-fold-exit]')).toBeNull();
+    } finally {
+      if (before === null) root.removeAttribute('data-reduced-motion');
+      else root.setAttribute('data-reduced-motion', before);
+    }
+  },
+};
+
 /** A long list with windowed rows and keyboard navigation; its fixed-height parent bounds the scroller. */
 export const Virtual: Story = {
   render: () => ({
