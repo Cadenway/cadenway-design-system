@@ -68,10 +68,19 @@ function settle(ms: number = 0): Promise<void> {
 function byName(host: HTMLElement, selector: string, name: string): HTMLElement {
   const found: HTMLElement | undefined = Array.from(
     host.querySelectorAll<HTMLElement>(selector),
-  ).find(
-    (element: HTMLElement) =>
-      element.getAttribute('aria-label') === name || element.textContent.trim() === name,
-  );
+  ).find((element: HTMLElement): boolean => {
+    const explicitLabel: string | null = element.getAttribute('aria-label');
+    if (explicitLabel !== null) return explicitLabel === name;
+    const text: string = Array.from(element.childNodes)
+      .filter(
+        (child: ChildNode): boolean =>
+          child.nodeType === Node.TEXT_NODE ||
+          (child instanceof Element && child.getAttribute('aria-hidden') !== 'true'),
+      )
+      .map((child: ChildNode): string => child.textContent ?? '')
+      .join('');
+    return text.trim() === name;
+  });
   if (!found) throw new Error(`No ${selector} named ${name}`);
   return found;
 }
@@ -366,9 +375,12 @@ describe('CwCommentComposer', () => {
     paste(textbox(host), 'Correctif prêt');
     await fixture.whenStable();
     expect(component.draft()).toBe('Correctif prêt');
-    expect(button(host, 'Envoyer').disabled).toBe(false);
+    const sendButton: HTMLButtonElement = button(host, 'Envoyer');
+    expect(sendButton.disabled).toBe(false);
+    const keys: NodeListOf<HTMLElement> = sendButton.querySelectorAll('[aria-hidden="true"] kbd');
+    expect(Array.from(keys, (key: HTMLElement) => key.textContent)).toEqual(['Ctrl', 'Entrée']);
 
-    button(host, 'Envoyer').click();
+    sendButton.click();
     press(textbox(host), 'Enter', { ctrlKey: true });
     expect(component.submitted).toEqual([
       { markdown: 'Correctif prêt', mentions: [], attachments: [] },

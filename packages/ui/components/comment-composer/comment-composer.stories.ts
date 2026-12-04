@@ -112,11 +112,13 @@ export const Full: Story = {
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: {
       findByRole: (role: string, options: { name: string }) => Promise<HTMLElement>;
-      getByRole: (role: string, options?: { name: string }) => HTMLElement;
+      getByRole: (role: string, options?: { name: string; exact?: boolean }) => HTMLElement;
     } = within(light(canvasElement));
     await scope.findByRole('textbox', { name: 'Commentaire' });
     await expect(scope.getByRole('toolbar', { name: 'Mise en forme' })).toBeVisible();
-    await expect(scope.getByRole('button', { name: 'Envoyer' })).toBeDisabled();
+    const send: HTMLElement = scope.getByRole('button', { name: 'Envoyer', exact: true });
+    await expect(send).toBeDisabled();
+    await expect(send.querySelectorAll('kbd')).toHaveLength(2);
   },
 };
 

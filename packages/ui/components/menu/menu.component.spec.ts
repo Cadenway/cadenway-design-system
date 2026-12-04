@@ -532,6 +532,7 @@ describe('CwMenu', () => {
     // motion leaves neither an animation nor a delay that would keep an item hidden.
     expect(motion.some((token) => token.includes('animate-menu-item-up'))).toBe(true);
     expect(motion.filter((token) => token.includes('animation-delay'))).toHaveLength(12);
+    expect(motion).toContain('motion-safe:[&>*:nth-child(n+12)]:[animation-delay:465ms]');
     expect(motion.every((token) => token.startsWith('motion-safe:'))).toBe(true);
   });
 

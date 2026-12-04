@@ -204,15 +204,6 @@
                 {{ text().save }}
               </button>
             } @else {
-              @if (variant() === 'full') {
-                <p
-                  class="hidden flex-wrap items-center gap-0.5 text-xs text-muted-foreground @min-[420px]:flex"
-                >
-                  @for (key of text().sendKeys; track key) {
-                    <kbd cwKbd>{{ key }}</kbd>
-                  }
-                </p>
-              }
               <button
                 cwButton
                 size="sm"
@@ -221,7 +212,17 @@
                 (click)="send()"
               >
                 <ng-icon name="phosphorPaperPlaneTiltBold" aria-hidden="true" />
-                {{ text().send }}
+                <span>{{ text().send }}</span>
+                @if (variant() === 'full' && text().sendKeys.length > 0) {
+                  <span
+                    class="hidden items-center gap-0.5 @min-[420px]:inline-flex"
+                    aria-hidden="true"
+                  >
+                    @for (key of text().sendKeys; track key) {
+                      <kbd cwKbd size="sm">{{ key }}</kbd>
+                    }
+                  </span>
+                }
               </button>
             }
           </span>
