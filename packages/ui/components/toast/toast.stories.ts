@@ -143,6 +143,49 @@ function toast(id: string, tone: CwToast['tone'], title: string, description?: s
   };
 }
 
+/**
+ * Function expectIconTones
+ *
+ * @description
+ * Checks the color that reaches each symbol against its semantic token in both rendered themes.
+ * Reading the symbol catches a cascade override that the wrapper's class alone would miss.
+ *
+ * @param {HTMLElement} canvasElement - Root element of the story canvas.
+ * @param {number} count - Number of example toasts per theme.
+ * @returns {Promise<void>} Completion of the icon checks.
+ */
+async function expectIconTones(canvasElement: HTMLElement, count: number): Promise<void> {
+  const tokens: Record<string, string> = {
+    default: '--muted-foreground',
+    success: '--jade',
+    info: '--azur',
+    warning: '--balise',
+    error: '--destructive',
+    loading: '--primary',
+  };
+  for (const theme of ['light', 'dark']) {
+    const items: NodeListOf<HTMLElement> = canvasElement.querySelectorAll<HTMLElement>(
+      `[data-theme="${theme}"] cw-toast-item`,
+    );
+    await expect(items).toHaveLength(count);
+    for (const item of items) {
+      const tone: string = item.dataset['tone'] ?? '';
+      const token: string | undefined = tokens[tone];
+      const icon: Element | null = item.querySelector('ng-icon, svg');
+      if (!token || !icon) throw new Error(`Missing icon or token for toast tone ${tone}`);
+
+      const probe: HTMLElement = item.ownerDocument.createElement('span');
+      probe.style.color = `var(${token})`;
+      item.appendChild(probe);
+      const expected: string = getComputedStyle(probe).color;
+      probe.remove();
+      const painted: string = getComputedStyle(icon).color;
+      await expect(painted).toBe(expected);
+      await expect(painted).not.toBe(getComputedStyle(item).color);
+    }
+  }
+}
+
 // Both themes side by side, each with its own toaster; the dark one answers F9 so F8 stays light's.
 /**
  * Function themes
@@ -197,23 +240,7 @@ export const Tones: Story = {
         }
       </ol>`,
   }),
-  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-    // The tone colors the icon: the `ng-icon` host style must not reset it to the text color.
-    const colors: Record<string, string> = {};
-    for (const item of Array.from(canvasElement.querySelectorAll<HTMLElement>('cw-toast-item'))) {
-      const icon: Element | null = item.querySelector('ng-icon');
-      const tone: string | null = item.getAttribute('data-tone');
-      if (icon && tone) colors[tone] ??= getComputedStyle(icon).color;
-    }
-    const text: string = getComputedStyle(
-      canvasElement.querySelector('cw-toast-item') ?? canvasElement,
-    ).color;
-    for (const tone of ['success', 'info', 'warning', 'error', 'default']) {
-      await expect(colors[tone]).toBeDefined();
-      await expect(colors[tone]).not.toBe(text);
-    }
-    await expect(new Set(Object.values(colors)).size).toBe(5);
-  },
+  play: ({ canvasElement }: { canvasElement: HTMLElement }) => expectIconTones(canvasElement, 6),
 };
 
 /**
@@ -251,6 +278,7 @@ export const CustomIcons: Story = {
         }
       </ol>`,
   }),
+  play: ({ canvasElement }: { canvasElement: HTMLElement }) => expectIconTones(canvasElement, 5),
 };
 
 /** With the action (« Annuler », « Réessayer ») and the close button. */
