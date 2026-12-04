@@ -39,7 +39,9 @@ export class CwDataTableGroupSelection {
   public constructor() {
     const table: CwDataTable<unknown> | null = inject(CwDataTable, { optional: true });
     if (!table) return;
-    untracked(() => table.ɵgroupSelection.set(this.template));
+    untracked(() => {
+      table.ɵgroupSelection.set(this.template);
+    });
     inject(DestroyRef).onDestroy(() => {
       if (untracked(table.ɵgroupSelection) === this.template) table.ɵgroupSelection.set(null);
     });
