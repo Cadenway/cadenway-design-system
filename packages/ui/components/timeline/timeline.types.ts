@@ -221,9 +221,9 @@ export interface CwTimelineItem {
  * Interface CwTimelineGroup
  *
  * @description
- * A group row (a sprint, a list: the consumer decides): its label, an optional period and progress
- * for the group bar. Without a period the bar spans the dated items of the group; without a
- * progress it averages theirs.
+ * A group row with a label, an optional status icon, and an optional period and progress for the
+ * group bar. Without a period the bar spans the dated items of the group; without a progress it
+ * averages theirs.
  */
 export interface CwTimelineGroup {
   // #region Properties
@@ -248,6 +248,17 @@ export interface CwTimelineGroup {
    * @type {string}
    */
   readonly label: string;
+
+  /**
+   * Property status
+   * @readonly
+   *
+   * @description
+   * Draws the matching decorative icon next to a label that names a status.
+   *
+   * @type {CwStatusKey | undefined}
+   */
+  readonly status?: CwStatusKey;
 
   /**
    * Property start

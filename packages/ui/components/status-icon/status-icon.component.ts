@@ -14,6 +14,7 @@ import {
   type Signal,
   type WritableSignal,
 } from '@angular/core';
+import { ɵprefersReducedMotion } from '@cadenway/ui/core';
 
 import type { CwStatusIconSize, CwStatusKey } from './status-icon.types';
 
@@ -95,7 +96,7 @@ function toSize(value: CwStatusIconSize | number | null | undefined): CwStatusIc
  * the color; an unknown key falls back to `todo`, as in the mockup. `from` draws a previous status
  * first, then switches to `status` two animation frames after the first render, so a freshly
  * mounted icon (a row that moved group) still plays its morph. `milestone` draws the same layers as
- * a diamond. Under `prefers-reduced-motion` every change is immediate. Style hooks: `data-status`
+ * a diamond. With reduced motion the current status is drawn immediately. Style hooks: `data-status`
  * (the status drawn right now) and `data-size` on the host.
  */
 @Component({
@@ -185,6 +186,17 @@ export class CwStatusIcon {
   protected readonly clipUrl: string = `url(#${this.clipId})`;
 
   /**
+   * Property document
+   * @readonly
+   *
+   * @description
+   * Supplies the local window and the motion preference of the icon's document.
+   *
+   * @type {Document}
+   */
+  private readonly document: Document = inject(DOCUMENT);
+
+  /**
    * Property armed
    * @readonly
    *
@@ -221,7 +233,8 @@ export class CwStatusIcon {
   protected readonly shown: Signal<CwStatusKey> = computed<CwStatusKey>(() => {
     const from: CwStatusKey | null | undefined = this.from();
     const current: CwStatusKey = this.current();
-    return !this.armed() && isStatus(from) && from !== current ? from : current;
+    if (this.armed() || !isStatus(from) || from === current) return current;
+    return ɵprefersReducedMotion(this.document) ? current : from;
   });
 
   /**
@@ -258,11 +271,11 @@ export class CwStatusIcon {
    * Schedules the initial morph and cancels its pending frame on destruction.
    */
   public constructor() {
-    const view: (Window & typeof globalThis) | null = inject(DOCUMENT).defaultView;
+    const view: (Window & typeof globalThis) | null = this.document.defaultView;
     let frame: number = 0;
     // Mockup `StatutTache.dc.html`: two frames, so the browser paints `from` before the morph starts.
     afterNextRender(() => {
-      if (typeof view?.requestAnimationFrame !== 'function') {
+      if (this.shown() === this.current() || typeof view?.requestAnimationFrame !== 'function') {
         this.armed.set(true);
         return;
       }

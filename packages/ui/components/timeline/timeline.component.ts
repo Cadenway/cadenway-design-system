@@ -103,7 +103,7 @@ type Tone = 'progress' | 'done' | 'blocked' | 'neutral';
  */
 const TONES: Record<Tone, string> = {
   progress: 'bg-balise text-foreground dark:text-background [&_cw-status-icon_svg]:text-current!',
-  done: 'bg-jade text-foreground dark:text-background [&_cw-status-icon_svg]:text-current!',
+  done: 'bg-jade text-foreground dark:text-background [&_cw-status-icon]:[--background:var(--jade)] [&_cw-status-icon_svg]:text-current!',
   blocked:
     'bg-grenat text-destructive-foreground dark:text-background [&_cw-status-icon_svg]:text-current!',
   neutral: 'bg-secondary text-foreground',
@@ -239,19 +239,19 @@ const GROUP_NAME_CELL: string = `sticky left-0 z-20 flex shrink-0 items-center g
  */
 const TRACK_CELL: string = `relative shrink-0 group-hover/row:bg-accent group-aria-selected/row:bg-selected ${ROW_FOCUS}`;
 
-// Ruler cells: days on two lines (« lu » / « 9 »), weeks (« S46 9 nov. ») and months on one.
 /**
  * Constant COLUMN_CELLS
  *
  * @description
- * Ruler column classes for each time scale.
+ * The week number and date fit on separate lines at base zoom. Clipping keeps the labels within
+ * their columns while the timeline grid remains their horizontal scroll container.
  *
  * @type {Record<CwTimelineScale, string>}
  */
 const COLUMN_CELLS: Record<CwTimelineScale, string> = {
   day: 'absolute inset-y-0 flex flex-col items-center justify-center gap-0.5 leading-none tabular-nums',
-  week: 'absolute inset-y-0 flex items-center gap-1 px-2 text-xs whitespace-nowrap tabular-nums',
-  month: 'absolute inset-y-0 flex items-center gap-1 px-2 text-xs whitespace-nowrap tabular-nums',
+  week: 'absolute inset-y-0 flex items-center overflow-clip px-2 text-xs tabular-nums',
+  month: 'absolute inset-y-0 flex items-center overflow-clip px-2 text-xs tabular-nums',
 };
 
 /**
@@ -733,6 +733,17 @@ interface BarView {
    * @type {boolean}
    */
   readonly nameInside: boolean;
+
+  /**
+   * Property iconInside
+   * @readonly
+   *
+   * @description
+   * Whether the bar fits the status glyph with its horizontal padding.
+   *
+   * @type {boolean}
+   */
+  readonly iconInside: boolean;
 
   /**
    * Property outside
@@ -1387,8 +1398,8 @@ function clampProgress(value: number | undefined): number {
  * @returns {Dates | null} Ordered inclusive dates, or null when the item is undated.
  */
 function datesOf(item: CwTimelineItem): Dates | null {
-  const start: Date | null | undefined = item.start ?? item.end;
   const end: Date | null | undefined = item.end ?? item.start;
+  const start: Date | null | undefined = item.milestone ? end : (item.start ?? end);
   if (!start || !end) return null;
   const a: Date = ɵstartOfDay(start);
   const b: Date = ɵstartOfDay(end);
@@ -1602,18 +1613,13 @@ function dependencyPath(x1: number, y1: number, x2: number, y2: number): string 
   const s: number = y2 >= y1 ? 1 : -1;
   const n: (value: number) => string = (value: number): string =>
     String(Math.round(value * 100) / 100);
-  if (x2 >= out + r) {
-    if (y1 === y2) return `M${n(x1)} ${n(y1)} H${n(x2)}`;
-    return (
-      `M${n(x1)} ${n(y1)} H${n(out - r)} Q${n(out)} ${n(y1)} ${n(out)} ${n(y1 + s * r)} ` +
-      `V${n(y2 - s * r)} Q${n(out)} ${n(y2)} ${n(out + r)} ${n(y2)} H${n(x2)}`
-    );
-  }
+  // The shared path shape can interpolate between any two schedules, even across a conflict.
   const gap: number = y2 - s * (ROW_HEIGHT / 2);
   const back: number = x2 - 9;
+  const turn: number = Math.sign(back - out) * Math.min(r, Math.abs(back - out) / 2);
   return (
     `M${n(x1)} ${n(y1)} H${n(out - r)} Q${n(out)} ${n(y1)} ${n(out)} ${n(y1 + s * r)} ` +
-    `V${n(gap - s * r)} Q${n(out)} ${n(gap)} ${n(out - r)} ${n(gap)} H${n(back + r)} ` +
+    `V${n(gap - s * r)} Q${n(out)} ${n(gap)} ${n(out + turn)} ${n(gap)} H${n(back - turn)} ` +
     `Q${n(back)} ${n(gap)} ${n(back)} ${n(gap + s * r)} V${n(y2 - s * r)} ` +
     `Q${n(back)} ${n(y2)} ${n(back + r)} ${n(y2)} H${n(x2)}`
   );
@@ -2506,7 +2512,7 @@ export class CwTimeline {
     const axis: Axis = this.axis();
     return this.milestones().flatMap((mark) => {
       const date: Date = ɵstartOfDay(mark.date);
-      const x: number = axis.xOf(date) + axis.dayWidth / 2;
+      const x: number = (axis.xOf(date) + axis.xOf(ɵaddDays(date, 1))) / 2;
       if (x < 0 || x > axis.width) return [];
       return [
         {
@@ -2613,7 +2619,12 @@ export class CwTimeline {
           key: `${dependency.from}>${dependency.to}`,
           line: dependencyPath(x1, y1, x2, y2),
           head: arrowHead(x2, y2),
-          stroke: conflict ? 'stroke-destructive' : 'stroke-muted-foreground',
+          stroke: [
+            conflict ? 'stroke-destructive' : 'stroke-muted-foreground',
+            from.bar.dragging || to.bar.dragging
+              ? ''
+              : 'transition-[d] duration-300 ease-snap motion-reduce:transition-none',
+          ].join(' '),
         },
       ];
     });
@@ -2987,7 +2998,7 @@ export class CwTimeline {
       .closest('[data-edge]')
       ?.getAttribute('data-edge');
     const mode: 'end' | 'link' | 'start' | 'move' =
-      edge === 'end' && event.altKey
+      (edge === 'end' || row.item.milestone) && event.altKey
         ? 'link'
         : edge === 'start'
           ? 'start'
@@ -3432,7 +3443,7 @@ export class CwTimeline {
       dates,
       selected,
       bar,
-      ghost: dragging && own ? this.span(own) : null,
+      ghost: dragging && own ? this.span(own, item.milestone) : null,
       duration: this.durationOf(item, dates),
       chip: dates && !bar && this.showOffWindow() ? this.chipOf(item, dates) : null,
       nameContext: { $implicit: item, dates, level, depth },
@@ -3590,7 +3601,7 @@ export class CwTimeline {
   private milestoneRow(mark: CwMilestone, level: 1 | 2, top: number | null): MilestoneRow {
     const axis: Axis = this.axis();
     const date: Date = ɵstartOfDay(mark.date);
-    const x: number = axis.xOf(date) + axis.dayWidth / 2;
+    const x: number = (axis.xOf(date) + axis.xOf(ɵaddDays(date, 1))) / 2;
     const inside: boolean = x >= 0 && x <= axis.width;
     return {
       kind: 'milestone',
@@ -3614,16 +3625,21 @@ export class CwTimeline {
    * Calculates the visible horizontal span of an item date range.
    *
    * @param {Dates} dates - Inclusive date range to position.
+   * @param {boolean} milestone - Whether to center a fixed-size marker on the item's day.
    *
    * @returns {{ x: number; width: number } | null} Visible horizontal geometry, or null when outside the range.
    */
-  private span(dates: Dates): { x: number; width: number } | null {
+  private span(dates: Dates, milestone: boolean = false): { x: number; width: number } | null {
     const axis: Axis = this.axis();
     const left: number = axis.xOf(dates.start);
     const right: number = axis.xOf(ɵaddDays(dates.end, 1));
     const x: number = Math.max(0, left);
     const end: number = Math.min(axis.width, right);
     if (end <= 0 || x >= axis.width) return null;
+    if (milestone) {
+      const width: number = 16;
+      return { x: (left + right - width) / 2, width };
+    }
     return { x, width: Math.max(end - x, 6) };
   }
 
@@ -3649,7 +3665,7 @@ export class CwTimeline {
     dragging: boolean,
     drag: Drag | null,
   ): BarView | null {
-    const span: { x: number; width: number } | null = this.span(dates);
+    const span: { x: number; width: number } | null = this.span(dates, item.milestone);
     if (!span) return null;
     const axis: Axis = this.axis();
     const today: Date = this.todayDate();
@@ -3676,8 +3692,10 @@ export class CwTimeline {
     ].filter((part) => part !== null);
     const readonly: boolean = this.readonly();
     const classes: string = [
-      BAR,
-      TONES[tone],
+      item.milestone
+        ? 'group/bar absolute top-1.5 flex h-6 items-center justify-center rounded-sm outline-hidden focus-visible:ring-2 focus-visible:ring-ring'
+        : BAR,
+      item.milestone ? '' : TONES[tone],
       readonly ? '' : dragging ? BAR_DRAGGING : BAR_GRAB,
       selected ? BAR_SELECTED : '',
       dragging ? '' : BAR_IDLE,
@@ -3690,18 +3708,19 @@ export class CwTimeline {
       classes,
       ariaLabel: parts.join(', '),
       tone,
-      progress: progress > 0 && progress < 100 ? progress : null,
+      progress: !item.milestone && progress > 0 && progress < 100 ? progress : null,
       percent:
         span.width >= PERCENT_INSIDE && item.progress !== undefined
           ? this.providedLabels.percent(progress)
           : null,
       nameInside,
+      iconInside: span.width >= 32,
       outside: outsideNeeded ? { x: before ? span.x - 4 : span.x + span.width + 4, before } : null,
       late: lateDays ? this.providedLabels.late(lateDays) : null,
       conflict: predecessor !== null,
       dragging,
       resizing: dragging && (drag?.mode === 'start' || drag?.mode === 'end'),
-      resizable: !readonly && span.width >= 18,
+      resizable: !readonly && !item.milestone && span.width >= 18,
     };
   }
 
@@ -3919,10 +3938,10 @@ export class CwTimeline {
     const step: 1 | -1 = event.key === 'ArrowRight' ? 1 : -1;
     const scale: CwTimelineScale = this.scale();
     let next: Dates;
-    if (event.shiftKey) {
+    if (event.shiftKey && !row.item.milestone) {
       const end: Date = shiftByUnit(own.end, scale, step);
       next = { start: own.start, end: ɵdaysBetween(own.start, end) >= 0 ? end : own.start };
-    } else if (event.altKey) {
+    } else if (event.altKey && !row.item.milestone) {
       const start: Date = shiftByUnit(own.start, scale, step);
       next = { start: ɵdaysBetween(start, own.end) >= 0 ? start : own.end, end: own.end };
     } else {

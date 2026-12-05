@@ -54,4 +54,19 @@ describe('CwRipple', () => {
 
     expect(disabled.querySelector('span')).toBeNull();
   });
+
+  it('respects changes to the document motion preference between presses', () => {
+    const [button]: HTMLButtonElement[] = Array.from(host.querySelectorAll('button'));
+    const root: HTMLElement = button.ownerDocument.documentElement;
+    root.setAttribute('data-reduced-motion', '');
+    try {
+      press(button);
+      expect(button.querySelector('span')).toBeNull();
+    } finally {
+      root.removeAttribute('data-reduced-motion');
+    }
+
+    press(button);
+    expect(button.querySelector('span')).toBeTruthy();
+  });
 });

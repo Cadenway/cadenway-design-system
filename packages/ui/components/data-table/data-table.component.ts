@@ -4432,10 +4432,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
         if (this.virtual()) this.virtualSegments();
         const table: HTMLTableElement = this.tableRef().nativeElement;
         const document: Document = table.ownerDocument;
-        if (
-          document.documentElement.hasAttribute('data-reduced-motion') ||
-          ɵprefersReducedMotion(document)
-        ) {
+        if (ɵprefersReducedMotion(document)) {
           previous = null;
           motion.stop();
           return;

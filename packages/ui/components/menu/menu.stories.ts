@@ -416,6 +416,46 @@ export const Keyboard: Story = {
   },
 };
 
+/** A long list of destinations scrolls within the menu, including when opened as a submenu. */
+export const LongMenus: Story = {
+  render: () => ({
+    props: { sprints: Array.from({ length: 20 }, (_, index) => `Sprint ${String(index + 1)}`) },
+    template: `
+      <button cwButton variant="outline" size="sm" [cwMenuTriggerFor]="lists">Listes</button>
+      <cw-menu #lists>
+        @for (sprint of sprints; track sprint) { <button cwMenuItem>{{ sprint }}</button> }
+        <button cwMenuItem [cwMenuTriggerFor]="move">Déplacer vers…</button>
+      </cw-menu>
+      <cw-menu #move>
+        @for (sprint of sprints; track sprint) { <button cwMenuItem>{{ sprint }}</button> }
+      </cw-menu>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const trigger: HTMLElement = within(light(canvasElement)).getByRole('button', {
+      name: 'Listes',
+    });
+    trigger.focus();
+    await userEvent.keyboard('{ArrowDown}');
+
+    for (const name of ['Listes', 'Déplacer vers…']) {
+      const menu: HTMLElement = await within(document.body).findByRole('menu', { name });
+      await expect(menu.getBoundingClientRect().height).toBeLessThanOrEqual(320);
+      await expect(menu.scrollHeight).toBeGreaterThan(menu.clientHeight);
+      const items: HTMLElement[] = within(menu).getAllByRole('menuitem');
+      await userEvent.keyboard('{End}');
+      await waitFor(() => expect(items[items.length - 1]).toHaveFocus());
+      await expect(menu.scrollTop).toBeGreaterThan(0);
+      await userEvent.keyboard('{Home}');
+      await expect(items[0]).toHaveFocus();
+      await expect(menu.scrollTop).toBe(0);
+      if (name === 'Listes') await userEvent.keyboard('{End}{ArrowRight}');
+    }
+
+    await userEvent.keyboard('{Escape}{Escape}');
+    await expect(trigger).toHaveFocus();
+  },
+};
+
 /** Submenu: → opens "Déplacer vers…" on its first enabled item, ← closes it back to its item. */
 export const Submenu: Story = {
   render: () => ({

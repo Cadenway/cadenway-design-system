@@ -195,6 +195,21 @@ describe('CwStatusIcon', () => {
     }
   });
 
+  it('draws the new status on the first frame when motion is reduced', () => {
+    const frames: ReturnType<typeof holdFrames> = holdFrames();
+    document.documentElement.setAttribute('data-reduced-motion', '');
+    try {
+      create();
+      component.from.set('progress');
+      component.status.set('done');
+      fixture.detectChanges();
+      expect(icons(host)[0].dataset['status']).toBe('done');
+    } finally {
+      document.documentElement.removeAttribute('data-reduced-motion');
+      frames.restore();
+    }
+  });
+
   it('maps the size to its data hook and accepts numbers', async () => {
     create();
     fixture.autoDetectChanges();
