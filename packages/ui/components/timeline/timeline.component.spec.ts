@@ -116,7 +116,7 @@ const MILESTONES: CwMilestone[] = [
     <cw-timeline
       ariaLabel="Timeline de Produit"
       [items]="items()"
-      [groups]="groups"
+      [groups]="groups()"
       [dependencies]="dependencies"
       [milestones]="milestones"
       [today]="today"
@@ -153,9 +153,10 @@ class Host {
    * @description
    * Groups displayed by the timeline.
    *
-   * @type {CwTimelineGroup[]}
+   * @type {WritableSignal<readonly CwTimelineGroup[]>}
    */
-  public readonly groups: CwTimelineGroup[] = GROUPS;
+  public readonly groups: WritableSignal<readonly CwTimelineGroup[]> =
+    signal<readonly CwTimelineGroup[]>(GROUPS);
 
   /**
    * Property dependencies
@@ -437,6 +438,20 @@ describe('CwTimeline', () => {
     expect(component.collapsed()).toEqual([]);
   });
 
+  it('shows a decorative icon only when the group supplies a status', async () => {
+    component.groups.set([...GROUPS, { id: 'todo', label: 'À faire', status: 'todo' }]);
+    await fixture.whenStable();
+
+    const statusButton: HTMLButtonElement | null = row('À faire').querySelector('button');
+    expect(statusButton?.textContent.trim()).toBe('À faire');
+    expect(
+      statusButton
+        ?.querySelector('cw-status-icon[data-status="todo"] svg')
+        ?.getAttribute('aria-hidden'),
+    ).toBe('true');
+    expect(row('Sprint 14').querySelector('cw-status-icon')).toBeNull();
+  });
+
   it('moves a bar by one day, changes its end with Shift and its start with Alt', async () => {
     const csv: HTMLElement = bar("Corriger l'export CSV");
 
@@ -455,6 +470,39 @@ describe('CwTimeline', () => {
       [10, 15],
     ]);
     expect(component.changes[0].previous.start.getDate()).toBe(10);
+  });
+
+  it('keeps a milestone anchored to its due date when moving it with a resize shortcut', async () => {
+    component.items.set([
+      {
+        id: 'release',
+        name: 'Release',
+        status: 'done',
+        start: day(10),
+        end: day(13),
+        milestone: true,
+      },
+      { id: 'task', name: 'Ordinary task', status: 'done', end: day(13) },
+    ]);
+    await fixture.whenStable();
+    const marker: HTMLElement = bar('Release');
+    expect(marker.querySelector('cw-status-icon .cw-ms')).not.toBeNull();
+    expect(marker.querySelector('[data-edge]')).toBeNull();
+    expect(bar('Ordinary task').querySelector('.cw-ms')).toBeNull();
+    key(marker, 'ArrowRight', { shiftKey: true });
+    await fixture.whenStable();
+    expect(component.changes[0]).toMatchObject({
+      start: day(14),
+      end: day(14),
+      previous: { start: day(13), end: day(13) },
+    });
+    key(marker, 'Enter');
+    expect(component.opened).toEqual(['release']);
+    for (const scale of ['day', 'week', 'month'] as const) {
+      component.scale.set(scale);
+      await fixture.whenStable();
+      expect(marker.style.width).toBe('16px');
+    }
   });
 
   it('reports a change that makes a successor start before its predecessor ends', async () => {

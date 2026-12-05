@@ -447,10 +447,132 @@ export const GanttPlanning: Story = {
     await expect(
       scope.getByRole('button', { name: /^Afficher Notifications e-mail/ }),
     ).toBeVisible();
+    for (const theme of canvasElement.querySelectorAll<HTMLElement>('[data-theme]')) {
+      const completed: HTMLElement = within(theme).getByRole('button', { name: /^Doc Docker/ });
+      const disc: Element | null = completed.querySelector('.cw-status-disc');
+      const check: Element | null = completed.querySelector('.cw-status-check');
+      if (!disc || !check) throw new Error('Missing completed status glyph');
+      await expect(getComputedStyle(check).stroke).toBe(
+        getComputedStyle(completed).backgroundColor,
+      );
+      await expect(getComputedStyle(check).stroke).not.toBe(getComputedStyle(disc).fill);
+    }
+    const grid: HTMLElement = scope.getByRole('treegrid');
+    for (const [fromId, toId] of [
+      ['CAD-482', 'CAD-488'],
+      ['CAD-479', 'CAD-503'],
+    ]) {
+      const arrow: SVGPathElement | null = grid.querySelector(
+        `[data-dependency="${fromId}>${toId}"]`,
+      );
+      const from: Element | null = grid.querySelector(`[data-bar-id="${fromId}"]`);
+      const to: Element | null = grid.querySelector(`[data-bar-id="${toId}"]`);
+      if (!arrow || !from || !to) throw new Error('Missing dependency endpoints');
+      await expect(arrow).toBeVisible();
+      await expect(getComputedStyle(arrow).stroke).not.toBe('none');
+      const matrix: DOMMatrix | null = arrow.getScreenCTM();
+      if (!matrix) throw new Error('Missing dependency coordinates');
+      const start: DOMPoint = arrow.getPointAtLength(0).matrixTransform(matrix);
+      const end: DOMPoint = arrow.getPointAtLength(arrow.getTotalLength()).matrixTransform(matrix);
+      await expect(start.x).toBeCloseTo(from.getBoundingClientRect().right, 0);
+      await expect(end.x).toBeCloseTo(to.getBoundingClientRect().left, 0);
+      await expect(end.y).toBeCloseTo(
+        to.getBoundingClientRect().top + to.getBoundingClientRect().height / 2,
+        0,
+      );
+    }
     await userEvent.click(scope.getByRole('button', { name: 'Ajuster' }));
+    // Sample all geometry transitions at the same instant, including a reduced-motion run with none.
+    const transitions: Animation[] = grid
+      .getAnimations({ subtree: true })
+      .filter(
+        (animation) =>
+          animation instanceof CSSTransition &&
+          ['left', 'width', 'd'].includes(animation.transitionProperty),
+      );
+    for (const transition of transitions) {
+      transition.pause();
+      transition.currentTime = 150;
+    }
+    const arrow: SVGPathElement | null = grid.querySelector('[data-dependency="CAD-482>CAD-488"]');
+    const successor: Element | null = grid.querySelector('[data-bar-id="CAD-488"]');
+    const matrix: DOMMatrix | null | undefined = arrow?.getScreenCTM();
+    if (!arrow || !successor || !matrix) throw new Error('Missing moving dependency');
+    const tip: DOMPoint = arrow.getPointAtLength(arrow.getTotalLength()).matrixTransform(matrix);
+    await expect(tip.x).toBeCloseTo(successor.getBoundingClientRect().left, 0);
+    for (const transition of transitions) transition.play();
     await expect(
       scope.queryByRole('button', { name: /^Afficher Notifications e-mail/ }),
     ).toBeNull();
+  },
+};
+
+/** In the Gantt of a list (mockup `App.dc.html`), a status group repeats its icon next to its label. */
+export const StatusGroups: Story = {
+  render: () => ({
+    props: {
+      ...PROPS,
+      groups: [
+        { id: 'todo', label: 'À faire', status: 'todo' },
+        { id: 'progress', label: 'En cours', status: 'progress' },
+      ] satisfies CwTimelineGroup[],
+      todo: (items: readonly CwTimelineItem[]): CwTimelineItem[] =>
+        items.map((item) =>
+          item.id === 'CAD-482'
+            ? { ...item, group: 'todo', status: 'todo', previousStatus: item.status }
+            : item,
+        ),
+      items: ITEMS.filter(
+        (item: CwTimelineItem): boolean => item.status === 'todo' || item.status === 'progress',
+      ).map((item: CwTimelineItem): CwTimelineItem => ({ ...item, group: item.status })),
+    },
+    template: `
+      <cw-timeline class="w-full" ariaLabel="Diagramme de Gantt par statut"
+                   [items]="items" [groups]="groups" [today]="today">
+        <div cwTimelineToolbar>
+          <button cwButton variant="outline" (click)="items = todo(items)">Remettre CAD-482 à faire</button>
+        </div>
+      </cw-timeline>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const group: HTMLElement = within(light(canvasElement)).getByRole('button', {
+      name: 'En cours',
+    });
+    await expect(group.querySelector('cw-status-icon[data-status="progress"]')).toBeVisible();
+    const grid: HTMLElement = within(light(canvasElement)).getByRole('treegrid');
+    const oldBar: Element | null = grid.querySelector('[data-bar-id="CAD-482"]');
+    const animated: Set<Element> = new Set<Element>();
+    const onTransition: (event: Event) => void = (event: Event): void => {
+      const icon: Element | null = (event.target as Element).closest('cw-status-icon');
+      if (icon) animated.add(icon);
+    };
+    grid.addEventListener('transitionrun', onTransition);
+    try {
+      await userEvent.click(
+        within(light(canvasElement)).getByRole('button', { name: 'Remettre CAD-482 à faire' }),
+      );
+      const bar: Element | null = grid.querySelector('[data-bar-id="CAD-482"]');
+      const icons: NodeListOf<Element> | undefined = bar
+        ?.closest('[role="row"]')
+        ?.querySelectorAll('cw-status-icon');
+      await expect(bar).not.toBe(oldBar);
+      if (icons?.length !== 2) throw new Error('Missing row and bar status icons');
+      await waitFor(async () => {
+        for (const icon of icons) await expect(icon).toHaveAttribute('data-status', 'todo');
+      });
+      if (
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+        !document.documentElement.hasAttribute('data-reduced-motion')
+      ) {
+        await waitFor(async () => {
+          for (const icon of icons) await expect(animated.has(icon)).toBe(true);
+        });
+      }
+    } finally {
+      grid.removeEventListener('transitionrun', onTransition);
+    }
+    await userEvent.click(group);
+    await expect(group).toHaveAttribute('aria-expanded', 'false');
   },
 };
 
@@ -1201,5 +1323,60 @@ export const FillWidth: Story = {
     await waitFor(() =>
       expect(ruler.getBoundingClientRect().right).toBeGreaterThanOrEqual(right - 1),
     );
+  },
+};
+
+/** Week and month labels stay legible and follow their gridlines when the timeline scrolls. */
+export const ScrolledRulers: Story = {
+  render: () => ({
+    props: {
+      ...PROPS,
+      scales: ['week', 'month'] as const,
+      range: { start: day(16), end: new Date(2027, 1, 7) },
+    },
+    template: frame(
+      `@for (scale of scales; track scale) {
+         <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" [scale]="scale" [nameColumnWidth]="176"
+                      [items]="items" [today]="today" [range]="range" />
+       }`,
+      true,
+    ),
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const grids: HTMLElement[] = within(light(canvasElement)).getAllByRole('treegrid');
+    for (const [index, grid] of grids.entries()) {
+      const [name, ruler]: HTMLElement[] = within(grid).getAllByRole('columnheader');
+      const firstLabel: HTMLElement = within(ruler).getByTitle(
+        index === 0 ? 'S47 16 nov.' : 'nov.',
+      );
+      const firstPeriod: HTMLElement = within(ruler).getByTitle(index === 0 ? 'nov. 2026' : '2026');
+      const firstPeriodLabel: Element | null = firstPeriod.firstElementChild;
+      const separators: NodeListOf<HTMLElement> = grid.querySelectorAll(
+        '[data-timeline-columns] .bg-border',
+      );
+      const ticks: Element[] = Array.from(firstLabel.parentElement?.parentElement?.children ?? []);
+      if (!firstPeriodLabel || separators.length === 0) throw new Error('Ruler geometry missing');
+
+      const labelLeft: number = firstLabel.getBoundingClientRect().left;
+      const periodLeft: number = firstPeriodLabel.getBoundingClientRect().left;
+      grid.scrollLeft = 10;
+      await expect(grid.scrollLeft).toBe(10);
+      await expect(name.getBoundingClientRect().right).toBeLessThan(labelLeft);
+      await expect(firstLabel.getBoundingClientRect().left).toBeCloseTo(labelLeft);
+      await expect(firstPeriodLabel.getBoundingClientRect().left).toBeCloseTo(periodLeft);
+      await expect(ticks[1].getBoundingClientRect().left).toBeCloseTo(
+        separators[0].getBoundingClientRect().left,
+      );
+
+      if (index === 0) {
+        const [week, date]: Element[] = Array.from(firstLabel.children);
+        await expect(week.getBoundingClientRect().bottom).toBeLessThan(
+          date.getBoundingClientRect().top,
+        );
+        await expect(date.getBoundingClientRect().right).toBeLessThan(
+          ticks[0].getBoundingClientRect().right,
+        );
+      }
+    }
   },
 };

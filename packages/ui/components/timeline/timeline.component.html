@@ -67,15 +67,18 @@
           <div class="relative h-6 border-b">
             @for (band of ax.bands; track band.key) {
               <div
-                class="absolute inset-y-0 flex items-center gap-1.5 overflow-hidden px-2 text-xs whitespace-nowrap"
+                class="absolute inset-y-0 flex items-center overflow-clip px-2 text-xs"
                 [class.border-l]="band.separator"
+                [attr.title]="band.sub ? band.label + ' ' + band.sub : band.label"
                 [style.left.px]="band.x"
                 [style.width.px]="band.width"
               >
-                <span class="font-medium">{{ band.label }}</span>
-                @if (band.sub) {
-                  <span class="text-muted-foreground tabular-nums">{{ band.sub }}</span>
-                }
+                <span class="sticky min-w-0 truncate" [style.left.px]="nameWidth + 8">
+                  <span class="font-medium">{{ band.label }}</span>
+                  @if (band.sub) {
+                    <span class="ml-1.5 text-muted-foreground tabular-nums">{{ band.sub }}</span>
+                  }
+                </span>
               </div>
             }
           </div>
@@ -117,17 +120,25 @@
                     >{{ column.sub }}</span
                   >
                 } @else {
-                  <span [class]="column.today ? 'font-semibold text-primary' : 'font-medium'">{{
-                    column.label
-                  }}</span>
-                  @if (column.sub) {
+                  <span
+                    class="sticky flex min-w-0 flex-col leading-none"
+                    [class.gap-0.5]="column.sub"
+                    [attr.title]="column.sub ? column.label + ' ' + column.sub : column.label"
+                    [style.left.px]="nameWidth + 8"
+                  >
                     <span
-                      [class]="
-                        column.today ? 'font-semibold text-primary' : 'text-muted-foreground'
-                      "
-                      >{{ column.sub }}</span
+                      class="truncate"
+                      [class]="column.today ? 'font-semibold text-primary' : 'font-medium'"
+                      >{{ column.label }}</span
                     >
-                  }
+                    @if (column.sub) {
+                      <span
+                        class="truncate text-[10px]"
+                        [class]="column.today ? 'text-primary' : 'text-muted-foreground'"
+                        >{{ column.sub }}</span
+                      >
+                    }
+                  </span>
                 }
               </div>
             }
@@ -188,6 +199,7 @@
           @for (dependency of dependencyLines(); track dependency.key) {
             <path
               [attr.d]="dependency.line"
+              [attr.data-dependency]="dependency.key"
               fill="none"
               stroke-width="1.25"
               [class]="dependency.stroke"
@@ -241,6 +253,9 @@
                         : 'shrink-0 -rotate-90 [--ng-icon__color:var(--muted-foreground)] transition-transform duration-300 ease-snap motion-reduce:transition-none'
                     "
                   />
+                  @if (row.group.status; as status) {
+                    <cw-status-icon [status]="status" />
+                  }
                   <span class="truncate font-medium">{{ row.group.label }}</span>
                 </button>
                 <span class="truncate text-xs text-muted-foreground tabular-nums">{{
@@ -294,7 +309,11 @@
                         />
                       } @else {
                         @if (row.item.status) {
-                          <cw-status-icon [status]="row.item.status" />
+                          <cw-status-icon
+                            [status]="row.item.status"
+                            [from]="row.item.previousStatus"
+                            [milestone]="row.item.milestone"
+                          />
                         }
                         <span
                           class="min-w-0 flex-1 truncate text-sm"
@@ -326,7 +345,12 @@
                       @if (row.ghost; as ghost) {
                         <div
                           aria-hidden="true"
-                          class="pointer-events-none absolute top-1.5 h-6 rounded-md border-2 border-dashed border-line-control"
+                          class="pointer-events-none absolute border-2 border-dashed border-line-control"
+                          [class]="
+                            row.item.milestone
+                              ? 'top-2.5 h-4 rotate-45 scale-75 rounded-xs'
+                              : 'top-1.5 h-6 rounded-md'
+                          "
                           [style.left.px]="ghost.x"
                           [style.width.px]="ghost.width"
                         ></div>
@@ -364,7 +388,21 @@
                               ></span>
                             </span>
                           }
-                          @if (barDef(); as def) {
+                          @if (row.item.milestone) {
+                            @if (row.item.status) {
+                              <cw-status-icon
+                                [status]="row.item.status"
+                                [from]="row.item.previousStatus"
+                                milestone
+                              />
+                            } @else {
+                              <ng-icon
+                                name="phosphorDiamondFill"
+                                aria-hidden="true"
+                                class="shrink-0 [--ng-icon__size:1rem]"
+                              />
+                            }
+                          } @else if (barDef(); as def) {
                             <span
                               aria-hidden="true"
                               class="relative flex min-w-0 flex-1 items-center gap-1.5 px-2"
@@ -382,8 +420,12 @@
                               aria-hidden="true"
                               class="relative flex min-w-0 items-center gap-1.5 px-2"
                             >
-                              @if (row.item.status) {
-                                <cw-status-icon [status]="row.item.status" size="3.5" />
+                              @if (bar.iconInside && row.item.status) {
+                                <cw-status-icon
+                                  [status]="row.item.status"
+                                  [from]="row.item.previousStatus"
+                                  size="3.5"
+                                />
                               }
                               @if (bar.nameInside) {
                                 <span class="truncate">{{ row.item.name }}</span>
@@ -430,7 +472,27 @@
                             "
                             [style.left.px]="outside.x"
                           >
-                            @if (!bar.nameInside) {
+                            @if (row.item.milestone && barDef(); as def) {
+                              <ng-container
+                                [ngTemplateOutlet]="def.template"
+                                [ngTemplateOutletContext]="{
+                                  $implicit: row.item,
+                                  width: bar.width,
+                                }"
+                              />
+                            } @else if (!bar.nameInside) {
+                              @if (
+                                !bar.iconInside &&
+                                !row.item.milestone &&
+                                !barDef() &&
+                                row.item.status
+                              ) {
+                                <cw-status-icon
+                                  [status]="row.item.status"
+                                  [from]="row.item.previousStatus"
+                                  size="3.5"
+                                />
+                              }
                               <span>{{ row.item.name }}</span>
                             }
                             @if (bar.late) {

@@ -7,6 +7,7 @@ import {
   type CwStatusKey,
   type CwStatusLabels,
 } from '@cadenway/ui/components/status-icon';
+import { CwSwap } from '@cadenway/ui/core';
 
 import { BADGE_BASE, BADGE_SIZES, BADGE_VARIANTS } from '../badge.constants';
 import type { CwBadgeSize } from '../badge.types';
@@ -35,7 +36,7 @@ const STATUS_ICON_SIZES: Record<CwBadgeSize, CwStatusIconSize> = { default: '3',
  */
 @Component({
   selector: 'cw-status-badge',
-  imports: [CwStatusIcon],
+  imports: [CwStatusIcon, CwSwap],
   host: {
     '[class]': 'classes()',
     '[attr.data-status]': 'current()',

@@ -62,7 +62,8 @@ import type {
 /* DropdownMenu sheet and preview of the Design System artifact; the width follows the content
    between the `minWidth` floor (`min-w-32` by default) and `max-w-sm` (integration guide,
    "Placement des menus"). The CDK overlay pane is a flex box capped to the room left in the
-   viewport: the panel stretches to it and scrolls. Mockup `App.dc.html`: items enter with
+   viewport. The panel scrolls within that space, up to 20 rem like the sheet's cell menu and
+   the move submenu in `App.dc.html`. Items enter with
    `animate-menu-item` (`animate-menu-item-up` in a menu opened upwards), 80 ms then +35 ms.
    The sequence is capped at twelve steps, with later children entering with the twelfth. */
 /**
@@ -74,7 +75,7 @@ import type {
  * @type {string}
  */
 const PANEL: string =
-  'flex min-h-0 max-w-sm flex-col overflow-y-auto rounded-lg border bg-popover p-1 text-popover-foreground shadow-md outline-hidden ' +
+  'flex min-h-0 max-h-80 max-w-sm flex-col overflow-y-auto overscroll-y-contain rounded-lg border bg-popover p-1 text-popover-foreground shadow-md outline-hidden ' +
   'focus-visible:ring-2 focus-visible:ring-ring ' +
   'animate-menu-in motion-reduce:animate-none data-[state=closed]:pointer-events-none data-[state=closed]:animate-menu-out ' +
   '*:shrink-0 ' +
