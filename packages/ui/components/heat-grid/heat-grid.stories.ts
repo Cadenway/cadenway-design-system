@@ -319,6 +319,59 @@ export const PinnedTotal: Story = {
   },
 };
 
+/** A long person name stays within its frozen column at narrow and wide sizes. */
+export const LongPersonName: Story = {
+  render: () => ({
+    props: { ...PROPS, people: [{ ...PEOPLE[0], label: 'W'.repeat(119) }] },
+    template: `
+      <cw-heat-grid class="h-[28rem] w-full" ariaLabel="Charge de travail"
+        [rows]="people" [columns]="days" [capacity]="6" [valueFormat]="hours" [labels]="total" />`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const grid: HTMLElement = within(light(canvasElement)).getByRole('grid');
+    const frame: HTMLElement | null = grid.closest('cw-heat-grid');
+    const scroller: HTMLElement | null = grid.parentElement;
+    const label: string = 'W'.repeat(119);
+    const person: HTMLElement = within(grid).getByRole('rowheader', { name: label });
+    const text: HTMLElement = within(person).getByText(label, {
+      selector: ':not([aria-hidden] *)',
+    });
+    const row: HTMLElement | null = person.parentElement;
+    if (!frame || !scroller || !row) throw new Error('Workload grid structure missing');
+    const days: HTMLElement[] = within(row).getAllByRole('gridcell', { name: /^WWW/ });
+    const total: HTMLElement | null = within(row).getByRole('meter').closest('td');
+    if (!total || days.length < 2) throw new Error('Missing workload cells');
+
+    try {
+      for (const width of ['240px', '320px', '36rem']) {
+        frame.style.width = width;
+        scroller.scrollLeft = 0;
+        await expect(person.getBoundingClientRect().width).toBeLessThanOrEqual(208);
+        await expect(text.scrollWidth).toBeGreaterThan(text.clientWidth);
+        await expect(text).toHaveAttribute('title', label);
+        await expect(days[0].getBoundingClientRect().left).toBeLessThan(
+          scroller.getBoundingClientRect().right - 60,
+        );
+
+        const start: number = person.getBoundingClientRect().left;
+        scroller.scrollLeft = scroller.scrollWidth;
+        if (width === '240px') {
+          await expect(person.getBoundingClientRect().right).toBeLessThan(start);
+        } else {
+          await expect(person.getBoundingClientRect().left).toBeCloseTo(start, 0);
+        }
+        const totalBounds: DOMRect = total.getBoundingClientRect();
+        await expect(totalBounds.left).toBeGreaterThanOrEqual(person.getBoundingClientRect().right);
+        await expect(totalBounds.right).toBeLessThanOrEqual(scroller.getBoundingClientRect().right);
+        await expect(total.scrollWidth).toBeLessThanOrEqual(total.clientWidth);
+      }
+    } finally {
+      frame.style.width = '';
+      scroller.scrollLeft = 0;
+    }
+  },
+};
+
 /**
  * Function rowHeight
  *

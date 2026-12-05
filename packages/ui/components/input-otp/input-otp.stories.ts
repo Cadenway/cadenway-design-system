@@ -90,6 +90,58 @@ export const States: Story = {
   }),
 };
 
+/** Full-width fields in regular and narrow form rows, with every code box sharing the available width. */
+export const FullWidth: Story = {
+  render: () => ({
+    template: `
+      <div class="grid gap-4">
+        <div class="w-full max-w-sm">
+          <cw-input-otp fullWidth ariaLabel="Code de vérification">${SIX}</cw-input-otp>
+        </div>
+        <div class="w-full max-w-44">
+          <cw-input-otp fullWidth ariaLabel="Code de vérification (champ étroit)">
+            <cw-input-otp-group>
+              @for (index of [0, 1, 2, 3]; track index) {
+                <cw-input-otp-slot [index]="index" />
+              }
+            </cw-input-otp-group>
+            <cw-input-otp-separator />
+            <cw-input-otp-group>
+              @for (index of [4, 5]; track index) {
+                <cw-input-otp-slot [index]="index" />
+              }
+            </cw-input-otp-group>
+          </cw-input-otp>
+        </div>
+      </div>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const fields: HTMLElement[] = within(light(canvasElement)).getAllByRole('textbox');
+    for (const field of fields) {
+      const otp: HTMLElement | null = field.closest('cw-input-otp');
+      const row: HTMLElement | null = otp?.parentElement ?? null;
+      if (!otp || !row) throw new Error('OTP field or form row missing');
+      const slots: DOMRect[] = Array.from(
+        otp.querySelectorAll('cw-input-otp-slot'),
+        (slot: Element): DOMRect => slot.getBoundingClientRect(),
+      );
+      const widths: number[] = slots.map((slot: DOMRect): number => slot.width);
+      const fieldBounds: DOMRect = field.getBoundingClientRect();
+
+      await expect(slots).toHaveLength(6);
+      await expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(2);
+      await expect(slots[0].left).toBeCloseTo(fieldBounds.left, 0);
+      await expect(slots[5].right).toBeCloseTo(fieldBounds.right, 0);
+      await expect(fieldBounds.width).toBeCloseTo(row.getBoundingClientRect().width);
+    }
+
+    await userEvent.click(fields[1]);
+    await expect(fields[1]).toHaveFocus();
+    await userEvent.keyboard('482913');
+    await expect(fields[1]).toHaveValue('482913');
+  },
+};
+
 /** Error: `destructive` borders and the message under the boxes. */
 export const Invalid: Story = {
   render: () => ({

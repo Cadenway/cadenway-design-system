@@ -506,6 +506,7 @@ export const DragPreview: Story = {
         const surface: HTMLElement | null =
           preview?.querySelector<HTMLElement>(':scope > article') ?? null;
         if (!preview || !surface) throw new Error('Card preview missing');
+        await expect(preview.inert).toBe(true);
         const bounds: DOMRect = preview.getBoundingClientRect();
         await expect(Math.abs(bounds.width - before.width)).toBeLessThan(1);
         await expect(Math.abs(bounds.height - before.height)).toBeLessThan(1);
@@ -1289,6 +1290,7 @@ async function expectOverflowingEmptyStateReachable(canvasElement: HTMLElement):
       group?.querySelector(':scope > button[data-kanban-add]') ?? null;
     if (!list || !group || !first || !button) throw new Error('Empty column parts missing');
     await expect(list).toHaveClass('cdk-drop-list');
+    await expect(list.scrollWidth).toBeLessThanOrEqual(list.clientWidth);
     list.scrollIntoView({ block: 'center' });
     const header: DOMRect =
       group.firstElementChild?.getBoundingClientRect() ?? list.getBoundingClientRect();
@@ -1342,11 +1344,47 @@ export const EmptyColumnShortFrame: Story = {
           <ng-template cwKanbanEmpty>
             <div class="text-sm font-medium">Aucune tâche bloquée pour le moment</div>
             <p class="text-xs/relaxed text-muted-foreground">Quand une tâche est bloquée par une autre, elle apparaît ici avec la raison du blocage et la personne à contacter. Glissez une carte ici ou créez-en une.</p>
+            <p class="text-xs/relaxed text-muted-foreground">{{ 'IdentifiantNonSécable'.repeat(12) }}</p>
           </ng-template>
         </cw-kanban>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     await expectOverflowingEmptyStateReachable(canvasElement);
+  },
+};
+
+/** A long column name stays readable when a short board is folded and unfolded. */
+export const LongColumnName: Story = {
+  render: () => ({
+    props: {
+      ...props,
+      longName: 'DéploiementSansCoupure'.repeat(10),
+      none: [] as StoryTask[],
+    },
+    template: `
+      <div class="flex h-[180px] w-full flex-col">
+        <cw-kanban ${NAME} [columns]="[{ id: 'todo', label: longName }]" [items]="none"
+          [trackBy]="id" [groupBy]="status" [itemLabel]="label" [collapsedColumns]="['todo']"
+          [columnWidth]="236" class="h-full w-full" />
+      </div>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: {
+      getByRole: (role: string, options: { name: RegExp }) => HTMLElement;
+      getByText: (text: RegExp) => HTMLElement;
+    } = within(light(canvasElement));
+    const folded: HTMLElement = scope.getByRole('button', {
+      name: /Dépli.*DéploiementSansCoupure/,
+    });
+    const label: HTMLElement = within(folded).getByText(/DéploiementSansCoupure/);
+    await expect(label.scrollHeight).toBeGreaterThan(label.clientHeight);
+    await expect(getComputedStyle(label).textOverflow).toBe('ellipsis');
+    await expect(label.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+      folded.getBoundingClientRect().bottom,
+    );
+    await userEvent.click(folded);
+    const openLabel: HTMLElement = scope.getByText(/DéploiementSansCoupure/);
+    await expect(openLabel).toHaveAttribute('title', label.textContent);
   },
 };

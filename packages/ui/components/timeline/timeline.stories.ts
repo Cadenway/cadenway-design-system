@@ -1380,3 +1380,62 @@ export const ScrolledRulers: Story = {
     }
   },
 };
+
+/** Long labels beside milestone items fit the time axis even at either end of a narrow chart. */
+export const LongLabels: Story = {
+  render: () => ({
+    props: {
+      ...PROPS,
+      range: { start: day(1), end: day(30, 11) },
+      milestones: [
+        { id: 'phase-start', label: 'OuvertureDeLaPhaseDeValidation'.repeat(12), date: day(1) },
+        { id: 'phase-end', label: 'ClôtureDeLaPhaseDeValidation'.repeat(12), date: day(30, 11) },
+      ] satisfies CwMilestone[],
+      items: [
+        {
+          id: 'release-start',
+          name: 'Début de la mise en production '.repeat(12),
+          end: day(1),
+          milestone: true,
+        },
+        {
+          id: 'release-end',
+          name: 'FinDeLaMiseEnProduction'.repeat(12),
+          end: day(30, 11),
+          milestone: true,
+        },
+      ] satisfies CwTimelineItem[],
+    },
+    template: `
+      <cw-timeline class="w-[320px] max-w-full" ariaLabel="Diagramme de Gantt"
+        scale="month" [nameColumnWidth]="176" [items]="items" [milestones]="milestones"
+        [today]="today" [range]="range" />`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    for (const grid of within(canvasElement).getAllByRole('treegrid')) {
+      const wrapper: HTMLElement | null = grid.firstElementChild as HTMLElement | null;
+      if (!wrapper) throw new Error('Missing timeline track');
+      await expect(grid.scrollWidth).toBeLessThanOrEqual(wrapper.offsetWidth + 1);
+      const rows: HTMLElement[] = within(grid).getAllByRole('row').slice(1);
+      await expect(rows).toHaveLength(4);
+      for (const row of rows) {
+        const [nameCell, track]: HTMLElement[] = within(row).getAllByRole('gridcell');
+        const labelText: string | null =
+          nameCell.querySelector('[title]')?.getAttribute('title') ?? null;
+        if (!labelText) throw new Error('Missing complete milestone title');
+        const marker: HTMLElement =
+          within(track).queryByRole('button') ?? within(track).getByRole('img');
+        const label: HTMLElement = within(track).getByText(labelText.trim(), { exact: true });
+        const bounds: DOMRect = track.getBoundingClientRect();
+        await expect(marker).toHaveAccessibleName(
+          expect.stringContaining(label.textContent.trim()),
+        );
+        await expect(marker.getBoundingClientRect().left).toBeGreaterThanOrEqual(bounds.left - 1);
+        await expect(marker.getBoundingClientRect().right).toBeLessThanOrEqual(bounds.right + 1);
+        await expect(label.getBoundingClientRect().left).toBeGreaterThanOrEqual(bounds.left - 1);
+        await expect(label.getBoundingClientRect().right).toBeLessThanOrEqual(bounds.right + 1);
+        await expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
+      }
+    }
+  },
+};

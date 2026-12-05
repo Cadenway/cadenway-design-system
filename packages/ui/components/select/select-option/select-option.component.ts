@@ -26,9 +26,10 @@ import { OPTION, OPTION_ENTER } from '../select.styles';
  * is the select's value (Select sheet of the Design System artifact).
  *
  * `value` is what the select takes when the option is chosen; its content (glyph and text) is
- * copied into the trigger once chosen, so keep it short. `disabled` dims it, sets
- * `aria-disabled` and the arrows skip it. Glyphs are decorative (`aria-hidden`): the word carries
- * the meaning. Only valid inside `cw-select` or `cw-select-group`.
+ * copied into the trigger once chosen, so keep it short. The optional `description` appears beneath
+ * that content in the listbox and forms part of the option's accessible name. `disabled` dims
+ * the option, sets `aria-disabled` and the arrows skip it. Glyphs are decorative (`aria-hidden`):
+ * the word carries the meaning. Only valid inside `cw-select` or `cw-select-group`.
  */
 @Component({
   selector: 'cw-select-option',
@@ -60,6 +61,17 @@ export class CwSelectOption<T = unknown> {
    * @type {InputSignal<T>}
    */
   public readonly value: InputSignal<T> = input.required<T>();
+
+  /**
+   * Property description
+   * @readonly
+   *
+   * @description
+   * Supporting text shown in the listbox. The trigger and typeahead use the projected label.
+   *
+   * @type {InputSignal<string>}
+   */
+  public readonly description: InputSignal<string> = input('');
 
   /**
    * Property disabled
@@ -158,10 +170,10 @@ export class CwSelectOption<T = unknown> {
    *
    * @internal
    *
-   * @returns {string} Visible option text with surrounding whitespace removed.
+   * @returns {string} Projected label with surrounding whitespace removed.
    */
   public label(): string {
-    return this.element.textContent.trim();
+    return this.element.querySelector('[data-cw-select-label]')?.textContent.trim() ?? '';
   }
 
   /**

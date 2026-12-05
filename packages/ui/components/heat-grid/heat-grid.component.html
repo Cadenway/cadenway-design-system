@@ -15,9 +15,9 @@
         <th
           role="columnheader"
           scope="col"
-          class="sticky start-0 top-0 z-30 w-52 min-w-52 border-e border-b bg-background px-3 pb-2 text-start align-bottom text-xs font-medium whitespace-nowrap text-muted-foreground max-md:w-36 max-md:min-w-36"
+          class="sticky top-0 z-30 w-36 min-w-36 max-w-0 border-e border-b bg-background px-3 pb-2 text-start align-bottom text-xs font-medium text-muted-foreground @min-[17.125rem]/heat-grid:start-0 @min-[34rem]/heat-grid:w-52 @min-[34rem]/heat-grid:min-w-52"
         >
-          {{ copy().rowHeader }}
+          <span class="block truncate" [attr.title]="copy().rowHeader">{{ copy().rowHeader }}</span>
         </th>
         @for (column of columns(); track column.key) {
           <th role="columnheader" scope="col" [class]="headClasses(column)">
@@ -39,9 +39,11 @@
         <th
           role="columnheader"
           scope="col"
-          class="sticky top-0 z-20 w-48 min-w-48 border-s border-b bg-background px-3 pb-2 text-start align-bottom text-xs font-medium whitespace-nowrap text-muted-foreground @min-[34rem]/heat-grid:end-0 @min-[34rem]/heat-grid:z-30"
+          class="sticky top-0 z-20 w-48 min-w-48 max-w-0 border-s border-b bg-background px-3 pb-2 text-start align-bottom text-xs font-medium text-muted-foreground @max-[22rem]/heat-grid:w-32 @max-[22rem]/heat-grid:min-w-32 @min-[34rem]/heat-grid:end-0 @min-[34rem]/heat-grid:z-30"
         >
-          {{ copy().totalHeader }}
+          <span class="block truncate" [attr.title]="copy().totalHeader">{{
+            copy().totalHeader
+          }}</span>
         </th>
       </tr>
     </thead>
@@ -50,7 +52,9 @@
       <tbody aria-hidden="true">
         @for (index of skeletonRows; track index) {
           <tr class="h-12">
-            <td class="sticky start-0 z-10 border-e border-b bg-background px-3 py-2">
+            <td
+              class="start-0 z-10 border-e border-b bg-background px-3 py-2 @min-[17.125rem]/heat-grid:sticky"
+            >
               <div class="flex items-center gap-2">
                 <div cwSkeleton class="size-6 rounded-full"></div>
                 <div cwSkeleton class="h-3 w-24"></div>
@@ -83,7 +87,7 @@
               data-cw-cell
               [attr.data-cw-col]="headerCol"
               [attr.tabindex]="isTabStop(entry.row.key, headerCol) ? 0 : -1"
-              class="sticky start-0 z-10 w-52 min-w-52 border-e border-b bg-background px-3 py-2 text-start font-normal outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset max-md:w-36 max-md:min-w-36"
+              class="start-0 z-10 w-36 min-w-36 max-w-0 border-e border-b bg-background px-3 py-2 text-start font-normal outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset @min-[17.125rem]/heat-grid:sticky @min-[34rem]/heat-grid:w-52 @min-[34rem]/heat-grid:min-w-52"
             >
               <span class="flex min-w-0 items-center gap-2">
                 @if (entry.row.placeholder) {
@@ -98,7 +102,9 @@
                     <cw-avatar size="sm" [name]="entry.row.label" [src]="entry.row.src ?? null" />
                   </span>
                 }
-                <span class="min-w-0 truncate text-sm font-medium">{{ entry.row.label }}</span>
+                <span class="min-w-0 truncate text-sm font-medium" [attr.title]="entry.row.label">{{
+                  entry.row.label
+                }}</span>
               </span>
             </th>
             @for (day of entry.cells; track day.column.key) {
@@ -183,11 +189,11 @@
               data-cw-cell
               [attr.data-cw-col]="totalCol"
               [attr.tabindex]="isTabStop(entry.row.key, totalCol) ? 0 : -1"
-              class="end-0 z-10 w-48 min-w-48 border-s border-b bg-background px-3 py-0.5 align-middle outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset @min-[34rem]/heat-grid:sticky"
+              class="end-0 z-10 w-48 min-w-48 max-w-0 border-s border-b bg-background px-3 py-0.5 align-middle outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset @max-[22rem]/heat-grid:w-32 @max-[22rem]/heat-grid:min-w-32 @min-[34rem]/heat-grid:sticky"
             >
               <div class="flex flex-col justify-center gap-1">
-                <div class="flex items-baseline justify-between gap-2">
-                  <span class="text-sm leading-5 font-medium whitespace-nowrap tabular-nums"
+                <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                  <span class="min-w-0 text-sm leading-5 font-medium wrap-anywhere tabular-nums"
                     >{{ entry.totalText }}
                     @if (entry.capacity !== null) {
                       <span class="font-normal text-muted-foreground">
@@ -198,7 +204,7 @@
                   @if (entry.note) {
                     <span class="sr-only">, </span>
                     <span
-                      class="flex items-center gap-1 text-xs whitespace-nowrap"
+                      class="flex min-w-0 items-center gap-1 text-xs wrap-anywhere"
                       [class]="
                         entry.level === 'over' ? 'text-destructive' : 'text-muted-foreground'
                       "
@@ -206,7 +212,7 @@
                       @if (entry.level === 'over') {
                         <ng-icon
                           name="phosphorWarningCircleFill"
-                          class="[--ng-icon__size:0.875rem]"
+                          class="shrink-0 [--ng-icon__size:0.875rem]"
                           aria-hidden="true"
                         />
                       }
@@ -215,7 +221,9 @@
                   }
                 </div>
                 @if (entry.capacity !== null || totalTemplate()) {
-                  <div class="flex min-h-4 items-center gap-2 text-xs empty:hidden">
+                  <div
+                    class="flex min-h-4 flex-wrap items-center gap-x-2 gap-y-0.5 text-xs wrap-anywhere empty:hidden"
+                  >
                     @if (entry.capacity !== null) {
                       <cw-meter
                         class="min-w-10 flex-1"
@@ -260,7 +268,7 @@
   @if (openView(); as open) {
     <div class="flex flex-col gap-0.5 p-1">
       <div class="flex items-center gap-2 px-2 pt-1.5 pb-1">
-        <p class="min-w-0 truncate text-sm font-medium">{{ open.title }}</p>
+        <p class="min-w-0 text-sm font-medium wrap-anywhere">{{ open.title }}</p>
         <span
           class="ml-auto shrink-0 text-xs whitespace-nowrap text-muted-foreground tabular-nums"
           >{{ open.sum }}</span

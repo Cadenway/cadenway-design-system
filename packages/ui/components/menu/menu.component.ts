@@ -1,11 +1,14 @@
 import { FocusKeyManager, _IdGenerator } from '@angular/cdk/a11y';
 import { Directionality } from '@angular/cdk/bidi';
 import {
+  CdkScrollable,
+  type ConnectedOverlayPositionChange,
   type ConnectedPosition,
   type ConnectionPositionPair,
   type FlexibleConnectedPositionStrategy,
   type OverlayRef,
   type PositionStrategy,
+  ScrollDispatcher,
   createFlexibleConnectedPositionStrategy,
   createOverlayRef,
   createRepositionScrollStrategy,
@@ -75,7 +78,7 @@ import type {
  * @type {string}
  */
 const PANEL: string =
-  'flex min-h-0 max-h-80 max-w-sm flex-col overflow-y-auto overscroll-y-contain rounded-lg border bg-popover p-1 text-popover-foreground shadow-md outline-hidden ' +
+  'flex min-h-0 max-h-80 max-w-sm flex-col overflow-y-auto overscroll-y-contain rounded-lg border bg-popover p-1 wrap-anywhere text-popover-foreground shadow-md outline-hidden ' +
   'focus-visible:ring-2 focus-visible:ring-ring ' +
   'animate-menu-in motion-reduce:animate-none data-[state=closed]:pointer-events-none data-[state=closed]:animate-menu-out ' +
   '*:shrink-0 ' +
@@ -241,7 +244,7 @@ function sideOf(pair: ConnectedPosition): CwMenuSide {
  */
 @Component({
   selector: 'cw-menu',
-  imports: [NgTemplateOutlet],
+  imports: [CdkScrollable, NgTemplateOutlet],
   host: { class: 'contents' },
   templateUrl: './menu.component.html',
 })
@@ -506,6 +509,17 @@ export class CwMenu {
   private readonly injector: Injector = inject(Injector);
 
   /**
+   * Property scrollDispatcher
+   *
+   * @description
+   * Identifies scrollable ancestors that can hide a submenu's trigger.
+   *
+   * @type {ScrollDispatcher}
+   * @readonly
+   */
+  private readonly scrollDispatcher: ScrollDispatcher = inject(ScrollDispatcher);
+
+  /**
    * Property viewContainerRef
    *
    * @description
@@ -694,8 +708,11 @@ export class CwMenu {
     // Still running its closing animation: start again from a clean pane.
     if (this.overlayRef?.hasAttached()) this.detach();
     const parent: CwMenu | null = options.parent ?? null;
-    if (parent) parent.adoptChild(this);
-    else this.stack.open(this.stacked, options.trigger);
+    if (parent) {
+      // The keyboard can open a submenu before the parent's first overlay layout.
+      parent.overlayRef?.updatePosition();
+      parent.adoptChild(this);
+    } else this.stack.open(this.stacked, options.trigger);
     // The panel is named by its trigger (`aria-labelledby`), which therefore needs an id.
     options.trigger.id ||= this.ids.getId('cw-menu-trigger-');
     this.state.set({
@@ -874,6 +891,24 @@ export class CwMenu {
   }
 
   /**
+   * Method onAnimationEnd
+   *
+   * @description
+   * Aligns a submenu opened while its panel or trigger was still entering.
+   *
+   * @param {AnimationEvent} event - Completed panel or item animation.
+   */
+  protected onAnimationEnd(event: AnimationEvent): void {
+    if (
+      this.child &&
+      event.target instanceof Element &&
+      event.target.contains(this.child.openedBy())
+    ) {
+      this.child.overlayRef?.updatePosition();
+    }
+  }
+
+  /**
    * Method onKeydown
    *
    * @description
@@ -976,10 +1011,22 @@ export class CwMenu {
       .withGrowAfterOpen(false)
       .withPush(false)
       .withViewportMargin(8);
+    if (origin instanceof HTMLElement && this.state()?.parent) {
+      strategy.withScrollableContainers(this.scrollDispatcher.getAncestorScrollContainers(origin));
+    }
     this.positionSubscription?.unsubscribe();
     this.positionSubscription = strategy.positionChanges.subscribe(
-      ({ connectionPair }: { connectionPair: ConnectionPositionPair }) => {
-        this.applyPosition(connectionPair);
+      ({ connectionPair, scrollableViewProperties }: ConnectedOverlayPositionChange) => {
+        const parent: CwMenu | null | undefined = this.state()?.parent;
+        if (parent && scrollableViewProperties.isOriginOutsideView) {
+          // Returning focus to the hidden item would scroll it back into view.
+          if (this.containsFocus() || this.document.activeElement === origin) {
+            parent.panelElement()?.focus({ preventScroll: true });
+          }
+          this.ɵclose('none');
+        } else {
+          this.applyPosition(connectionPair);
+        }
       },
     );
     return strategy;

@@ -456,6 +456,58 @@ export const LongMenus: Story = {
   },
 };
 
+/** A submenu follows its list item as the parent scrolls and closes when the item leaves view. */
+export const ScrollingSubmenu: Story = {
+  render: () => ({
+    props: { lists: Array.from({ length: 20 }, (_, index) => `Sprint ${String(index + 1)}`) },
+    template: `
+      <button cwButton variant="outline" [cwMenuTriggerFor]="listsMenu">Listes</button>
+      <cw-menu #listsMenu>
+        <button cwMenuItem>Backlog</button>
+        <button cwMenuItem [cwMenuTriggerFor]="move">Déplacer vers…</button>
+        @for (list of lists; track list) { <button cwMenuItem>{{ list }}</button> }
+      </cw-menu>
+      <cw-menu #move>
+        <button cwMenuItem>Documentation</button>
+        <button cwMenuItem>refonte-de-la-documentation-et-des-exemples-d-integration</button>
+        <button cwMenuItem>{{ 'Documentation'.repeat(12) }}</button>
+      </cw-menu>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const trigger: HTMLElement = within(light(canvasElement)).getByRole('button', {
+      name: 'Listes',
+    });
+    trigger.focus();
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowRight}');
+    const root: HTMLElement = await within(document.body).findByRole('menu', { name: 'Listes' });
+    const submenu: HTMLElement = await within(document.body).findByRole('menu', {
+      name: 'Déplacer vers…',
+    });
+    const anchor: HTMLElement = within(root).getByRole('menuitem', { name: 'Déplacer vers…' });
+    await Promise.allSettled(
+      [...root.getAnimations({ subtree: true }), ...submenu.getAnimations({ subtree: true })].map(
+        (animation) => animation.finished,
+      ),
+    );
+    await waitFor(() =>
+      expect(submenu.getBoundingClientRect().top).toBeCloseTo(
+        anchor.getBoundingClientRect().top - 5,
+        0,
+      ),
+    );
+    const before: number = submenu.getBoundingClientRect().top;
+    root.scrollTop = 16;
+    await waitFor(() => expect(submenu.getBoundingClientRect().top).toBeCloseTo(before - 16, 0));
+    await expect(submenu.scrollWidth).toBe(submenu.clientWidth);
+    root.scrollTop = root.scrollHeight;
+    await waitFor(() => expect(anchor).toHaveAttribute('aria-expanded', 'false'));
+    await expect(root).toHaveFocus();
+    await expect(root.scrollTop).toBeGreaterThan(64);
+    await userEvent.keyboard('{Escape}');
+    await expect(trigger).toHaveFocus();
+  },
+};
+
 /** Submenu: → opens "Déplacer vers…" on its first enabled item, ← closes it back to its item. */
 export const Submenu: Story = {
   render: () => ({

@@ -62,7 +62,7 @@ const TEXT_PLACEHOLDER: string = '{text}';
  * @type {string}
  */
 const PANEL: string =
-  'relative grid w-[calc(100vw-2rem)] gap-4 rounded-xl border bg-popover p-6 text-popover-foreground shadow-xl outline-none max-sm:p-4 ' +
+  'relative grid max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] grid-cols-1 gap-4 overflow-y-auto overscroll-y-contain rounded-xl border bg-popover p-6 wrap-anywhere text-popover-foreground shadow-xl outline-none max-sm:p-4 ' +
   'animate-pop-in motion-reduce:animate-none data-[state=closed]:animate-pop-out motion-reduce:data-[state=closed]:animate-none';
 
 /**
@@ -101,7 +101,7 @@ const HEADERS: Record<CwAlertDialogSize, string> = {
  */
 const FOOTERS: Record<CwAlertDialogSize, string> = {
   sm: 'grid grid-cols-2 gap-2',
-  default: 'flex justify-end gap-2',
+  default: 'flex flex-wrap justify-end gap-2',
 };
 
 // The list scrolls past nine lines: it is focusable so the keyboard scrolls it too.

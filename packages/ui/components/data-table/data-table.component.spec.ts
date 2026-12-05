@@ -1,6 +1,7 @@
 import { Component, signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideCwKbdLabels } from '@cadenway/ui/components/kbd';
+import { CwContextMenuTriggerFor } from '@cadenway/ui/components/context-menu';
 import { CwMenu, CwMenuItem } from '@cadenway/ui/components/menu';
 import { provideCwLocale } from '@cadenway/ui/core';
 import { vi } from 'vitest';
@@ -248,13 +249,19 @@ describe('CwDataTable group selection template', () => {
     fixture.autoDetectChanges();
     await fixture.whenStable();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
-    expect(host.querySelector('input[aria-label="Select group progress"]')).not.toBeNull();
+    expect(
+      required(host.querySelector<HTMLInputElement>('input[aria-label="Select group blocked"]'))
+        .tabIndex,
+    ).toBe(-1);
     fixture.componentInstance.showSelection.set(false);
     await fixture.whenStable();
-    expect(host.querySelector('input[aria-label="Select group progress"]')).toBeNull();
+    expect(host.querySelector('input[aria-label="Select group blocked"]')).toBeNull();
     fixture.componentInstance.showSelection.set(true);
     await fixture.whenStable();
-    expect(host.querySelector('input[aria-label="Select group progress"]')).not.toBeNull();
+    expect(
+      required(host.querySelector<HTMLInputElement>('input[aria-label="Select group blocked"]'))
+        .tabIndex,
+    ).toBe(-1);
   });
 });
 
@@ -298,6 +305,7 @@ describe('CwDataTable group selection template', () => {
             aria-label="Nom de la tâche"
             [value]="task.name"
             (keydown.enter)="commit($any($event.target).value)"
+            (blur)="commitOnBlur() && commit($any($event.target).value)"
           />
         </ng-template>
       </cw-data-table-column>
@@ -489,6 +497,17 @@ class Host {
   public readonly editOn: WritableSignal<'dblclick' | 'click'> = signal<'dblclick' | 'click'>(
     'dblclick',
   );
+
+  /**
+   * Property commitOnBlur
+   *
+   * @description
+   * Commits the editor draft as the field loses focus.
+   *
+   * @type {WritableSignal<boolean>}
+   * @readonly
+   */
+  public readonly commitOnBlur: WritableSignal<boolean> = signal(false);
 
   /**
    * Property edits
@@ -996,7 +1015,7 @@ describe('CwDataTable', () => {
       expect(document.activeElement).toBe(cell);
     });
 
-    it('reveals and focuses the next editor after scrolling the edited row away', async () => {
+    it('commits on blur and focuses the next editor after scrolling the edited row away', async () => {
       component.data.set(
         Array.from({ length: 1000 }, (_, index): Task => ({
           id: String(index),
@@ -1006,6 +1025,7 @@ describe('CwDataTable', () => {
         })),
       );
       component.virtual.set(true);
+      component.commitOnBlur.set(true);
       await stable();
       const scroller: HTMLElement = required(one(host, 'grid', 'Tâches de Produit').parentElement);
       Object.defineProperty(scroller, 'clientHeight', { configurable: true, value: 360 });
@@ -1021,6 +1041,7 @@ describe('CwDataTable', () => {
       const editor: HTMLInputElement = required(
         host.querySelector<HTMLInputElement>('input[aria-label="Nom de la tâche"]'),
       );
+      editor.value = 'Updated draft';
       scroller.scrollTop = 18000;
       scroller.dispatchEvent(new Event('scroll'));
       await new Promise<void>((resolve) => {
@@ -1032,6 +1053,9 @@ describe('CwDataTable', () => {
       expect(editor.isConnected).toBe(true);
       key(editor, { key: 'Tab' });
       await stable();
+      expect(component.edits).toEqual([
+        { row: component.data()[0], key: 'name', value: 'Updated draft', previous: '0' },
+      ]);
       expect(document.activeElement?.closest('[role="row"]')?.getAttribute('aria-rowindex')).toBe(
         '3',
       );
@@ -2602,7 +2626,15 @@ function sumEstimates(rows: readonly Task[]): string {
  * Hosts a table with footer aggregates and a row context menu.
  */
 @Component({
-  imports: [CwDataTable, CwDataTableColumn, CwCellDef, CwFooterCellDef, CwMenu, CwMenuItem],
+  imports: [
+    CwDataTable,
+    CwDataTableColumn,
+    CwCellDef,
+    CwFooterCellDef,
+    CwMenu,
+    CwMenuItem,
+    CwContextMenuTriggerFor,
+  ],
   template: `
     <cw-data-table
       ariaLabel="Sheet"
@@ -2611,6 +2643,8 @@ function sumEstimates(rows: readonly Task[]): string {
       [loading]="loading()"
       [page]="null"
       [rowContextMenu]="withMenu() ? rowMenu : null"
+      [cwContextMenuTriggerFor]="backgroundMenu"
+      [cwContextMenuDisabled]="!withBackground()"
       (rowOpen)="opened.set($event)"
     >
       <cw-data-table-column key="name" header="Name">
@@ -2626,6 +2660,9 @@ function sumEstimates(rows: readonly Task[]): string {
 
     <cw-menu #rowMenu ariaLabel="Row actions">
       <button cwMenuItem (triggered)="picked.set(rowMenu.data())">Open</button>
+    </cw-menu>
+    <cw-menu #backgroundMenu ariaLabel="Table actions">
+      <button cwMenuItem>List actions</button>
     </cw-menu>
   `,
 })
@@ -2674,6 +2711,17 @@ class FooterHost {
    * @readonly
    */
   public readonly withMenu: WritableSignal<boolean> = signal(true);
+
+  /**
+   * Property withBackground
+   *
+   * @description
+   * Enables the surrounding context menu for table background actions.
+   *
+   * @type {WritableSignal<boolean>}
+   * @readonly
+   */
+  public readonly withBackground: WritableSignal<boolean> = signal(false);
 
   /**
    * Property sum
@@ -2832,7 +2880,9 @@ describe('CwDataTable footer and row context menu', () => {
     expect(menuItem()).not.toBeNull();
   });
 
-  it('opens the row menu on a long press and swallows the click that ends it', async () => {
+  it('opens only the row menu on a long press and swallows the click that ends it', async () => {
+    component.withBackground.set(true);
+    await fixture.whenStable();
     const cell: HTMLElement = required(byRole(required(dataRows(host)[0]), 'gridcell')[1]);
     /**
      * Function touch
@@ -2853,7 +2903,9 @@ describe('CwDataTable footer and row context menu', () => {
       setTimeout(resolve, 550);
     });
     await fixture.whenStable();
-    expect(menuItem()).not.toBeNull();
+    expect(byRole(document.body, 'menuitem').map((item) => item.textContent.trim())).toEqual([
+      'Open',
+    ]);
     touch('pointerup');
     const ending: MouseEvent = new MouseEvent('click', { bubbles: true, cancelable: true });
     cell.dispatchEvent(ending);

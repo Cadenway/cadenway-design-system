@@ -750,11 +750,15 @@ interface BarView {
    * @readonly
    *
    * @description
-   * Optional position for a name outside the bar.
+   * Optional position and available track space for the label outside the bar.
    *
-   * @type {{ readonly x: number; readonly before: boolean } | null}
+   * @type {{ readonly x: number; readonly before: boolean; readonly maxWidth: number } | null}
    */
-  readonly outside: { readonly x: number; readonly before: boolean } | null;
+  readonly outside: {
+    readonly x: number;
+    readonly before: boolean;
+    readonly maxWidth: number;
+  } | null;
 
   /**
    * Property late
@@ -1171,7 +1175,7 @@ interface MilestoneRow {
    * @readonly
    *
    * @description
-   * Whether the milestone lies before the visible range.
+   * Whether the label sits before the milestone to fit in the remaining track space.
    *
    * @type {boolean}
    */
@@ -1391,7 +1395,8 @@ function clampProgress(value: number | undefined): number {
  * Function datesOf
  *
  * @description
- * Returns the ordered inclusive item dates, using either date alone for a one-day bar.
+ * Returns ordered inclusive dates, using either date alone for a one-day bar. A milestone uses
+ * only its end date, or its start date if no end date was supplied.
  *
  * @param {CwTimelineItem} item - Item whose dates are inspected.
  *
@@ -1677,8 +1682,9 @@ function arrowHead(x: number, y: number): string {
  * natively (touch, wheel, keyboard) to its way out instead of cutting it off.
  *
  * Accessibility: a named `role="treegrid"` with one tab stop; ↑ ↓ move between rows, Home and End
- * jump; on a group ← → collapse and expand; on a bar ← → move it by one unit of the scale, Shift
- * changes its end, Alt its start; Space selects (Ctrl + Space adds), Enter opens, Escape cancels a
+ * jump; on a group ← → collapse and expand; on a bar ← → move it by one unit of the scale. Shift
+ * changes its end and Alt its start. Either modifier moves a milestone as a single date.
+ * Space selects (Ctrl + Space adds), Enter opens, Escape cancels a
  * drag or clears the selection, T goes back to today, J, S and M pick the scale, Page Up and Page
  * Down change the period. Every bar is named (« CAD-482, 40 %, En cours, du 10 au 13 nov. »), late
  * and conflicts included; moves, conflicts and scale changes are announced politely. Arrows,
@@ -3602,6 +3608,7 @@ export class CwTimeline {
     const axis: Axis = this.axis();
     const date: Date = ɵstartOfDay(mark.date);
     const x: number = (axis.xOf(date) + axis.xOf(ɵaddDays(date, 1))) / 2;
+    const center: number = Math.max(8, Math.min(axis.width - 8, x));
     const inside: boolean = x >= 0 && x <= axis.width;
     return {
       kind: 'milestone',
@@ -3609,9 +3616,9 @@ export class CwTimeline {
       level,
       top,
       milestone: mark,
-      x: inside ? x : null,
+      x: inside ? center : null,
       // Near the right edge the label goes left of the diamond (sheet, "Jalon").
-      before: x > axis.width - 160,
+      before: center > axis.width - Math.min(160, axis.width / 2),
       dateText: dayMonth(date, this.locale),
       ariaLabel: this.providedLabels.milestone(mark.label, dayMonth(date, this.locale)),
     };
@@ -3637,8 +3644,10 @@ export class CwTimeline {
     const end: number = Math.min(axis.width, right);
     if (end <= 0 || x >= axis.width) return null;
     if (milestone) {
-      const width: number = 16;
-      return { x: (left + right - width) / 2, width };
+      // At coarse scales a day can be narrower than the glyph. Keep the whole marker inside
+      // the track on the first and last days, where the sticky name column can cover it.
+      const width: number = Math.min(16, axis.width);
+      return { x: Math.max(0, Math.min(axis.width - width, (left + right - width) / 2)), width };
     }
     return { x, width: Math.max(end - x, 6) };
   }
@@ -3679,7 +3688,10 @@ export class CwTimeline {
     const nameInside: boolean = span.width >= NAME_INSIDE;
     const outsideNeeded: boolean =
       !nameInside || lateDays > 0 || this.barLabelTemplate() !== undefined;
-    const before: boolean = span.x + span.width + 160 > axis.width && span.x > 160;
+    const beforeX: number = Math.max(0, span.x - 4);
+    const afterX: number = Math.min(axis.width, span.x + span.width + 4);
+    const afterWidth: number = axis.width - afterX;
+    const before: boolean = afterWidth < 160 && beforeX > afterWidth;
     // The percentage follows the name, as on the bar, so the accessible name starts with the
     // visible text (WCAG 2.5.3, Label in Name); the sheet puts the status before it.
     const parts: string[] = [
@@ -3715,7 +3727,9 @@ export class CwTimeline {
           : null,
       nameInside,
       iconInside: span.width >= 32,
-      outside: outsideNeeded ? { x: before ? span.x - 4 : span.x + span.width + 4, before } : null,
+      outside: outsideNeeded
+        ? { x: before ? beforeX : afterX, before, maxWidth: before ? beforeX : afterWidth }
+        : null,
       late: lateDays ? this.providedLabels.late(lateDays) : null,
       conflict: predecessor !== null,
       dragging,

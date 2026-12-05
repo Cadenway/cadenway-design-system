@@ -40,6 +40,7 @@ import {
   ɵFOCUS,
   ɵFOCUS_INSET,
   ɵLOCALE,
+  ɵclaimContextMenuHold,
   ɵperLocale,
   ɵprefersReducedMotion,
 } from '@cadenway/ui/core';
@@ -4345,6 +4346,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
     afterRenderEffect({
       write: () => {
         this.groupEntries();
+        this.groupSelection();
         if (this.virtual()) this.virtualSegments();
         this.navigationColumns();
         this.loading();
@@ -4421,6 +4423,18 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
       motion.stop();
     });
     let previous: { groups: readonly TableFoldGroup[]; frame: TableFoldFrame } | null = null;
+    let measuredTop: number = 0;
+    let measuredLeft: number = 0;
+    // A nonvirtual scroll leaves the rows mounted. Refresh their old positions immediately before
+    // the next fold updates the DOM, without measuring the table on every scroll event.
+    effect((): void => {
+      const groups: readonly TableFoldGroup[] = this.foldGroups();
+      if (this.virtual() || !previous || previous.groups === groups) return;
+      const { scroller, table }: TableFoldFrame = previous.frame;
+      if (scroller.scrollTop !== measuredTop || scroller.scrollLeft !== measuredLeft) {
+        previous = { groups: previous.groups, frame: measureTableFold(scroller, table) };
+      }
+    });
     afterRenderEffect({
       mixedReadWrite: (): void => {
         const groups: readonly TableFoldGroup[] = this.foldGroups();
@@ -4440,6 +4454,8 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
         const frame: TableFoldFrame = measureTableFold(this.scroller().nativeElement, table);
         const before: typeof previous = previous;
         previous = { groups, frame };
+        measuredTop = frame.scroller.scrollTop;
+        measuredLeft = frame.scroller.scrollLeft;
         if (!before || before.groups === groups) return;
         const changes: ReturnType<typeof tableFoldChanges> = tableFoldChanges(
           before.groups,
@@ -5224,11 +5240,14 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * @param {ResolvedColumn<T>} column - Column involved in the operation.
    */
   private closeEditor(entry: RowEntry<T>, column: ResolvedColumn<T>): void {
+    const session: number = this.session;
     this.editing.set(null);
     const cell: { row: string; col: string } = { row: entry.key, col: column.key };
     afterNextRender(
       () => {
-        // Only when the focus was in the editor: a click elsewhere keeps its own target.
+        // A blur commit during Tab must leave focus in the editor opened by that key event.
+        if (this.session !== session) return;
+        // A click outside the table keeps its focus target.
         const focused: Element | null = this.host.ownerDocument.activeElement;
         if (!focused || focused === this.host.ownerDocument.body || this.host.contains(focused)) {
           this.focusCell(cell);
@@ -6203,7 +6222,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
     const located: { entry: RowEntry<T>; trigger: HTMLElement } | null = this.menuTarget(
       event.target,
     );
-    if (!located) return;
+    if (!located || !ɵclaimContextMenuHold(event)) return;
     const { clientX: x, clientY: y }: PointerEvent = event;
     const timer: ReturnType<typeof setTimeout> = setTimeout(() => {
       this.longPress = null;

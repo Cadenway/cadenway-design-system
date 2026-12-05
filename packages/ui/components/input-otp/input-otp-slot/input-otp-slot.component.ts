@@ -19,7 +19,7 @@ import { CwInputOtp } from '../input-otp.component';
  * @type {string}
  */
 const SLOT_BASE: string =
-  'relative flex size-8 items-center justify-center border-y border-r text-sm font-medium tabular-nums transition-[color,box-shadow] motion-reduce:transition-none first:rounded-l-lg first:border-l last:rounded-r-lg';
+  'relative flex size-8 items-center justify-center border-y border-r text-sm font-medium tabular-nums transition-[color,box-shadow] motion-reduce:transition-none first:rounded-l-lg first:border-l last:rounded-r-lg group-data-[variant=full-width]/otp:min-w-0 group-data-[variant=full-width]/otp:flex-1';
 
 /**
  * Constant SLOT_BORDER

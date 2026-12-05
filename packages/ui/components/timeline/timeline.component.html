@@ -363,6 +363,7 @@
                           [style.width.px]="bar.width"
                           [attr.tabindex]="tabStop() === row.key ? 0 : -1"
                           [attr.aria-label]="bar.ariaLabel"
+                          [attr.title]="row.item.name"
                           [attr.aria-pressed]="row.selected"
                           [attr.data-focus-key]="row.key"
                           [attr.data-bar-id]="row.item.id"
@@ -465,21 +466,21 @@
                         @if (bar.outside; as outside) {
                           <span
                             aria-hidden="true"
-                            [class]="
-                              outside.before
-                                ? 'pointer-events-none absolute top-1.5 flex h-6 -translate-x-full items-center gap-1.5 rounded-sm bg-background px-1 text-xs font-medium whitespace-nowrap'
-                                : 'pointer-events-none absolute top-1.5 flex h-6 items-center gap-1.5 rounded-sm bg-background px-1 text-xs font-medium whitespace-nowrap'
-                            "
+                            class="pointer-events-none absolute top-1.5 flex h-6 items-center gap-1.5 overflow-hidden rounded-sm bg-background px-1 text-xs font-medium whitespace-nowrap"
+                            [class.-translate-x-full]="outside.before"
                             [style.left.px]="outside.x"
+                            [style.max-width.px]="outside.maxWidth"
                           >
                             @if (row.item.milestone && barDef(); as def) {
-                              <ng-container
-                                [ngTemplateOutlet]="def.template"
-                                [ngTemplateOutletContext]="{
-                                  $implicit: row.item,
-                                  width: bar.width,
-                                }"
-                              />
+                              <span class="flex min-w-0 items-center gap-1.5 overflow-hidden">
+                                <ng-container
+                                  [ngTemplateOutlet]="def.template"
+                                  [ngTemplateOutletContext]="{
+                                    $implicit: row.item,
+                                    width: bar.width,
+                                  }"
+                                />
+                              </span>
                             } @else if (!bar.nameInside) {
                               @if (
                                 !bar.iconInside &&
@@ -493,17 +494,17 @@
                                   size="3.5"
                                 />
                               }
-                              <span>{{ row.item.name }}</span>
+                              <span class="min-w-0 max-w-56 truncate">{{ row.item.name }}</span>
                             }
                             @if (bar.late) {
                               <span
-                                class="flex items-center gap-1 text-grenat-text [&_ng-icon]:[--ng-icon__size:0.875rem]"
+                                class="flex shrink-0 items-center gap-1 text-grenat-text [&_ng-icon]:[--ng-icon__size:0.875rem]"
                               >
                                 <ng-icon name="phosphorWarningCircleFill" />{{ bar.late }}
                               </span>
                             }
                             @if (barLabelTemplate(); as label) {
-                              <span class="flex items-center gap-1.5" data-bar-label>
+                              <span class="flex shrink-0 items-center gap-1.5" data-bar-label>
                                 <ng-container
                                   [ngTemplateOutlet]="label"
                                   [ngTemplateOutletContext]="row.labelContext"
@@ -565,7 +566,11 @@
                           class="shrink-0 [--ng-icon__color:var(--foreground)] [--ng-icon__size:1rem]"
                         />
                       }
-                      <span class="min-w-0 flex-1 truncate text-sm">{{ row.milestone.label }}</span>
+                      <span
+                        class="min-w-0 flex-1 truncate text-sm"
+                        [attr.title]="row.milestone.label"
+                        >{{ row.milestone.label }}</span
+                      >
                       <span class="shrink-0 text-xs text-muted-foreground tabular-nums">{{
                         row.dateText
                       }}</span>
@@ -575,12 +580,12 @@
                         <div
                           role="img"
                           [attr.aria-label]="row.ariaLabel"
-                          [class]="
-                            row.before
-                              ? 'absolute top-0 flex h-9 -translate-x-full flex-row-reverse items-center gap-1.5'
-                              : 'absolute top-0 flex h-9 items-center gap-1.5'
-                          "
+                          [attr.title]="row.milestone.label"
+                          class="absolute top-0 flex h-9 items-center gap-1.5"
+                          [class.-translate-x-full]="row.before"
+                          [class.flex-row-reverse]="row.before"
                           [style.left.px]="row.before ? row.x + 8 : row.x - 8"
+                          [style.max-width.px]="row.before ? row.x + 8 : ax.width - row.x + 8"
                         >
                           @if (row.milestone.status) {
                             <cw-status-icon [status]="row.milestone.status" milestone />
@@ -591,7 +596,7 @@
                               class="shrink-0 [--ng-icon__color:var(--foreground)] [--ng-icon__size:1rem]"
                             />
                           }
-                          <span class="text-xs font-medium whitespace-nowrap">{{
+                          <span class="min-w-0 max-w-56 truncate text-xs font-medium">{{
                             row.milestone.label
                           }}</span>
                         </div>
