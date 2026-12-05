@@ -1,5 +1,11 @@
 # @cadenway/ui
 
+## 0.29.1
+
+### Patch Changes
+
+- b55e128: Keep the context menu open when a user lifts their finger after a long press. Releasing the original touch no longer activates the menu command underneath it.
+
 ## 0.29.0
 
 ### Minor Changes
