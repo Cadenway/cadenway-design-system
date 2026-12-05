@@ -19,7 +19,7 @@
   <ng-icon name="phosphorPlusBold" aria-hidden="true" />
   {{ empty() ? text().addFirst : text().add }}
 </button>
-<cw-menu #fieldMenu align="start" [ariaLabel]="text().fields">
+<cw-menu #fieldMenu scrollable align="start" [ariaLabel]="text().fields">
   @for (field of fields(); track field.key) {
     <button cwMenuItem (triggered)="add(field)">
       @if (field.icon; as icon) {
