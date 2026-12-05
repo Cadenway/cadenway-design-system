@@ -6,7 +6,7 @@ import type { CwKanbanEmptyContext } from '../kanban.types';
  * Directive CwKanbanEmptyDef
  *
  * @description
- * The text of an empty column of a `cw-kanban`: `<ng-template cwKanbanEmpty let-column>`. It replaces the default title and sentence (« Aucune tâche », « Déposez une carte ici ou créez une tâche. »); the tray media and the « Ajouter une tâche » button stay. It receives the column.
+ * Provides the title and description below the tray icon in an empty column. The template receives the column as its implicit context.
  */
 @Directive({ selector: 'ng-template[cwKanbanEmpty]' })
 export class CwKanbanEmptyDef {

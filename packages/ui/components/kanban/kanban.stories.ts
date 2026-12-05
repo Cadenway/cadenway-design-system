@@ -614,6 +614,16 @@ export const ReadOnly: Story = {
         ${CARD}
       </cw-kanban>`,
   }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const emptyStates: NodeListOf<HTMLElement> =
+      canvasElement.querySelectorAll('[data-kanban-empty]');
+    await expect(emptyStates.length).toBeGreaterThan(0);
+    for (const emptyState of emptyStates) {
+      const column: HTMLElement | null = emptyState.closest('cw-kanban-column');
+      if (!column) throw new Error('Empty column missing');
+      await expect(column.querySelector('[data-kanban-add]')).toBeNull();
+    }
+  },
 };
 
 /** The quick add opens from « + », creates on Enter, stays open and closes on Escape. */
@@ -1095,18 +1105,16 @@ export const CardActionsCompact: Story = {
 };
 
 /**
- * Function expectEmptyStatesCentred
+ * Function expectEmptyStatesAtTop
  *
  * @description
- * Asserts, in both themes, that the empty state of every empty column is vertically centred in the
- * column body (the cell between the header and the footer), that the drop list still covers the whole
- * body, that a point on the empty state's text lands on the drop list and that the « Ajouter une
- * tâche » button is the only part of the layer that takes pointer events.
+ * Checks both themes for top-aligned empty content, a full-height drop list, and a footer aligned
+ * with the populated column's add action.
  *
  * @param {HTMLElement} canvasElement - Canvas containing the themed boards.
  * @returns {Promise<void>} Resolves once every empty column has been checked.
  */
-async function expectEmptyStatesCentred(canvasElement: HTMLElement): Promise<void> {
+async function expectEmptyStatesAtTop(canvasElement: HTMLElement): Promise<void> {
   const layers: HTMLElement[] = Array.from(
     canvasElement.querySelectorAll<HTMLElement>('[data-kanban-empty]'),
   );
@@ -1116,18 +1124,27 @@ async function expectEmptyStatesCentred(canvasElement: HTMLElement): Promise<voi
     const body: HTMLElement | null = list?.parentElement ?? null;
     const group: HTMLElement | null = layer.closest<HTMLElement>('cw-kanban-column');
     const first: Element | null = layer.firstElementChild;
-    const last: Element | null = layer.lastElementChild;
-    if (!body || !group || !list || !first || !last) throw new Error('Empty column parts missing');
+    const footer: HTMLElement | null =
+      group?.querySelector(':scope > button[data-kanban-add]') ?? null;
+    const populated: HTMLElement | null =
+      group?.parentElement?.querySelector(
+        'cw-kanban-column:has([data-kanban-card]) > button[data-kanban-add]',
+      ) ?? null;
+    if (!body || !group || !list || !first || !footer || !populated)
+      throw new Error('Empty column parts missing');
     layer.scrollIntoView({ block: 'center' });
     const bodyRect: DOMRect = body.getBoundingClientRect();
     const listRect: DOMRect = list.getBoundingClientRect();
     const header: DOMRect = group.firstElementChild?.getBoundingClientRect() ?? bodyRect;
     await expect(bodyRect.height).toBeGreaterThan(0);
     await expect(header.bottom).toBeLessThanOrEqual(bodyRect.top + 1);
-    const content: number =
-      (first.getBoundingClientRect().top + last.getBoundingClientRect().bottom) / 2;
-    const centre: number = (bodyRect.top + bodyRect.bottom) / 2;
-    await expect(Math.abs(content - centre)).toBeLessThanOrEqual(2);
+    const contentTop: number = first.getBoundingClientRect().top;
+    await expect(contentTop).toBeGreaterThanOrEqual(bodyRect.top);
+    await expect(contentTop - bodyRect.top).toBeLessThanOrEqual(24);
+    await expect(
+      Math.abs(footer.getBoundingClientRect().bottom - populated.getBoundingClientRect().bottom),
+    ).toBeLessThanOrEqual(1);
+    await expect(layer.querySelector('button')).toBeNull();
     await expect(Math.abs(listRect.top - bodyRect.top)).toBeLessThanOrEqual(1);
     await expect(Math.abs(listRect.bottom - bodyRect.bottom)).toBeLessThanOrEqual(1);
     await expect(Math.abs(listRect.width - bodyRect.width)).toBeLessThanOrEqual(1);
@@ -1138,13 +1155,12 @@ async function expectEmptyStatesCentred(canvasElement: HTMLElement): Promise<voi
       text.top + text.height / 2,
     );
     await expect(onText?.closest('.cdk-drop-list')).toBe(list);
-    const add: DOMRect =
-      layer.querySelector<HTMLElement>('button')?.getBoundingClientRect() ?? bodyRect;
+    const add: DOMRect = footer.getBoundingClientRect();
     const onButton: Element | null = document.elementFromPoint(
       add.left + add.width / 2,
       add.top + add.height / 2,
     );
-    await expect(onButton?.closest('button')).toBe(layer.querySelector('button'));
+    await expect(onButton?.closest('button')).toBe(footer);
   }
 }
 
@@ -1213,27 +1229,38 @@ function emptyColumnsTemplate(height: string): string {
   </div>`;
 }
 
-/** Empty columns in a short frame: the empty state stays centred in the column body (mockup
- *  `App.dc.html`, « Glissez une carte ici »). */
+/** Empty columns in a short frame keep their message at the top and add action in the footer. */
 export const EmptyColumnsShort: Story = {
   render: () => ({
     props: emptyColumnsProps,
     template: emptyColumnsTemplate('h-[300px]'),
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-    await expectEmptyStatesCentred(canvasElement);
+    await expectEmptyStatesAtTop(canvasElement);
+    const board: HTMLElement = light(canvasElement);
+    const list: HTMLElement = within(board).getByRole('list', { name: 'Bloqué' });
+    const footer: HTMLElement | null =
+      list.closest('cw-kanban-column')?.querySelector(':scope > button[data-kanban-add]') ?? null;
+    if (!footer) throw new Error('Empty column footer missing');
+    await userEvent.click(footer);
+    const field: HTMLElement = await within(board).findByRole('textbox', {
+      name: 'Nom de la tâche',
+    });
+    await waitFor(() => expect(field).toHaveFocus());
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(within(board).queryByRole('textbox')).toBeNull());
     await expectDropIntoEmptyColumn(canvasElement);
   },
 };
 
-/** Empty columns in a tall frame: the empty state stays centred in the column body. */
+/** Empty columns in a tall frame keep their message at the top and add action in the footer. */
 export const EmptyColumnsTall: Story = {
   render: () => ({
     props: emptyColumnsProps,
     template: emptyColumnsTemplate('h-[720px]'),
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-    await expectEmptyStatesCentred(canvasElement);
+    await expectEmptyStatesAtTop(canvasElement);
     await expectDropIntoEmptyColumn(canvasElement);
   },
 };
@@ -1244,7 +1271,7 @@ export const EmptyColumnsTall: Story = {
  * @description
  * Asserts, in both themes, that an empty state taller than its column body sits in the drop list
  * (the scroll container), starts below the header, leaves the list as the pointer target, scrolls
- * natively, and leaves the « Ajouter une tâche » button reachable and clickable.
+ * natively, and keeps the footer action reachable and clickable.
  *
  * @param {HTMLElement} canvasElement - Canvas containing the themed boards.
  * @returns {Promise<void>} Resolves once both boards have been checked.
@@ -1258,7 +1285,8 @@ async function expectOverflowingEmptyStateReachable(canvasElement: HTMLElement):
     const list: HTMLElement | null = layer.parentElement;
     const group: HTMLElement | null = layer.closest<HTMLElement>('cw-kanban-column');
     const first: Element | null = layer.firstElementChild;
-    const button: HTMLElement | null = layer.querySelector<HTMLElement>('button');
+    const button: HTMLElement | null =
+      group?.querySelector(':scope > button[data-kanban-add]') ?? null;
     if (!list || !group || !first || !button) throw new Error('Empty column parts missing');
     await expect(list).toHaveClass('cdk-drop-list');
     list.scrollIntoView({ block: 'center' });
@@ -1274,17 +1302,15 @@ async function expectOverflowingEmptyStateReachable(canvasElement: HTMLElement):
       title.top + title.height / 2,
     );
     await expect(onTitle?.closest('.cdk-drop-list')).toBe(list);
-    await expect(button.getBoundingClientRect().bottom).toBeGreaterThan(
+    await expect(button.getBoundingClientRect().top).toBeGreaterThanOrEqual(
       list.getBoundingClientRect().bottom,
     );
     list.scrollTop = 40;
     await expect(list.scrollTop).toBe(40);
     list.scrollTop = 0;
-    button.scrollIntoView({ block: 'nearest' });
-    const area: DOMRect = list.getBoundingClientRect();
+    list.focus();
+    await expect(list).toHaveFocus();
     const reach: DOMRect = button.getBoundingClientRect();
-    await expect(reach.top).toBeGreaterThanOrEqual(area.top - 1);
-    await expect(reach.bottom).toBeLessThanOrEqual(area.bottom + 1);
     const onButton: Element | null = document.elementFromPoint(
       reach.left + reach.width / 2,
       reach.top + reach.height / 2,
@@ -1294,7 +1320,7 @@ async function expectOverflowingEmptyStateReachable(canvasElement: HTMLElement):
   }
   const scope: { getByText: (text: string) => HTMLElement } = within(light(canvasElement));
   const lightButton: HTMLElement | null = light(canvasElement).querySelector<HTMLElement>(
-    '[data-kanban-empty] button',
+    'cw-kanban-column > button[data-kanban-add]',
   );
   if (!lightButton) throw new Error('Add button missing');
   lightButton.scrollIntoView({ block: 'nearest' });
@@ -1302,7 +1328,7 @@ async function expectOverflowingEmptyStateReachable(canvasElement: HTMLElement):
   await waitFor(() => expect(scope.getByText('Requested: blocked')).toBeVisible());
 }
 /** An empty column shorter than its long empty text: the text starts below the header, the drop
- *  list scrolls natively and the « Ajouter une tâche » button is reached by scrolling. */
+ *  list scrolls natively and the footer action stays reachable. */
 export const EmptyColumnShortFrame: Story = {
   render: () => ({
     props: { ...props, emptyColumns: [columns[2]], none: [] as StoryTask[], requested: '' },

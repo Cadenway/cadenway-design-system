@@ -447,9 +447,8 @@ export interface CwKanbanEmptyContext {
  * Interface CwKanbanAddRequest
  *
  * @description
- * A request to add a card to a column (and lane): « + » in a column header or footer, « Ajouter une
- * tâche » in an empty column, or N on a card. Emitted by `addRequest`, so the consumer can open its
- * own creation dialog with the column preset.
+ * A request from a column header, column footer or the N shortcut on a card.
+ * Emitted by `addRequest` so the consumer can open its creation dialog with the column and lane preset.
  */
 export interface CwKanbanAddRequest {
   // #region Properties
