@@ -1,5 +1,6 @@
 import { CwAvatar } from '@cadenway/ui/components/avatar';
 import { CwButton } from '@cadenway/ui/components/button';
+import { CwContextMenuTriggerFor } from '@cadenway/ui/components/context-menu';
 import { provideCwPhoneSheets } from '@cadenway/ui/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -27,7 +28,7 @@ import {
   applicationConfig,
   moduleMetadata,
 } from '@storybook/angular-vite';
-import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 
 import { CwMenuGroup } from './menu-group/menu-group.component';
 import { CwMenuItemCheckbox } from './menu-item-checkbox/menu-item-checkbox.component';
@@ -58,6 +59,7 @@ const meta: Meta = {
       imports: [
         CwMenu,
         CwMenuTriggerFor,
+        CwContextMenuTriggerFor,
         CwMenuItem,
         CwMenuItemCheckbox,
         CwMenuItemRadio,
@@ -422,11 +424,11 @@ export const LongMenus: Story = {
     props: { sprints: Array.from({ length: 20 }, (_, index) => `Sprint ${String(index + 1)}`) },
     template: `
       <button cwButton variant="outline" size="sm" [cwMenuTriggerFor]="lists">Listes</button>
-      <cw-menu #lists>
+      <cw-menu #lists scrollable>
         @for (sprint of sprints; track sprint) { <button cwMenuItem>{{ sprint }}</button> }
         <button cwMenuItem [cwMenuTriggerFor]="move">Déplacer vers…</button>
       </cw-menu>
-      <cw-menu #move>
+      <cw-menu #move scrollable>
         @for (sprint of sprints; track sprint) { <button cwMenuItem>{{ sprint }}</button> }
       </cw-menu>`,
   }),
@@ -462,7 +464,7 @@ export const ScrollingSubmenu: Story = {
     props: { lists: Array.from({ length: 20 }, (_, index) => `Sprint ${String(index + 1)}`) },
     template: `
       <button cwButton variant="outline" [cwMenuTriggerFor]="listsMenu">Listes</button>
-      <cw-menu #listsMenu>
+      <cw-menu #listsMenu scrollable>
         <button cwMenuItem>Backlog</button>
         <button cwMenuItem [cwMenuTriggerFor]="move">Déplacer vers…</button>
         @for (list of lists; track list) { <button cwMenuItem>{{ list }}</button> }
@@ -505,6 +507,65 @@ export const ScrollingSubmenu: Story = {
     await expect(root.scrollTop).toBeGreaterThan(64);
     await userEvent.keyboard('{Escape}');
     await expect(trigger).toHaveFocus();
+  },
+};
+
+/** An action menu near the viewport edge keeps every command visible and keyboard reachable. */
+export const FullActionMenu: Story = {
+  render: () => ({
+    props: { actions: Array.from({ length: 14 }, (_, index) => `Action ${String(index + 1)}`) },
+    template: `
+      <div class="fixed top-1/2 right-8 rounded-lg bg-background dark:right-auto dark:left-8">
+        <button cwButton variant="outline" [cwMenuTriggerFor]="menu">Actions</button>
+      </div>
+      <div class="fixed right-2 bottom-2 rounded-lg bg-background dark:right-auto dark:left-2">
+        <button cwButton variant="outline" [cwContextMenuTriggerFor]="menu">Actions de la tâche</button>
+      </div>
+      <cw-menu #menu>
+        <button cwMenuItem>{{ 'Documentation'.repeat(12) }}</button>
+        @for (action of actions; track action) { <button cwMenuItem>{{ action }}</button> }
+        <cw-menu-separator />
+        <button cwMenuItem variant="destructive">Supprimer</button>
+      </cw-menu>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const trigger: HTMLElement = within(light(canvasElement)).getByRole('button', {
+      name: 'Actions',
+    });
+    trigger.focus();
+    await userEvent.keyboard('{ArrowDown}{End}');
+
+    const menu: HTMLElement = await within(document.body).findByRole('menu', { name: 'Actions' });
+    const last: HTMLElement = within(menu).getByRole('menuitem', { name: 'Supprimer' });
+    await waitFor(() => expect(last).toHaveFocus());
+    await expect(menu.getBoundingClientRect().height).toBeGreaterThan(320);
+    await waitFor(() => expect(menu.scrollHeight).toBe(menu.clientHeight));
+    await expect(menu.getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
+    await expect(menu.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight);
+    await expect(menu.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth);
+
+    await userEvent.keyboard('{Escape}');
+    await expect(trigger).toHaveFocus();
+
+    const target: HTMLElement = within(light(canvasElement)).getByRole('button', {
+      name: 'Actions de la tâche',
+    });
+    const anchor: DOMRect = target.getBoundingClientRect();
+    await fireEvent.contextMenu(target, { clientX: anchor.right - 1, clientY: anchor.bottom - 1 });
+    const context: HTMLElement = await within(document.body).findByRole('menu', {
+      name: 'Actions de la tâche',
+    });
+    await waitFor(() => expect(context.scrollHeight).toBe(context.clientHeight));
+    await expect(context.scrollWidth).toBe(context.clientWidth);
+    await expect(context.getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
+    await expect(context.getBoundingClientRect().top).toBeLessThan(anchor.top);
+    await expect(context.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight);
+    await expect(context.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth);
+
+    await userEvent.keyboard('{End}');
+    await expect(within(context).getByRole('menuitem', { name: 'Supprimer' })).toHaveFocus();
+    await userEvent.keyboard('{Escape}');
+    await expect(target).toHaveFocus();
   },
 };
 

@@ -79,7 +79,7 @@
       }
     </cw-toolbar>
   </div>
-  <cw-menu #typeMenu [ariaLabel]="text().blockType" (closed)="refocus()">
+  <cw-menu #typeMenu scrollable [ariaLabel]="text().blockType" (closed)="refocus()">
     <cw-menu-radio-group [value]="activeBlock()" (valueChange)="onTypeChosen($event)">
       @for (type of typeEntries(); track type.kind) {
         <button cwMenuItemRadio [value]="type.kind">

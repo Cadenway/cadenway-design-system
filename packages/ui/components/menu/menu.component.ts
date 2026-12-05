@@ -63,23 +63,17 @@ import type {
   CwMenuSide,
 } from './menu.types';
 
-/* DropdownMenu sheet and preview of the Design System artifact; the width follows the content
-   between the `minWidth` floor (`min-w-32` by default) and `max-w-sm` (integration guide,
-   "Placement des menus"). The CDK overlay pane is a flex box capped to the room left in the
-   viewport. The panel scrolls within that space, up to 20 rem like the sheet's cell menu and
-   the move submenu in `App.dc.html`. Items enter with
-   `animate-menu-item` (`animate-menu-item-up` in a menu opened upwards), 80 ms then +35 ms.
-   The sequence is capped at twelve steps, with later children entering with the twelfth. */
 /**
  * Constant PANEL
  *
  * @description
- * Classes for the scrollable menu panel and staggered item entrance.
+ * Shared panel styling from the DropdownMenu sheet, including the staggered entrance. The
+ * sequence starts at 80 ms, adds 35 ms per item and ends at step twelve.
  *
  * @type {string}
  */
 const PANEL: string =
-  'flex min-h-0 max-h-80 max-w-sm flex-col overflow-y-auto overscroll-y-contain rounded-lg border bg-popover p-1 wrap-anywhere text-popover-foreground shadow-md outline-hidden ' +
+  'flex min-h-0 max-w-[min(var(--container-sm),calc(100vw-1rem))] flex-col rounded-lg border bg-popover p-1 wrap-anywhere text-popover-foreground shadow-md outline-hidden ' +
   'focus-visible:ring-2 focus-visible:ring-ring ' +
   'animate-menu-in motion-reduce:animate-none data-[state=closed]:pointer-events-none data-[state=closed]:animate-menu-out ' +
   '*:shrink-0 ' +
@@ -237,7 +231,7 @@ function sideOf(pair: ConnectedPosition): CwMenuSide {
  * Component CwMenu
  *
  * @description
- * A menu of actions or options opened from a button (`[cwMenuTriggerFor]`), from a right click (`[cwContextMenuTriggerFor]`) or from another menu's item (submenu): DropdownMenu sheet of the Design System artifact. Holds `button[cwMenuItem]`, `button[cwMenuItemCheckbox]`, `cw-menu-radio-group` with `button[cwMenuItemRadio]`, `cw-menu-group`, `cw-menu-label` and `cw-menu-separator`. The panel (`role="menu"`) renders in a CDK overlay at the body level, placed on `side` and `align` and flipped or shifted to stay visible; its width follows the content (`max-w-sm`), its height is capped to the room left and scrolls. It opens from the trigger's corner (`animate-menu-in`) and closes with `animate-menu-out`, at once under reduced motion. One menu is open at a time, and opening it closes an open select, combobox, popover or date picker unless it sits inside them. Keyboard: ↓ ↑ in a loop skipping disabled items, Home and End, → opens a submenu, ← closes it, Enter and Space activate, a letter highlights the next item starting with it, Escape closes the current menu and gives the focus back to its trigger, Tab closes every menu. A click outside closes the menus. The pointer and the arrows share one highlight (`data-highlighted`). `inline` renders the panel in place, always open (a menu shown inside a page, the stories); name it with `ariaLabel` then. A panel opened by a trigger is named by that trigger (`aria-labelledby`), or by `ariaLabel` when given. `closed` fires when an opened menu closes.
+ * A menu of actions or options opened from a button (`[cwMenuTriggerFor]`), from a right click (`[cwContextMenuTriggerFor]`) or from another menu's item (submenu): DropdownMenu sheet of the Design System artifact. Holds `button[cwMenuItem]`, `button[cwMenuItemCheckbox]`, `cw-menu-radio-group` with `button[cwMenuItemRadio]`, `cw-menu-group`, `cw-menu-label` and `cw-menu-separator`. The panel (`role="menu"`) renders in a CDK overlay at the body level, placed on `side` and `align` and flipped or shifted to stay visible. Its width follows the content up to `max-w-sm`. Action panels display their full contents when they fit the viewport. A choice panel can opt into a shorter scrolling area with `scrollable`. It opens from the trigger's corner (`animate-menu-in`) and closes with `animate-menu-out`, at once under reduced motion. One menu is open at a time, and opening it closes an open select, combobox, popover or date picker unless it sits inside them. Keyboard: ↓ ↑ in a loop skipping disabled items, Home and End, → opens a submenu, ← closes it, Enter and Space activate, a letter highlights the next item starting with it, Escape closes the current menu and gives the focus back to its trigger, Tab closes every menu. A click outside closes the menus. The pointer and the arrows share one highlight (`data-highlighted`). `inline` renders the panel in place, always open (a menu shown inside a page, the stories); name it with `ariaLabel` then. A panel opened by a trigger is named by that trigger (`aria-labelledby`), or by `ariaLabel` when given. `closed` fires when an opened menu closes.
  *
  * With `provideCwPhoneSheets` (`@cadenway/ui/core`), below 768 px the panel opens as a sheet docked
  * above the bottom tab bar, full width between gutters (mockup `App.dc.html`); the keyboard, the focus,
@@ -322,6 +316,20 @@ export class CwMenu {
    * @readonly
    */
   public readonly inline: InputSignalWithTransform<boolean, unknown> = input(false, {
+    transform: booleanAttribute,
+  });
+
+  /**
+   * Property scrollable
+   *
+   * @description
+   * Caps a choice menu at 20 rem or the available overlay space, whichever is smaller. By
+   * default the panel takes its natural height and scrolls only if it exceeds the viewport.
+   *
+   * @type {InputSignalWithTransform<boolean, unknown>}
+   * @readonly
+   */
+  public readonly scrollable: InputSignalWithTransform<boolean, unknown> = input(false, {
     transform: booleanAttribute,
   });
 
@@ -421,14 +429,18 @@ export class CwMenu {
    * Property panelClasses
    *
    * @description
-   * Classes applied to the menu panel, with its minimum width.
+   * Combines the panel styling, minimum width and overflow policy. The viewport limit keeps
+   * actions reachable at high zoom or in short windows.
    *
    * @type {Signal<string>}
    * @readonly
    */
-  protected readonly panelClasses: Signal<string> = computed(
-    () => `${PANEL} ${MIN_WIDTHS[this.minWidth()]}`,
-  );
+  protected readonly panelClasses: Signal<string> = computed(() => {
+    const classes: string = `${PANEL} ${MIN_WIDTHS[this.minWidth()]}`;
+    if (this.scrollable()) return `${classes} max-h-80 overflow-y-auto overscroll-y-contain`;
+    if (this.inline()) return classes;
+    return `${classes} max-h-[calc(100dvh-1rem)] overflow-y-auto`;
+  });
 
   /**
    * Property labelledBy
@@ -1022,14 +1034,15 @@ export class CwMenu {
     origin: HTMLElement | CwMenuPoint,
     positions: ConnectedPosition[],
   ): FlexibleConnectedPositionStrategy {
+    const scrollable: boolean = this.scrollable();
     const strategy: FlexibleConnectedPositionStrategy = createFlexibleConnectedPositionStrategy(
       this.injector,
       origin,
     )
       .withPositions(positions)
-      .withFlexibleDimensions(true)
+      .withFlexibleDimensions(scrollable)
       .withGrowAfterOpen(false)
-      .withPush(false)
+      .withPush(!scrollable)
       .withViewportMargin(8);
     if (origin instanceof HTMLElement && this.state()?.parent) {
       strategy.withScrollableContainers(this.scrollDispatcher.getAncestorScrollContainers(origin));

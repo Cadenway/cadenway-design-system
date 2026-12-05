@@ -128,7 +128,7 @@
                       <ng-icon name="phosphorXBold" aria-hidden="true" />{{ text().remove }}
                     </button>
                   </cw-menu>
-                  <cw-menu #typeMenu side="right">
+                  <cw-menu #typeMenu scrollable side="right">
                     @for (type of types(); track type.id) {
                       <button
                         cwMenuItem

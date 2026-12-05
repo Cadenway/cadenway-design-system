@@ -14,7 +14,7 @@
 >
   {{ operatorLabel() }}
 </button>
-<cw-menu #operatorMenu align="start">
+<cw-menu #operatorMenu scrollable align="start">
   @for (item of field().operators; track item.value) {
     <button
       cwMenuItem
@@ -56,7 +56,7 @@
       <button #valueButton type="button" [class]="valueClasses" [cwMenuTriggerFor]="valueMenu">
         <ng-container [ngTemplateOutlet]="valueContent" />
       </button>
-      <cw-menu #valueMenu align="start" [ariaLabel]="text().values(field().label)">
+      <cw-menu #valueMenu scrollable align="start" [ariaLabel]="text().values(field().label)">
         @for (option of field().options ?? []; track option.value) {
           <button
             cwMenuItemCheckbox
