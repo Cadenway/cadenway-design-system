@@ -1,5 +1,11 @@
 # @cadenway/ui
 
+## 0.29.4
+
+### Patch Changes
+
+- 10132b9: Reserve a trailing column for sidebar space actions and counts so long names and badges stay clear of the controls on hover and keyboard focus.
+
 ## 0.29.3
 
 ### Patch Changes
