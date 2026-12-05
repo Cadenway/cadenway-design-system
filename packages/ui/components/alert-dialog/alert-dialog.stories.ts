@@ -180,7 +180,7 @@ export const LongAccountName: Story = {
         <h2 cwAlertDialogTitle>Supprimer le compte de {{ name }} ?</h2>
         <p cwAlertDialogDescription>Vous quitterez votre organisation.</p>
         <button cwButton variant="outline" cwAlertDialogCancel>Annuler</button>
-        <button cwButton variant="destructive" cwAlertDialogAction>Supprimer le compte</button>
+        <button cwButton variant="destructive" cwAlertDialogAction>Supprimer définitivement le compte de {{ name }}</button>
       </cw-alert-dialog>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -191,7 +191,9 @@ export const LongAccountName: Story = {
     const dialog: HTMLElement = await within(document.body).findByRole('alertdialog');
     const field: HTMLElement = within(dialog).getByRole('textbox');
     const cancel: HTMLElement = within(dialog).getByRole('button', { name: 'Annuler' });
-    const action: HTMLElement = within(dialog).getByRole('button', { name: 'Supprimer le compte' });
+    const action: HTMLElement = within(dialog).getByRole('button', {
+      name: /^Supprimer définitivement le compte/,
+    });
     await waitFor(() => expect(field).toHaveFocus());
     await expect(dialog.scrollWidth).toBe(dialog.clientWidth);
     const bounds: DOMRect = dialog.getBoundingClientRect();
@@ -200,6 +202,14 @@ export const LongAccountName: Story = {
       await expect(rect.left).toBeGreaterThanOrEqual(bounds.left);
       await expect(rect.right).toBeLessThanOrEqual(bounds.right);
     }
+    const label: Range = document.createRange();
+    label.selectNodeContents(action);
+    const text: DOMRect = label.getBoundingClientRect();
+    const button: DOMRect = action.getBoundingClientRect();
+    await expect(text.left).toBeGreaterThanOrEqual(button.left);
+    await expect(text.right).toBeLessThanOrEqual(button.right);
+    await expect(text.top).toBeGreaterThanOrEqual(button.top);
+    await expect(text.bottom).toBeLessThanOrEqual(button.bottom);
     await expect(action).toHaveAttribute('aria-disabled', 'true');
     await userEvent.paste('W'.repeat(200));
     await expect(action).not.toHaveAttribute('aria-disabled', 'true');
