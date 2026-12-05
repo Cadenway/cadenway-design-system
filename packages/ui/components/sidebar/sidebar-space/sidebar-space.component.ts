@@ -36,12 +36,13 @@ import type { CwSidebarSpaceColor } from '../sidebar.types';
  * Constant TRIGGER
  *
  * @description
- * Classes for an expanded space trigger.
+ * The disclosure button spans the row and uses its trailing track for the count, sized alongside
+ * the projected actions. The name can truncate before that track without narrowing the button.
  *
  * @type {string}
  */
 const TRIGGER: string =
-  'relative isolate flex h-8 w-full min-w-0 items-center gap-2 overflow-hidden rounded-md px-2 text-left text-sm transition-colors hover:bg-accent [&_ng-icon]:shrink-0 ' +
+  'relative isolate col-span-2 col-start-1 row-start-1 grid h-8 min-w-0 grid-cols-subgrid items-center gap-x-2 overflow-hidden rounded-md px-2 text-left text-sm transition-colors hover:bg-accent [&_ng-icon]:shrink-0 ' +
   ɵFOCUS_INSET;
 
 /* In the rail a space is one 32 px button; when it holds the current page it takes the violet
@@ -76,7 +77,7 @@ const CONTENT: string =
  * Component CwSidebarSpace
  *
  * @description
- * A folding space of the sidebar and its lists (Sidebar sheet of the Design System artifact, mockup `App.dc.html`). Put it in a `cw-sidebar-group`, its `a[cwSidebarItem]` lists inside. Its trigger shows a chevron, the space's mark (`icon`, an ng-icons name the consumer registers, or else the first letter of `name`) in `color`, the `name`, a `ng-template[cwSidebarSpaceBadge]` right after it (a private space's lock, a badge; part of the trigger's name), and the optional `count`; actions projected with the `cwSidebarSpaceAction` attribute appear on hover in place of the count. `[(expanded)]` opens it: click, Enter and Space toggle, → opens and ← closes; the lists slide open under a rule (300 ms). Closed, they are `inert`. In the icon rail the space is one button with a tooltip, `bg-selected` when it holds the current page; pressing it expands the sidebar and opens the space.
+ * A folding space of the sidebar and its lists (Sidebar sheet of the Design System artifact, mockup `App.dc.html`). Put it in a `cw-sidebar-group`, its `a[cwSidebarItem]` lists inside. Its trigger shows a chevron, the space's mark (`icon`, an ng-icons name the consumer registers, or else the first letter of `name`) in `color`, the `name`, a `ng-template[cwSidebarSpaceBadge]` right after it (a private space's lock, a badge; part of the trigger's name), and the optional `count`. Controls projected with `cwSidebarSpaceAction` share a trailing column with the count and appear on hover or keyboard focus. The space name truncates within its own column and exposes the full name on hover. `[(expanded)]` opens it: click, Enter and Space toggle, → opens and ← closes; the lists slide open under a rule (300 ms). Closed, they are `inert`. In the icon rail the space is one button with a tooltip, `bg-selected` when it holds the current page; pressing it expands the sidebar and opens the space.
  */
 @Component({
   selector: 'cw-sidebar-space',
