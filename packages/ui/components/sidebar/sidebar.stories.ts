@@ -382,6 +382,77 @@ export const ColorsAndBadges: Story = {
   },
 };
 
+/** Long space names and their privacy badge share the row with projected actions. */
+export const LongNamesWithActions: Story = {
+  render: () => ({
+    props: {
+      names: [
+        'Retours et assistance aux commerçants',
+        'DocumentationOpérationnelleDesRetoursMarchands',
+      ],
+    },
+    template: `
+      <div class="relative flex h-48 w-full max-w-xs overflow-hidden rounded-lg border">
+        <cw-sidebar collapsible="none" [ariaLabel]="cwTheme === 'light' ? 'Espaces et actions' : 'Espaces et actions, thème sombre'">
+          <cw-sidebar-group label="Espaces">
+            @for (name of names; track name) {
+              <cw-sidebar-space [name]="name" icon="phosphorRocketBold" color="amethyste" [count]="243">
+                <ng-template cwSidebarSpaceBadge><span role="img" aria-label="Espace privé" class="flex text-muted-foreground"><ng-icon name="phosphorLockSimpleBold" class="[--ng-icon__size:0.75rem]" /></span></ng-template>
+                <button cwButton variant="ghost" size="icon-xs" cwSidebarSpaceAction [attr.aria-label]="'Modifier : ' + name"><ng-icon name="phosphorPencilSimpleBold" /></button>
+                <a cwButton variant="ghost" size="icon-xs" cwSidebarSpaceAction href="#overview" [attr.aria-label]="'Vue d’ensemble : ' + name" (click)="$event.preventDefault()"><ng-icon name="phosphorSquaresFourBold" /></a>
+              </cw-sidebar-space>
+            }
+            <cw-sidebar-space name="Opérations" color="ardoise" [count]="32" />
+          </cw-sidebar-group>
+        </cw-sidebar>
+      </div>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: HTMLElement = light(canvasElement);
+    for (const name of [
+      'Retours et assistance aux commerçants',
+      'DocumentationOpérationnelleDesRetoursMarchands',
+    ]) {
+      const trigger: HTMLElement = within(scope).getByRole('button', {
+        name: name + ' Espace privé 243',
+      });
+      const label: HTMLElement = within(trigger).getByTitle(name);
+      const badge: HTMLElement = within(trigger).getByRole('img', { name: 'Espace privé' });
+      const count: HTMLElement = within(trigger).getByText('243');
+      const edit: HTMLElement = within(scope).getByRole('button', { name: 'Modifier : ' + name });
+      const overview: HTMLElement = within(scope).getByRole('link', {
+        name: 'Vue d’ensemble : ' + name,
+      });
+      const actions: HTMLElement | null = edit.parentElement;
+      if (!actions) throw new Error('Sidebar action slot missing');
+
+      trigger.focus();
+      await waitFor(() => expect(getComputedStyle(actions).opacity).toBe('1'));
+      await waitFor(() => expect(getComputedStyle(count).opacity).toBe('0'));
+      await expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
+      await expect(label.getBoundingClientRect().right).toBeLessThanOrEqual(
+        badge.getBoundingClientRect().left,
+      );
+      await expect(badge.getBoundingClientRect().right).toBeLessThanOrEqual(
+        actions.getBoundingClientRect().left,
+      );
+
+      await userEvent.tab();
+      await expect(edit).toHaveFocus();
+      await userEvent.tab();
+      await expect(overview).toHaveFocus();
+      await userEvent.tab({ shift: true });
+      await expect(edit).toHaveFocus();
+      await userEvent.tab({ shift: true });
+      await expect(trigger).toHaveFocus();
+    }
+
+    const actionless: HTMLElement = within(scope).getByRole('button', { name: 'Opérations 32' });
+    actionless.focus();
+    await expect(getComputedStyle(within(actionless).getByText('32')).opacity).toBe('1');
+  },
+};
+
 /** Collapsed to the icon rail: icons only, a tooltip on hover and focus, the count as a dot. */ export const Collapsed: Story =
   {
     render: () => ({ template: frame('collapsed') }),

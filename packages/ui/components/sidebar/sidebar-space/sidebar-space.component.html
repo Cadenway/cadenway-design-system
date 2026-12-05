@@ -12,7 +12,7 @@
     <ng-container *ngTemplateOutlet="mark" />
   </button>
 } @else {
-  <div class="group/sprow relative flex items-center">
+  <div class="group/sprow grid grid-cols-[minmax(0,1fr)_auto] items-center">
     <button
       #trigger
       type="button"
@@ -25,26 +25,28 @@
       (click)="toggle()"
       (keydown)="onKeydown($event)"
     >
-      <ng-icon
-        name="phosphorCaretRightBold"
-        class="[--ng-icon__color:var(--muted-foreground)] transition-transform duration-300 ease-snap [--ng-icon__size:0.75rem] motion-reduce:transition-none"
-        [class.rotate-90]="expanded()"
-        aria-hidden="true"
-      />
-      <ng-container *ngTemplateOutlet="mark" />
-      <span class="truncate font-medium">{{ name() }}</span>
-      @if (badge(); as projected) {
-        <ng-container *ngTemplateOutlet="projected.template" />
-      }
+      <span class="col-start-1 row-start-1 flex min-w-0 items-center gap-2">
+        <ng-icon
+          name="phosphorCaretRightBold"
+          class="[--ng-icon__color:var(--muted-foreground)] transition-transform duration-300 ease-snap [--ng-icon__size:0.75rem] motion-reduce:transition-none"
+          [class.rotate-90]="expanded()"
+          aria-hidden="true"
+        />
+        <ng-container *ngTemplateOutlet="mark" />
+        <span class="truncate font-medium" [title]="name()">{{ name() }}</span>
+        @if (badge(); as projected) {
+          <ng-container *ngTemplateOutlet="projected.template" />
+        }
+      </span>
       @if (hasCount()) {
         <span
-          class="ml-auto text-xs whitespace-nowrap text-muted-foreground tabular-nums transition-opacity group-hover/sprow:opacity-0"
+          class="col-start-2 row-start-1 justify-self-end text-xs whitespace-nowrap text-muted-foreground tabular-nums transition-opacity group-has-[>span:not(:empty)]/sprow:group-focus-within/sprow:opacity-0 group-has-[>span:not(:empty)]/sprow:group-hover/sprow:opacity-0 motion-reduce:transition-none"
           >{{ count() }}</span
         >
       }
     </button>
     <span
-      class="absolute right-1 flex items-center gap-0.5 opacity-0 transition-opacity group-hover/sprow:opacity-100 focus-within:opacity-100"
+      class="pointer-events-none col-start-2 row-start-1 me-1 flex items-center justify-self-end gap-0.5 opacity-0 transition-opacity empty:hidden group-focus-within/sprow:pointer-events-auto group-focus-within/sprow:opacity-100 group-hover/sprow:pointer-events-auto group-hover/sprow:opacity-100 motion-reduce:transition-none"
     >
       <ng-content select="[cwSidebarSpaceAction]" />
     </span>
