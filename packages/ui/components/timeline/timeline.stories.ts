@@ -516,19 +516,61 @@ export const StatusGroups: Story = {
         { id: 'todo', label: 'À faire', status: 'todo' },
         { id: 'progress', label: 'En cours', status: 'progress' },
       ] satisfies CwTimelineGroup[],
+      todo: (items: readonly CwTimelineItem[]): CwTimelineItem[] =>
+        items.map((item) =>
+          item.id === 'CAD-482'
+            ? { ...item, group: 'todo', status: 'todo', previousStatus: item.status }
+            : item,
+        ),
       items: ITEMS.filter(
         (item: CwTimelineItem): boolean => item.status === 'todo' || item.status === 'progress',
       ).map((item: CwTimelineItem): CwTimelineItem => ({ ...item, group: item.status })),
     },
     template: `
       <cw-timeline class="w-full" ariaLabel="Diagramme de Gantt par statut"
-                   [items]="items" [groups]="groups" [today]="today" />`,
+                   [items]="items" [groups]="groups" [today]="today">
+        <div cwTimelineToolbar>
+          <button cwButton variant="outline" (click)="items = todo(items)">Remettre CAD-482 à faire</button>
+        </div>
+      </cw-timeline>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const group: HTMLElement = within(light(canvasElement)).getByRole('button', {
       name: 'En cours',
     });
     await expect(group.querySelector('cw-status-icon[data-status="progress"]')).toBeVisible();
+    const grid: HTMLElement = within(light(canvasElement)).getByRole('treegrid');
+    const oldBar: Element | null = grid.querySelector('[data-bar-id="CAD-482"]');
+    const animated: Set<Element> = new Set<Element>();
+    const onTransition: (event: Event) => void = (event: Event): void => {
+      const icon: Element | null = (event.target as Element).closest('cw-status-icon');
+      if (icon) animated.add(icon);
+    };
+    grid.addEventListener('transitionrun', onTransition);
+    try {
+      await userEvent.click(
+        within(light(canvasElement)).getByRole('button', { name: 'Remettre CAD-482 à faire' }),
+      );
+      const bar: Element | null = grid.querySelector('[data-bar-id="CAD-482"]');
+      const icons: NodeListOf<Element> | undefined = bar
+        ?.closest('[role="row"]')
+        ?.querySelectorAll('cw-status-icon');
+      await expect(bar).not.toBe(oldBar);
+      if (icons?.length !== 2) throw new Error('Missing row and bar status icons');
+      await waitFor(async () => {
+        for (const icon of icons) await expect(icon).toHaveAttribute('data-status', 'todo');
+      });
+      if (
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+        !document.documentElement.hasAttribute('data-reduced-motion')
+      ) {
+        await waitFor(async () => {
+          for (const icon of icons) await expect(animated.has(icon)).toBe(true);
+        });
+      }
+    } finally {
+      grid.removeEventListener('transitionrun', onTransition);
+    }
     await userEvent.click(group);
     await expect(group).toHaveAttribute('aria-expanded', 'false');
   },

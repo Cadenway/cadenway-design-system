@@ -158,6 +158,17 @@ export interface CwTimelineItem {
   readonly status?: CwStatusKey;
 
   /**
+   * Property previousStatus
+   * @readonly
+   *
+   * @description
+   * Status to animate from when a change moves this item to a new group and remounts its icons.
+   *
+   * @type {CwStatusKey | undefined}
+   */
+  readonly previousStatus?: CwStatusKey;
+
+  /**
    * Property group
    * @readonly
    *

@@ -311,6 +311,7 @@
                         @if (row.item.status) {
                           <cw-status-icon
                             [status]="row.item.status"
+                            [from]="row.item.previousStatus"
                             [milestone]="row.item.milestone"
                           />
                         }
@@ -389,7 +390,11 @@
                           }
                           @if (row.item.milestone) {
                             @if (row.item.status) {
-                              <cw-status-icon [status]="row.item.status" milestone />
+                              <cw-status-icon
+                                [status]="row.item.status"
+                                [from]="row.item.previousStatus"
+                                milestone
+                              />
                             } @else {
                               <ng-icon
                                 name="phosphorDiamondFill"
@@ -416,7 +421,11 @@
                               class="relative flex min-w-0 items-center gap-1.5 px-2"
                             >
                               @if (bar.iconInside && row.item.status) {
-                                <cw-status-icon [status]="row.item.status" size="3.5" />
+                                <cw-status-icon
+                                  [status]="row.item.status"
+                                  [from]="row.item.previousStatus"
+                                  size="3.5"
+                                />
                               }
                               @if (bar.nameInside) {
                                 <span class="truncate">{{ row.item.name }}</span>
@@ -478,7 +487,11 @@
                                 !barDef() &&
                                 row.item.status
                               ) {
-                                <cw-status-icon [status]="row.item.status" size="3.5" />
+                                <cw-status-icon
+                                  [status]="row.item.status"
+                                  [from]="row.item.previousStatus"
+                                  size="3.5"
+                                />
                               }
                               <span>{{ row.item.name }}</span>
                             }
