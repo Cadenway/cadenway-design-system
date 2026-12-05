@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 import type { OutputRefSubscription } from '@angular/core';
 import type { CwMenu, CwMenuFocus, CwMenuPoint } from '@cadenway/ui/components/menu';
+import { ɵclaimContextMenuHold } from '@cadenway/ui/core';
 
 /* ContextMenu sheet, "Position": the panel's top-left corner sits on the point, flipped up or left
    when there is no room; no arrow. A point has no size, so only the overlay corner changes. */
@@ -287,7 +288,7 @@ export class CwContextMenuTriggerFor {
   protected onPointerDown(event: PointerEvent): void {
     this.cancelLongPress();
     if (event.pointerType !== 'touch' || this.cwContextMenuDisabled()) return;
-    if (isEditable(event.target)) return;
+    if (isEditable(event.target) || !ɵclaimContextMenuHold(event)) return;
     const { clientX: x, clientY: y }: PointerEvent = event;
     const timer: ReturnType<typeof setTimeout> = setTimeout(() => {
       this.longPress = null;

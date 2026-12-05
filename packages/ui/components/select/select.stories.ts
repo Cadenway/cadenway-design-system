@@ -157,6 +157,37 @@ export const Priority: Story = {
   }),
 };
 
+/** An option can explain its role in the listbox while keeping the trigger short. */
+export const Descriptions: Story = {
+  render: () => ({
+    template: `
+      <div class="h-72 w-52">
+        <cw-select value="member" ariaLabel="Rôle">
+          <cw-select-option value="member" description="Accès aux espaces partagés">Membre</cw-select-option>
+          <cw-select-option value="admin" description="Gère membres et réglages">Administrateur</cw-select-option>
+          <cw-select-option value="guest" description="Accès à des listes précises, gratuit">Invité</cw-select-option>
+        </cw-select>
+      </div>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const trigger: HTMLElement = within(light(canvasElement)).getByRole('combobox', {
+      name: 'Rôle',
+    });
+    await expect(trigger).toHaveTextContent(/^Membre$/);
+    await userEvent.click(trigger);
+    const listbox: HTMLElement = within(document.body).getByRole('listbox', { name: 'Rôle' });
+    const guest: HTMLElement = within(listbox).getByRole('option', {
+      name: 'Invité Accès à des listes précises, gratuit',
+    });
+    await expect(guest).toHaveTextContent('Accès à des listes précises, gratuit');
+    await userEvent.keyboard('{End}{Enter}');
+    await waitFor(() => expect(trigger).toHaveTextContent(/^Invité$/));
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
+  },
+};
+
 /** Open without options: the projected message (« Aucun sprint planifié. »). */
 export const EmptyList: Story = {
   render: () => ({

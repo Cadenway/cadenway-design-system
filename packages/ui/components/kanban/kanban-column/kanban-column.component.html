@@ -19,22 +19,23 @@
       aria-expanded="false"
       [class]="foldedButton"
       [attr.data-kanban-toggle]="column.id"
+      [attr.title]="column.label"
       (click)="board.toggleColumn(column.id)"
     >
       <ng-icon
         name="phosphorArrowsOutLineHorizontalBold"
-        class="[--ng-icon__color:var(--muted-foreground)]"
+        class="shrink-0 [--ng-icon__color:var(--muted-foreground)]"
         aria-hidden="true"
       />
       @if (column.status) {
         <cw-status-icon [status]="column.status" size="4" />
       }
       <span class="sr-only">{{ model().expandBefore }}</span>
-      <span class="order-last font-medium whitespace-nowrap [writing-mode:vertical-rl]">{{
+      <span class="order-last min-h-0 truncate font-medium [writing-mode:vertical-rl]">{{
         column.label
       }}</span>
       <span class="sr-only">{{ model().expandBetween }}</span>
-      <span class="text-xs font-medium text-muted-foreground tabular-nums"
+      <span class="shrink-0 text-xs font-medium text-muted-foreground tabular-nums"
         >{{ model().count }}<span class="sr-only">{{ model().countSuffix }}</span></span
       >
     </button>
@@ -44,7 +45,9 @@
     @if (column.status) {
       <cw-status-icon [status]="column.status" size="4" class="shrink-0" />
     }
-    <span class="min-w-0 truncate text-sm font-medium">{{ column.label }}</span>
+    <span class="min-w-0 truncate text-sm font-medium" [attr.title]="column.label">{{
+      column.label
+    }}</span>
     <span [class]="counterClass()">
       <span aria-hidden="true">{{ model().counter }}</span>
       <span class="sr-only">{{ model().countLabel }}</span>

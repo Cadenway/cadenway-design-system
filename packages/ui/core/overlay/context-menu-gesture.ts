@@ -29,6 +29,31 @@ export const ɵAT_POINT: readonly ConnectedPosition[] = [
 const SWALLOW_AFTER_OPEN: number = 800;
 
 /**
+ * Constant claimedHolds
+ *
+ * @description
+ * Touch presses already handled by a nested context menu.
+ *
+ * @type {WeakSet<PointerEvent>}
+ */
+const claimedHolds: WeakSet<PointerEvent> = new WeakSet<PointerEvent>();
+
+/**
+ * Function ɵclaimContextMenuHold
+ *
+ * @description
+ * Gives the innermost eligible context menu the touch hold while allowing the event to bubble.
+ *
+ * @param {PointerEvent} event - Pointer down starting the hold.
+ * @returns {boolean} Whether this region should start its timer.
+ */
+export function ɵclaimContextMenuHold(event: PointerEvent): boolean {
+  if (claimedHolds.has(event)) return false;
+  claimedHolds.add(event);
+  return true;
+}
+
+/**
  * Interface ɵContextMenuRequest
  *
  * @description

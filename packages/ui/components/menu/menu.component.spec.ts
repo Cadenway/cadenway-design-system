@@ -37,6 +37,20 @@ import { CwMenu } from './menu.component';
     <button type="button" aria-label="Actions de la tâche" [cwMenuTriggerFor]="actions">…</button>
     <button type="button" [cwMenuTriggerFor]="display">Affichage</button>
     <button type="button" [cwMenuTriggerFor]="organization">Organisation</button>
+    <button
+      #row
+      type="button"
+      (click)="rowMenu.open({ origin: row, trigger: row, data: 'CAD-482', focus: 'first' })"
+    >
+      Tâche
+    </button>
+    <cw-menu #rowMenu>
+      @if (rowMenu.data()) {
+        <button cwMenuItem>Ouvrir</button>
+      }
+      <button cwMenuItem>Statut</button>
+      <button cwMenuItem>Priorité</button>
+    </cw-menu>
 
     <cw-menu #organization side="right" sideOffset="12" minWidth="72">
       <button cwMenuItem>Paramètres de l’organisation</button>
@@ -354,6 +368,20 @@ describe('CwMenu', () => {
     key(button(host, 'Actions de la tâche'), 'ArrowUp');
     await fixture.whenStable();
     expect(document.activeElement).toBe(item(menuNamed('Actions de la tâche'), 'Supprimer'));
+  });
+
+  it('focuses the first projected item when opening data adds a command', async () => {
+    button(host, 'Tâche').click();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(item(menuNamed('Tâche'), 'Ouvrir'));
+  });
+
+  it('preserves keyboard navigation performed before the projected items settle', async () => {
+    button(host, 'Tâche').click();
+    const panel: HTMLElement = menuNamed('Tâche');
+    key(document.activeElement ?? panel, 'End');
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(item(panel, 'Priorité'));
   });
 
   it('highlights the next item starting with the typed letter', async () => {

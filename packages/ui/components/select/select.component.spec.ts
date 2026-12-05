@@ -108,6 +108,17 @@ function key(target: HTMLElement, value: string): void {
     <cw-select ariaLabel="Sprint">
       <cw-select-empty>Aucun sprint planifié.</cw-select-empty>
     </cw-select>
+    <cw-select value="guest" ariaLabel="Rôle">
+      <cw-select-option value="member" description="Accès aux espaces partagés">
+        Membre
+      </cw-select-option>
+      <cw-select-option value="admin" description="Gère membres et réglages">
+        Administrateur
+      </cw-select-option>
+      <cw-select-option value="guest" description="Accès à des listes précises">
+        Invité
+      </cw-select-option>
+    </cw-select>
   `,
 })
 class ModelHost {
@@ -188,6 +199,25 @@ describe('CwSelect', () => {
           document.getElementById(group.getAttribute('aria-labelledby') ?? '')?.textContent,
       );
       expect(names).toEqual(['Pas commencé', 'Actif']);
+    });
+
+    it('exposes supporting text in the listbox and keeps the selected label concise', async () => {
+      const trigger: HTMLButtonElement = combobox(host, 'Rôle');
+      expect(trigger.textContent.trim()).toBe('Invité');
+
+      key(trigger, 'Enter');
+      await fixture.whenStable();
+      const selected: HTMLElement | null =
+        listbox()?.querySelector<HTMLElement>('[role="option"][aria-selected="true"]') ?? null;
+      expect(selected?.textContent.replace(/\s+/gu, ' ').trim()).toBe(
+        'Invité Accès à des listes précises',
+      );
+
+      key(trigger, 'a');
+      await fixture.whenStable();
+      key(trigger, 'Enter');
+      await fixture.whenStable();
+      expect(trigger.textContent.trim()).toBe('Administrateur');
     });
 
     it('opens with the arrows on the chosen option and moves past disabled ones', async () => {

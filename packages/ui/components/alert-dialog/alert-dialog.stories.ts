@@ -170,6 +170,59 @@ export const ActionStates: Story = {
   }),
 };
 
+/** A long account name wraps inside the confirmation; the field and the actions stay reachable. */
+export const LongAccountName: Story = {
+  render: () => ({
+    props: { name: 'W'.repeat(200) },
+    template: `
+      <button cwButton variant="outline" [cwAlertDialogTrigger]="remove">Supprimer le compte</button>
+      <cw-alert-dialog #remove variant="destructive" [confirmText]="name" confirmLabel="Saisissez « {text} » pour confirmer.">
+        <h2 cwAlertDialogTitle>Supprimer le compte de {{ name }} ?</h2>
+        <p cwAlertDialogDescription>Vous quitterez votre organisation.</p>
+        <button cwButton variant="outline" cwAlertDialogCancel>Annuler</button>
+        <button cwButton variant="destructive" cwAlertDialogAction>Supprimer définitivement le compte de {{ name }}</button>
+      </cw-alert-dialog>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const trigger: HTMLElement = within(light(canvasElement)).getByRole('button', {
+      name: 'Supprimer le compte',
+    });
+    await userEvent.click(trigger);
+    const dialog: HTMLElement = await within(document.body).findByRole('alertdialog');
+    const field: HTMLElement = within(dialog).getByRole('textbox');
+    const cancel: HTMLElement = within(dialog).getByRole('button', { name: 'Annuler' });
+    const action: HTMLElement = within(dialog).getByRole('button', {
+      name: /^Supprimer définitivement le compte/,
+    });
+    await waitFor(() => expect(field).toHaveFocus());
+    await expect(dialog.scrollWidth).toBe(dialog.clientWidth);
+    const bounds: DOMRect = dialog.getBoundingClientRect();
+    for (const element of [within(dialog).getByRole('heading'), field, cancel, action]) {
+      const rect: DOMRect = element.getBoundingClientRect();
+      await expect(rect.left).toBeGreaterThanOrEqual(bounds.left);
+      await expect(rect.right).toBeLessThanOrEqual(bounds.right);
+    }
+    const label: Range = document.createRange();
+    label.selectNodeContents(action);
+    const text: DOMRect = label.getBoundingClientRect();
+    const button: DOMRect = action.getBoundingClientRect();
+    await expect(text.left).toBeGreaterThanOrEqual(button.left);
+    await expect(text.right).toBeLessThanOrEqual(button.right);
+    await expect(text.top).toBeGreaterThanOrEqual(button.top);
+    await expect(text.bottom).toBeLessThanOrEqual(button.bottom);
+    await expect(action).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.paste('W'.repeat(200));
+    await expect(action).not.toHaveAttribute('aria-disabled', 'true');
+    await userEvent.tab();
+    await expect(cancel).toHaveFocus();
+    await userEvent.tab();
+    await expect(action).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await closed();
+    await expect(trigger).toHaveFocus();
+  },
+};
+
 /** Keyboard: focus on Annuler at opening, Escape cancels and gives the focus back to the trigger. */
 export const Keyboard: Story = {
   render: () => ({

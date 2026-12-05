@@ -1,4 +1,11 @@
-<span class="flex min-w-0 items-center gap-2 truncate" data-cw-select-label><ng-content /></span>
+<span class="flex min-w-0 flex-col">
+  <span class="flex min-w-0 items-center gap-2 truncate" data-cw-select-label><ng-content /></span>
+  @if (description()) {
+    <span class="text-xs wrap-break-word text-muted-foreground">
+      {{ description() }}
+    </span>
+  }
+</span>
 @if (selected()) {
   <span class="ml-auto flex items-center gap-2 pl-2" aria-hidden="true">
     <ng-icon name="phosphorCheckBold" />

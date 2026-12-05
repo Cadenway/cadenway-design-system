@@ -7,12 +7,12 @@ import type { CwTimelineBarContext } from '../timeline.types';
  * @class CwTimelineBarDef
  *
  * @description
- * Replaces the content of every bar of a `cw-timeline` (status icon, name and percentage by
- * default): `<ng-template cwTimelineBar let-item let-width="width">`.
+ * Replaces the default content of a `cw-timeline` bar with
+ * `<ng-template cwTimelineBar let-item let-width="width">`. On a milestone it sits beside
+ * the diamond and replaces the default item name.
  *
- * The template receives the item and the drawn width of its bar in pixels, so it can drop details
- * on narrow bars. The bar itself (color, progress line, handles, focus, accessible name) stays the
- * timeline's.
+ * The template receives the item and the drawn width of its bar or milestone marker in pixels.
+ * The timeline manages the bar's color, progress line, handles, focus and accessible name.
  */
 @Directive({ selector: 'ng-template[cwTimelineBar]' })
 export class CwTimelineBarDef {

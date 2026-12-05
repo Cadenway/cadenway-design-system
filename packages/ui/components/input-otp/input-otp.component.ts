@@ -60,19 +60,23 @@ function clean(raw: string, charset: CwInputOtpCharset, length: number): string 
  * technologies. An accepted character fills the active box and moves on, a typed character over a
  * filled box replaces it, Backspace clears the previous box, ← → Home End move the active box, a
  * paste keeps the accepted characters only. `complete` emits the code once every box is filled.
+ * The field is compact by default. Set `fullWidth` to distribute the boxes across the form row.
  *
  * `[(value)]` is a model; the field works with Signal Forms (`[formField]`, it is a
  * `FormValueControl<string>`) and with Reactive or template-driven forms (it is the control's value
  * accessor). `aria-invalid` is set on the input when the control is invalid and the user typed or
  * left the field. Name it with `ariaLabel`, or a `<label for>` pointing at `id`; link the help and
- * the error text with `ariaDescribedBy`. Style hooks: `data-disabled`, `data-invalid` on the host.
+ * the error text with `ariaDescribedBy`. Style hooks: `data-variant`, `data-disabled`,
+ * `data-invalid` on the host.
  */
 @Component({
   selector: 'cw-input-otp',
   host: {
     class:
-      'relative flex w-fit items-center gap-2 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50',
+      'group/otp relative flex min-w-0 items-center data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50',
+    '[class]': 'fullWidth() ? "w-full" : "w-fit gap-2"',
     '[attr.id]': 'null',
+    '[attr.data-variant]': 'fullWidth() ? "full-width" : null',
     '[attr.data-disabled]': 'isDisabled() ? "" : null',
     '[attr.data-invalid]': 'showInvalid() ? "" : null',
   },
@@ -103,6 +107,20 @@ export class CwInputOtp implements FormValueControl<string>, ControlValueAccesso
    * @type {InputSignal<CwInputOtpCharset>}
    */
   public readonly charset: InputSignal<CwInputOtpCharset> = input<CwInputOtpCharset>('digits');
+
+  /**
+   * Property fullWidth
+   *
+   * @description
+   * Shares the form row among the code boxes, including across groups of different lengths.
+   * The boxes otherwise use their intrinsic width.
+   *
+   * @type {InputSignalWithTransform<boolean, unknown>}
+   * @readonly
+   */
+  public readonly fullWidth: InputSignalWithTransform<boolean, unknown> = input(false, {
+    transform: booleanAttribute,
+  });
 
   /**
    * Property value

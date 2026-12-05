@@ -92,7 +92,9 @@ function filled(icon: string): string {
  * `provideIcons`) in `text-primary` on a violet tint, and carries `aria-current="page"`; bind
  * `current` to the router (`routerLinkActive`), which `@cadenway/ui` does not depend on. Without
  * `icon`, an element marked `cwAppRailItemMedia` is shown instead (initials, an avatar), hidden from
- * assistive technologies. `badge` writes a count at the top right and is read after the label as
+ * assistive technologies. A projected image, directly or inside the marked element, follows the
+ * rail item's rounded corners. An avatar keeps its own shape and overhanging presence indicator.
+ * `badge` writes a count at the top right and is read after the label as
  * `badgeLabel` (« 3 non lues »), or as the count. `variant="primary"` is the filled square of the
  * organization switcher. `desktopOnly` keeps the item out of the tab bar below 768 px.
  */

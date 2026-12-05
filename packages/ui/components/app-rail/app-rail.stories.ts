@@ -186,6 +186,58 @@ export const Default: Story = {
   },
 };
 
+/** A full-size logo follows the link or button corners, independently of the focus ring and badge. */
+export const OrganizationMedia: Story = {
+  render: () => ({
+    props: {
+      logo: `data:image/svg+xml,${encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36"><rect width="36" height="36" fill="navy"/><circle cx="18" cy="18" r="8" fill="pink"/></svg>',
+      )}`,
+    },
+    template: `
+      <div class="flex items-center gap-3 p-3">
+        <button cwAppRailItem badge="2">
+          <span cwAppRailItemMedia class="contents"><img [src]="logo" alt="" class="size-full object-contain" /></span>
+          Changer d'organisation
+        </button>
+        <a cwAppRailItem href="#home">
+          <img cwAppRailItemMedia [src]="logo" alt="" class="size-full object-contain" />
+          Retour à l'application
+        </a>
+        <button cwAppRailItem><cw-avatar cwAppRailItemMedia name="Camille Martin" [src]="logo" presence="online" />Mon compte</button>
+      </div>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: HTMLElement = light(canvasElement);
+    const button: HTMLElement = within(scope).getByRole('button', {
+      name: "Changer d'organisation, 2",
+    });
+    const link: HTMLElement = within(scope).getByRole('link', { name: "Retour à l'application" });
+    for (const item of [button, link]) {
+      const image: HTMLImageElement | null = item.querySelector('img');
+      if (!image) throw new Error('Logo missing');
+      await image.decode();
+      item.scrollIntoView({ block: 'center' });
+      const bounds: DOMRect = item.getBoundingClientRect();
+      await expect(image.getBoundingClientRect().width).toBeCloseTo(bounds.width);
+      await expect(
+        document.elementsFromPoint(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2),
+      ).toContain(image);
+      await expect(document.elementsFromPoint(bounds.left, bounds.top)).not.toContain(image);
+      await expect(getComputedStyle(item).overflow).toBe('visible');
+    }
+    await expect(within(button).getByText('2', { exact: true })).toBeVisible();
+    const avatar: HTMLElement | null = within(scope)
+      .getByRole('button', { name: 'Mon compte' })
+      .querySelector('cw-avatar');
+    if (!avatar?.parentElement) throw new Error('Avatar missing');
+    await expect(getComputedStyle(avatar.parentElement).overflow).toBe('visible');
+    button.focus();
+    await userEvent.tab();
+    await expect(link).toHaveFocus();
+  },
+};
+
 /** Keyboard: Tab walks the items in order; the focused item shows its tooltip on the right. */
 export const KeyboardTooltip: Story = {
   render: () => ({

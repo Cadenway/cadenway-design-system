@@ -405,6 +405,90 @@ export const GroupSelection: Story = {
   },
 };
 
+/** Long group names yield to their checkbox, disclosure arrow and count at narrow widths. */
+export const NarrowGroupHeaders: Story = {
+  render: () => ({
+    props: {
+      tasks: TASKS,
+      groupLabel: (): string => 'CertificationDeLivraisonEtDeMaintenabilitéPourTousLesEspaces',
+    },
+    template: `
+      <div class="w-52 max-w-full">
+        @for (project of [false, true]; track project) {
+          <cw-data-table class="w-full" ariaLabel="Tâches regroupées" [data]="tasks" groupBy="status" [groupLabel]="groupLabel" [page]="null">
+            <ng-template cwDataTableGroupSelection let-label="label">
+              <cw-checkbox [ariaLabel]="'Sélectionner le groupe ' + label" />
+            </ng-template>
+            @if (project) {
+              ${GROUP}
+            }
+            <cw-data-table-column key="id" header="Identifiant" />
+          </cw-data-table>
+        }
+      </div>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const section: HTMLElement = light(canvasElement);
+    const grids: HTMLElement[] = within(section).getAllByRole('grid');
+    for (const zoom of ['2', '1']) {
+      section.style.zoom = zoom;
+      for (const [index, grid] of grids.entries()) {
+        const disclosure: HTMLElement = within(grid).getAllByRole('button', {
+          name: /CertificationDeLivraison/,
+        })[0];
+        const count: Element | null = disclosure.lastElementChild;
+        const arrow: Element | null = disclosure.firstElementChild;
+        if (!count || !arrow) throw new Error('Missing group controls');
+        await expect(Boolean(disclosure.querySelector('cw-status-icon'))).toBe(index === 1);
+        const bounds: DOMRect = disclosure.getBoundingClientRect();
+        await expect(count.getBoundingClientRect().right).toBeLessThanOrEqual(bounds.right);
+        await expect(count.getBoundingClientRect().width).toBeGreaterThan(0);
+        await expect(arrow.getBoundingClientRect().width).toBeGreaterThan(0);
+      }
+    }
+  },
+};
+
+/** A nonvirtual group revealed by scrolling animates its visible outgoing rows. */
+export const ScrolledGroupFold: Story = {
+  render: () => ({
+    props: {
+      rows: Array.from({ length: 60 }, (_, index) => ({
+        id: index.toString(),
+        name: `Tâche ${String(index)}`,
+        status: `Lot ${String(Math.floor(index / 4))}`,
+      })),
+    },
+    template: `
+      <div class="flex h-52 w-full flex-col">
+        <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Tâches regroupées"
+                       [data]="rows" groupBy="status" [page]="null">
+          <cw-data-table-column key="name" header="Nom" />
+        </cw-data-table>
+      </div>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const section: HTMLElement = light(canvasElement);
+    const grid: HTMLElement = within(section).getByRole('grid');
+    const group: HTMLElement = within(grid).getByRole('button', { name: /^Lot 8 / });
+    const scroller: HTMLElement | null = grid.parentElement;
+    if (!scroller) throw new Error('Missing table viewport');
+    scroller.scrollTop =
+      group.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 48;
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          resolve();
+        }),
+      ),
+    );
+    await expect(scroller.scrollTop).toBeGreaterThan(scroller.clientHeight);
+    await userEvent.click(group);
+    await expect(group).toHaveAttribute('aria-expanded', 'false');
+    await expect(section.querySelector('[data-cw-fold-exit]')).toHaveTextContent('Tâche 32');
+  },
+};
+
 /** A windowed group folds immediately while its rendered rows animate. */
 export const VirtualGroupFold: Story = {
   render: () => ({
@@ -814,23 +898,36 @@ export const BulkActions: Story = {
   },
 };
 
-/** Inline edit: F2 opens the editor of the name, Enter validates, Escape cancels. */
+/** Inline edit: F2 opens the editor, Tab commits and moves in both directions, Escape cancels. */
 export const InlineEdit: Story = {
   render: () => ({
-    props: { ...PROPS, edited: '' },
+    props: {
+      ...PROPS,
+      rows: [
+        ...TASKS,
+        ...Array.from({ length: 60 }, (_, index) => ({
+          ...TASKS[0],
+          id: 'TEST-' + String(index),
+          name: 'Tâche ' + String(index),
+        })),
+      ],
+      edited: '',
+    },
     template: `
-      <cw-data-table class="w-full" ariaLabel="Tâches de Produit" [data]="tasks" [page]="null"
-                     [rowLabel]="rowLabel" (cellEdit)="edited = $event.value">
-        <cw-data-table-column key="name" header="Nom" sortable>
-          <ng-template cwCell let-t><span class="truncate font-medium">{{ t.name }}</span></ng-template>
-          <ng-template cwCellEditor let-t let-commit="commit">
-            <input [attr.aria-label]="'Nom de ' + t.id" [value]="t.name"
-                   class="-mx-1.5 h-7 w-[calc(100%+12px)] rounded-md border border-input bg-background px-[5px] text-sm font-medium outline-hidden focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20"
-                   (keydown.enter)="commit($any($event.target).value)" (blur)="commit($any($event.target).value)" />
-          </ng-template>
-        </cw-data-table-column>
-        <cw-data-table-column key="estimate" header="Estimation" align="end" [width]="104" />
-      </cw-data-table>
+      <div class="flex h-96 w-full flex-col">
+        <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Tâches de Produit" [data]="rows" [page]="null" virtual
+                       [rowLabel]="rowLabel" (cellEdit)="edited = $event.value">
+          <cw-data-table-column key="name" header="Nom" sortable>
+            <ng-template cwCell let-t><span class="truncate font-medium">{{ t.name }}</span></ng-template>
+            <ng-template cwCellEditor let-t let-commit="commit">
+              <input [attr.aria-label]="'Nom de ' + t.id" [value]="t.name"
+                     class="-mx-1.5 h-7 w-[calc(100%+12px)] rounded-md border border-input bg-background px-[5px] text-sm font-medium outline-hidden focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20"
+                     (keydown.enter)="commit($any($event.target).value)" (blur)="commit($any($event.target).value)" />
+            </ng-template>
+          </cw-data-table-column>
+          <cw-data-table-column key="estimate" header="Estimation" align="end" [width]="104" />
+        </cw-data-table>
+      </div>
       <p class="text-sm text-muted-foreground">Dernière valeur : {{ edited || '—' }}</p>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -839,6 +936,9 @@ export const InlineEdit: Story = {
       queryByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement | null;
       getByText: (text: string) => HTMLElement;
     } = within(light(canvasElement));
+    const grid: HTMLElement = scope.getByRole('grid', { name: 'Tâches de Produit' });
+    const scroller: HTMLElement | null = grid.parentElement;
+    if (!scroller) throw new Error('Missing grid scroller');
     const cell: HTMLElement = scope.getByRole('gridcell', {
       name: "Corriger l'export CSV des tâches",
     });
@@ -846,9 +946,31 @@ export const InlineEdit: Story = {
     await userEvent.keyboard('{F2}');
     const field: HTMLElement = scope.getByRole('textbox', { name: 'Nom de CAD-482' });
     await expect(field).toHaveFocus();
+    await userEvent.clear(field);
+    await userEvent.type(field, 'Export corrigé');
+    scroller.scrollTop = scroller.scrollHeight;
+    await waitFor(() => expect(scope.getByRole('gridcell', { name: 'Tâche 59' })).toBeVisible());
+    await expect(field).toHaveFocus();
+    await userEvent.tab();
+    const next: HTMLElement = scope.getByRole('textbox', { name: 'Nom de CAD-479' });
+    await expect(next).toHaveFocus();
+    await expect(scope.getByText('Dernière valeur : Export corrigé')).toBeVisible();
+
+    await userEvent.clear(next);
+    await userEvent.type(next, 'Calendrier prêt');
+    scroller.scrollTop = scroller.scrollHeight;
+    await waitFor(() => expect(scope.getByRole('gridcell', { name: 'Tâche 59' })).toBeVisible());
+    await expect(next).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    const previous: HTMLElement = scope.getByRole('textbox', { name: 'Nom de CAD-482' });
+    await expect(previous).toHaveFocus();
+    await expect(scope.getByText('Dernière valeur : Calendrier prêt')).toBeVisible();
+
     await userEvent.keyboard('{Escape}');
     await expect(scope.queryByRole('textbox', { name: 'Nom de CAD-482' })).toBeNull();
-    await expect(cell).toHaveFocus();
+    await expect(
+      scope.getByRole('gridcell', { name: "Corriger l'export CSV des tâches" }),
+    ).toHaveFocus();
   },
 };
 

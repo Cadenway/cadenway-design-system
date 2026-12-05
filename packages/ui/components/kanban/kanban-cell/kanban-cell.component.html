@@ -56,7 +56,7 @@
       }
       <div *cdkDragPlaceholder [class]="board.placeholderClass()"></div>
       <ng-template cdkDragPreview [matchSize]="true">
-        <div aria-hidden="true">
+        <div aria-hidden="true" inert>
           <article [class]="previewClass()">
             @if (board.cardTemplate(); as template) {
               <ng-container
@@ -82,7 +82,7 @@
       >
         <ng-icon name="phosphorTrayBold" aria-hidden="true" />
       </div>
-      <div class="grid gap-1">
+      <div class="grid w-full min-w-0 gap-1 wrap-anywhere">
         @if (board.emptyTemplate(); as template) {
           <ng-container
             [ngTemplateOutlet]="template"

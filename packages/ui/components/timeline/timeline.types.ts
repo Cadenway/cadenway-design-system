@@ -80,14 +80,14 @@ export interface CwTimelineAssignee {
  * @description
  * One bar of the timeline, given by the consumer: the component knows nothing about what it plans.
  *
- * `start` and `end` are days, both included (time of day ignored); one of them alone gives a
- * one-day bar, neither makes an undated item (« Sans date », « Planifier »). `progress` (0 to 100)
+ * `start` and `end` are days, both included (time of day ignored). One of them alone gives a
+ * one-day item, neither makes it undated (« Sans date », « Planifier »). `progress` (0 to 100)
  * draws the thin progress line and the percentage. `status` uses the display contract of
  * `cw-status-icon`: it draws the icon and tints the bar (En cours, Terminé, Bloqué), the other
  * statuses stay neutral. `group` is the `id` of a `CwTimelineGroup`. `late` overrides the late
- * rule (end before today with a progress under 100 %). `milestone` marks a one-day item that the
- * duration column calls a milestone rather than counting its day; `depth` nests a row under the
- * previous ones (a subtask), indenting its name cell and raising its `aria-level`.
+ * rule (end before today with a progress under 100 %). `milestone` places a diamond on its end date
+ * (with start as a fallback). `depth` nests a row under the previous ones (a subtask), indenting
+ * its name cell and raising its `aria-level`.
  */
 export interface CwTimelineItem {
   // #region Properties
@@ -206,8 +206,8 @@ export interface CwTimelineItem {
    * @readonly
    *
    * @description
-   * Optional mark of a milestone item: with `showDuration`, its duration reads `milestoneDuration`
-   * (« Jalon », mockup `App.dc.html`, Gantt) instead of a day count. The bar itself is unchanged.
+   * Draws a milestone as a diamond on a single date. Moving it updates that date without resize
+   * handles. The duration column shows the label `milestoneDuration` (« Jalon »).
    *
    * @type {boolean | undefined}
    */
@@ -537,7 +537,7 @@ export interface CwTimelineConflict {
  * Interface CwTimelineBarContext
  *
  * @description
- * Context of a custom bar template: the item and the drawn width of its bar in pixels.
+ * Context of a custom bar template, including templates beside milestone markers.
  */
 export interface CwTimelineBarContext {
   // #region Properties
@@ -557,7 +557,7 @@ export interface CwTimelineBarContext {
    * @readonly
    *
    * @description
-   * Drawn bar width in pixels.
+   * Drawn bar or milestone marker width in pixels.
    *
    * @type {number}
    */
