@@ -107,6 +107,8 @@ function isEditable(target: EventTarget | null): boolean {
     '(pointermove)': 'onPointerMove($event)',
     '(pointerup)': 'cancelLongPress()',
     '(pointercancel)': 'cancelLongPress()',
+    '(touchend)': 'onTouchRelease($event)',
+    '(touchcancel)': 'onTouchRelease($event)',
   },
 })
 export class CwContextMenuTriggerFor {
@@ -211,6 +213,16 @@ export class CwContextMenuTriggerFor {
   private swallowUntil: number = 0;
 
   /**
+   * Property pressOpened
+   *
+   * @description
+   * Whether the current touch opened the menu and its release must consume the tap.
+   *
+   * @type {boolean}
+   */
+  private pressOpened: boolean = false;
+
+  /**
    * Property longPress
    *
    * @description
@@ -253,6 +265,7 @@ export class CwContextMenuTriggerFor {
     event.preventDefault();
     this.cancelLongPress();
     if (performance.now() < this.swallowUntil) return;
+    this.pressOpened = event instanceof PointerEvent && event.pointerType === 'touch';
     this.open({ x: event.clientX, y: event.clientY }, this.element, 'panel');
   }
 
@@ -287,15 +300,30 @@ export class CwContextMenuTriggerFor {
    */
   protected onPointerDown(event: PointerEvent): void {
     this.cancelLongPress();
+    this.pressOpened = false;
     if (event.pointerType !== 'touch' || this.cwContextMenuDisabled()) return;
     if (isEditable(event.target) || !ɵclaimContextMenuHold(event)) return;
     const { clientX: x, clientY: y }: PointerEvent = event;
     const timer: ReturnType<typeof setTimeout> = setTimeout(() => {
       this.longPress = null;
       this.swallowUntil = performance.now() + SWALLOW_AFTER_OPEN;
+      this.pressOpened = true;
       this.open({ x, y }, this.element, 'panel');
     }, LONG_PRESS);
     this.longPress = { timer, x, y };
+  }
+
+  /**
+   * Method onTouchRelease
+   *
+   * @description
+   * Cancels the compatibility click at its source, before the browser can deliver it to the overlay.
+   *
+   * @param {TouchEvent} event - End or cancellation of the originating touch.
+   */
+  protected onTouchRelease(event: TouchEvent): void {
+    if (this.pressOpened && event.type === 'touchend') event.preventDefault();
+    this.pressOpened = false;
   }
 
   /**

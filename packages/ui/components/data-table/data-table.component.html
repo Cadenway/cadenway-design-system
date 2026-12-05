@@ -29,6 +29,8 @@
         (pointermove)="onPointerMove($event)"
         (pointerup)="cancelLongPress()"
         (pointercancel)="cancelLongPress()"
+        (touchend)="onTouchRelease($event)"
+        (touchcancel)="onTouchRelease($event)"
       >
         <colgroup>
           @if (selectable()) {

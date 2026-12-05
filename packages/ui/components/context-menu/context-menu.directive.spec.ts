@@ -233,6 +233,26 @@ describe('CwContextMenuTriggerFor', () => {
     expect(panel()).toBeNull();
   });
 
+  it('cancels the release of a long press and accepts the next tap', async () => {
+    card.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }));
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 550);
+    });
+    await fixture.whenStable();
+    card.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch' }));
+    expect(card.dispatchEvent(new Event('touchend', { bubbles: true, cancelable: true }))).toBe(
+      false,
+    );
+    expect(component.opened()).toBeNull();
+    item('Ouvrir').click();
+    expect(component.opened()).toEqual({ key: 'CAD-482' });
+    card.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }));
+    card.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch' }));
+    expect(card.dispatchEvent(new Event('touchend', { bubbles: true, cancelable: true }))).toBe(
+      true,
+    );
+  });
+
   it('closes on a click outside', async () => {
     contextMenu(card);
     await fixture.whenStable();
