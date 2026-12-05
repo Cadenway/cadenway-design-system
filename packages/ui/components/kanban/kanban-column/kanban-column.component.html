@@ -94,7 +94,7 @@
   }
   @if (model().cell; as cell) {
     <cw-kanban-cell [cell]="cell" class="flex min-h-0 flex-1 flex-col gap-2" />
-    @if (showFooter()) {
+    @if (!board.readonly() && !cell.quickAdd) {
       <button
         type="button"
         cwRipple

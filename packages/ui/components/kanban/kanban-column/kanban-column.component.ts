@@ -23,12 +23,7 @@ import { CwStatusIcon } from '@cadenway/ui/components/status-icon';
 
 import { KanbanCellPart } from '../kanban-cell/kanban-cell.component';
 import { COUNTER, COUNTER_OVER, HEADER_BUTTON } from '../kanban.styles';
-import {
-  KANBAN_BOARD,
-  type KanbanBoard,
-  type KanbanCellView,
-  type KanbanColumnView,
-} from '../kanban.token';
+import { KANBAN_BOARD, type KanbanBoard, type KanbanColumnView } from '../kanban.token';
 
 /* Literal class strings (Kanban sheet and preview of the Design System artifact). */
 /**
@@ -221,20 +216,6 @@ export class KanbanColumnPart {
   protected readonly counterClass: Signal<string> = computed(() =>
     this.model().over ? COUNTER_OVER : COUNTER,
   );
-
-  /**
-   * Property showFooter
-   *
-   * @description
-   * Whether the add footer should be displayed.
-   *
-   * @type {Signal<boolean>}
-   * @readonly
-   */
-  protected readonly showFooter: Signal<boolean> = computed(() => {
-    const cell: KanbanCellView | null = this.model().cell;
-    return !this.board.readonly() && cell !== null && cell.cards.length > 0 && !cell.quickAdd;
-  });
   // #endregion
 
   // #region Methods

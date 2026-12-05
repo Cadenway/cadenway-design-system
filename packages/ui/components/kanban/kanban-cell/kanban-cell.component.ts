@@ -11,9 +11,9 @@ import {
   type Signal,
 } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { phosphorPlusBold, phosphorTrayBold } from '@ng-icons/phosphor-icons/bold';
+import { phosphorTrayBold } from '@ng-icons/phosphor-icons/bold';
 
-import { CwButton } from '@cadenway/ui/components/button';
+import { ɵFOCUS_INSET } from '@cadenway/ui/core';
 
 import { KanbanQuickAddPart } from '../kanban-quick-add/kanban-quick-add.component';
 import { CARD_BASE, CARD_DENSITIES, CARD_TONES, INDICATORS, PREVIEW } from '../kanban.styles';
@@ -36,7 +36,7 @@ import type { CwKanbanDensity } from '../kanban.types';
  * @type {string}
  */
 const LIST: string =
-  'flex min-h-0 flex-1 flex-col overflow-y-auto ' +
+  `flex min-h-0 flex-1 flex-col overflow-y-auto ${ɵFOCUS_INSET} ` +
   '[&.cdk-drop-list-dragging>.cdk-drag:not(.cdk-drag-preview)]:transition-transform [&.cdk-drop-list-dragging>.cdk-drag:not(.cdk-drag-preview)]:duration-300 [&.cdk-drop-list-dragging>.cdk-drag:not(.cdk-drag-preview)]:ease-snap ' +
   'motion-reduce:[&.cdk-drop-list-dragging>.cdk-drag]:transition-none';
 
@@ -130,12 +130,11 @@ const TARGET: string = 'rounded-lg bg-linear-to-b from-selected to-selected';
     CdkDragPlaceholder,
     CdkDragPreview,
     CdkDropList,
-    CwButton,
     KanbanQuickAddPart,
     NgIcon,
     NgTemplateOutlet,
   ],
-  providers: [provideIcons({ phosphorPlusBold, phosphorTrayBold })],
+  providers: [provideIcons({ phosphorTrayBold })],
   host: {
     '[class]': 'hostClass()',
     '[attr.data-drop-target]': 'cell().target ? "" : null',

@@ -4,6 +4,7 @@
   role="list"
   [class]="listClass()"
   [attr.aria-label]="current.label"
+  [attr.tabindex]="current.cards.length === 0 && !inLane() && !current.quickAdd ? 0 : null"
   [cdkDropListData]="board.cellData(current)"
   [cdkDropListDisabled]="board.readonly()"
   (cdkDropListDropped)="board.onDrop($event)"
@@ -74,7 +75,7 @@
     <div
       role="listitem"
       data-kanban-empty
-      class="flex flex-1 flex-col items-center justify-center gap-3 px-2 py-5 text-center text-balance *:shrink-0"
+      class="flex shrink-0 flex-col items-center gap-3 px-2 py-5 text-center text-balance"
     >
       <div
         class="flex size-8 items-center justify-center rounded-lg bg-background text-muted-foreground [&_ng-icon]:[--ng-icon__size:1rem]"
@@ -92,18 +93,6 @@
           <p class="text-xs/relaxed text-muted-foreground">{{ board.texts().emptyDescription }}</p>
         }
       </div>
-      @if (!board.readonly()) {
-        <button
-          cwButton
-          variant="outline"
-          size="sm"
-          [attr.data-kanban-add]="current.column.id"
-          (click)="board.requestAdd(current.column.id, null)"
-        >
-          <ng-icon name="phosphorPlusBold" aria-hidden="true" />
-          {{ board.texts().add }}
-        </button>
-      }
     </div>
   }
 </div>
