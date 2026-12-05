@@ -117,7 +117,7 @@ const MILESTONES: CwMilestone[] = [
       ariaLabel="Timeline de Produit"
       [items]="items()"
       [groups]="groups()"
-      [dependencies]="dependencies"
+      [dependencies]="dependencies()"
       [milestones]="milestones"
       [today]="today"
       [(scale)]="scale"
@@ -165,9 +165,10 @@ class Host {
    * @description
    * Dependencies displayed by the timeline.
    *
-   * @type {CwDependency[]}
+   * @type {WritableSignal<readonly CwDependency[]>}
    */
-  public readonly dependencies: CwDependency[] = DEPENDENCIES;
+  public readonly dependencies: WritableSignal<readonly CwDependency[]> =
+    signal<readonly CwDependency[]>(DEPENDENCIES);
 
   /**
    * Property milestones
@@ -351,6 +352,7 @@ describe('CwTimeline', () => {
   let host: HTMLElement;
   let component: Host;
   let fixture: ComponentFixture<Host>;
+  let announce: ReturnType<typeof vi.fn>;
 
   /**
    * Function bar
@@ -389,6 +391,10 @@ describe('CwTimeline', () => {
   }
 
   beforeEach(() => {
+    announce = vi.fn(() => Promise.resolve());
+    TestBed.configureTestingModule({
+      providers: [{ provide: LiveAnnouncer, useValue: { announce } }],
+    });
     fixture = TestBed.createComponent(Host);
     fixture.autoDetectChanges();
     host = fixture.nativeElement as HTMLElement;
@@ -505,20 +511,38 @@ describe('CwTimeline', () => {
     }
   });
 
-  it('reports a change that makes a successor start before its predecessor ends', async () => {
-    const csv: HTMLElement = bar("Corriger l'export CSV");
+  it.each([undefined, true, false])(
+    'uses the overlap setting %s for a visible link',
+    async (checkOverlap) => {
+      const dependency: CwDependency =
+        checkOverlap === undefined ? DEPENDENCIES[0] : { ...DEPENDENCIES[0], checkOverlap };
+      component.dependencies.set([dependency]);
+      await fixture.whenStable();
+      const csv: HTMLElement = bar("Corriger l'export CSV");
 
-    key(csv, 'ArrowRight', { shiftKey: true });
-    await fixture.whenStable();
-    key(csv, 'ArrowRight', { shiftKey: true });
-    await fixture.whenStable();
-    key(csv, 'ArrowRight', { shiftKey: true });
-    await fixture.whenStable();
+      for (let step: number = 0; step < 3; step++) {
+        key(csv, 'ArrowRight', { shiftKey: true });
+        await fixture.whenStable();
+      }
 
-    expect(component.conflicts).toEqual([
-      { dependency: { from: 'csv', to: 'import' }, overlapDays: 1 },
-    ]);
-  });
+      expect(component.changes).toHaveLength(3);
+      const connector: Element | null = host.querySelector('[data-dependency="csv>import"]');
+      const arrow: Element | null | undefined = connector?.nextElementSibling;
+      const successor: HTMLElement = bar('Importer les espaces');
+      const checksOverlap: boolean = checkOverlap !== false;
+      const stroke: string = checksOverlap ? 'stroke-destructive' : 'stroke-muted-foreground';
+      expect(connector?.classList.contains(stroke)).toBe(true);
+      expect(arrow?.classList.contains(stroke)).toBe(true);
+      expect(successor.hasAttribute('data-conflict')).toBe(checksOverlap);
+      expect(successor.getAttribute('aria-label')?.includes('commence avant')).toBe(checksOverlap);
+      expect(component.conflicts).toEqual(checksOverlap ? [{ dependency, overlapDays: 1 }] : []);
+      expect(announce).toHaveBeenCalledTimes(3);
+      expect(announce).toHaveBeenLastCalledWith(
+        checksOverlap ? expect.stringContaining('Conflit') : expect.not.stringContaining('Conflit'),
+        'polite',
+      );
+    },
+  );
 
   it('moves a bar by whole days under the pointer', async () => {
     const csv: HTMLElement = bar("Corriger l'export CSV");

@@ -335,6 +335,18 @@ export interface CwDependency {
    * @type {string}
    */
   readonly to: string;
+
+  /**
+   * Property checkOverlap
+   * @readonly
+   *
+   * @description
+   * Enables overlap warnings for this link by default. Setting it to false retains the connector
+   * and suppresses warnings.
+   *
+   * @type {boolean | undefined}
+   */
+  readonly checkOverlap?: boolean;
   // #endregion
 }
 
