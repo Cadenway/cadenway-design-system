@@ -1,5 +1,11 @@
 # @cadenway/ui
 
+## 0.27.1
+
+### Patch Changes
+
+- 973d48f: Align the empty Kanban message below the column header and keep the add action in the same footer as populated columns.
+
 ## 0.27.0
 
 ### Minor Changes
