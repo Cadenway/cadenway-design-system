@@ -313,13 +313,14 @@ const PROPS: {
 
 /**
  * Day scale by sprint with its toolbar: progress by status, milestones, dependencies, a conflict
- * (« Notifications de mention » starts before the end of « Maquetter la vue Calendrier »), a late
- * bar, an undated item with « Planifier », weekends and today.
+ * (« Notifications de mention » starts before the end of « Maquetter la vue Calendrier »), a link
+ * with overlap checking disabled, a late bar, an undated item with « Planifier », weekends and today.
  */
 export const Default: Story = {
   render: () => ({
     props: {
       ...PROPS,
+      dependencies: [...DEPENDENCIES, { from: 'CAD-479', to: 'CAD-488', checkOverlap: false }],
       scale: 'day',
       showDependencies: true,
       range: { start: day(9), end: day(29) },
@@ -344,12 +345,21 @@ export const Default: Story = {
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: { getByRole(role: string, options?: { name?: string | RegExp }): HTMLElement } =
       within(light(canvasElement));
-    await expect(scope.getByRole('treegrid', { name: 'Timeline de Produit' })).toBeVisible();
+    const grid: HTMLElement = scope.getByRole('treegrid', { name: 'Timeline de Produit' });
+    await expect(grid).toBeVisible();
     await expect(
       scope.getByRole('button', {
         name: 'Notifications de mention, 0 %, À faire, du 16 au 19 nov., commence avant la fin de Maquetter la vue Calendrier',
       }),
     ).toHaveAttribute('data-conflict', '');
+    const uncheckedConnector: Element | null = grid.querySelector(
+      '[data-dependency="CAD-479>CAD-488"]',
+    );
+    await expect(uncheckedConnector).toBeVisible();
+    await expect(uncheckedConnector).toHaveClass('stroke-muted-foreground');
+    await expect(scope.getByRole('button', { name: /^Importer les espaces/ })).not.toHaveAttribute(
+      'data-conflict',
+    );
   },
 };
 

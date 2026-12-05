@@ -1598,6 +1598,28 @@ function monthsBetween(from: Date, to: Date): number {
 }
 
 /**
+ * Function dependencyOverlapDays
+ *
+ * @description
+ * Counts the days by which the successor must move to start after the predecessor ends.
+ * Unchecked links and links with an unscheduled endpoint report zero days.
+ *
+ * @param {CwDependency} dependency - Finish-to-start link to check.
+ * @param {Dates | null | undefined} predecessor - Dates of the preceding item.
+ * @param {Dates | null | undefined} successor - Dates of the following item.
+ *
+ * @returns {number} Days of overlap, counting a shared boundary day.
+ */
+function dependencyOverlapDays(
+  dependency: CwDependency,
+  predecessor: Dates | null | undefined,
+  successor: Dates | null | undefined,
+): number {
+  if (dependency.checkOverlap === false || !predecessor || !successor) return 0;
+  return Math.max(0, ɵdaysBetween(successor.start, predecessor.end) + 1);
+}
+
+/**
  * Function dependencyPath
  *
  * @description
@@ -1659,7 +1681,8 @@ function arrowHead(x: number, y: number): string {
  * each arrow press) and the consumer writes the new dates back. `schedule` asks for dates for an
  * undated item (« Planifier », one day), `dependencyCreate` for a link drawn with Alt from the end
  * handle of a bar to another bar, `open` for a double click or Enter on a bar. `conflict` reports a
- * change that makes a successor start before its predecessor ends; the move is never blocked.
+ * move or resize that makes a successor start on or before its predecessor ends for a link with
+ * overlap checking enabled. The date change still takes effect.
  *
  * Models: `scale`, `zoom` (column width factor of the scale), `range` (`null`: the weeks around
  * today), `collapsedGroups`, `selection` (bars moved together) and `showDependencies`. Ctrl + wheel
@@ -1740,7 +1763,7 @@ export class CwTimeline {
    * @readonly
    *
    * @description
-   * Finish-to-start links between items.
+   * Finish-to-start links between items, with an optional overlap check per link.
    *
    * @type {InputSignal<readonly CwDependency[]>}
    */
@@ -2067,7 +2090,7 @@ export class CwTimeline {
    * @readonly
    *
    * @description
-   * A change made a successor start before its predecessor ends.
+   * A move or resize introduced an overlap on a link with overlap checking enabled.
    *
    * @type {OutputEmitterRef<CwTimelineConflict>}
    */
@@ -2388,10 +2411,10 @@ export class CwTimeline {
     const byId: Map<string, CwTimelineItem> = this.itemsById();
     const found: Map<string, string> = new Map<string, string>();
     for (const dependency of this.dependencies()) {
-      const before: Dates | undefined = dates.get(dependency.from);
-      const after: Dates | undefined = dates.get(dependency.to);
-      if (!before || !after || found.has(dependency.to)) continue;
-      if (ɵdaysBetween(after.start, before.end) >= 0) {
+      if (found.has(dependency.to)) continue;
+      if (
+        dependencyOverlapDays(dependency, dates.get(dependency.from), dates.get(dependency.to)) > 0
+      ) {
         found.set(dependency.to, byId.get(dependency.from)?.name ?? dependency.from);
       }
     }
@@ -2618,8 +2641,7 @@ export class CwTimeline {
       const y1: number = from.top + ROW_HEIGHT / 2;
       const x2: number = to.bar.x;
       const y2: number = to.top + ROW_HEIGHT / 2;
-      const conflict: boolean =
-        !!from.dates && !!to.dates && ɵdaysBetween(to.dates.start, from.dates.end) >= 0;
+      const conflict: boolean = dependencyOverlapDays(dependency, from.dates, to.dates) > 0;
       return [
         {
           key: `${dependency.from}>${dependency.to}`,
@@ -4030,15 +4052,19 @@ export class CwTimeline {
     const byId: Map<string, CwTimelineItem> = this.itemsById();
     for (const dependency of this.dependencies()) {
       if (!ids.has(dependency.from) && !ids.has(dependency.to)) continue;
-      const overlap: (dates: Map<string, Dates>) => number = (
-        dates: Map<string, Dates>,
-      ): number => {
-        const from: Dates | undefined = dates.get(dependency.from);
-        const to: Dates | undefined = dates.get(dependency.to);
-        return from && to ? ɵdaysBetween(to.start, from.end) + 1 : 0;
-      };
-      const overlapDays: number = overlap(after);
-      if (overlapDays > 0 && overlap(before) <= 0) {
+      const overlapDays: number = dependencyOverlapDays(
+        dependency,
+        after.get(dependency.from),
+        after.get(dependency.to),
+      );
+      if (
+        overlapDays > 0 &&
+        dependencyOverlapDays(
+          dependency,
+          before.get(dependency.from),
+          before.get(dependency.to),
+        ) === 0
+      ) {
         this.conflict.emit({ dependency, overlapDays });
         messages.push(
           this.providedLabels.conflictAnnounce(
