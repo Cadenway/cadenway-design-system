@@ -511,6 +511,13 @@ export const VirtualGroupFold: Story = {
     const row: HTMLElement = scope.getByRole('gridcell', {
       name: "Corriger l'export CSV des tâches",
     });
+    const headerRow: HTMLTableRowElement | null = grid.querySelector('thead tr');
+    const groupRow: HTMLTableRowElement | null = group.closest('tr');
+    if (!headerRow || !groupRow) throw new Error('Header or group row missing');
+    await expect(groupRow.getBoundingClientRect().top).toBeCloseTo(
+      headerRow.getBoundingClientRect().bottom,
+      1,
+    );
     await expect(group).toHaveAttribute('aria-expanded', 'true');
     await userEvent.click(group);
     await expect(group).toHaveAttribute('aria-expanded', 'false');
