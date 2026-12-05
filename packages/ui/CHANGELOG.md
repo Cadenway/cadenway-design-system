@@ -1,5 +1,11 @@
 # @cadenway/ui
 
+## 0.29.2
+
+### Patch Changes
+
+- 26525e9: Remove the gap after the header when a virtual data table starts on its first row.
+
 ## 0.29.1
 
 ### Patch Changes
