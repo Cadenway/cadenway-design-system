@@ -1,5 +1,17 @@
 # @cadenway/ui
 
+## 0.28.0
+
+### Minor Changes
+
+- 5af1974: Allow Gantt group headers to show an optional status icon and items to animate from their previous status when changing groups. Draw dated milestone tasks as draggable diamonds at every Gantt scale, keep status glyphs readable on task bars, align week and month labels with the timeline grid while scrolling, and keep dependency arrows attached to moving bars.
+
+### Patch Changes
+
+- 5af1974: Limit long menus and submenus to 20 rem or the available viewport space and keep scrolling inside the panel.
+- 5af1974: Respect the application's reduced-motion setting when labels change, buttons are pressed and overlays close.
+- 5af1974: Animate updated status badge labels and draw the final status immediately when a user requests reduced motion.
+
 ## 0.27.1
 
 ### Patch Changes
