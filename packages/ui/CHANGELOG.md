@@ -1,5 +1,11 @@
 # @cadenway/ui
 
+## 0.29.5
+
+### Patch Changes
+
+- 94969be: Allow individual timeline dependencies to keep their connectors visible while suppressing date overlap warnings.
+
 ## 0.29.4
 
 ### Patch Changes
