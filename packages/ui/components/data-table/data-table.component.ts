@@ -6197,6 +6197,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
     event.preventDefault();
     this.cancelLongPress();
     if (performance.now() < this.swallowUntil) return;
+    this.pressOpened = event instanceof PointerEvent && event.pointerType === 'touch';
     this.openRowMenu(
       { x: event.clientX, y: event.clientY },
       located.trigger,
@@ -6237,6 +6238,19 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
       this.openRowMenu({ x, y }, current.trigger, 'panel', current.entry);
     }, LONG_PRESS);
     this.longPress = { timer, x, y };
+  }
+
+  /**
+   * Method onTouchRelease
+   *
+   * @description
+   * Cancels the compatibility click at its source, before the browser can deliver it to the overlay.
+   *
+   * @param {TouchEvent} event - End or cancellation of the originating touch.
+   */
+  protected onTouchRelease(event: TouchEvent): void {
+    if (this.pressOpened && event.type === 'touchend') event.preventDefault();
+    this.pressOpened = false;
   }
 
   /**

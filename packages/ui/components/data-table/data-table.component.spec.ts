@@ -2919,6 +2919,27 @@ describe('CwDataTable footer and row context menu', () => {
     expect(component.opened()).toBe(TASKS[0]);
   });
 
+  it('cancels the touch release over the overlay and accepts the next tap', async () => {
+    const cell: HTMLElement = required(byRole(required(dataRows(host)[0]), 'gridcell')[1]);
+    cell.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }));
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 550);
+    });
+    await fixture.whenStable();
+    cell.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch' }));
+    expect(cell.dispatchEvent(new Event('touchend', { bubbles: true, cancelable: true }))).toBe(
+      false,
+    );
+    expect(component.picked()).toBeNull();
+    required(menuItem()).click();
+    expect(component.picked()).toBe(TASKS[0]);
+    cell.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }));
+    cell.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch' }));
+    expect(cell.dispatchEvent(new Event('touchend', { bubbles: true, cancelable: true }))).toBe(
+      true,
+    );
+  });
+
   it.each(['removed', 'updated'] as const)(
     'resolves the current row after it is %s during a touch hold',
     async (change) => {
