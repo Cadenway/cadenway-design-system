@@ -2919,6 +2919,27 @@ describe('CwDataTable footer and row context menu', () => {
     expect(component.opened()).toBe(TASKS[0]);
   });
 
+  it.each(['removed', 'updated'] as const)(
+    'resolves the current row after it is %s during a touch hold',
+    async (change) => {
+      const cell: HTMLElement = required(byRole(required(dataRows(host)[0]), 'gridcell')[1]);
+      cell.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }));
+      const updated: Task = { ...TASKS[0], name: 'Updated name' };
+      component.data.set(change === 'removed' ? TASKS.slice(1) : [updated, ...TASKS.slice(1)]);
+      await fixture.whenStable();
+      await new Promise<void>((resolve) => {
+        setTimeout(resolve, 550);
+      });
+      await fixture.whenStable();
+      if (change === 'removed') {
+        expect(menuItem()).toBeNull();
+      } else {
+        required(menuItem()).click();
+        expect(component.picked()).toBe(updated);
+      }
+    },
+  );
+
   it('keeps the browser menu outside data rows, in an editable field and without a menu', async () => {
     const header: MouseEvent = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
     required(byRole(host, 'columnheader')[1]).dispatchEvent(header);

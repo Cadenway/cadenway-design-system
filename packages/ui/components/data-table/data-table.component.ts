@@ -6226,9 +6226,15 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
     const { clientX: x, clientY: y }: PointerEvent = event;
     const timer: ReturnType<typeof setTimeout> = setTimeout(() => {
       this.longPress = null;
+      if (!this.rowContextMenu()) return;
+      const current: { entry: RowEntry<T>; trigger: HTMLElement } | null = this.menuTarget(
+        located.trigger,
+        located.entry.key,
+      );
+      if (!current) return;
       this.swallowUntil = performance.now() + SWALLOW_AFTER_OPEN;
       this.pressOpened = true;
-      this.openRowMenu({ x, y }, located.trigger, 'panel', located.entry);
+      this.openRowMenu({ x, y }, current.trigger, 'panel', current.entry);
     }, LONG_PRESS);
     this.longPress = { timer, x, y };
   }
@@ -6269,10 +6275,12 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * Finds the data row of an event and the element the menu returns the focus to: its cell, made the active cell, or the row itself (a card's padding).
    *
    * @param {EventTarget | null} target - Event target inside the grid.
-   * @returns {{ entry: RowEntry<T>; trigger: HTMLElement } | null} The row and the focus return target, or null outside a data row.
+   * @param {string} [expectedKey] - Original row key when resolving a touch hold after its delay.
+   * @returns {{ entry: RowEntry<T>; trigger: HTMLElement } | null} The row and the focus return target, or null outside the expected data row.
    */
   private menuTarget(
     target: EventTarget | null,
+    expectedKey?: string,
   ): { entry: RowEntry<T>; trigger: HTMLElement } | null {
     if (!(target instanceof Element)) return null;
     const row: HTMLElement | null = target.closest<HTMLElement>('tr[data-cw-row]');
@@ -6280,6 +6288,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
       ? this.rowByKey().get(row.dataset['cwRow'] ?? '')
       : undefined;
     if (!row || !entry || !this.tableRef().nativeElement.contains(row)) return null;
+    if (expectedKey !== undefined && entry.key !== expectedKey) return null;
     const cell: HTMLElement | null = target.closest<HTMLElement>('[data-cw-cell]');
     const col: string | undefined = cell?.dataset['cwCol'];
     if (cell && col !== undefined) {

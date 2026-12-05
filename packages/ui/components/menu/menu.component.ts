@@ -17,6 +17,7 @@ import { _getEventTarget } from '@angular/cdk/platform';
 import { TemplatePortal } from '@angular/cdk/portal';
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  afterNextRender,
   booleanAttribute,
   Component,
   computed,
@@ -755,7 +756,26 @@ export class CwMenu {
       panel.style.setProperty('--menu-from', sheet?.menuFrom ?? ɵmenuFrom(positions[0]));
       panel.setAttribute('data-side', sheet ? 'top' : sideOf(positions[0]));
     }
-    this.ɵfocus(options.focus ?? 'panel');
+    const focus: CwMenuFocus = options.focus ?? 'panel';
+    this.ɵfocus(focus);
+    if (focus === 'first' || focus === 'last') {
+      // The host can project different commands after it renders this opening's context.
+      const items: MenuItemHandle[] = this.items();
+      const focused: Element | null = this.document.activeElement;
+      afterNextRender(
+        () => {
+          if (this.panel !== panel || !this.state() || this.items() === items) return;
+          const active: Element | null = this.document.activeElement;
+          if (
+            active === focused ||
+            (focused && !focused.isConnected && active === this.document.body)
+          ) {
+            this.ɵfocus(focus);
+          }
+        },
+        { injector: this.injector },
+      );
+    }
   }
 
   /**
