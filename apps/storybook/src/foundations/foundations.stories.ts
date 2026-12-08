@@ -223,7 +223,8 @@ export const Motion: Story = {
 
 /**
  * The reduced-motion choice the application stores as `data-reduced-motion` on the root (read by
- * `ɵprefersReducedMotion`) shortens CSS animations and transitions as the system setting does.
+ * `ɵprefersReducedMotion`) shortens CSS animations and transitions as the system setting does, and
+ * turns a smooth scroll of the root back to an instant one.
  */
 export const ReducedMotionAttribute: Story = {
   render: () => ({
@@ -240,8 +241,12 @@ export const ReducedMotionAttribute: Story = {
   }),
   play: async ({ canvasElement }) => {
     const root = document.documentElement;
+    const scroll = root.style.scrollBehavior;
     root.setAttribute('data-reduced-motion', '');
+    // An application asking for smooth scrolling on the root, as `scroll-smooth` on `html` does.
+    root.style.scrollBehavior = 'smooth';
     try {
+      await expect(getComputedStyle(root).scrollBehavior).toBe('auto');
       for (const theme of THEMES) {
         const element = (motion: string): HTMLElement => {
           const found = canvasElement.querySelector<HTMLElement>(
@@ -260,6 +265,7 @@ export const ReducedMotionAttribute: Story = {
       }
     } finally {
       root.removeAttribute('data-reduced-motion');
+      root.style.scrollBehavior = scroll;
     }
   },
 };

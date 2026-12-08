@@ -1632,7 +1632,7 @@ interface DependencySegment {
    * Property d
    *
    * @description
-   * SVG path of the piece around the origin; it changes only with the direction of the elbow.
+   * SVG path of the piece around the origin, the same for every placement of the line.
    *
    * @type {string}
    * @readonly
@@ -1644,7 +1644,7 @@ interface DependencySegment {
    *
    * @description
    * CSS transform placing the piece in the chart, in pixels: a translation, plus a scale along
-   * the length of a straight piece.
+   * the length of a straight piece, or the direction and bend of a corner.
    *
    * @type {string}
    * @readonly
@@ -1674,8 +1674,9 @@ function rounded(value: number): string {
  * The elbow of a finish-to-start dependency (sheet, "Dépendance"): out of the end of the
  * predecessor, down to the row of the successor, into its start. When the successor starts too
  * early, the line goes back through the gap between the rows. The motion rule animates transform
- * and opacity only, so the elbow is cut into corners that translate and straight unit lines that
- * translate and scale: each piece follows the bar it hangs from with the bars' own transition.
+ * and opacity only, so the elbow is cut into fixed corners that translate and scale (their bend
+ * and direction) and straight unit lines that translate and scale: each piece follows the bar it
+ * hangs from with the bars' own transition, and the joints hold at every instant of it.
  *
  * @param {number} x1 - Horizontal position at the predecessor endpoint.
  * @param {number} y1 - Vertical position at the predecessor endpoint.
@@ -1691,25 +1692,41 @@ function dependencySegments(x1: number, y1: number, x2: number, y2: number): Dep
   const gap: number = y2 - s * (ROW_HEIGHT / 2);
   const back: number = x2 - 9;
   const turn: number = Math.sign(back - out) * Math.min(r, Math.abs(back - out) / 2);
+  // A corner of no width still needs an invertible transform to be drawn.
+  const bend: number = turn === 0 ? 0.01 : turn / r;
   const at: (x: number, y: number) => string = (x: number, y: number): string =>
     `translate(${rounded(x)}px, ${rounded(y)}px)`;
+  // Every piece keeps one fixed path; its direction, its bend and its length live in the
+  // transform, which the line's transition carries with the bars.
   return [
-    { d: `M0 0 H${rounded(8 - r)} Q8 0 8 ${rounded(s * r)}`, transform: at(x1, y1) },
+    {
+      d: `M0 0 H${String(8 - r)} Q8 0 8 ${String(r)}`,
+      transform: `${at(x1, y1)} scale(1, ${String(s)})`,
+    },
     {
       d: 'M0 0 V1',
       transform: `${at(out, y1 + s * r)} scaleY(${rounded(gap - y1 - 2 * s * r)})`,
     },
-    { d: `M0 ${rounded(-s * r)} Q0 0 ${rounded(turn)} 0`, transform: at(out, gap) },
+    {
+      d: `M0 ${String(-r)} Q0 0 ${String(r)} 0`,
+      transform: `${at(out, gap)} scale(${rounded(bend)}, ${String(s)})`,
+    },
     {
       d: 'M0 0 H1',
       transform: `${at(out + turn, gap)} scaleX(${rounded(back - out - 2 * turn)})`,
     },
-    { d: `M${rounded(-turn)} 0 Q0 0 0 ${rounded(s * r)}`, transform: at(back, gap) },
+    {
+      d: `M${String(-r)} 0 Q0 0 0 ${String(r)}`,
+      transform: `${at(back, gap)} scale(${rounded(bend)}, ${String(s)})`,
+    },
     {
       d: 'M0 0 V1',
       transform: `${at(back, gap + s * r)} scaleY(${rounded(y2 - gap - 2 * s * r)})`,
     },
-    { d: `M-9 ${rounded(-s * r)} Q-9 0 ${rounded(r - 9)} 0 H0`, transform: at(x2, y2) },
+    {
+      d: `M-9 ${String(-r)} Q-9 0 ${String(r - 9)} 0 H0`,
+      transform: `${at(x2, y2)} scale(1, ${String(s)})`,
+    },
   ];
 }
 
