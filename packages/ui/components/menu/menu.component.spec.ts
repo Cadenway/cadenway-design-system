@@ -475,6 +475,54 @@ class InlineSubmenuHost {
 }
 
 /**
+ * Component InlineAncestorHost
+ *
+ * @description
+ * Hosts an inline menu whose first item opens a submenu; a class on the `cw-menu` host or on its
+ * parent hides that item through a descendant rule, with no mutation inside the panel.
+ */
+@Component({
+  imports: [CwMenu, CwMenuTriggerFor, CwMenuItem],
+  template: `
+    <div [class.hide-trigger]="byAncestor()">
+      <cw-menu inline ariaLabel="En ligne" [class.hide-trigger]="byHost()">
+        <button cwMenuItem data-trigger [cwMenuTriggerFor]="child">Déplacer vers…</button>
+        <button cwMenuItem>Archiver</button>
+      </cw-menu>
+    </div>
+    <cw-menu #child>
+      <button cwMenuItem>Backlog</button>
+      <button cwMenuItem>Bugs</button>
+    </cw-menu>
+  `,
+})
+class InlineAncestorHost {
+  // #region Properties
+  /**
+   * Property byHost
+   *
+   * @description
+   * Whether the `cw-menu` host carries the class that hides the trigger.
+   *
+   * @type {WritableSignal<boolean>}
+   * @readonly
+   */
+  public readonly byHost: WritableSignal<boolean> = signal(false);
+
+  /**
+   * Property byAncestor
+   *
+   * @description
+   * Whether the host's parent carries the class that hides the trigger.
+   *
+   * @type {WritableSignal<boolean>}
+   * @readonly
+   */
+  public readonly byAncestor: WritableSignal<boolean> = signal(false);
+  // #endregion
+}
+
+/**
  * Component VisibilityHost
  *
  * @description
@@ -1371,6 +1419,79 @@ describe('CwMenu hidden items beyond the overlay', () => {
   });
 });
 
+describe('CwMenu inline whose submenu trigger is hidden from outside the panel', () => {
+  let fixture: ComponentFixture<InlineAncestorHost>;
+  let panel: HTMLElement;
+  let style: HTMLStyleElement;
+
+  beforeEach(async () => {
+    // A descendant rule, as an application's stylesheet would write it.
+    style = document.createElement('style');
+    style.textContent = '.hide-trigger [data-trigger] { display: none; }';
+    document.head.append(style);
+    fixture = TestBed.createComponent(InlineAncestorHost);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    panel = menuNamed('En ligne');
+  });
+
+  afterEach(() => {
+    fixture.destroy();
+    style.remove();
+  });
+
+  /**
+   * Function openSubmenu
+   *
+   * @description
+   * Opens the submenu of the first item from the keyboard.
+   *
+   * @returns {Promise<void>} Resolves once the submenu is open.
+   */
+  async function openSubmenu(): Promise<void> {
+    key(panel, 'ArrowDown');
+    key(item(panel, 'Déplacer'), 'ArrowRight');
+    await fixture.whenStable();
+    expect(menus()).toHaveLength(2);
+  }
+
+  it('closes the submenu when a class on the menu host hides its trigger', async () => {
+    await openSubmenu();
+
+    fixture.componentInstance.byHost.set(true);
+    await fixture.whenStable();
+    await vi.waitFor(() => {
+      expect(menus()).toHaveLength(1);
+    });
+    expect(document.activeElement).toBe(item(panel, 'Archiver'));
+  });
+
+  it('closes the submenu when a class on an ancestor hides its trigger', async () => {
+    await openSubmenu();
+
+    fixture.componentInstance.byAncestor.set(true);
+    await fixture.whenStable();
+    await vi.waitFor(() => {
+      expect(menus()).toHaveLength(1);
+    });
+    expect(document.activeElement).toBe(item(panel, 'Archiver'));
+  });
+
+  it('watches the ancestors only while a submenu is open', async () => {
+    const observe: MockInstance<typeof MutationObserver.prototype.observe> = vi.spyOn(
+      MutationObserver.prototype,
+      'observe',
+    );
+    const ancestor: HTMLElement = fixture.nativeElement as HTMLElement;
+    const watched: () => boolean = (): boolean =>
+      observe.mock.calls.some(([target]: [Node, MutationObserverInit?]) => target === ancestor);
+    expect(watched()).toBe(false);
+
+    await openSubmenu();
+    expect(watched()).toBe(true);
+    observe.mockRestore();
+  });
+});
 describe('CwMenu with a hidden visibility', () => {
   let fixture: ComponentFixture<VisibilityHost>;
   let panel: HTMLElement;

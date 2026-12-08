@@ -719,6 +719,19 @@ export class CwMenu {
   private contentObserver: MutationObserver | null = null;
 
   /**
+   * Property ancestorObserver
+   *
+   * @description
+   * Watches the `hidden`, `class` and `style` attributes of the ancestors of an inline panel, only
+   * while one of its submenus is open. A class on the `cw-menu` host or on an ancestor can hide a
+   * submenu's trigger through a descendant rule without any mutation inside the panel, which the
+   * content observer never sees. Null otherwise, and always for an overlay panel.
+   *
+   * @type {MutationObserver | null}
+   */
+  private ancestorObserver: MutationObserver | null = null;
+
+  /**
    * Property viewportSubscription
    *
    * @description
@@ -1314,6 +1327,7 @@ export class CwMenu {
     this.contentObserver = null;
     this.viewportSubscription?.unsubscribe();
     this.viewportSubscription = null;
+    this.stopAncestorWatch();
     if (this.refitFrame !== null) cancelAnimationFrame(this.refitFrame);
     this.refitFrame = null;
   }
@@ -1584,6 +1598,48 @@ export class CwMenu {
   private adoptChild(menu: CwMenu): void {
     if (this.child && this.child !== menu) this.child.ɵclose('none');
     this.child = menu;
+    this.watchAncestors();
+  }
+
+  /**
+   * Method watchAncestors
+   *
+   * @description
+   * For an inline menu with an open submenu, schedules the settle when `hidden`, `class` or `style`
+   * changes on any ancestor of its panel up to the document element, so a trigger hidden from
+   * outside the panel closes its submenu. A mutation observer on those few elements is cheaper
+   * than a `ResizeObserver` or an `IntersectionObserver` on the trigger, which a
+   * `visibility: hidden` trigger never wakes. It lives only while the submenu is open
+   * (`stopAncestorWatch`); a stylesheet or media query change is covered by the viewport stream.
+   */
+  private watchAncestors(): void {
+    const panel: HTMLElement | undefined = this.inline()
+      ? this.inlinePanel()?.nativeElement
+      : undefined;
+    if (!panel) return;
+    this.stopAncestorWatch();
+    const observer: MutationObserver = new MutationObserver(() => {
+      this.scheduleSettle(panel, false);
+    });
+    for (
+      let ancestor: HTMLElement | null = panel.parentElement;
+      ancestor;
+      ancestor = ancestor.parentElement
+    ) {
+      observer.observe(ancestor, { attributes: true, attributeFilter: LAYOUT_ATTRIBUTES });
+    }
+    this.ancestorObserver = observer;
+  }
+
+  /**
+   * Method stopAncestorWatch
+   *
+   * @description
+   * Stops watching the ancestors of an inline panel.
+   */
+  private stopAncestorWatch(): void {
+    this.ancestorObserver?.disconnect();
+    this.ancestorObserver = null;
   }
 
   /**
@@ -1595,7 +1651,10 @@ export class CwMenu {
    * @param {CwMenu | null} parent - Parent menu to release, or null for a root menu.
    */
   private release(parent: CwMenu | null): void {
-    if (parent?.child === this) parent.child = null;
+    if (parent?.child === this) {
+      parent.child = null;
+      parent.stopAncestorWatch();
+    }
     this.stack.release(this.stacked);
   }
   // #endregion
