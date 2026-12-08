@@ -229,6 +229,90 @@ class TrailingHost {}
 class LayoutHost {}
 
 /**
+ * Component AriaHost
+ *
+ * @description
+ * Hosts items whose callers name or describe them themselves, statically and through bindings,
+ * with and without a `description`.
+ */
+@Component({
+  imports: [CwMenu, CwMenuItem],
+  template: `
+    <span id="external-name">Nom externe</span>
+    <span id="external-hint">Aide externe</span>
+    <cw-menu inline ariaLabel="Actions">
+      <button cwMenuItem aria-label="Renommer la tâche">Renommer</button>
+      <button cwMenuItem aria-label="Dupliquer la tâche" description="Copie les sous-tâches.">
+        Dupliquer
+      </button>
+      <button cwMenuItem aria-labelledby="external-name">Archiver</button>
+      <button cwMenuItem aria-labelledby="external-name" description="Masque la tâche.">
+        Déplacer
+      </button>
+      <button cwMenuItem aria-describedby="external-hint">Copier le lien</button>
+      <button cwMenuItem aria-describedby="external-hint" description="Lien direct.">
+        Partager
+      </button>
+      <button
+        cwMenuItem
+        [attr.aria-label]="label()"
+        [attr.aria-labelledby]="labelledBy()"
+        [attr.aria-describedby]="describedBy()"
+        [description]="description()"
+      >
+        Supprimer
+      </button>
+    </cw-menu>
+  `,
+})
+class AriaHost {
+  // #region Properties
+  /**
+   * Property label
+   *
+   * @description
+   * Bound `aria-label` of the last item.
+   *
+   * @type {WritableSignal<string | null>}
+   * @readonly
+   */
+  public readonly label: WritableSignal<string | null> = signal<string | null>(null);
+
+  /**
+   * Property labelledBy
+   *
+   * @description
+   * Bound `aria-labelledby` of the last item.
+   *
+   * @type {WritableSignal<string | null>}
+   * @readonly
+   */
+  public readonly labelledBy: WritableSignal<string | null> = signal<string | null>(null);
+
+  /**
+   * Property describedBy
+   *
+   * @description
+   * Bound `aria-describedby` of the last item.
+   *
+   * @type {WritableSignal<string | null>}
+   * @readonly
+   */
+  public readonly describedBy: WritableSignal<string | null> = signal<string | null>(null);
+
+  /**
+   * Property description
+   *
+   * @description
+   * Bound `description` of the last item.
+   *
+   * @type {WritableSignal<string>}
+   * @readonly
+   */
+  public readonly description: WritableSignal<string> = signal('');
+  // #endregion
+}
+/**
  * Function key
  *
  * @description
@@ -717,8 +801,8 @@ describe('CwMenuItem layout', () => {
     expect(line).not.toBe(rename);
     expect(rename.contains(line ?? null)).toBe(true);
     expect(line?.textContent.replace(/\s+/gu, ' ').trim()).toBe('Renommer F2');
-    expect(line?.classList).toContain('h-5');
-    expect(line?.classList).toContain('overflow-hidden');
+    expect(line?.classList).toContain('not-pointer-coarse:h-5');
+    expect(line?.classList).toContain('not-pointer-coarse:overflow-hidden');
   });
 
   it('describes an item with its description and names it with its label alone', () => {
@@ -731,6 +815,97 @@ describe('CwMenuItem layout', () => {
     );
     expect(labelledBy && document.getElementById(labelledBy)?.textContent.trim()).toBe('Absent');
     expect(item(panel, 'Renommer').hasAttribute('aria-describedby')).toBe(false);
+  });
+});
+
+describe('CwMenuItem caller names and descriptions', () => {
+  let fixture: ComponentFixture<AriaHost>;
+  let panel: HTMLElement;
+
+  /**
+   * Function descriptionOf
+   *
+   * @description
+   * Reads the texts an item's `aria-describedby` points to, in order.
+   *
+   * @param {HTMLElement} target - Item to read.
+   * @returns {string[]} Texts of the referenced elements.
+   */
+  function descriptionOf(target: HTMLElement): string[] {
+    return (target.getAttribute('aria-describedby') ?? '')
+      .split(' ')
+      .filter((id: string) => id !== '')
+      .map((id: string) => document.getElementById(id)?.textContent.trim() ?? `missing ${id}`);
+  }
+
+  beforeEach(async () => {
+    fixture = TestBed.createComponent(AriaHost);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    panel = menuNamed('Actions');
+  });
+
+  afterEach(() => {
+    fixture.destroy();
+  });
+
+  it('keeps a static aria-label, with or without a description', () => {
+    const rename: HTMLElement = item(panel, 'Renommer');
+    const duplicate: HTMLElement = item(panel, 'Dupliquer');
+
+    expect(rename.getAttribute('aria-label')).toBe('Renommer la tâche');
+    expect(rename.hasAttribute('aria-labelledby')).toBe(false);
+    expect(rename.hasAttribute('aria-describedby')).toBe(false);
+    expect(duplicate.getAttribute('aria-label')).toBe('Dupliquer la tâche');
+    expect(duplicate.hasAttribute('aria-labelledby')).toBe(false);
+    expect(descriptionOf(duplicate)).toEqual(['Copie les sous-tâches.']);
+  });
+
+  it('keeps a static aria-labelledby, with or without a description', () => {
+    expect(item(panel, 'Archiver').getAttribute('aria-labelledby')).toBe('external-name');
+    expect(item(panel, 'Déplacer').getAttribute('aria-labelledby')).toBe('external-name');
+    expect(descriptionOf(item(panel, 'Déplacer'))).toEqual(['Masque la tâche.']);
+  });
+
+  it('keeps a static aria-describedby and appends the description to it', () => {
+    expect(descriptionOf(item(panel, 'Copier le lien'))).toEqual(['Aide externe']);
+    expect(descriptionOf(item(panel, 'Partager'))).toEqual(['Aide externe', 'Lien direct.']);
+  });
+
+  it('follows bound names and descriptions, with or without a description', async () => {
+    const remove: HTMLElement = item(panel, 'Supprimer');
+    fixture.componentInstance.label.set('Supprimer la tâche');
+    fixture.componentInstance.describedBy.set('external-hint');
+    await fixture.whenStable();
+
+    expect(remove.getAttribute('aria-label')).toBe('Supprimer la tâche');
+    expect(remove.hasAttribute('aria-labelledby')).toBe(false);
+    expect(descriptionOf(remove)).toEqual(['Aide externe']);
+
+    fixture.componentInstance.description.set('Action définitive.');
+    await fixture.whenStable();
+    expect(remove.getAttribute('aria-label')).toBe('Supprimer la tâche');
+    expect(remove.hasAttribute('aria-labelledby')).toBe(false);
+    expect(descriptionOf(remove)).toEqual(['Aide externe', 'Action définitive.']);
+
+    fixture.componentInstance.label.set(null);
+    fixture.componentInstance.labelledBy.set('external-name');
+    fixture.componentInstance.describedBy.set(null);
+    await fixture.whenStable();
+    expect(remove.getAttribute('aria-labelledby')).toBe('external-name');
+    expect(descriptionOf(remove)).toEqual(['Action définitive.']);
+
+    fixture.componentInstance.labelledBy.set(null);
+    await fixture.whenStable();
+    expect(
+      document.getElementById(remove.getAttribute('aria-labelledby') ?? '')?.textContent.trim(),
+    ).toBe('Supprimer');
+
+    fixture.componentInstance.description.set('');
+    fixture.componentInstance.describedBy.set('external-hint');
+    await fixture.whenStable();
+    expect(remove.hasAttribute('aria-labelledby')).toBe(false);
+    expect(descriptionOf(remove)).toEqual(['Aide externe']);
   });
 });
 

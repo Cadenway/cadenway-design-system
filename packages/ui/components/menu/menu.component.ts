@@ -1092,6 +1092,14 @@ export class CwMenu {
     if (origin instanceof HTMLElement && this.state()?.parent) {
       strategy.withScrollableContainers(this.scrollDispatcher.getAncestorScrollContainers(origin));
     }
+    // `positionChanges` only fires when the chosen pair changes. A scroll, a resize or a moved
+    // trigger repositions the pane on the same pair through `apply` (the strategy's own viewport
+    // listener calls it too), so the slide back inside the margin is measured after each of them.
+    const apply: () => void = strategy.apply.bind(strategy);
+    strategy.apply = (): void => {
+      apply();
+      this.keepInView();
+    };
     this.positionSubscription?.unsubscribe();
     this.positionSubscription = strategy.positionChanges.subscribe(
       ({ connectionPair, scrollableViewProperties }: ConnectedOverlayPositionChange) => {
@@ -1104,7 +1112,6 @@ export class CwMenu {
           this.ɵclose('none');
         } else {
           this.applyPosition(connectionPair);
-          this.keepInView();
         }
       },
     );
@@ -1133,7 +1140,7 @@ export class CwMenu {
    * Slides the panel back inside the viewport margin when the 96 px minimum made it taller than
    * the room left on both sides (a very short window): the panel then overlaps its trigger rather
    * than leaving the screen. Uses the `translate` property, which the CDK's `transform` and the
-   * entrance clip do not touch.
+   * entrance clip do not touch. Runs after every reposition of the pane (`positionStrategy`), so a slide no longer needed after a scroll, a resize or a moved trigger is dropped.
    */
   private keepInView(): void {
     const panel: HTMLElement | null = this.panel;

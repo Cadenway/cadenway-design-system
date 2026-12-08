@@ -1,9 +1,11 @@
 import { _IdGenerator } from '@angular/cdk/a11y';
 import {
+  DestroyRef,
   Directive,
   ElementRef,
   booleanAttribute,
   computed,
+  effect,
   inject,
   input,
   signal,
@@ -35,7 +37,8 @@ const ITEM: string =
   '[&_ng-icon]:shrink-0 [&_ng-icon]:[--ng-icon__size:1rem]';
 
 /* The content stays in the item's single default slot (its slots are part of the published
-   contract), so one 20 px line holds it all and clips what does not fit. */
+   contract), so one 20 px line holds it all and clips what does not fit. A touch screen has no
+   hover to show the `title` of a cut label, so on a coarse pointer the label wraps instead. */
 /**
  * Constant LINE
  *
@@ -44,13 +47,15 @@ const ITEM: string =
  * `ng-icon`s only is a block that ends with an ellipsis, the icons floated so the text starts 8 px
  * after them. Content with other elements (a trailing shortcut or value, a dot, a `truncate` span)
  * stays a flex row: those elements keep one line and their place, while a bare text wraps inside
- * the 20 px line and only its first line shows, so the trailing parts are never pushed out.
+ * the 20 px line and only its first line shows, so the trailing parts are never pushed out. On a
+ * coarse pointer the row is neither capped nor clipped: the label wraps over as many lines as it
+ * needs.
  *
  * @type {string}
  */
 const LINE: string =
-  'flex h-5 min-w-0 items-start gap-2 overflow-hidden whitespace-normal wrap-anywhere [&>*]:self-center [&>*]:whitespace-nowrap ' +
-  '[&:not(:has(>:not(ng-icon)))]:block [&:not(:has(>:not(ng-icon)))]:truncate ' +
+  'flex min-w-0 items-start gap-2 whitespace-normal wrap-anywhere not-pointer-coarse:h-5 not-pointer-coarse:overflow-hidden [&>*]:self-center [&>*]:whitespace-nowrap ' +
+  '[&:not(:has(>:not(ng-icon)))]:block not-pointer-coarse:[&:not(:has(>:not(ng-icon)))]:truncate ' +
   '[&:not(:has(>:not(ng-icon)))>ng-icon]:float-left [&:not(:has(>:not(ng-icon)))>ng-icon]:me-2 [&:not(:has(>:not(ng-icon)))>ng-icon]:mt-0.5';
 
 /**
@@ -62,6 +67,16 @@ const LINE: string =
  * @type {string}
  */
 const TRAILING: string = 'cw-menu-shortcut, cw-menu-item-value, .ml-auto';
+
+/**
+ * Constant ARIA_REFERENCES
+ *
+ * @description
+ * Naming attributes a caller may set on an item, watched so the description wiring follows them.
+ *
+ * @type {string[]}
+ */
+const ARIA_REFERENCES: string[] = ['aria-label', 'aria-labelledby', 'aria-describedby'];
 
 /**
  * Constant DESCRIPTION
@@ -80,7 +95,7 @@ const DESCRIPTION: string = 'text-xs whitespace-normal text-muted-foreground wra
  * @description
  * What `button[cwMenuItem]`, `button[cwMenuItemCheckbox]` and `button[cwMenuItemRadio]` share: a `<button>` out of the tab order, its place in the menu's arrow navigation, the shared highlight, the disabled state and the hover that opens a submenu. Not exported from the entry point: the three items extend it, so their inputs stay declared on their own classes. A disabled item keeps `aria-disabled` (screen readers still list it), is skipped by the arrows and the typeahead and swallows clicks before the consumer's own `(click)` listener.
  *
- * Layout: the projected content (leading `ng-icon`s, the label, then trailing parts such as `cw-menu-shortcut`, `cw-menu-item-value` or an element pushed right with `ml-auto`) on one line, then the check or the chevron. A label wider than the panel ends with an ellipsis when the content is text and icons only; otherwise it is cut at the edge of the line (a `truncate` span keeps its own ellipsis) and the trailing parts stay visible. Hovering or focusing a cut item gives it the full label as its `title`, unless the consumer set one. `description` is the explicit multi-line opt-in: a muted text under the label that wraps, announced as the item's description (`aria-describedby`) while the one-line content alone names it (`aria-labelledby`).
+ * Layout: the projected content (leading `ng-icon`s, the label, then trailing parts such as `cw-menu-shortcut`, `cw-menu-item-value` or an element pushed right with `ml-auto`) on one line, then the check or the chevron. A label wider than the panel ends with an ellipsis when the content is text and icons only; otherwise it is cut at the edge of the line (a `truncate` span keeps its own ellipsis) and the trailing parts stay visible. Hovering or focusing a cut item gives it the full label as its `title`, unless the consumer set one. On a coarse pointer (touch), where no hover shows that title, the label wraps instead of being cut. `description` is the explicit multi-line opt-in: a muted text under the label that wraps, announced as the item's description (`aria-describedby`) while the one-line content alone names it (`aria-labelledby`).
  */
 @Directive({
   host: {
@@ -92,8 +107,7 @@ const DESCRIPTION: string = 'text-xs whitespace-normal text-muted-foreground wra
     '[attr.aria-disabled]': 'isDisabled() ? "true" : null',
     '[attr.data-disabled]': 'isDisabled() ? "" : null',
     '[attr.data-highlighted]': 'highlighted() ? "" : null',
-    '[attr.aria-labelledby]': 'description() ? labelId : null',
-    '[attr.aria-describedby]': 'description() ? descriptionId : null',
+
     '(pointerenter)': 'onPointerEnter($event)',
     '(pointerleave)': 'onPointerLeave()',
     '(focus)': 'onFocus()',
@@ -272,6 +286,17 @@ export abstract class CwMenuItemBase implements MenuItemHandle {
       },
       { capture: true },
     );
+    effect(() => {
+      this.syncAria(this.description() !== '');
+    });
+    // A caller's bound `aria-*` value replaces the attribute whole: put the description back.
+    const observer: MutationObserver = new MutationObserver(() => {
+      this.syncAria(this.description() !== '');
+    });
+    observer.observe(this.element, { attributeFilter: ARIA_REFERENCES });
+    inject(DestroyRef).onDestroy(() => {
+      observer.disconnect();
+    });
   }
   // #endregion
 
@@ -341,6 +366,65 @@ export abstract class CwMenuItemBase implements MenuItemHandle {
    */
   private lineElement(): HTMLElement | null {
     return this.element.querySelector<HTMLElement>(`#${CSS.escape(this.labelId)}`);
+  }
+
+  /**
+   * Method syncAria
+   *
+   * @description
+   * Wires the description without overriding the caller's references: the description id is
+   * appended to any `aria-describedby` of the caller, and the one-line row names the item only when
+   * the caller gave neither `aria-label` nor `aria-labelledby`. Without a description, only the ids
+   * the item added are removed. Writes only on change, so its own mutations settle at once.
+   *
+   * @param {boolean} described - Whether the item shows a description.
+   */
+  private syncAria(described: boolean): void {
+    const describedBy: string[] = this.references('aria-describedby', this.descriptionId);
+    this.writeReferences(
+      'aria-describedby',
+      described ? [...describedBy, this.descriptionId] : describedBy,
+    );
+    const labelledBy: string[] = this.references('aria-labelledby', this.labelId);
+    const named: boolean = labelledBy.length > 0 || !!this.element.getAttribute('aria-label');
+    this.writeReferences('aria-labelledby', described && !named ? [this.labelId] : labelledBy);
+  }
+
+  /**
+   * Method references
+   *
+   * @description
+   * Reads the caller's ids of an `aria-*` reference list, leaving out the one the item manages.
+   *
+   * @param {string} name - Attribute holding the id list.
+   * @param {string} own - Id the item adds itself.
+   * @returns {string[]} The caller's ids, in order.
+   */
+  private references(name: string, own: string): string[] {
+    return (this.element.getAttribute(name) ?? '')
+      .split(/\s+/u)
+      .filter((id: string) => id !== '' && id !== own);
+  }
+
+  /**
+   * Method writeReferences
+   *
+   * @description
+   * Writes an `aria-*` id list when its ids differ from the attribute's, and removes an empty one.
+   * An attribute whose ids already match is left exactly as the caller wrote it.
+   *
+   * @param {string} name - Attribute holding the id list.
+   * @param {string[]} ids - Ids the attribute should hold.
+   */
+  private writeReferences(name: string, ids: string[]): void {
+    const value: string = ids.join(' ');
+    const current: string = (this.element.getAttribute(name) ?? '')
+      .split(/\s+/u)
+      .filter((id: string) => id !== '')
+      .join(' ');
+    if (current === value) return;
+    if (value) this.element.setAttribute(name, value);
+    else this.element.removeAttribute(name);
   }
 
   /**

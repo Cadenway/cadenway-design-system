@@ -16,7 +16,9 @@ import { CwMenuItemBase } from '../menu-item-base/menu-item-base.directive';
 import { CW_MENU_ITEM } from '../menu.token';
 import type { CwMenuItemVariant } from '../menu.types';
 
-/* Leading icons are muted; a destructive item is red, icon included (sheet, "États"). */
+/* Leading icons are muted; a destructive item is red, icon included (sheet, "États"). The icons
+   sit in the item's one-line row, inside its label column. Their colour goes through
+   `--ng-icon__color`: a `color` utility loses to the icon's own unlayered host style. */
 /**
  * Constant VARIANTS
  *
@@ -26,7 +28,7 @@ import type { CwMenuItemVariant } from '../menu.types';
  * @type {Record<CwMenuItemVariant, string>}
  */
 const VARIANTS: Record<CwMenuItemVariant, string> = {
-  default: '[&>ng-icon]:text-muted-foreground',
+  default: '[&>span>span>ng-icon]:[--ng-icon__color:var(--muted-foreground)]',
   destructive: 'text-destructive',
 };
 

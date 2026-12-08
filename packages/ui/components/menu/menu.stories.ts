@@ -681,6 +681,61 @@ export const ShortViewport: Story = {
   },
 };
 
+/** A window too short for the 96 px minimum slides the open menu back inside the margin, over its
+ *  trigger. When the trigger moves and the window reports a resize, the menu repositions on the
+ *  same side and drops the slide it no longer needs, back below its trigger. */
+export const ShortViewportMoved: Story = {
+  parameters: {
+    viewport: {
+      options: {
+        short: { name: 'Fenêtre basse', styles: { width: '1200px', height: '200px' } },
+      },
+    },
+  },
+  globals: { viewport: { value: 'short', isRotated: false } },
+  render: () => ({
+    props: { sprints: SPRINTS },
+    template: `
+      <div class="fixed top-[70px] left-8 rounded-lg bg-background dark:left-[calc(50%+2rem)]">
+        <button cwButton variant="outline" [cwMenuTriggerFor]="lists">Listes</button>
+      </div>
+      <cw-menu #lists>
+        @for (sprint of sprints; track sprint) { <button cwMenuItem>{{ sprint }}</button> }
+      </cw-menu>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await expect(window.innerHeight).toBe(200);
+    const lists: HTMLElement = within(light(canvasElement)).getByRole('button', {
+      name: 'Listes',
+    });
+    const wrapper: HTMLElement | null = lists.parentElement;
+    if (!wrapper) throw new Error('Trigger wrapper missing');
+    const menu: HTMLElement = await openByKeyboard(lists, 'Listes');
+    await expect(menu).toHaveAttribute('data-side', 'bottom');
+    await expect(menu.getBoundingClientRect().bottom).toBeLessThanOrEqual(200 - 8 + 0.5);
+    // Corrected: the 96 px panel overlaps its trigger to stay inside the window.
+    await expect(menu.getBoundingClientRect().top).toBeLessThan(
+      lists.getBoundingClientRect().bottom,
+    );
+
+    wrapper.style.top = '8px';
+    window.dispatchEvent(new Event('resize'));
+    // The pane follows the trigger up (the resize is audited, so wait for it), and the slide no
+    // longer needed is gone: the menu sits just below its trigger, not over it.
+    await waitFor(async () => {
+      await expect(menu.getBoundingClientRect().top).toBeLessThan(
+        lists.getBoundingClientRect().bottom + 8,
+      );
+    });
+    await expect(menu.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      lists.getBoundingClientRect().bottom,
+    );
+    await expect(menu).toHaveAttribute('data-side', 'bottom');
+    await expect(menu.getBoundingClientRect().bottom).toBeLessThanOrEqual(200 - 8 + 0.5);
+    await userEvent.keyboard('{Escape}');
+    await expect(lists).toHaveFocus();
+  },
+};
 /** Dark theme: the capped panel keeps the dark overlay surface, its border and its scroll. */
 export const LongDark: Story = {
   parameters: { themes: false },
@@ -811,7 +866,11 @@ export const LongLabels: Story = {
     const long: HTMLElement = within(menu).getByRole('menuitem', { name: /^refonte/ });
     await expect(long.getBoundingClientRect().height).toBe(short.getBoundingClientRect().height);
     await expect(long.scrollWidth).toBe(long.clientWidth);
-    const shortcut: HTMLElement = within(long).getByText('Produit');
+    const shortcut: HTMLElement = within(long).getByText('Produit'); // Leading icons stay muted (sheet, "États"), like the shortcut, while the label is foreground.
+    const icon: Element | null = short.querySelector('ng-icon');
+    if (!icon) throw new Error('Leading icon missing');
+    await expect(getComputedStyle(icon).color).toBe(getComputedStyle(shortcut).color);
+    await expect(getComputedStyle(icon).color).not.toBe(getComputedStyle(short).color);
     await expect(shortcut.getBoundingClientRect().right).toBeLessThanOrEqual(
       long.getBoundingClientRect().right,
     );
@@ -845,6 +904,55 @@ export const LongLabels: Story = {
   },
 };
 
+/** On a touch screen no hover shows the `title` of a cut label: at phone width and under a coarse
+ *  pointer, long options that only differ at their end wrap, so each can be read whole. The test
+ *  run emulates touch (`cwEmulateTouch`); in the Storybook UI, use the browser's device mode. */
+export const TouchLongLabels: Story = {
+  parameters: {
+    viewport: {
+      options: {
+        phone: { name: 'Téléphone', styles: { width: '375px', height: '667px' } },
+      },
+    },
+  },
+  globals: { viewport: { value: 'phone', isRotated: false } },
+  render: () => ({
+    template: `
+      <cw-menu inline ariaLabel="Déplacer vers">
+        <button cwMenuItem><ng-icon name="phosphorListBulletsBold" /> Backlog</button>
+        <button cwMenuItem><ng-icon name="phosphorListBulletsBold" /> Refonte de la documentation des exemples d’intégration, équipe produit</button>
+        <button cwMenuItem><ng-icon name="phosphorListBulletsBold" /> Refonte de la documentation des exemples d’intégration, équipe marketing</button>
+      </cw-menu>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const emulateTouch: ((enabled: boolean) => Promise<void>) | undefined = (
+      globalThis as { cwEmulateTouch?: (enabled: boolean) => Promise<void> }
+    ).cwEmulateTouch;
+    if (!emulateTouch && !window.matchMedia('(pointer: coarse)').matches) return;
+    await emulateTouch?.(true);
+    try {
+      await waitFor(() => expect(window.matchMedia('(pointer: coarse)').matches).toBe(true));
+      const menu: HTMLElement = within(light(canvasElement)).getByRole('menu', {
+        name: 'Déplacer vers',
+      });
+      const short: HTMLElement = within(menu).getByRole('menuitem', { name: 'Backlog' });
+      for (const team of ['produit', 'marketing']) {
+        const option: HTMLElement = within(menu).getByRole('menuitem', {
+          name: `Refonte de la documentation des exemples d’intégration, équipe ${team}`,
+        });
+        const label: HTMLElement = within(option).getByText(/^Refonte/);
+        await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth + 1);
+        await expect(label.scrollHeight).toBeLessThanOrEqual(label.clientHeight + 1);
+        await expect(option.getBoundingClientRect().height).toBeGreaterThan(
+          short.getBoundingClientRect().height * 1.5,
+        );
+        await expect(option.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth);
+      }
+    } finally {
+      await emulateTouch?.(false);
+    }
+  },
+};
 /** Submenu: → opens "Déplacer vers…" on its first enabled item, ← closes it back to its item. */
 export const Submenu: Story = {
   render: () => ({

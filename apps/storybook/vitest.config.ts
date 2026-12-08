@@ -20,6 +20,8 @@ export default defineConfig({
         ],
         test: {
           name: 'storybook',
+          // Test-only helpers for play functions, such as the touch emulation.
+          setupFiles: ['./.storybook/vitest.setup.ts'],
           browser: {
             enabled: true,
             headless: true,
