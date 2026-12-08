@@ -796,9 +796,10 @@ export const CardActions: Story = {
         <p cwKanbanToolbar class="text-sm text-muted-foreground" aria-live="polite">Last action: {{ picked || '—' }}</p>
         ${CARD}
         <ng-template cwKanbanCardActions let-task let-openMenu="openMenu" let-tabIndex="tabIndex">
-          <button #trigger cwButton variant="ghost" size="icon-xs" class="text-muted-foreground"
+          <button cwButton variant="ghost" size="icon-xs" class="text-muted-foreground"
             aria-haspopup="menu" [tabindex]="tabIndex" [attr.aria-label]="'Actions de ' + task.id"
-            (click)="openMenu(trigger)" (keydown.enter)="$event.preventDefault(); openMenu(trigger, true)">
+            (click)="openMenu($any($event.currentTarget))"
+            (keydown.enter)="$event.preventDefault(); openMenu($any($event.currentTarget), true)">
             <ng-icon name="phosphorDotsThreeBold" aria-hidden="true" />
           </button>
         </ng-template>
@@ -816,7 +817,13 @@ export const CardActions: Story = {
     const page: {
       findByRole: (role: string, options?: { name?: string }) => Promise<HTMLElement>;
     } = within(document.body);
-    await userEvent.click(scope.getByRole('button', { name: 'Actions de CAD-482' }));
+    const trigger: HTMLElement = scope.getByRole('button', { name: 'Actions de CAD-482' });
+    // Escape gives the focus back to the « … » button, the element handed to `openMenu`.
+    await userEvent.click(trigger);
+    await page.findByRole('menuitem', { name: 'Ouvrir' });
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(trigger).toHaveFocus());
+    await userEvent.click(trigger);
     await userEvent.click(await page.findByRole('menuitem', { name: 'Copier le lien' }));
     await waitFor(() =>
       expect(scope.getByText('Last action: Copier le lien CAD-482')).toBeVisible(),
@@ -1002,9 +1009,9 @@ async function expectActionsBesideContent(canvasElement: HTMLElement): Promise<v
  */
 const LONG_ACTIONS: string = `
   <ng-template cwKanbanCardActions let-task let-openMenu="openMenu" let-tabIndex="tabIndex">
-    <button #trigger cwButton variant="ghost" size="icon-xs" class="text-muted-foreground"
+    <button cwButton variant="ghost" size="icon-xs" class="text-muted-foreground"
       aria-haspopup="menu" [tabindex]="tabIndex" [attr.aria-label]="'Actions de ' + task.id"
-      (click)="openMenu(trigger)">
+      (click)="openMenu($any($event.currentTarget))">
       <ng-icon name="phosphorDotsThreeBold" aria-hidden="true" />
     </button>
   </ng-template>`;

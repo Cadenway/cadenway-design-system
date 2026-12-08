@@ -175,14 +175,14 @@ export const ReducedMotionAttribute: Story = {
       await expect(icon).toHaveAttribute('data-status', 'done');
       const check: SVGElement | null = scope.querySelector('cw-status-icon .cw-status-check');
       if (!check) throw new Error('Status check layer missing');
-      // Two frames: far less than the 180 ms the check waits for in full motion.
-      await new Promise<void>((resolve: () => void) => {
-        requestAnimationFrame(() =>
-          requestAnimationFrame(() => {
-            resolve();
-          }),
-        );
-      });
+      // The check's transition ends within a millisecond of the change, where full motion waits
+      // 180 ms then draws for 300 ms. Its timing is read rather than a number of frames, which a
+      // loaded machine does not render on time.
+      const drawing: Animation[] = check.getAnimations();
+      for (const animation of drawing) {
+        await expect(animation.effect?.getComputedTiming().endTime).toBeLessThan(1);
+      }
+      await Promise.all(drawing.map(async (animation: Animation) => animation.finished));
 
       await expect(getComputedStyle(check).strokeDashoffset).toBe('0px');
       await expect(getComputedStyle(check).transitionDelay).toBe('0s');

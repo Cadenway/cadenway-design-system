@@ -414,14 +414,14 @@ export const ReducedMotionAttribute: Story = {
       await userEvent.click(trigger);
       const menu: HTMLElement = await within(document.body).findByRole('menu');
       const last: HTMLElement = within(menu).getByRole('menuitem', { name: 'Sprint 12' });
-      // Two frames: far less than the 465 ms the twelfth item waits for in full motion.
-      await new Promise<void>((resolve: () => void) => {
-        requestAnimationFrame(() =>
-          requestAnimationFrame(() => {
-            resolve();
-          }),
-        );
-      });
+      // The twelfth item's entrance ends within a millisecond of the opening, where full motion
+      // waits 465 ms. Its timing is read rather than a number of frames, which a loaded machine
+      // does not render on time.
+      const entrance: Animation[] = last.getAnimations();
+      for (const animation of entrance) {
+        await expect(animation.effect?.getComputedTiming().endTime).toBeLessThan(1);
+      }
+      await Promise.all(entrance.map(async (animation: Animation) => animation.finished));
 
       await expect(getComputedStyle(last).opacity).toBe('1');
       await expect(getComputedStyle(last).animationDelay).toBe('0s');
@@ -781,6 +781,59 @@ export const ShortViewportMoved: Story = {
     await expect(lists).toHaveFocus();
   },
 };
+
+/** A menu opened with little room grows when a scroll gives it more: its trigger, 110 px from the
+ *  top of a 200 px window, opens a 102 px menu above it; moved to the top, with the room below, the
+ *  menu follows it there at the full height of that room, not the first one's. */
+export const RoomGrowsAfterOpen: Story = {
+  parameters: {
+    viewport: {
+      options: {
+        short: { name: 'Fenêtre basse', styles: { width: '1200px', height: '200px' } },
+      },
+    },
+  },
+  globals: { viewport: { value: 'short', isRotated: false } },
+  render: () => ({
+    props: { sprints: SPRINTS },
+    template: `
+      <div class="fixed top-[110px] left-8 rounded-lg bg-background dark:left-[calc(50%+2rem)]">
+        <button cwButton variant="outline" [cwMenuTriggerFor]="lists">Listes</button>
+      </div>
+      <cw-menu #lists>
+        @for (sprint of sprints; track sprint) { <button cwMenuItem>{{ sprint }}</button> }
+      </cw-menu>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await expect(window.innerHeight).toBe(200);
+    const lists: HTMLElement = within(light(canvasElement)).getByRole('button', {
+      name: 'Listes',
+    });
+    const wrapper: HTMLElement | null = lists.parentElement;
+    if (!wrapper) throw new Error('Trigger wrapper missing');
+    const menu: HTMLElement = await openByKeyboard(lists, 'Listes');
+    await expect(menu).toHaveAttribute('data-side', 'top');
+    const first: number = menu.getBoundingClientRect().height;
+    await expect(first).toBeLessThan(110);
+
+    // A scroll, not a resize: the overlay repositions on the scroll alone.
+    wrapper.style.top = '8px';
+    document.dispatchEvent(new Event('scroll'));
+    await waitFor(async () => {
+      await expect(menu).toHaveAttribute('data-side', 'bottom');
+    });
+    const room: number = 200 - 8 - lists.getBoundingClientRect().bottom;
+    await expect(menu.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      lists.getBoundingClientRect().bottom,
+    );
+    await expect(menu.getBoundingClientRect().height).toBeGreaterThan(first);
+    await expect(menu.getBoundingClientRect().height).toBeGreaterThan(room - 8);
+    await expect(menu.getBoundingClientRect().bottom).toBeLessThanOrEqual(200 - 8 + 0.5);
+    await userEvent.keyboard('{Escape}');
+    await expect(lists).toHaveFocus();
+  },
+};
+
 /** Dark theme: the capped panel keeps the dark overlay surface, its border and its scroll. */
 export const LongDark: Story = {
   parameters: { themes: false },
@@ -950,8 +1003,9 @@ export const LongLabels: Story = {
 };
 
 /** On a touch screen no hover shows the `title` of a cut label: at phone width and under a coarse
- *  pointer, long options that only differ at their end wrap, so each can be read whole. The test
- *  run emulates touch (`cwEmulateTouch`); in the Storybook UI, use the browser's device mode. */
+ *  pointer, long options that only differ at their end wrap, so each can be read whole, a label in
+ *  its own `truncate` element too. The test run emulates touch (`cwEmulateTouch`); in the
+ *  Storybook UI, use the browser's device mode. */
 export const TouchLongLabels: Story = {
   parameters: {
     viewport: {
@@ -967,6 +1021,7 @@ export const TouchLongLabels: Story = {
         <button cwMenuItem><ng-icon name="phosphorListBulletsBold" /> Backlog</button>
         <button cwMenuItem><ng-icon name="phosphorListBulletsBold" /> Refonte de la documentation des exemples d’intégration, équipe produit</button>
         <button cwMenuItem><ng-icon name="phosphorListBulletsBold" /> Refonte de la documentation des exemples d’intégration, équipe marketing</button>
+        <button cwMenuItem><ng-icon name="phosphorListBulletsBold" /> <span class="truncate">Refonte de la documentation des exemples d’intégration, équipe support</span></button>
       </cw-menu>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -981,7 +1036,7 @@ export const TouchLongLabels: Story = {
         name: 'Déplacer vers',
       });
       const short: HTMLElement = within(menu).getByRole('menuitem', { name: 'Backlog' });
-      for (const team of ['produit', 'marketing']) {
+      for (const team of ['produit', 'marketing', 'support']) {
         const option: HTMLElement = within(menu).getByRole('menuitem', {
           name: `Refonte de la documentation des exemples d’intégration, équipe ${team}`,
         });

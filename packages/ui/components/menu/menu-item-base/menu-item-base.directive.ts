@@ -3,6 +3,7 @@ import {
   DestroyRef,
   Directive,
   ElementRef,
+  afterNextRender,
   booleanAttribute,
   computed,
   effect,
@@ -49,12 +50,13 @@ const ITEM: string =
  * stays a flex row: those elements keep one line and their place, while a bare text wraps inside
  * the 20 px line and only its first line shows, so the trailing parts are never pushed out. On a
  * coarse pointer the row is neither capped nor clipped: the label wraps over as many lines as it
- * needs.
+ * needs, a label element too (a `truncate` span), while the trailing parts (`ml-auto`) keep one
+ * line.
  *
  * @type {string}
  */
 const LINE: string =
-  'flex min-w-0 items-start gap-2 whitespace-normal wrap-anywhere not-pointer-coarse:h-5 not-pointer-coarse:overflow-hidden [&>*]:self-center [&>*]:whitespace-nowrap ' +
+  'flex min-w-0 items-start gap-2 whitespace-normal wrap-anywhere not-pointer-coarse:h-5 not-pointer-coarse:overflow-hidden [&>*]:self-center [&>*]:whitespace-nowrap pointer-coarse:[&>:not(.ml-auto)]:whitespace-normal! ' +
   '[&:not(:has(>:not(ng-icon)))]:block not-pointer-coarse:[&:not(:has(>:not(ng-icon)))]:truncate ' +
   '[&:not(:has(>:not(ng-icon)))>ng-icon]:float-left [&:not(:has(>:not(ng-icon)))>ng-icon]:me-2 [&:not(:has(>:not(ng-icon)))>ng-icon]:mt-0.5';
 
@@ -286,16 +288,23 @@ export abstract class CwMenuItemBase implements MenuItemHandle {
       },
       { capture: true },
     );
+    // Runs on the server too, so the rendered HTML already names and describes the item.
     effect(() => {
       this.syncAria(this.description() !== '');
     });
-    // A caller's bound `aria-*` value replaces the attribute whole: put the description back.
-    const observer: MutationObserver = new MutationObserver(() => {
+    // A caller's bound `aria-*` value replaces the attribute whole: put the description back. The
+    // observer only exists in the browser (no `MutationObserver` in server rendering); it starts
+    // after the first render, so that render's caller values are synced once on the way.
+    const destroyRef: DestroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const observer: MutationObserver = new MutationObserver(() => {
+        this.syncAria(this.description() !== '');
+      });
+      observer.observe(this.element, { attributeFilter: ARIA_REFERENCES });
+      destroyRef.onDestroy(() => {
+        observer.disconnect();
+      });
       this.syncAria(this.description() !== '');
-    });
-    observer.observe(this.element, { attributeFilter: ARIA_REFERENCES });
-    inject(DestroyRef).onDestroy(() => {
-      observer.disconnect();
     });
   }
   // #endregion

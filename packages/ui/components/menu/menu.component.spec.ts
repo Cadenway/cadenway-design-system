@@ -1,4 +1,4 @@
-import { Component, signal, type WritableSignal } from '@angular/core';
+import { Component, PLATFORM_ID, signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideCwPhoneSheets } from '@cadenway/ui/core';
 
@@ -906,6 +906,33 @@ describe('CwMenuItem caller names and descriptions', () => {
     await fixture.whenStable();
     expect(remove.hasAttribute('aria-labelledby')).toBe(false);
     expect(descriptionOf(remove)).toEqual(['Aide externe']);
+  });
+});
+
+describe('CwMenuItem in server rendering', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('renders without MutationObserver and already names and describes its items', async () => {
+    // Node has no MutationObserver: the server render must not need one.
+    vi.stubGlobal('MutationObserver', undefined);
+    TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
+    const fixture: ComponentFixture<AriaHost> = TestBed.createComponent(AriaHost);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const panel: HTMLElement = menuNamed('Actions');
+    const duplicate: HTMLElement = item(panel, 'Dupliquer');
+    const share: HTMLElement = item(panel, 'Partager');
+    const describedBy: (target: HTMLElement) => string[] = (target: HTMLElement): string[] =>
+      (target.getAttribute('aria-describedby') ?? '')
+        .split(' ')
+        .map((id: string) => document.getElementById(id)?.textContent.trim() ?? `missing ${id}`);
+
+    expect(duplicate.getAttribute('aria-label')).toBe('Dupliquer la tâche');
+    expect(describedBy(duplicate)).toEqual(['Copie les sous-tâches.']);
+    expect(describedBy(share)).toEqual(['Aide externe', 'Lien direct.']);
+    fixture.destroy();
   });
 });
 

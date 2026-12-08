@@ -1086,7 +1086,9 @@ export class CwMenu {
     )
       .withPositions(positions)
       .withFlexibleDimensions(true)
-      .withGrowAfterOpen(false)
+      // The cap follows the room at every reposition: a scroll or a moved trigger that gives the
+      // menu more room lets it grow back, instead of keeping the size of its first placement.
+      .withGrowAfterOpen(true)
       .withPush(false)
       .withViewportMargin(VIEWPORT_MARGIN);
     if (origin instanceof HTMLElement && this.state()?.parent) {
