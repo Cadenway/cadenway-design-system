@@ -1,4 +1,4 @@
-import { Component, signal, type WritableSignal } from '@angular/core';
+import { Component, PLATFORM_ID, signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideCwPhoneSheets } from '@cadenway/ui/core';
 
@@ -207,6 +207,111 @@ class ValueHost {}
 })
 class TrailingHost {}
 
+/**
+ * Component LayoutHost
+ *
+ * @description
+ * Hosts an inline menu with a shortcut item and an item that opts into a description.
+ */
+@Component({
+  imports: [CwMenu, CwMenuItem, CwMenuItemRadio, CwMenuRadioGroup, CwMenuShortcut],
+  template: `
+    <cw-menu inline ariaLabel="Statut">
+      <button cwMenuItem>Renommer <cw-menu-shortcut>F2</cw-menu-shortcut></button>
+      <cw-menu-radio-group value="away">
+        <button cwMenuItemRadio value="away" description="Les notifications restent silencieuses.">
+          Absent
+        </button>
+      </cw-menu-radio-group>
+    </cw-menu>
+  `,
+})
+class LayoutHost {}
+
+/**
+ * Component AriaHost
+ *
+ * @description
+ * Hosts items whose callers name or describe them themselves, statically and through bindings,
+ * with and without a `description`.
+ */
+@Component({
+  imports: [CwMenu, CwMenuItem],
+  template: `
+    <span id="external-name">Nom externe</span>
+    <span id="external-hint">Aide externe</span>
+    <cw-menu inline ariaLabel="Actions">
+      <button cwMenuItem aria-label="Renommer la tâche">Renommer</button>
+      <button cwMenuItem aria-label="Dupliquer la tâche" description="Copie les sous-tâches.">
+        Dupliquer
+      </button>
+      <button cwMenuItem aria-labelledby="external-name">Archiver</button>
+      <button cwMenuItem aria-labelledby="external-name" description="Masque la tâche.">
+        Déplacer
+      </button>
+      <button cwMenuItem aria-describedby="external-hint">Copier le lien</button>
+      <button cwMenuItem aria-describedby="external-hint" description="Lien direct.">
+        Partager
+      </button>
+      <button
+        cwMenuItem
+        [attr.aria-label]="label()"
+        [attr.aria-labelledby]="labelledBy()"
+        [attr.aria-describedby]="describedBy()"
+        [description]="description()"
+      >
+        Supprimer
+      </button>
+    </cw-menu>
+  `,
+})
+class AriaHost {
+  // #region Properties
+  /**
+   * Property label
+   *
+   * @description
+   * Bound `aria-label` of the last item.
+   *
+   * @type {WritableSignal<string | null>}
+   * @readonly
+   */
+  public readonly label: WritableSignal<string | null> = signal<string | null>(null);
+
+  /**
+   * Property labelledBy
+   *
+   * @description
+   * Bound `aria-labelledby` of the last item.
+   *
+   * @type {WritableSignal<string | null>}
+   * @readonly
+   */
+  public readonly labelledBy: WritableSignal<string | null> = signal<string | null>(null);
+
+  /**
+   * Property describedBy
+   *
+   * @description
+   * Bound `aria-describedby` of the last item.
+   *
+   * @type {WritableSignal<string | null>}
+   * @readonly
+   */
+  public readonly describedBy: WritableSignal<string | null> = signal<string | null>(null);
+
+  /**
+   * Property description
+   *
+   * @description
+   * Bound `description` of the last item.
+   *
+   * @type {WritableSignal<string>}
+   * @readonly
+   */
+  public readonly description: WritableSignal<string> = signal('');
+  // #endregion
+}
 /**
  * Function key
  *
@@ -631,7 +736,10 @@ describe('CwMenuItemValue', () => {
     const value: Element | null = trigger.querySelector('cw-menu-item-value');
 
     expect(trigger.textContent.replace(/\s+/g, ' ').trim()).toBe('Thème Sombre');
-    expect(value?.nextElementSibling?.getAttribute('name')).toBe('phosphorCaretRightBold');
+    // The value ends the item's one-line row, and the chevron directly follows that row.
+    expect(value?.nextElementSibling).toBeNull();
+    expect(trigger.lastElementChild?.getAttribute('name')).toBe('phosphorCaretRightBold');
+    expect(trigger.lastElementChild?.previousElementSibling?.contains(value)).toBe(true);
     fixture.destroy();
   });
 });
@@ -650,12 +758,180 @@ describe('CwMenuItem trailing text', () => {
 
     expect(current.getAttribute('aria-current')).toBe('true');
     expect(current.lastElementChild?.getAttribute('name')).toBe('phosphorCheckBold');
-    expect(current.lastElementChild?.previousElementSibling?.textContent.trim()).toBe('Produit');
+    const trailing: HTMLElement | undefined = Array.from(
+      current.querySelectorAll<HTMLElement>('span'),
+    ).find((part: HTMLElement) => part.textContent.trim() === 'Produit');
+    expect(trailing?.nextElementSibling).toBeNull();
+    expect(current.lastElementChild?.previousElementSibling?.contains(trailing ?? null)).toBe(true);
     // The slot reserves the check's width so the trailing texts line up; it stays out of the name.
     expect(other.querySelector('ng-icon')).toBeNull();
     expect(other.lastElementChild?.getAttribute('aria-hidden')).toBe('true');
     expect(other.lastElementChild?.textContent).toBe('');
     expect(other.textContent.replace(/\s+/g, ' ').trim()).toBe('Backlog Produit');
+    fixture.destroy();
+  });
+});
+
+describe('CwMenuItem layout', () => {
+  let fixture: ComponentFixture<LayoutHost>;
+  let panel: HTMLElement;
+
+  beforeEach(async () => {
+    fixture = TestBed.createComponent(LayoutHost);
+    await fixture.whenStable();
+    panel = menuNamed('Statut');
+  });
+
+  afterEach(() => {
+    fixture.destroy();
+  });
+
+  it('keeps every item on one line', () => {
+    const rename: HTMLElement = item(panel, 'Renommer');
+
+    expect(rename.classList).toContain('whitespace-nowrap');
+    expect(rename.classList).not.toContain('whitespace-normal');
+  });
+
+  it('keeps the label and a trailing shortcut on one clipped line inside the item', () => {
+    const rename: HTMLElement = item(panel, 'Renommer');
+    const line: HTMLElement | null | undefined =
+      rename.querySelector('cw-menu-shortcut')?.parentElement;
+
+    expect(line).not.toBe(rename);
+    expect(rename.contains(line ?? null)).toBe(true);
+    expect(line?.textContent.replace(/\s+/gu, ' ').trim()).toBe('Renommer F2');
+    expect(line?.classList).toContain('not-pointer-coarse:h-5');
+    expect(line?.classList).toContain('not-pointer-coarse:overflow-hidden');
+  });
+
+  it('describes an item with its description and names it with its label alone', () => {
+    const away: HTMLElement = item(panel, 'Absent');
+    const describedBy: string | null = away.getAttribute('aria-describedby');
+    const labelledBy: string | null = away.getAttribute('aria-labelledby');
+
+    expect(describedBy && document.getElementById(describedBy)?.textContent.trim()).toBe(
+      'Les notifications restent silencieuses.',
+    );
+    expect(labelledBy && document.getElementById(labelledBy)?.textContent.trim()).toBe('Absent');
+    expect(item(panel, 'Renommer').hasAttribute('aria-describedby')).toBe(false);
+  });
+});
+
+describe('CwMenuItem caller names and descriptions', () => {
+  let fixture: ComponentFixture<AriaHost>;
+  let panel: HTMLElement;
+
+  /**
+   * Function descriptionOf
+   *
+   * @description
+   * Reads the texts an item's `aria-describedby` points to, in order.
+   *
+   * @param {HTMLElement} target - Item to read.
+   * @returns {string[]} Texts of the referenced elements.
+   */
+  function descriptionOf(target: HTMLElement): string[] {
+    return (target.getAttribute('aria-describedby') ?? '')
+      .split(' ')
+      .filter((id: string) => id !== '')
+      .map((id: string) => document.getElementById(id)?.textContent.trim() ?? `missing ${id}`);
+  }
+
+  beforeEach(async () => {
+    fixture = TestBed.createComponent(AriaHost);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    panel = menuNamed('Actions');
+  });
+
+  afterEach(() => {
+    fixture.destroy();
+  });
+
+  it('keeps a static aria-label, with or without a description', () => {
+    const rename: HTMLElement = item(panel, 'Renommer');
+    const duplicate: HTMLElement = item(panel, 'Dupliquer');
+
+    expect(rename.getAttribute('aria-label')).toBe('Renommer la tâche');
+    expect(rename.hasAttribute('aria-labelledby')).toBe(false);
+    expect(rename.hasAttribute('aria-describedby')).toBe(false);
+    expect(duplicate.getAttribute('aria-label')).toBe('Dupliquer la tâche');
+    expect(duplicate.hasAttribute('aria-labelledby')).toBe(false);
+    expect(descriptionOf(duplicate)).toEqual(['Copie les sous-tâches.']);
+  });
+
+  it('keeps a static aria-labelledby, with or without a description', () => {
+    expect(item(panel, 'Archiver').getAttribute('aria-labelledby')).toBe('external-name');
+    expect(item(panel, 'Déplacer').getAttribute('aria-labelledby')).toBe('external-name');
+    expect(descriptionOf(item(panel, 'Déplacer'))).toEqual(['Masque la tâche.']);
+  });
+
+  it('keeps a static aria-describedby and appends the description to it', () => {
+    expect(descriptionOf(item(panel, 'Copier le lien'))).toEqual(['Aide externe']);
+    expect(descriptionOf(item(panel, 'Partager'))).toEqual(['Aide externe', 'Lien direct.']);
+  });
+
+  it('follows bound names and descriptions, with or without a description', async () => {
+    const remove: HTMLElement = item(panel, 'Supprimer');
+    fixture.componentInstance.label.set('Supprimer la tâche');
+    fixture.componentInstance.describedBy.set('external-hint');
+    await fixture.whenStable();
+
+    expect(remove.getAttribute('aria-label')).toBe('Supprimer la tâche');
+    expect(remove.hasAttribute('aria-labelledby')).toBe(false);
+    expect(descriptionOf(remove)).toEqual(['Aide externe']);
+
+    fixture.componentInstance.description.set('Action définitive.');
+    await fixture.whenStable();
+    expect(remove.getAttribute('aria-label')).toBe('Supprimer la tâche');
+    expect(remove.hasAttribute('aria-labelledby')).toBe(false);
+    expect(descriptionOf(remove)).toEqual(['Aide externe', 'Action définitive.']);
+
+    fixture.componentInstance.label.set(null);
+    fixture.componentInstance.labelledBy.set('external-name');
+    fixture.componentInstance.describedBy.set(null);
+    await fixture.whenStable();
+    expect(remove.getAttribute('aria-labelledby')).toBe('external-name');
+    expect(descriptionOf(remove)).toEqual(['Action définitive.']);
+
+    fixture.componentInstance.labelledBy.set(null);
+    await fixture.whenStable();
+    expect(
+      document.getElementById(remove.getAttribute('aria-labelledby') ?? '')?.textContent.trim(),
+    ).toBe('Supprimer');
+
+    fixture.componentInstance.description.set('');
+    fixture.componentInstance.describedBy.set('external-hint');
+    await fixture.whenStable();
+    expect(remove.hasAttribute('aria-labelledby')).toBe(false);
+    expect(descriptionOf(remove)).toEqual(['Aide externe']);
+  });
+});
+
+describe('CwMenuItem in server rendering', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('renders without MutationObserver and already names and describes its items', async () => {
+    // Node has no MutationObserver: the server render must not need one.
+    vi.stubGlobal('MutationObserver', undefined);
+    TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
+    const fixture: ComponentFixture<AriaHost> = TestBed.createComponent(AriaHost);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const panel: HTMLElement = menuNamed('Actions');
+    const duplicate: HTMLElement = item(panel, 'Dupliquer');
+    const share: HTMLElement = item(panel, 'Partager');
+    const describedBy: (target: HTMLElement) => string[] = (target: HTMLElement): string[] =>
+      (target.getAttribute('aria-describedby') ?? '')
+        .split(' ')
+        .map((id: string) => document.getElementById(id)?.textContent.trim() ?? `missing ${id}`);
+
+    expect(duplicate.getAttribute('aria-label')).toBe('Dupliquer la tâche');
+    expect(describedBy(duplicate)).toEqual(['Copie les sous-tâches.']);
+    expect(describedBy(share)).toEqual(['Aide externe', 'Lien direct.']);
     fixture.destroy();
   });
 });

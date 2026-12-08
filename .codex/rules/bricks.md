@@ -31,8 +31,9 @@ paths:
   `@cadenway/tokens`; no hex value.
 - For the editable surface, follow the `cw-block-editor` recipe for headless Tiptap. Keep Tiptap
   and ProseMirror imports inside its secondary entry and use Aria or CDK for surrounding controls.
-- Menus: width follows content (`max-w-sm`), check on the right of the selected option, automatic
-  placement, close on outside click and Escape.
+- Menus: width follows content (`max-w-sm`), check on the right of the selected option, items on one
+  line, placement on the side with room, height capped at the room left (96 px at least) and
+  scrolling inside, close on outside click and Escape.
 - Hover `bg-accent` without border; selected `bg-selected`; amethyste never as a fill; focus ring
   2 px amethyst on `focus-visible` (`FOCUS`, `FOCUS_INSET`, `FOCUS_FIELD`).
 

@@ -128,6 +128,57 @@ function light(canvasElement: HTMLElement): HTMLElement {
   return scope;
 }
 
+/**
+ * Function settled
+ *
+ * @description
+ * Waits for the entrance animations of a panel and its items, whose transforms would skew a
+ * measured rectangle. A paused animation never finishes, so only running ones are awaited: a
+ * story failing earlier in the run must not leave the next ones waiting until their timeout.
+ *
+ * @param {HTMLElement} panel - Open menu panel.
+ * @returns {Promise<void>} Resolves once every running animation has finished.
+ */
+async function settled(panel: HTMLElement): Promise<void> {
+  await Promise.allSettled(
+    panel
+      .getAnimations({ subtree: true })
+      .filter((animation: Animation) => animation.playState === 'running')
+      .map((animation: Animation) => animation.finished),
+  );
+}
+
+/**
+ * Function openByKeyboard
+ *
+ * @description
+ * Opens the menu of a trigger with ↓, as a keyboard user does, and returns its settled panel.
+ *
+ * @param {HTMLElement} trigger - Menu trigger in the light theme.
+ * @param {string} name - Accessible name of the panel.
+ * @returns {Promise<HTMLElement>} Open panel once its entrance has finished.
+ */
+async function openByKeyboard(trigger: HTMLElement, name: string): Promise<HTMLElement> {
+  trigger.focus();
+  await userEvent.keyboard('{ArrowDown}');
+  const panel: HTMLElement = await within(document.body).findByRole('menu', { name });
+  await settled(panel);
+  return panel;
+}
+
+/**
+ * Constant SPRINTS
+ *
+ * @description
+ * Forty destinations, taller than the 900 px test viewport, for the room-cap stories.
+ *
+ * @type {readonly string[]}
+ */
+const SPRINTS: readonly string[] = Array.from(
+  { length: 40 },
+  (_, index: number) => `Sprint ${String(index + 1)}`,
+);
+
 /* The task actions of the mockup's `…` button, with their submenus (closed in the static view). */
 /**
  * Constant ACTIONS
@@ -555,20 +606,294 @@ export const ScrollingSubmenu: Story = {
   },
 };
 
-/** An action menu near the viewport edge keeps every command visible and keyboard reachable. */
-export const FullActionMenu: Story = {
+/** A long menu near the top of the viewport opens below its trigger, takes the room left down to
+ *  the 8 px margin and scrolls; the keyboard still reaches its last item. */
+export const LongNearTop: Story = {
   render: () => ({
-    props: { actions: Array.from({ length: 14 }, (_, index) => `Action ${String(index + 1)}`) },
+    props: { sprints: SPRINTS },
     template: `
-      <div class="fixed top-1/2 right-8 rounded-lg bg-background dark:right-auto dark:left-8">
+      <div class="fixed top-2 left-8 rounded-lg bg-background dark:left-[calc(50%+2rem)]">
+        <button cwButton variant="outline" size="sm" [cwMenuTriggerFor]="lists">Listes</button>
+      </div>
+      <cw-menu #lists>
+        @for (sprint of sprints; track sprint) { <button cwMenuItem>{{ sprint }}</button> }
+      </cw-menu>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const trigger: HTMLElement = within(light(canvasElement)).getByRole('button', {
+      name: 'Listes',
+    });
+    const menu: HTMLElement = await openByKeyboard(trigger, 'Listes');
+    const anchor: DOMRect = trigger.getBoundingClientRect();
+    const rect: DOMRect = menu.getBoundingClientRect();
+
+    await expect(menu).toHaveAttribute('data-side', 'bottom');
+    await expect(rect.top).toBeGreaterThanOrEqual(anchor.bottom);
+    await expect(rect.bottom).toBeLessThanOrEqual(window.innerHeight - 8 + 0.5);
+    await expect(rect.bottom).toBeGreaterThan(window.innerHeight - 8 - 2);
+    await expect(menu.scrollHeight).toBeGreaterThan(menu.clientHeight);
+
+    await userEvent.keyboard('{End}');
+    const last: HTMLElement = within(menu).getByRole('menuitem', { name: 'Sprint 40' });
+    await waitFor(() => expect(last).toHaveFocus());
+    await expect(last.getBoundingClientRect().bottom).toBeLessThanOrEqual(rect.bottom);
+    await userEvent.keyboard('{Escape}');
+    await expect(trigger).toHaveFocus();
+  },
+};
+
+/** A long menu near the bottom of the viewport opens on the side with room, above its trigger,
+ *  capped at the room left up to the 8 px margin, and scrolls. */
+export const LongNearBottom: Story = {
+  render: () => ({
+    props: { sprints: SPRINTS },
+    template: `
+      <div class="fixed bottom-2 left-8 rounded-lg bg-background dark:left-[calc(50%+2rem)]">
+        <button cwButton variant="outline" size="sm" [cwMenuTriggerFor]="lists">Listes</button>
+      </div>
+      <cw-menu #lists>
+        @for (sprint of sprints; track sprint) { <button cwMenuItem>{{ sprint }}</button> }
+      </cw-menu>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const trigger: HTMLElement = within(light(canvasElement)).getByRole('button', {
+      name: 'Listes',
+    });
+    const menu: HTMLElement = await openByKeyboard(trigger, 'Listes');
+    const anchor: DOMRect = trigger.getBoundingClientRect();
+    const rect: DOMRect = menu.getBoundingClientRect();
+
+    await expect(menu).toHaveAttribute('data-side', 'top');
+    await expect(rect.bottom).toBeLessThanOrEqual(anchor.top);
+    await expect(rect.top).toBeGreaterThanOrEqual(8 - 0.5);
+    await expect(rect.top).toBeLessThan(8 + 2);
+    await expect(menu.scrollHeight).toBeGreaterThan(menu.clientHeight);
+    await userEvent.keyboard('{Escape}');
+    await expect(trigger).toHaveFocus();
+  },
+};
+
+/** A 200 px high window leaves 72 px on either side of a centred trigger: a long menu keeps its
+ *  96 px minimum and scrolls, while a two-item menu keeps its own, shorter height. */
+export const ShortViewport: Story = {
+  parameters: {
+    viewport: {
+      options: {
+        short: { name: 'Fenêtre basse', styles: { width: '1200px', height: '200px' } },
+      },
+    },
+  },
+  globals: { viewport: { value: 'short', isRotated: false } },
+  render: () => ({
+    props: { sprints: SPRINTS },
+    template: `
+      <div class="fixed top-[84px] left-8 flex gap-2 rounded-lg bg-background dark:left-[calc(50%+2rem)]">
+        <button cwButton variant="outline" [cwMenuTriggerFor]="lists">Listes</button>
+        <button cwButton variant="outline" [cwMenuTriggerFor]="sort">Trier</button>
+      </div>
+      <cw-menu #lists>
+        @for (sprint of sprints; track sprint) { <button cwMenuItem>{{ sprint }}</button> }
+      </cw-menu>
+      <cw-menu #sort>
+        <button cwMenuItem>Statut</button>
+        <button cwMenuItem>Priorité</button>
+      </cw-menu>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await expect(window.innerHeight).toBe(200);
+    const scope: { getByRole: (role: string, options: { name: string }) => HTMLElement } = within(
+      light(canvasElement),
+    );
+    const lists: HTMLElement = scope.getByRole('button', { name: 'Listes' });
+    const long: HTMLElement = await openByKeyboard(lists, 'Listes');
+    await expect(Math.round(long.getBoundingClientRect().height)).toBe(96);
+    await expect(long.getBoundingClientRect().top).toBeGreaterThanOrEqual(8 - 0.5);
+    await expect(long.getBoundingClientRect().bottom).toBeLessThanOrEqual(200 - 8 + 0.5);
+    await expect(long.scrollHeight).toBeGreaterThan(long.clientHeight);
+    await userEvent.keyboard('{End}');
+    await waitFor(() =>
+      expect(within(long).getByRole('menuitem', { name: 'Sprint 40' })).toHaveFocus(),
+    );
+    await userEvent.keyboard('{Escape}');
+    await expect(lists).toHaveFocus();
+
+    const sort: HTMLElement = scope.getByRole('button', { name: 'Trier' });
+    const short: HTMLElement = await openByKeyboard(sort, 'Trier');
+    await expect(short.getBoundingClientRect().height).toBeLessThan(96);
+    await expect(short.scrollHeight).toBe(short.clientHeight);
+    await userEvent.keyboard('{Escape}');
+    await expect(sort).toHaveFocus();
+  },
+};
+
+/** A window too short for the 96 px minimum slides the open menu back inside the margin, over its
+ *  trigger. When the trigger moves and the window reports a resize, the menu repositions on the
+ *  same side and drops the slide it no longer needs, back below its trigger. */
+export const ShortViewportMoved: Story = {
+  parameters: {
+    viewport: {
+      options: {
+        short: { name: 'Fenêtre basse', styles: { width: '1200px', height: '200px' } },
+      },
+    },
+  },
+  globals: { viewport: { value: 'short', isRotated: false } },
+  render: () => ({
+    props: { sprints: SPRINTS },
+    template: `
+      <div class="fixed top-[70px] left-8 rounded-lg bg-background dark:left-[calc(50%+2rem)]">
+        <button cwButton variant="outline" [cwMenuTriggerFor]="lists">Listes</button>
+      </div>
+      <cw-menu #lists>
+        @for (sprint of sprints; track sprint) { <button cwMenuItem>{{ sprint }}</button> }
+      </cw-menu>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await expect(window.innerHeight).toBe(200);
+    const lists: HTMLElement = within(light(canvasElement)).getByRole('button', {
+      name: 'Listes',
+    });
+    const wrapper: HTMLElement | null = lists.parentElement;
+    if (!wrapper) throw new Error('Trigger wrapper missing');
+    const menu: HTMLElement = await openByKeyboard(lists, 'Listes');
+    await expect(menu).toHaveAttribute('data-side', 'bottom');
+    await expect(menu.getBoundingClientRect().bottom).toBeLessThanOrEqual(200 - 8 + 0.5);
+    // Corrected: the 96 px panel overlaps its trigger to stay inside the window.
+    await expect(menu.getBoundingClientRect().top).toBeLessThan(
+      lists.getBoundingClientRect().bottom,
+    );
+
+    wrapper.style.top = '8px';
+    window.dispatchEvent(new Event('resize'));
+    // The pane follows the trigger up (the resize is audited, so wait for it), and the slide no
+    // longer needed is gone: the menu sits just below its trigger, not over it.
+    await waitFor(async () => {
+      await expect(menu.getBoundingClientRect().top).toBeLessThan(
+        lists.getBoundingClientRect().bottom + 8,
+      );
+    });
+    await expect(menu.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      lists.getBoundingClientRect().bottom,
+    );
+    await expect(menu).toHaveAttribute('data-side', 'bottom');
+    await expect(menu.getBoundingClientRect().bottom).toBeLessThanOrEqual(200 - 8 + 0.5);
+    await userEvent.keyboard('{Escape}');
+    await expect(lists).toHaveFocus();
+  },
+};
+
+/** A menu opened with little room grows when a scroll gives it more: its trigger, 110 px from the
+ *  top of a 200 px window, opens a 102 px menu above it; moved to the top, with the room below, the
+ *  menu follows it there at the full height of that room, not the first one's. */
+export const RoomGrowsAfterOpen: Story = {
+  parameters: {
+    viewport: {
+      options: {
+        short: { name: 'Fenêtre basse', styles: { width: '1200px', height: '200px' } },
+      },
+    },
+  },
+  globals: { viewport: { value: 'short', isRotated: false } },
+  render: () => ({
+    props: { sprints: SPRINTS },
+    template: `
+      <div class="fixed top-[110px] left-8 rounded-lg bg-background dark:left-[calc(50%+2rem)]">
+        <button cwButton variant="outline" [cwMenuTriggerFor]="lists">Listes</button>
+      </div>
+      <cw-menu #lists>
+        @for (sprint of sprints; track sprint) { <button cwMenuItem>{{ sprint }}</button> }
+      </cw-menu>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await expect(window.innerHeight).toBe(200);
+    const lists: HTMLElement = within(light(canvasElement)).getByRole('button', {
+      name: 'Listes',
+    });
+    const wrapper: HTMLElement | null = lists.parentElement;
+    if (!wrapper) throw new Error('Trigger wrapper missing');
+    const menu: HTMLElement = await openByKeyboard(lists, 'Listes');
+    await expect(menu).toHaveAttribute('data-side', 'top');
+    const first: number = menu.getBoundingClientRect().height;
+    await expect(first).toBeLessThan(110);
+
+    // A scroll, not a resize: the overlay repositions on the scroll alone.
+    wrapper.style.top = '8px';
+    document.dispatchEvent(new Event('scroll'));
+    await waitFor(async () => {
+      await expect(menu).toHaveAttribute('data-side', 'bottom');
+    });
+    const room: number = 200 - 8 - lists.getBoundingClientRect().bottom;
+    await expect(menu.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      lists.getBoundingClientRect().bottom,
+    );
+    await expect(menu.getBoundingClientRect().height).toBeGreaterThan(first);
+    await expect(menu.getBoundingClientRect().height).toBeGreaterThan(room - 8);
+    await expect(menu.getBoundingClientRect().bottom).toBeLessThanOrEqual(200 - 8 + 0.5);
+    await userEvent.keyboard('{Escape}');
+    await expect(lists).toHaveFocus();
+  },
+};
+
+/** Dark theme: the capped panel keeps the dark overlay surface, its border and its scroll. */
+export const LongDark: Story = {
+  parameters: { themes: false },
+  render: () => ({
+    props: { sprints: SPRINTS },
+    template: `
+      <section data-theme="dark" aria-label="Thème sombre" class="rounded-xl bg-background p-6 text-foreground">
+        <button cwButton variant="outline" size="sm" [cwMenuTriggerFor]="lists">Listes</button>
+      </section>
+      <cw-menu #lists>
+        @for (sprint of sprints; track sprint) { <button cwMenuItem>{{ sprint }}</button> }
+      </cw-menu>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const root: HTMLElement = document.documentElement;
+    const previous: string | null = root.getAttribute('data-theme');
+    // The panel renders at the body level: the document carries the theme, as in the webapp.
+    root.setAttribute('data-theme', 'dark');
+    try {
+      const trigger: HTMLElement = within(canvasElement).getByRole('button', { name: 'Listes' });
+      const menu: HTMLElement = await openByKeyboard(trigger, 'Listes');
+      // `surface-overlay` in the dark theme, #1e1e23 (cw-tokens-and-theme).
+      await expect(getComputedStyle(menu).backgroundColor).toBe('rgb(30, 30, 35)');
+      // Capped below its trigger, never pushed over it.
+      await expect(menu.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+        trigger.getBoundingClientRect().bottom,
+      );
+      await expect(menu.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+        window.innerHeight - 8 + 0.5,
+      );
+      await expect(menu.scrollHeight).toBeGreaterThan(menu.clientHeight);
+      await userEvent.keyboard('{Escape}');
+      await expect(trigger).toHaveFocus();
+    } finally {
+      if (previous === null) root.removeAttribute('data-theme');
+      else root.setAttribute('data-theme', previous);
+    }
+  },
+};
+
+/** An action menu taller than the room on both sides of a mid-height trigger opens on the side
+ *  with more room and scrolls; a context menu that fits opens at its natural height. */
+export const ActionMenuRoom: Story = {
+  render: () => ({
+    props: { actions: Array.from({ length: 30 }, (_, index) => `Action ${String(index + 1)}`) },
+    template: `
+      <div class="fixed top-[calc(50%-4rem)] right-8 rounded-lg bg-background dark:right-auto dark:left-8">
         <button cwButton variant="outline" [cwMenuTriggerFor]="menu">Actions</button>
       </div>
       <div class="fixed right-2 bottom-2 rounded-lg bg-background dark:right-auto dark:left-2">
-        <button cwButton variant="outline" [cwContextMenuTriggerFor]="menu">Actions de la tâche</button>
+        <button cwButton variant="outline" [cwContextMenuTriggerFor]="context">Actions de la tâche</button>
       </div>
       <cw-menu #menu>
         <button cwMenuItem>{{ 'Documentation'.repeat(12) }}</button>
         @for (action of actions; track action) { <button cwMenuItem>{{ action }}</button> }
+        <cw-menu-separator />
+        <button cwMenuItem variant="destructive">Supprimer</button>
+      </cw-menu>
+      <cw-menu #context>
+        @for (action of actions.slice(0, 8); track action) { <button cwMenuItem>{{ action }}</button> }
         <cw-menu-separator />
         <button cwMenuItem variant="destructive">Supprimer</button>
       </cw-menu>`,
@@ -577,36 +902,37 @@ export const FullActionMenu: Story = {
     const trigger: HTMLElement = within(light(canvasElement)).getByRole('button', {
       name: 'Actions',
     });
-    trigger.focus();
-    await userEvent.keyboard('{ArrowDown}{End}');
-
-    const menu: HTMLElement = await within(document.body).findByRole('menu', { name: 'Actions' });
-    const last: HTMLElement = within(menu).getByRole('menuitem', { name: 'Supprimer' });
-    await waitFor(() => expect(last).toHaveFocus());
-    await expect(menu.getBoundingClientRect().height).toBeGreaterThan(320);
-    await waitFor(() => expect(menu.scrollHeight).toBe(menu.clientHeight));
-    await expect(menu.getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
-    await expect(menu.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight);
-    await expect(menu.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth);
-
+    const menu: HTMLElement = await openByKeyboard(trigger, 'Actions');
+    const anchor: DOMRect = trigger.getBoundingClientRect();
+    const rect: DOMRect = menu.getBoundingClientRect();
+    // The trigger sits above the middle: more room below.
+    await expect(menu).toHaveAttribute('data-side', 'bottom');
+    await expect(rect.top).toBeGreaterThanOrEqual(anchor.bottom);
+    await expect(rect.bottom).toBeLessThanOrEqual(window.innerHeight - 8 + 0.5);
+    await expect(menu.scrollHeight).toBeGreaterThan(menu.clientHeight);
+    await expect(rect.right).toBeLessThanOrEqual(window.innerWidth);
+    await userEvent.keyboard('{End}');
+    await waitFor(() =>
+      expect(within(menu).getByRole('menuitem', { name: 'Supprimer' })).toHaveFocus(),
+    );
     await userEvent.keyboard('{Escape}');
     await expect(trigger).toHaveFocus();
 
     const target: HTMLElement = within(light(canvasElement)).getByRole('button', {
       name: 'Actions de la tâche',
     });
-    const anchor: DOMRect = target.getBoundingClientRect();
-    await fireEvent.contextMenu(target, { clientX: anchor.right - 1, clientY: anchor.bottom - 1 });
+    const point: DOMRect = target.getBoundingClientRect();
+    await fireEvent.contextMenu(target, { clientX: point.right - 1, clientY: point.bottom - 1 });
     const context: HTMLElement = await within(document.body).findByRole('menu', {
       name: 'Actions de la tâche',
     });
+    await settled(context);
     await waitFor(() => expect(context.scrollHeight).toBe(context.clientHeight));
     await expect(context.scrollWidth).toBe(context.clientWidth);
     await expect(context.getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
-    await expect(context.getBoundingClientRect().top).toBeLessThan(anchor.top);
+    await expect(context.getBoundingClientRect().top).toBeLessThan(point.top);
     await expect(context.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight);
     await expect(context.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth);
-
     await userEvent.keyboard('{End}');
     await expect(within(context).getByRole('menuitem', { name: 'Supprimer' })).toHaveFocus();
     await userEvent.keyboard('{Escape}');
@@ -614,6 +940,119 @@ export const FullActionMenu: Story = {
   },
 };
 
+/** One line per item: a label longer than the panel is cut (with an ellipsis when the item holds
+ *  only text and icons, before a trailing shortcut otherwise) and shows its full text as a title on
+ *  hover; `description` is the explicit multi-line opt-in, announced as the item's
+ *  description and kept out of its name. */
+export const LongLabels: Story = {
+  render: () => ({
+    template: `
+      <cw-menu inline ariaLabel="Déplacer vers">
+        <button cwMenuItem><ng-icon name="phosphorListBulletsBold" /> Backlog</button>
+        <button cwMenuItem><ng-icon name="phosphorListBulletsBold" /> refonte-de-la-documentation-et-des-exemples-d-integration-continue <cw-menu-shortcut>Produit</cw-menu-shortcut></button>
+        <button cwMenuItem><ng-icon name="phosphorArchiveBold" /> Archives de la refonte de la documentation et des exemples d’intégration</button>
+        <cw-menu-radio-group value="away">
+          <button cwMenuItemRadio value="away" description="Les notifications restent silencieuses jusqu’à votre retour, même pour les mentions.">Absent</button>
+        </cw-menu-radio-group>
+      </cw-menu>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const menu: HTMLElement = within(light(canvasElement)).getByRole('menu', {
+      name: 'Déplacer vers',
+    });
+    const short: HTMLElement = within(menu).getByRole('menuitem', { name: 'Backlog' });
+    const long: HTMLElement = within(menu).getByRole('menuitem', { name: /^refonte/ });
+    await expect(long.getBoundingClientRect().height).toBe(short.getBoundingClientRect().height);
+    await expect(long.scrollWidth).toBe(long.clientWidth);
+    const shortcut: HTMLElement = within(long).getByText('Produit'); // Leading icons stay muted (sheet, "États"), like the shortcut, while the label is foreground.
+    const icon: Element | null = short.querySelector('ng-icon');
+    if (!icon) throw new Error('Leading icon missing');
+    await expect(getComputedStyle(icon).color).toBe(getComputedStyle(shortcut).color);
+    await expect(getComputedStyle(icon).color).not.toBe(getComputedStyle(short).color);
+    await expect(shortcut.getBoundingClientRect().right).toBeLessThanOrEqual(
+      long.getBoundingClientRect().right,
+    );
+    await expect(long).not.toHaveAttribute('title');
+    await userEvent.hover(long);
+    await expect(long).toHaveAttribute(
+      'title',
+      'refonte-de-la-documentation-et-des-exemples-d-integration-continue',
+    );
+    await userEvent.hover(short);
+    await expect(short).not.toHaveAttribute('title');
+
+    const archive: HTMLElement = within(menu).getByRole('menuitem', { name: /^Archives/ });
+    const archiveLine: HTMLElement = within(archive).getByText(/^Archives/);
+    await expect(archive.getBoundingClientRect().height).toBe(short.getBoundingClientRect().height);
+    await expect(getComputedStyle(archiveLine).textOverflow).toBe('ellipsis');
+    await expect(archiveLine.scrollWidth).toBeGreaterThan(archiveLine.clientWidth);
+    await userEvent.hover(archive);
+    await expect(archive).toHaveAttribute(
+      'title',
+      'Archives de la refonte de la documentation et des exemples d’intégration',
+    );
+
+    const away: HTMLElement = within(menu).getByRole('menuitemradio', { name: 'Absent' });
+    await expect(away).toHaveAccessibleDescription(
+      'Les notifications restent silencieuses jusqu’à votre retour, même pour les mentions.',
+    );
+    await expect(away.getBoundingClientRect().height).toBeGreaterThan(
+      short.getBoundingClientRect().height * 1.5,
+    );
+  },
+};
+
+/** On a touch screen no hover shows the `title` of a cut label: at phone width and under a coarse
+ *  pointer, long options that only differ at their end wrap, so each can be read whole, a label in
+ *  its own `truncate` element too. The test run emulates touch (`cwEmulateTouch`); in the
+ *  Storybook UI, use the browser's device mode. */
+export const TouchLongLabels: Story = {
+  parameters: {
+    viewport: {
+      options: {
+        phone: { name: 'Téléphone', styles: { width: '375px', height: '667px' } },
+      },
+    },
+  },
+  globals: { viewport: { value: 'phone', isRotated: false } },
+  render: () => ({
+    template: `
+      <cw-menu inline ariaLabel="Déplacer vers">
+        <button cwMenuItem><ng-icon name="phosphorListBulletsBold" /> Backlog</button>
+        <button cwMenuItem><ng-icon name="phosphorListBulletsBold" /> Refonte de la documentation des exemples d’intégration, équipe produit</button>
+        <button cwMenuItem><ng-icon name="phosphorListBulletsBold" /> Refonte de la documentation des exemples d’intégration, équipe marketing</button>
+        <button cwMenuItem><ng-icon name="phosphorListBulletsBold" /> <span class="truncate">Refonte de la documentation des exemples d’intégration, équipe support</span></button>
+      </cw-menu>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const emulateTouch: ((enabled: boolean) => Promise<void>) | undefined = (
+      globalThis as { cwEmulateTouch?: (enabled: boolean) => Promise<void> }
+    ).cwEmulateTouch;
+    if (!emulateTouch && !window.matchMedia('(pointer: coarse)').matches) return;
+    await emulateTouch?.(true);
+    try {
+      await waitFor(() => expect(window.matchMedia('(pointer: coarse)').matches).toBe(true));
+      const menu: HTMLElement = within(light(canvasElement)).getByRole('menu', {
+        name: 'Déplacer vers',
+      });
+      const short: HTMLElement = within(menu).getByRole('menuitem', { name: 'Backlog' });
+      for (const team of ['produit', 'marketing', 'support']) {
+        const option: HTMLElement = within(menu).getByRole('menuitem', {
+          name: `Refonte de la documentation des exemples d’intégration, équipe ${team}`,
+        });
+        const label: HTMLElement = within(option).getByText(/^Refonte/);
+        await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth + 1);
+        await expect(label.scrollHeight).toBeLessThanOrEqual(label.clientHeight + 1);
+        await expect(option.getBoundingClientRect().height).toBeGreaterThan(
+          short.getBoundingClientRect().height * 1.5,
+        );
+        await expect(option.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth);
+      }
+    } finally {
+      await emulateTouch?.(false);
+    }
+  },
+};
 /** Submenu: → opens "Déplacer vers…" on its first enabled item, ← closes it back to its item. */
 export const Submenu: Story = {
   render: () => ({

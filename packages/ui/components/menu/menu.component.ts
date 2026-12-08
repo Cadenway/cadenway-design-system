@@ -157,6 +157,29 @@ const TYPEAHEAD_RESET: 500 = 500;
  */
 const CLOSE_FALLBACK: 320 = 320;
 
+/* Mockup App.dc.html, `fixMenus`: a menu taller than the room left on its side is capped at that
+   room and scrolls, but never below 96 px; the webapp's overlay-placement guide states the same
+   rule. */
+/**
+ * Constant MIN_CAP
+ *
+ * @description
+ * Smallest height in pixels the room cap can give a menu whose content is taller.
+ *
+ * @type {96}
+ */
+const MIN_CAP: 96 = 96;
+
+/**
+ * Constant VIEWPORT_MARGIN
+ *
+ * @description
+ * Distance in pixels a panel keeps from the viewport edges (mockup `fixMenus`, `pad = 8`).
+ *
+ * @type {8}
+ */
+const VIEWPORT_MARGIN: 8 = 8;
+
 /**
  * Interface OpenState
  *
@@ -231,7 +254,7 @@ function sideOf(pair: ConnectedPosition): CwMenuSide {
  * Component CwMenu
  *
  * @description
- * A menu of actions or options opened from a button (`[cwMenuTriggerFor]`), from a right click (`[cwContextMenuTriggerFor]`) or from another menu's item (submenu): DropdownMenu sheet of the Design System artifact. Holds `button[cwMenuItem]`, `button[cwMenuItemCheckbox]`, `cw-menu-radio-group` with `button[cwMenuItemRadio]`, `cw-menu-group`, `cw-menu-label` and `cw-menu-separator`. The panel (`role="menu"`) renders in a CDK overlay at the body level, placed on `side` and `align` and flipped or shifted to stay visible. Its width follows the content up to `max-w-sm`. Action panels display their full contents when they fit the viewport. A choice panel can opt into a shorter scrolling area with `scrollable`. It opens from the trigger's corner (`animate-menu-in`) and closes with `animate-menu-out`, at once under reduced motion. One menu is open at a time, and opening it closes an open select, combobox, popover or date picker unless it sits inside them. Keyboard: ↓ ↑ in a loop skipping disabled items, Home and End, → opens a submenu, ← closes it, Enter and Space activate, a letter highlights the next item starting with it, Escape closes the current menu and gives the focus back to its trigger, Tab closes every menu. A click outside closes the menus. The pointer and the arrows share one highlight (`data-highlighted`). `inline` renders the panel in place, always open (a menu shown inside a page, the stories); name it with `ariaLabel` then. A panel opened by a trigger is named by that trigger (`aria-labelledby`), or by `ariaLabel` when given. `closed` fires when an opened menu closes.
+ * A menu of actions or options opened from a button (`[cwMenuTriggerFor]`), from a right click (`[cwContextMenuTriggerFor]`) or from another menu's item (submenu): DropdownMenu sheet of the Design System artifact. Holds `button[cwMenuItem]`, `button[cwMenuItemCheckbox]`, `cw-menu-radio-group` with `button[cwMenuItemRadio]`, `cw-menu-group`, `cw-menu-label` and `cw-menu-separator`. The panel (`role="menu"`) renders in a CDK overlay at the body level, placed on `side` and `align`. Its width follows the content up to `max-w-sm`. Placement follows one rule (mockup `App.dc.html`, integration guide "Placement des menus"): the panel opens on `side` when its content fits there, otherwise on the side with the most room; its height is capped at the room left on that side, less an 8 px viewport margin, never below 96 px, and what exceeds the cap scrolls inside the panel. `scrollable` adds a 20 rem ceiling for long option pickers. Items stay on one line. It opens from the trigger's corner (`animate-menu-in`) and closes with `animate-menu-out`, at once under reduced motion. One menu is open at a time, and opening it closes an open select, combobox, popover or date picker unless it sits inside them. Keyboard: ↓ ↑ in a loop skipping disabled items, Home and End, → opens a submenu, ← closes it, Enter and Space activate, a letter highlights the next item starting with it, Escape closes the current menu and gives the focus back to its trigger, Tab closes every menu. A click outside closes the menus. The pointer and the arrows share one highlight (`data-highlighted`). `inline` renders the panel in place, always open (a menu shown inside a page, the stories); name it with `ariaLabel` then. A panel opened by a trigger is named by that trigger (`aria-labelledby`), or by `ariaLabel` when given. `closed` fires when an opened menu closes.
  *
  * With `provideCwPhoneSheets` (`@cadenway/ui/core`), below 768 px the panel opens as a sheet docked
  * above the bottom tab bar, full width between gutters (mockup `App.dc.html`); the keyboard, the focus,
@@ -323,8 +346,9 @@ export class CwMenu {
    * Property scrollable
    *
    * @description
-   * Caps a choice menu at 20 rem or the available overlay space, whichever is smaller. By
-   * default the panel takes its natural height and scrolls only if it exceeds the viewport.
+   * Adds a 20 rem ceiling for long option pickers. Every overlay menu, scrollable or not, is
+   * already capped at the room left on its side (96 px at least) and scrolls beyond it; this
+   * ceiling only shortens a picker that would fit.
    *
    * @type {InputSignalWithTransform<boolean, unknown>}
    * @readonly
@@ -429,17 +453,18 @@ export class CwMenu {
    * Property panelClasses
    *
    * @description
-   * Combines the panel styling, minimum width and overflow policy. The viewport limit keeps
-   * actions reachable at high zoom or in short windows.
+   * Combines the panel styling, minimum width and overflow policy. An overlay panel scrolls
+   * inside the height its pane gets from the room cap (`positionStrategy`); an inline panel keeps
+   * its natural height unless `scrollable` gives it the 20 rem ceiling.
    *
    * @type {Signal<string>}
    * @readonly
    */
   protected readonly panelClasses: Signal<string> = computed(() => {
     const classes: string = `${PANEL} ${MIN_WIDTHS[this.minWidth()]}`;
-    if (this.scrollable()) return `${classes} max-h-80 overflow-y-auto overscroll-y-contain`;
-    if (this.inline()) return classes;
-    return `${classes} max-h-[calc(100dvh-1rem)] overflow-y-auto`;
+    if (this.inline() && !this.scrollable()) return classes;
+    const overflow: string = `${classes} overflow-y-auto overscroll-y-contain`;
+    return this.scrollable() ? `${overflow} max-h-80` : overflow;
   });
 
   /**
@@ -767,6 +792,7 @@ export class CwMenu {
       // The preferred position until the overlay reports the one it took; a sheet stays put.
       panel.style.setProperty('--menu-from', sheet?.menuFrom ?? ɵmenuFrom(positions[0]));
       panel.setAttribute('data-side', sheet ? 'top' : sideOf(positions[0]));
+      panel.style.minHeight = sheet ? '' : `${String(this.minCap(panel))}px`;
     }
     const focus: CwMenuFocus = options.focus ?? 'panel';
     this.ɵfocus(focus);
@@ -1021,10 +1047,30 @@ export class CwMenu {
   }
 
   /**
+   * Method minCap
+   *
+   * @description
+   * The height under which the room cap never squeezes the panel: 96 px, or the content's own
+   * height when it is shorter, so a short menu is never stretched.
+   *
+   * @param {HTMLElement} panel - Rendered panel, measured at its natural height.
+   * @returns {number} Minimum panel height in pixels.
+   */
+  private minCap(panel: HTMLElement): number {
+    // `scrollHeight` is the content height whatever the cap; the borders are outside it.
+    const borders: number = panel.offsetHeight - panel.clientHeight;
+    return Math.min(MIN_CAP, panel.scrollHeight + borders);
+  }
+
+  /**
    * Method positionStrategy
    *
    * @description
-   * Creates a connected position strategy and observes its chosen position.
+   * Creates a connected position strategy and observes its chosen position. The first position
+   * where the content fits wins; when none fits, the CDK keeps the one showing the most of the
+   * panel, which is the side with the most room, and its flexible dimensions cap the pane at the
+   * room left on that side less the 8 px margin, so the panel scrolls (`panelClasses`). The panel
+   * is never pushed over its trigger.
    *
    * @param {HTMLElement | CwMenuPoint} origin - Element or viewport point used as overlay origin.
    * @param {ConnectedPosition[]} positions - Overlay positions to try in order.
@@ -1034,19 +1080,28 @@ export class CwMenu {
     origin: HTMLElement | CwMenuPoint,
     positions: ConnectedPosition[],
   ): FlexibleConnectedPositionStrategy {
-    const scrollable: boolean = this.scrollable();
     const strategy: FlexibleConnectedPositionStrategy = createFlexibleConnectedPositionStrategy(
       this.injector,
       origin,
     )
       .withPositions(positions)
-      .withFlexibleDimensions(scrollable)
-      .withGrowAfterOpen(false)
-      .withPush(!scrollable)
-      .withViewportMargin(8);
+      .withFlexibleDimensions(true)
+      // The cap follows the room at every reposition: a scroll or a moved trigger that gives the
+      // menu more room lets it grow back, instead of keeping the size of its first placement.
+      .withGrowAfterOpen(true)
+      .withPush(false)
+      .withViewportMargin(VIEWPORT_MARGIN);
     if (origin instanceof HTMLElement && this.state()?.parent) {
       strategy.withScrollableContainers(this.scrollDispatcher.getAncestorScrollContainers(origin));
     }
+    // `positionChanges` only fires when the chosen pair changes. A scroll, a resize or a moved
+    // trigger repositions the pane on the same pair through `apply` (the strategy's own viewport
+    // listener calls it too), so the slide back inside the margin is measured after each of them.
+    const apply: () => void = strategy.apply.bind(strategy);
+    strategy.apply = (): void => {
+      apply();
+      this.keepInView();
+    };
     this.positionSubscription?.unsubscribe();
     this.positionSubscription = strategy.positionChanges.subscribe(
       ({ connectionPair, scrollableViewProperties }: ConnectedOverlayPositionChange) => {
@@ -1078,6 +1133,28 @@ export class CwMenu {
     if (!panel) return;
     panel.style.setProperty('--menu-from', ɵmenuFrom(pair));
     panel.setAttribute('data-side', sideOf(pair));
+  }
+
+  /**
+   * Method keepInView
+   *
+   * @description
+   * Slides the panel back inside the viewport margin when the 96 px minimum made it taller than
+   * the room left on both sides (a very short window): the panel then overlaps its trigger rather
+   * than leaving the screen. Uses the `translate` property, which the CDK's `transform` and the
+   * entrance clip do not touch. Runs after every reposition of the pane (`positionStrategy`), so a slide no longer needed after a scroll, a resize or a moved trigger is dropped.
+   */
+  private keepInView(): void {
+    const panel: HTMLElement | null = this.panel;
+    if (!panel) return;
+    panel.style.translate = '';
+    const rect: DOMRect = panel.getBoundingClientRect();
+    const height: number = this.document.documentElement.clientHeight;
+    if (!height) return;
+    let shift: number = 0;
+    if (rect.bottom > height - VIEWPORT_MARGIN) shift = height - VIEWPORT_MARGIN - rect.bottom;
+    if (rect.top + shift < VIEWPORT_MARGIN) shift = VIEWPORT_MARGIN - rect.top;
+    if (shift) panel.style.translate = `0 ${String(Math.round(shift))}px`;
   }
 
   /**
