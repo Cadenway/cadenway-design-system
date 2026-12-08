@@ -363,14 +363,14 @@ export const ReducedMotionAttribute: Story = {
       await userEvent.click(trigger);
       const menu: HTMLElement = await within(document.body).findByRole('menu');
       const last: HTMLElement = within(menu).getByRole('menuitem', { name: 'Sprint 12' });
-      // Two frames: far less than the 465 ms the twelfth item waits for in full motion.
-      await new Promise<void>((resolve: () => void) => {
-        requestAnimationFrame(() =>
-          requestAnimationFrame(() => {
-            resolve();
-          }),
-        );
-      });
+      // The twelfth item's entrance ends within a millisecond of the opening, where full motion
+      // waits 465 ms. Its timing is read rather than a number of frames, which a loaded machine
+      // does not render on time.
+      const entrance: Animation[] = last.getAnimations();
+      for (const animation of entrance) {
+        await expect(animation.effect?.getComputedTiming().endTime).toBeLessThan(1);
+      }
+      await Promise.all(entrance.map(async (animation: Animation) => animation.finished));
 
       await expect(getComputedStyle(last).opacity).toBe('1');
       await expect(getComputedStyle(last).animationDelay).toBe('0s');
