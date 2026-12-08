@@ -4,7 +4,7 @@ import { provideCwKbdLabels } from '@cadenway/ui/components/kbd';
 import { CwContextMenuTriggerFor } from '@cadenway/ui/components/context-menu';
 import { CwMenu, CwMenuItem } from '@cadenway/ui/components/menu';
 import { provideCwLocale } from '@cadenway/ui/core';
-import { vi } from 'vitest';
+import { type MockInstance, vi } from 'vitest';
 
 import { CwCellDef } from './cell/cell.directive';
 import { CwCellEditorDef } from './cell-editor/cell-editor.directive';
@@ -280,6 +280,7 @@ describe('CwDataTable group selection template', () => {
       [virtual]="virtual()"
       [groupBy]="groupBy()"
       [groupLabel]="groupLabel"
+      [foldMotion]="foldMotion()"
       [(page)]="page"
       [pageSize]="pageSize()"
       [loading]="loading()"
@@ -357,6 +358,17 @@ class Host {
    * @readonly
    */
   public readonly groupBy: WritableSignal<string | null> = signal<string | null>(null);
+
+  /**
+   * Property foldMotion
+   *
+   * @description
+   * Whether group and nested-row folds animate; on by default, as in the table.
+   *
+   * @type {WritableSignal<boolean>}
+   * @readonly
+   */
+  public readonly foldMotion: WritableSignal<boolean> = signal(true);
 
   /**
    * Property page
@@ -1682,6 +1694,322 @@ describe('CwDataTable', () => {
       key(blockedCell, { key: 'ArrowLeft' });
       await stable();
       expect(component.collapsed()).toEqual(['progress', 'blocked']);
+    });
+  });
+
+  describe('fold motion measurements', () => {
+    let boxes: MockInstance<() => DOMRect>;
+    let scroller: HTMLElement;
+
+    /**
+     * Function rowReads
+     *
+     * @description
+     * Counts the layout reads made on table rows since the last reset of the spy.
+     *
+     * @returns {number} Row `getBoundingClientRect` calls.
+     */
+    function rowReads(): number {
+      return boxes.mock.contexts.filter(
+        (context: unknown) => context instanceof HTMLTableRowElement,
+      ).length;
+    }
+
+    /**
+     * Function mountedRows
+     *
+     * @description
+     * Counts the body rows the table currently renders.
+     *
+     * @returns {number} Rendered body rows.
+     */
+    function mountedRows(): number {
+      return host.querySelectorAll('tbody tr[role="row"]').length;
+    }
+
+    /**
+     * Function scrollTo
+     *
+     * @description
+     * Scrolls the table viewport and waits for the virtual measurement frame and its render.
+     *
+     * @param {number} top - Scroll offset in pixels.
+     * @returns {Promise<void>} Promise resolved once the table settles.
+     */
+    async function scrollTo(top: number): Promise<void> {
+      scroller.scrollTop = top;
+      scroller.dispatchEvent(new Event('scroll'));
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => {
+          resolve();
+        }),
+      );
+      await stable();
+    }
+
+    /**
+     * Function nested
+     *
+     * @description
+     * Builds a task carrying the conventional `depth` field of a flattened hierarchy.
+     *
+     * @param {string} id - Task identifier and name.
+     * @param {number} depth - Nesting level; zero for a top-level task.
+     * @returns {Task} Task with a depth field.
+     */
+    function nested(id: string, depth: number): Task {
+      const task: Task & { readonly depth: number } = {
+        id,
+        name: id,
+        status: 'progress',
+        estimate: 1,
+        depth,
+      };
+      return task;
+    }
+
+    /**
+     * Function animateFolds
+     *
+     * @description
+     * Lets folds animate in jsdom: rows get a 36 px box at their table position, the viewport
+     * gets the fold timing tokens, and a stubbed Web Animations API keeps every effect running
+     * until it is cancelled.
+     *
+     * @returns {() => number} Number of effects still running.
+     */
+    function animateFolds(): () => number {
+      boxes.mockImplementation(function (this: Element): DOMRect {
+        return this instanceof HTMLTableRowElement
+          ? new DOMRect(0, this.rowIndex * 36, 600, 36)
+          : new DOMRect();
+      });
+      scroller.style.setProperty('--duration-table-fold', '300ms');
+      scroller.style.setProperty('--ease-snap', 'ease-out');
+      let running: number = 0;
+      Object.defineProperty(Element.prototype, 'animate', {
+        configurable: true,
+        writable: true,
+        value: (): Animation => {
+          running += 1;
+          let cancelled: boolean = false;
+          return {
+            cancel: (): void => {
+              if (!cancelled) running -= 1;
+              cancelled = true;
+            },
+            finished: new Promise<Animation>(() => undefined),
+          } as unknown as Animation;
+        },
+      });
+      return (): number => running;
+    }
+
+    beforeEach(async () => {
+      component.data.set(
+        Array.from({ length: 200 }, (_, index): Task => ({
+          id: String(index),
+          name: `Tâche ${String(index)}`,
+          status: index < 100 ? 'progress' : 'todo',
+          estimate: index,
+        })),
+      );
+      component.groupBy.set('status');
+      component.virtual.set(true);
+      await stable();
+      scroller = required(one(host, 'grid', 'Tâches de Produit').parentElement);
+      // jsdom has no layout: give the viewport a box so fold measurements reach the rows.
+      Object.defineProperty(scroller, 'clientHeight', { configurable: true, value: 360 });
+      Object.defineProperty(scroller, 'scrollTop', {
+        configurable: true,
+        writable: true,
+        value: 0,
+      });
+      Object.defineProperty(scroller, 'getBoundingClientRect', {
+        configurable: true,
+        value: (): DOMRect => new DOMRect(0, 0, 600, 360),
+      });
+      await scrollTo(0);
+      boxes = vi.spyOn(Element.prototype, 'getBoundingClientRect');
+    });
+
+    afterEach(() => {
+      boxes.mockRestore();
+      Reflect.deleteProperty(Element.prototype, 'animate');
+      document.documentElement.removeAttribute('data-reduced-motion');
+    });
+
+    it('reads no row geometry while the virtual window moves', async () => {
+      const first: string | null = dataRows(host)[0].getAttribute('aria-rowindex');
+      for (let step: number = 1; step <= 12; step += 1) await scrollTo(step * 540);
+      expect(dataRows(host)[0].getAttribute('aria-rowindex')).not.toBe(first);
+      expect(rowReads()).toBe(0);
+    });
+
+    it('reads each rendered row at most once before and once after a fold, then stops', async () => {
+      for (const top of [540, 1080, 0]) await scrollTo(top);
+      boxes.mockClear();
+      const before: number = mountedRows();
+      button(host, 'En cours').click();
+      await stable();
+      expect(component.collapsed()).toEqual(['progress']);
+      expect(button(host, 'À faire').getAttribute('aria-expanded')).toBe('true');
+      expect(rowReads()).toBeGreaterThan(0);
+      expect(rowReads()).toBeLessThanOrEqual(before + mountedRows());
+
+      boxes.mockClear();
+      for (let step: number = 1; step <= 6; step += 1) await scrollTo(step * 360);
+      expect(rowReads()).toBe(0);
+    });
+
+    it('does not measure a data change that folds nothing', async () => {
+      component.data.update((tasks: readonly Task[]) => [
+        ...tasks,
+        { id: 'new', name: 'Nouvelle tâche', status: 'todo', estimate: 1 },
+      ]);
+      await stable();
+      expect(rowReads()).toBe(0);
+    });
+
+    it('measures nested rows marked by row.depth appearing under a stable parent', async () => {
+      component.virtual.set(false);
+      component.data.set([nested('parent', 0), nested('next', 0)]);
+      await stable();
+      boxes.mockClear();
+      component.data.set([nested('parent', 0), nested('child', 1), nested('next', 0)]);
+      await stable();
+      expect(rowReads()).toBeGreaterThan(0);
+
+      boxes.mockClear();
+      component.data.set([
+        nested('parent', 0),
+        nested('child', 1),
+        nested('next', 0),
+        nested('last', 0),
+      ]);
+      await stable();
+      expect(rowReads()).toBe(0);
+    });
+
+    it('skips measurements when the application or the system asks for reduced motion', async () => {
+      document.documentElement.setAttribute('data-reduced-motion', '');
+      button(host, 'En cours').click();
+      await stable();
+      expect(component.collapsed()).toEqual(['progress']);
+      expect(rowReads()).toBe(0);
+
+      document.documentElement.removeAttribute('data-reduced-motion');
+      const media: PropertyDescriptor | undefined = Object.getOwnPropertyDescriptor(
+        window,
+        'matchMedia',
+      );
+      Object.defineProperty(window, 'matchMedia', {
+        configurable: true,
+        value: (query: string): { matches: boolean } => ({
+          matches: query.includes('prefers-reduced-motion'),
+        }),
+      });
+      try {
+        button(host, 'En cours').click();
+        await stable();
+        expect(component.collapsed()).toEqual([]);
+        expect(rowReads()).toBe(0);
+      } finally {
+        if (media) Object.defineProperty(window, 'matchMedia', media);
+        else Reflect.deleteProperty(window, 'matchMedia');
+      }
+    });
+
+    it('ends a running fold when reduced motion is requested before the next fold', async () => {
+      const running: () => number = animateFolds();
+      const media: PropertyDescriptor | undefined = Object.getOwnPropertyDescriptor(
+        window,
+        'matchMedia',
+      );
+      try {
+        for (const prefer of [
+          (): void => {
+            document.documentElement.setAttribute('data-reduced-motion', '');
+          },
+          (): void => {
+            document.documentElement.removeAttribute('data-reduced-motion');
+            Object.defineProperty(window, 'matchMedia', {
+              configurable: true,
+              value: (query: string): { matches: boolean } => ({
+                matches: query.includes('prefers-reduced-motion'),
+              }),
+            });
+          },
+        ]) {
+          document.documentElement.removeAttribute('data-reduced-motion');
+          if (media) Object.defineProperty(window, 'matchMedia', media);
+          else Reflect.deleteProperty(window, 'matchMedia');
+          button(host, 'En cours').click();
+          await stable();
+          expect(running()).toBeGreaterThan(0);
+          expect(host.querySelector('[data-cw-fold-exit]')).not.toBeNull();
+
+          prefer();
+          boxes.mockClear();
+          button(host, 'En cours').click();
+          await stable();
+          expect(component.collapsed()).toEqual([]);
+          expect(running()).toBe(0);
+          expect(host.querySelector('[data-cw-fold-exit]')).toBeNull();
+          expect(rowReads()).toBe(0);
+        }
+      } finally {
+        if (media) Object.defineProperty(window, 'matchMedia', media);
+        else Reflect.deleteProperty(window, 'matchMedia');
+      }
+    });
+
+    it('ends a running fold when fold motion is turned off or the table starts loading', async () => {
+      const running: () => number = animateFolds();
+      try {
+        for (const end of [
+          (): void => {
+            component.foldMotion.set(false);
+          },
+          (): void => {
+            component.loading.set(true);
+          },
+        ]) {
+          component.foldMotion.set(true);
+          component.loading.set(false);
+          component.collapsed.set([]);
+          await stable();
+          button(host, 'En cours').click();
+          await stable();
+          expect(running()).toBeGreaterThan(0);
+          end();
+          await stable();
+          expect(running()).toBe(0);
+          expect(host.querySelector('[data-cw-fold-exit]')).toBeNull();
+        }
+      } finally {
+        component.loading.set(false);
+      }
+    });
+
+    it('ends a running fold when the table is destroyed', async () => {
+      const running: () => number = animateFolds();
+      button(host, 'En cours').click();
+      await stable();
+      expect(running()).toBeGreaterThan(0);
+      fixture.destroy();
+      expect(running()).toBe(0);
+      expect(document.querySelector('[data-cw-fold-exit]')).toBeNull();
+    });
+
+    it('turns fold motion off with foldMotion set to false', async () => {
+      component.foldMotion.set(false);
+      await stable();
+      boxes.mockClear();
+      button(host, 'En cours').click();
+      await stable();
+      expect(component.collapsed()).toEqual(['progress']);
+      expect(rowReads()).toBe(0);
     });
   });
 

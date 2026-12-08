@@ -741,6 +741,141 @@ export const VirtualFoldReducedMotion: Story = {
   },
 };
 
+/**
+ * Function countRowReads
+ *
+ * @description
+ * Counts `getBoundingClientRect` calls on the rows of one grid until the returned callback
+ * restores the browser method. Fold motion is the only data table code that reads row boxes.
+ *
+ * @param {HTMLElement} grid - Grid whose rows are watched.
+ * @returns {{ count: () => number; restore: () => void }} Current count and restore callback.
+ */
+function countRowReads(grid: HTMLElement): { count: () => number; restore: () => void } {
+  const original: PropertyDescriptor | undefined = Object.getOwnPropertyDescriptor(
+    Element.prototype,
+    'getBoundingClientRect',
+  );
+  if (!original) throw new Error('getBoundingClientRect missing');
+  let reads: number = 0;
+  Object.defineProperty(Element.prototype, 'getBoundingClientRect', {
+    ...original,
+    value: function (this: Element): DOMRect {
+      if (this instanceof HTMLTableRowElement && grid.contains(this)) reads += 1;
+      return Reflect.apply(original.value as () => DOMRect, this, []);
+    },
+  });
+  return {
+    count: (): number => reads,
+    restore: (): void => {
+      Object.defineProperty(Element.prototype, 'getBoundingClientRect', original);
+    },
+  };
+}
+
+/**
+ * Function nextFrames
+ *
+ * @description
+ * Resolves after two animation frames, once the virtual window and its render have settled.
+ *
+ * @returns {Promise<void>} Settled frame.
+ */
+function nextFrames(): Promise<void> {
+  return new Promise<void>((resolve) =>
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        resolve();
+      }),
+    ),
+  );
+}
+
+/** A long grouped window scrolls without reading row boxes; a fold reads each mounted row at most twice. */
+export const VirtualGroupedScroll: Story = {
+  render: () => ({
+    props: {
+      rows: Array.from({ length: 600 }, (_, index: number) => ({
+        id: String(index),
+        name: `Tâche ${String(index)}`,
+        status: `Lot ${String(Math.floor(index / 100))}`,
+      })),
+    },
+    template: `
+      <div class="flex h-96 w-full flex-col">
+        <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Lots de tâches"
+                       [data]="rows" groupBy="status" [page]="null" virtual>
+          <cw-data-table-column key="name" header="Nom" />
+        </cw-data-table>
+      </div>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const grid: HTMLElement = within(light(canvasElement)).getByRole('grid', {
+      name: 'Lots de tâches',
+    });
+    const scroller: HTMLElement | null = grid.parentElement;
+    if (!scroller) throw new Error('Missing table viewport');
+    await nextFrames();
+    const reads: { count: () => number; restore: () => void } = countRowReads(grid);
+    try {
+      for (let step: number = 0; step < 30; step += 1) {
+        scroller.scrollTop += 120;
+        await nextFrames();
+      }
+      await expect(within(grid).queryByRole('gridcell', { name: 'Tâche 0' })).toBeNull();
+      await expect(grid.querySelectorAll('tr[data-cw-row]').length).toBeLessThan(100);
+      scroller.scrollTop = 0;
+      await nextFrames();
+      await expect(reads.count()).toBe(0);
+
+      const mounted: number = grid.querySelectorAll('tr[data-cw-row]').length;
+      const group: HTMLElement = within(grid).getByRole('button', { name: /^Lot 0 / });
+      await userEvent.click(group);
+      await expect(group).toHaveAttribute('aria-expanded', 'false');
+      await nextFrames();
+      await nextFrames();
+      await expect(reads.count()).toBeGreaterThan(0);
+      await expect(reads.count()).toBeLessThanOrEqual(
+        mounted + grid.querySelectorAll('tr[data-cw-row]').length,
+      );
+    } finally {
+      reads.restore();
+    }
+  },
+};
+
+/** `[foldMotion]="false"` turns the default fold motion off: groups fold immediately, with no exit layer. */
+export const GroupFoldWithoutMotion: Story = {
+  render: () => ({
+    props: { ...PROPS },
+    template: `
+      <div class="flex h-96 w-full flex-col">
+        <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Tâches regroupées"
+                       [data]="tasks" groupBy="status" [groupLabel]="statusLabel"
+                       [groupOrder]="['progress', 'blocked', 'todo']" [page]="null" virtual
+                       [foldMotion]="false">
+          <cw-data-table-column key="name" header="Nom" />
+        </cw-data-table>
+      </div>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const section: HTMLElement = light(canvasElement);
+    const scope: {
+      getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
+    } = within(section);
+    const group: HTMLElement = scope.getByRole('button', { name: /En cours/ });
+    const following: HTMLElement | null = scope
+      .getByRole('gridcell', { name: 'Migrer les pièces jointes vers un stockage compatible S3' })
+      .closest<HTMLElement>('tr');
+    if (!following) throw new Error('Following row missing');
+    await userEvent.click(group);
+    await expect(group).toHaveAttribute('aria-expanded', 'false');
+    await nextFrames();
+    await expect(following.getAnimations()).toHaveLength(0);
+    await expect(section.querySelector('[data-cw-fold-exit]')).toBeNull();
+  },
+};
+
 /** A long list with windowed rows and keyboard navigation; its fixed-height parent bounds the scroller. */
 export const Virtual: Story = {
   render: () => ({
