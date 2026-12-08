@@ -2612,6 +2612,36 @@ function addButtons(root: HTMLElement, name: string = 'Ajouter une tâche'): HTM
   );
 }
 
+/**
+ * Function expectSegmentLine
+ *
+ * @description
+ * Expects a full-width cell to draw the line under the rendered row before it: its collapsed top
+ * edge transparent, so that the line is not drawn twice, and a 1 px top border on its `::before`,
+ * 1 px above the cell so that it lies on that edge, above the pinned cells, the cell itself not
+ * clipping it.
+ *
+ * @param {HTMLElement} cell - Full-width cell of a virtual spacer or of the end row group.
+ * @param {'' | 'md:'} prefix - Variant of the layout: none where the pinned cells stick on every width, `md:` where they stick from 768 px up.
+ */
+function expectSegmentLine(cell: HTMLElement, prefix: '' | 'md:'): void {
+  for (const name of [
+    'relative',
+    'border-t',
+    'border-t-transparent',
+    'before:pointer-events-none',
+    'before:absolute',
+    'before:inset-x-0',
+    'before:-top-px',
+    'before:z-[2]',
+    'before:border-t',
+    'before:border-(--color-border)',
+  ]) {
+    expect(cell.classList).toContain(`${prefix}${name}`);
+  }
+  expect(cell.className).not.toContain('overflow-hidden');
+}
+
 describe('CwDataTable list view', () => {
   let fixture: ComponentFixture<ListHost>;
   let host: HTMLElement;
@@ -2710,12 +2740,13 @@ describe('CwDataTable list view', () => {
       const cellsOf: (key: string) => HTMLElement[] = (key: string): HTMLElement[] =>
         Array.from(host.querySelectorAll<HTMLElement>(`[data-cw-col="${key}"]`));
       const group: string = '[tbody[role=rowgroup]~tbody>tr>&]';
-      const end: string = '[tbody:not(:has(~tbody[role=rowgroup]))>tr:last-child>&]';
-      // Without pinned columns, the add and group header cells leave the row lines to the rows.
+      // Without pinned columns, the add and group header cells leave the row lines to the rows,
+      // and no end row group follows the last row.
       for (const cell of [...cellsOf('add'), ...cellsOf('group')]) {
         expect(cell.classList).not.toContain('before:border-t');
         expect(cell.classList).not.toContain(`${group}:before:border-t`);
       }
+      expect(host.querySelector('tbody[data-cw-end]')).toBeNull();
       component.sticky.set(1);
       component.phoneLayout.set('scroll');
       await fixture.whenStable();
@@ -2734,19 +2765,22 @@ describe('CwDataTable list view', () => {
         expect(cell.classList).toContain(`${group}:border-t-transparent`);
         expect(cell.classList).toContain(`${group}:before:border-t`);
       }
-      // Without a footer row or filler, the pinned cells of the grid's last row draw the line
-      // under it; the other rows' pinned cells keep the cell clipping its content.
-      for (const row of dataRows(host)) {
+      // Without a footer row or filler, the line under the grid's last row is drawn by the
+      // full-width cell of an end row group, hidden from assistive technologies, not by the
+      // pinned cells, which keep clipping their content.
+      component.addRow.set(false);
+      await fixture.whenStable();
+      const rows: HTMLElement[] = dataRows(host);
+      for (const row of rows) {
         const name: HTMLElement = required(row.querySelector<HTMLElement>('[data-cw-col="name"]'));
-        const status: HTMLElement = required(
-          row.querySelector<HTMLElement>('[data-cw-col="status"]'),
-        );
         expect(name.classList).toContain('overflow-hidden');
-        expect(name.classList).toContain(`${end}:border-b-transparent`);
-        expect(name.classList).toContain(`${end}:before:bottom-0`);
-        expect(name.classList).toContain(`${end}:before:border-b`);
-        expect(status.classList).not.toContain(`${end}:before:border-b`);
+        expect(name.classList).not.toContain('before:bottom-0');
       }
+      const end: HTMLElement = required(host.querySelector<HTMLElement>('tbody[data-cw-end]'));
+      expect(end.getAttribute('aria-hidden')).toBe('true');
+      expect(end.querySelector('[role], [data-cw-cell], [data-cw-row]')).toBeNull();
+      expect(end.previousElementSibling).toBe(required(rows.at(-1)).parentElement);
+      expectSegmentLine(required(end.querySelector<HTMLElement>('td')), '');
     });
     it('takes its label from the texts', async () => {
       component.texts.set({ addRow: 'Ajouter un membre' });
@@ -2770,6 +2804,101 @@ describe('CwDataTable list view', () => {
       const active: Element | null = document.activeElement;
       expect(active?.getAttribute('data-cw-col')).toBe('add');
       expect(active?.closest('[role="row"]')?.getAttribute('aria-rowindex')).toBe('10');
+    });
+  });
+
+  describe('virtual spacers under a pinned column', () => {
+    /**
+     * Function scrollTo
+     *
+     * @description
+     * Scrolls the grid's scroller, 360 px tall, and waits for the window to follow.
+     *
+     * @param {number} top - Scroll position, in pixels.
+     */
+    async function scrollTo(top: number): Promise<void> {
+      const scroller: HTMLElement = required(one(host, 'grid', 'Liste Produit').parentElement);
+      Object.defineProperty(scroller, 'clientHeight', { configurable: true, value: 360 });
+      Object.defineProperty(scroller, 'scrollTop', {
+        configurable: true,
+        writable: true,
+        value: top,
+      });
+      scroller.dispatchEvent(new Event('scroll'));
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => {
+          resolve();
+        });
+      });
+      await fixture.whenStable();
+    }
+
+    beforeEach(async () => {
+      component.groupBy.set(null);
+      component.groups.set([]);
+      component.addRow.set(false);
+      component.data.set(
+        Array.from({ length: 300 }, (_, index): Task => ({
+          id: String(index),
+          name: `Task ${String(index)}`,
+          status: 'todo',
+          estimate: index,
+        })),
+      );
+      component.virtual.set(true);
+      component.sticky.set(1);
+      component.phoneLayout.set('scroll');
+      await scrollTo(0);
+    });
+
+    it('draws the line under the rows before every spacer, and at the end of the grid', async () => {
+      // The window ends before the trailing spacer, whose cell draws the line under its last row.
+      const trailing: HTMLElement = required(
+        Array.from(host.querySelectorAll<HTMLElement>('tbody[aria-hidden="true"]')).at(-1),
+      );
+      expect(trailing.style.display).toBe('');
+      expect(trailing.previousElementSibling).toBe(required(dataRows(host).at(-1)).parentElement);
+      expectSegmentLine(required(trailing.querySelector<HTMLElement>('td')), '');
+      expect(host.querySelector('tbody[data-cw-end]')).toBeNull();
+
+      // The last row, focused, stays rendered once the grid scrolls back to the top: the gap
+      // before it draws the line under the last row of the window, and the end row group the line
+      // under the retained row, the trailing spacer being empty.
+      const first: HTMLElement = byRole(dataRows(host)[0], 'gridcell')[0];
+      first.focus();
+      key(first, { key: 'End', ctrlKey: true });
+      await fixture.whenStable();
+      const retained: HTMLElement = required(
+        document.activeElement?.closest<HTMLElement>('[role="row"]'),
+      );
+      expect(retained.getAttribute('aria-rowindex')).toBe('301');
+      await scrollTo(0);
+      expect(retained.isConnected).toBe(true);
+      const gap: HTMLElement = required(retained.previousElementSibling as HTMLElement | null);
+      expect(gap.getAttribute('aria-hidden')).toBe('true');
+      expect(dataRows(host).at(-2)?.nextElementSibling).toBe(gap);
+      expectSegmentLine(required(gap.querySelector<HTMLElement>('td')), '');
+      expect(trailing.style.display).toBe('none');
+      const end: HTMLElement = required(host.querySelector<HTMLElement>('tbody[data-cw-end]'));
+      expect(end.previousElementSibling).toBe(trailing);
+      expectSegmentLine(required(end.querySelector<HTMLElement>('td')), '');
+    });
+
+    it('draws the spacer line from 768 px up in the card layout, none without pinned columns', async () => {
+      const trailing: () => HTMLElement = (): HTMLElement =>
+        required(
+          required(
+            Array.from(host.querySelectorAll<HTMLElement>('tbody[aria-hidden="true"]')).at(-1),
+          ).querySelector<HTMLElement>('td'),
+        );
+      component.phoneLayout.set('cards');
+      await fixture.whenStable();
+      expectSegmentLine(trailing(), 'md:');
+      expect(trailing().classList).not.toContain('before:-top-px');
+      component.sticky.set(0);
+      await fixture.whenStable();
+      expect(trailing().className).not.toContain('before:');
+      expect(host.querySelector('tbody[data-cw-end]')).toBeNull();
     });
   });
 
@@ -3701,10 +3830,8 @@ describe('CwDataTable sheet options', () => {
     expect(body[1].classList).toContain('overflow-hidden');
     expect(body[2].classList).toContain('overflow-hidden');
     expect(footer[1].classList).toContain('md:before:border-t');
-    // The footer row draws the line above it, so the last row does not draw its own.
-    expect(body[1].classList).not.toContain(
-      'md:[tbody:not(:has(~tbody[role=rowgroup]))>tr:last-child>&]:before:border-b',
-    );
+    // The footer row draws the line above it, so no end row group follows the last row.
+    expect(host.querySelector('tbody[data-cw-end]')).toBeNull();
     expect(one(host, 'grid', 'Sheet').classList).not.toContain('md:border-separate');
     // 40 + 240 + 120 + 96 + 64 (the minimum width of the column without one).
     expect(one(host, 'grid', 'Sheet').style.getPropertyValue('--cw-data-table-min-width')).toBe(

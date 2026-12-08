@@ -2347,6 +2347,19 @@ export const PinnedScrolled: Story = {
 };
 
 /**
+ * Constant SHEET_ROW_COLUMNS
+ *
+ * @description
+ * Columns of the sheet grid without their footer aggregates, for grids without a footer row.
+ *
+ * @type {string}
+ */
+const SHEET_ROW_COLUMNS: string = SHEET_GRID_COLUMNS.replace(
+  /<ng-template cwFooterCell[^]*?<\/ng-template>/,
+  '',
+).replaceAll(/ \[footer\]="\w+"/g, '');
+
+/**
  * Function pinnedGroups
  *
  * @description
@@ -2362,10 +2375,6 @@ function pinnedGroups(
   addRow: boolean,
   cellBorders: boolean,
 ): { props: Record<string, unknown>; template: string } {
-  const columns: string = SHEET_GRID_COLUMNS.replace(
-    /<ng-template cwFooterCell[^]*?<\/ng-template>/,
-    '',
-  ).replaceAll(/ \[footer\]="\w+"/g, '');
   return {
     props: SHEET_PROPS,
     template: `
@@ -2373,7 +2382,7 @@ function pinnedGroups(
                      groupBy="status" [groupLabel]="statusLabel" [page]="null" [rowLabel]="rowLabel"
                      [selectable]="false" [stickyColumns]="1" phoneLayout="scroll"
                      ${cellBorders ? 'cellBorders' : ''} ${addRow ? 'addRow' : ''}>
-        ${columns}
+        ${SHEET_ROW_COLUMNS}
       </cw-data-table>`,
   };
 }
@@ -2416,13 +2425,81 @@ function nextGroupHeader(row: HTMLElement): HTMLElement {
 }
 
 /**
+ * Function checkSegmentLine
+ *
+ * @description
+ * Checks the line under the last row of a rendered stretch of a collapsed grid, drawn by the
+ * full-width cell that follows it (a virtual spacer or the end row group): the collapsed edge under
+ * the row made transparent and a 1 px border on the cell's `::before`, 1 px above its top so that
+ * it lies on that edge, across the whole width and above the pinned cells. The cell is not
+ * clipped, so no row position loses it.
+ *
+ * @param {HTMLElement} cell - Full-width cell after the row.
+ * @param {HTMLElement} row - Last row before the cell.
+ * @param {HTMLElement} reference - Element whose right border color, set by the base layer for every element, is the line color.
+ */
+async function checkSegmentLine(
+  cell: HTMLElement,
+  row: HTMLElement,
+  reference: HTMLElement,
+): Promise<void> {
+  const computed: CSSStyleDeclaration = getComputedStyle(cell);
+  const before: CSSStyleDeclaration = getComputedStyle(cell, '::before');
+  await expect(computed.position).toBe('relative');
+  await expect(computed.overflow).toBe('visible');
+  // The collapsed edge under the row is transparent, so that the line is not drawn twice.
+  await expect(computed.borderTopWidth).toBe('1px');
+  await expect(computed.borderTopColor).toBe('rgba(0, 0, 0, 0)');
+  await expect(before.position).toBe('absolute');
+  await expect(before.top).toBe('-1px');
+  await expect([before.left, before.right]).toEqual(['0px', '0px']);
+  await expect(before.zIndex).toBe('2');
+  await expect(before.borderTopStyle).toBe('solid');
+  await expect(before.borderTopWidth).toBe('1px');
+  await expect(before.borderTopColor).toBe(getComputedStyle(reference).borderRightColor);
+  await expect(
+    Math.abs(cell.getBoundingClientRect().top - row.getBoundingClientRect().bottom),
+  ).toBeLessThan(1.5);
+}
+
+/**
+ * Function checkGridEnd
+ *
+ * @description
+ * Checks the line under the grid's last row without a footer row or filler: in a collapsed grid,
+ * the cell of the end row group draws it; the separated grid of `cellBorders` has no end group,
+ * every row drawing its native bottom border.
+ *
+ * @param {HTMLElement} grid - The grid.
+ * @param {HTMLElement} row - The grid's last row.
+ * @param {HTMLElement} reference - Element whose right border color is the line color.
+ */
+async function checkGridEnd(
+  grid: HTMLElement,
+  row: HTMLElement,
+  reference: HTMLElement,
+): Promise<void> {
+  const end: HTMLElement | null = grid.querySelector<HTMLElement>('tbody[data-cw-end]');
+  if (getComputedStyle(grid).borderCollapse === 'separate') {
+    await expect(end).toBeNull();
+    return;
+  }
+  const cell: HTMLElement | null = end?.querySelector<HTMLElement>('td') ?? null;
+  if (!end || !cell) throw new Error('End row group missing');
+  await expect(end).toHaveAttribute('aria-hidden', 'true');
+  await expect(end.previousElementSibling).toBe(row.parentElement);
+  await checkSegmentLine(cell, row, reference);
+}
+
+/**
  * Function checkRowEnds
  *
  * @description
  * Checks the line under every data row of the light grid, under its pinned name and a scrolled
  * status cell, at rest and scrolled sideways. What follows the row draws the line along its top:
  * the next data row's pinned cell, or the full-width cell of an add row or of the next group's
- * header. The pinned cell of the grid's last row draws it only without a footer row or filler.
+ * header. Under the grid's last row, without a footer row or filler, the full-width cell of the
+ * end row group draws it.
  *
  * @param {HTMLElement} canvasElement - Canvas containing the themed examples.
  * @param {'add row' | 'end' | 'group header'} last - What follows the last row of the first group.
@@ -2474,9 +2551,10 @@ async function checkRowEnds(
       ).toBeLessThan(1);
       const next: HTMLElement | null = row.nextElementSibling as HTMLElement | null;
       const header: HTMLElement | null = groupFollows(row) ? nextGroupHeader(row) : null;
-      // Only the grid's last row, without a footer row or filler, draws the line under it.
-      await checkRowLine(name, status, 'bottom', !next && !header && ends);
+      // No row draws the line under it: the clipped edge of its pinned cell could lose it.
+      await checkRowLine(name, status, 'bottom', false);
       await checkRowLine(status, status, 'bottom', false);
+      if (!next && !header && ends) await checkGridEnd(grid, row, status);
       // Otherwise what follows draws it along its top: the next row's pinned cell, or the
       // full-width cell of an add row or of the next group's header.
       if (next?.matches('[data-cw-row^="r:"]')) {
@@ -2539,6 +2617,111 @@ export const SheetGroups: Story = {
   render: () => pinnedGroups(false, true),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     await checkRowEnds(canvasElement, 'group header');
+  },
+};
+
+/**
+ * A long virtual grid grouped by status, the name pinned, without a footer: a focused row of the
+ * last group stays rendered while the grid scrolls back to the top, so the rendered rows end twice
+ * before a virtual spacer, once at the end of the window, the last row of its group with a later
+ * group rendered, and once after the retained row. Each spacer draws the line under the rows
+ * before it.
+ */
+export const PinnedVirtualRetainedRow: Story = {
+  parameters: { viewport: { options: SHEET_VIEWPORTS } },
+  globals: { viewport: { value: 'desktop1440', isRotated: false } },
+  render: () => ({
+    props: {
+      ...SHEET_PROPS,
+      tasks: Array.from({ length: 300 }, (_, index: number) => {
+        const task: (typeof TASKS)[number] & { points: number; client: string } = (
+          SHEET_PROPS['tasks'] as ((typeof TASKS)[number] & { points: number; client: string })[]
+        )[index % 5];
+        return {
+          ...task,
+          id: `CAD-${String(1000 + index)}`,
+          name: `${task.name} ${String(index + 1)}`,
+          status: ['todo', 'progress', 'blocked'][Math.floor(index / 100)],
+        };
+      }),
+    },
+    template: `
+      <div class="flex h-96 w-full flex-col">
+        <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Feuille des tâches de Produit"
+                       [data]="tasks" groupBy="status" [groupLabel]="statusLabel"
+                       [groupOrder]="['todo', 'progress', 'blocked']" [page]="null"
+                       [rowLabel]="rowLabel" [selectable]="false" [stickyColumns]="1"
+                       phoneLayout="scroll" virtual>
+          ${SHEET_ROW_COLUMNS}
+        </cw-data-table>
+      </div>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const grid: HTMLElement = within(light(canvasElement)).getByRole('grid', {
+      name: 'Feuille des tâches de Produit',
+    });
+    const scroller: HTMLElement | null = grid.parentElement;
+    if (!scroller) throw new Error('Scroller missing');
+    const rowOf: (id: string) => HTMLElement | null = (id: string): HTMLElement | null =>
+      within(grid)
+        .queryByRole('gridcell', { name: new RegExp(`${id}$`) })
+        ?.closest('tr') ?? null;
+    scroller.scrollTop = scroller.scrollHeight;
+    await waitFor(() => expect(rowOf('CAD-1290')).not.toBeNull());
+    const retained: HTMLElement | null = rowOf('CAD-1290');
+    const name: HTMLElement | null =
+      retained?.querySelector<HTMLElement>('[data-cw-col="name"]') ?? null;
+    if (!retained || !name) throw new Error('Row CAD-1290 missing');
+    name.focus();
+    scroller.scrollTop = 0;
+    await waitFor(() => expect(rowOf('CAD-1000')).not.toBeNull());
+    await nextFrames();
+    await expect(document.activeElement).toBe(name);
+    await expect(retained.isConnected).toBe(true);
+
+    // The window ends on the last rendered row of the first group, a later group rendered after it:
+    // the gap before the retained row draws the line under that row.
+    const gap: HTMLElement | null = retained.previousElementSibling as HTMLElement | null;
+    const gapCell: HTMLElement | null = gap?.querySelector<HTMLElement>('td') ?? null;
+    if (!gap || !gapCell) throw new Error('Gap before the retained row missing');
+    await expect(gap).toHaveAttribute('aria-hidden', 'true');
+    await expect(gap.previousElementSibling).toBeNull();
+    const windowBody: Element | null = gap.parentElement?.previousElementSibling ?? null;
+    const windowEnd: HTMLElement | null = windowBody?.lastElementChild as HTMLElement | null;
+    if (!windowEnd?.matches('[data-cw-row^="r:"]')) throw new Error('Window end missing');
+    await expect(windowBody).toHaveAttribute('role', 'rowgroup');
+    const cellOf: (row: HTMLElement, key: string) => HTMLElement = (
+      row: HTMLElement,
+      key: string,
+    ): HTMLElement => {
+      const found: HTMLElement | null = row.querySelector<HTMLElement>(`[data-cw-col="${key}"]`);
+      if (!found) throw new Error(`Cell ${key} missing`);
+      return found;
+    };
+    const status: HTMLElement = cellOf(windowEnd, 'status');
+
+    // The retained row is not the last line of the grid: the trailing spacer draws the line under it.
+    const spacer: Element | null = retained.parentElement?.nextElementSibling ?? null;
+    const spacerCell: HTMLElement | null = spacer?.querySelector<HTMLElement>('td') ?? null;
+    if (!spacer || !spacerCell) throw new Error('Trailing spacer missing');
+    await expect(spacer).toHaveAttribute('aria-hidden', 'true');
+    await expect(spacerCell.getBoundingClientRect().height).toBeGreaterThan(0);
+    await expect(retained.nextElementSibling).toBeNull();
+    await expect(grid.querySelector('tbody[data-cw-end]')).toBeNull();
+
+    await expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
+    for (const left of [0, 200]) {
+      scroller.scrollLeft = left;
+      await waitFor(() => expect(Math.abs(scroller.scrollLeft - left)).toBeLessThan(2));
+      await checkSegmentLine(gapCell, windowEnd, status);
+      await checkSegmentLine(spacerCell, retained, status);
+      await checkRowLine(cellOf(windowEnd, 'name'), status, 'bottom', false);
+      // The retained row's name cell has focus and its ring: it draws no line under the row either.
+      await expect(getComputedStyle(name, '::before').borderBottomWidth).toBe('0px');
+      for (const row of [windowEnd, retained]) {
+        await checkRowLine(cellOf(row, 'status'), status, 'bottom', false);
+      }
+    }
   },
 };
 

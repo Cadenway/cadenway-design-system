@@ -322,7 +322,7 @@
               @if (virtual() && virtualSegments().gaps.has(group.rowKey)) {
                 <tr aria-hidden="true" [class]="phoneBlock()">
                   <td
-                    [class]="phoneBlock()"
+                    [class]="spacerCellClasses()"
                     [attr.colspan]="spanCount()"
                     [style.height.px]="virtualSegments().gaps.get(group.rowKey)"
                   ></td>
@@ -400,7 +400,7 @@
                 @if (virtual() && virtualSegments().gaps.has(entry.key)) {
                   <tr aria-hidden="true" [class]="phoneBlock()">
                     <td
-                      [class]="phoneBlock()"
+                      [class]="spacerCellClasses()"
                       [attr.colspan]="spanCount()"
                       [style.height.px]="virtualSegments().gaps.get(entry.key)"
                     ></td>
@@ -471,7 +471,7 @@
                 @if (virtual() && virtualSegments().gaps.has(group.addKey)) {
                   <tr aria-hidden="true" [class]="phoneBlock()">
                     <td
-                      [class]="phoneBlock()"
+                      [class]="spacerCellClasses()"
                       [attr.colspan]="spanCount()"
                       [style.height.px]="virtualSegments().gaps.get(group.addKey)"
                     ></td>
@@ -512,7 +512,7 @@
             >
               <tr [class]="phoneBlock()">
                 <td
-                  [class]="phoneBlock()"
+                  [class]="spacerCellClasses()"
                   [attr.colspan]="spanCount()"
                   [style.height.px]="virtualSegments().bottom"
                 ></td>
@@ -531,6 +531,13 @@
                     [style.left.px]="pinnedLeft(column.key)"
                   ></td>
                 }
+              </tr>
+            </tbody>
+          }
+          @if (endShown()) {
+            <tbody aria-hidden="true" data-cw-end [class]="phoneBlock()">
+              <tr [class]="phoneBlock()">
+                <td [class]="spacerCellClasses()" [attr.colspan]="spanCount()"></td>
               </tr>
             </tbody>
           }
