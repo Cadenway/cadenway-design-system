@@ -2358,6 +2358,7 @@ describe('keyboard labels in the bulk bar', () => {
       [groups]="groups()"
       [groupLabel]="groupLabel"
       [addRow]="addRow()"
+      [stickyColumns]="sticky()"
       [texts]="texts()"
       [rowMotion]="rowMotion"
       [filtered]="filtered()"
@@ -2480,6 +2481,17 @@ class ListHost {
    * @readonly
    */
   public readonly addRow: WritableSignal<boolean> = signal(true);
+
+  /**
+   * Property sticky
+   *
+   * @description
+   * Number of pinned data columns.
+   *
+   * @type {WritableSignal<number>}
+   * @readonly
+   */
+  public readonly sticky: WritableSignal<number> = signal(0);
 
   /**
    * Property texts
@@ -2694,6 +2706,48 @@ describe('CwDataTable list view', () => {
       expect(component.added).toEqual(['review', 'todo', 'todo']);
     });
 
+    it('draws the line under the last row of a group under a pinned column, once', async () => {
+      const cellsOf: (key: string) => HTMLElement[] = (key: string): HTMLElement[] =>
+        Array.from(host.querySelectorAll<HTMLElement>(`[data-cw-col="${key}"]`));
+      const group: string = '[tbody[role=rowgroup]~tbody>tr>&]';
+      const end: string = '[tbody:not(:has(~tbody[role=rowgroup]))>tr:last-child>&]';
+      // Without pinned columns, the add and group header cells leave the row lines to the rows.
+      for (const cell of [...cellsOf('add'), ...cellsOf('group')]) {
+        expect(cell.classList).not.toContain('before:border-t');
+        expect(cell.classList).not.toContain(`${group}:before:border-t`);
+      }
+      component.sticky.set(1);
+      component.phoneLayout.set('scroll');
+      await fixture.whenStable();
+      // The pinned cell of a group's last row cannot draw the line under it without covering it:
+      // the add row's cell draws it along its top, over a transparent edge, across every column.
+      const adds: HTMLElement[] = cellsOf('add');
+      expect(adds.length).toBeGreaterThan(0);
+      for (const cell of adds) {
+        expect(cell.classList).toContain('relative');
+        expect(cell.classList).toContain('border-t-transparent');
+        expect(cell.classList).toContain('before:top-0');
+        expect(cell.classList).toContain('before:border-t');
+      }
+      // So does every group header cell after the first group.
+      for (const cell of cellsOf('group')) {
+        expect(cell.classList).toContain(`${group}:border-t-transparent`);
+        expect(cell.classList).toContain(`${group}:before:border-t`);
+      }
+      // Without a footer row or filler, the pinned cells of the grid's last row draw the line
+      // under it; the other rows' pinned cells keep the cell clipping its content.
+      for (const row of dataRows(host)) {
+        const name: HTMLElement = required(row.querySelector<HTMLElement>('[data-cw-col="name"]'));
+        const status: HTMLElement = required(
+          row.querySelector<HTMLElement>('[data-cw-col="status"]'),
+        );
+        expect(name.classList).toContain('overflow-hidden');
+        expect(name.classList).toContain(`${end}:border-b-transparent`);
+        expect(name.classList).toContain(`${end}:before:bottom-0`);
+        expect(name.classList).toContain(`${end}:before:border-b`);
+        expect(status.classList).not.toContain(`${end}:before:border-b`);
+      }
+    });
     it('takes its label from the texts', async () => {
       component.texts.set({ addRow: 'Ajouter un membre' });
       await fixture.whenStable();
@@ -3642,7 +3696,15 @@ describe('CwDataTable sheet options', () => {
     const [header, body, footer]: HTMLElement[][] = cellsOf();
     expect(header[1].classList).toContain('md:before:border-b');
     expect(body[1].classList).toContain('md:[tr:not(:first-child)>&]:before:border-t');
+    expect(body[1].classList).toContain('md:[tr:not(:first-child)>&]:before:top-0');
+    // The cells stay scroll containers, so a focused control overflowing its column scrolls into view.
+    expect(body[1].classList).toContain('overflow-hidden');
+    expect(body[2].classList).toContain('overflow-hidden');
     expect(footer[1].classList).toContain('md:before:border-t');
+    // The footer row draws the line above it, so the last row does not draw its own.
+    expect(body[1].classList).not.toContain(
+      'md:[tbody:not(:has(~tbody[role=rowgroup]))>tr:last-child>&]:before:border-b',
+    );
     expect(one(host, 'grid', 'Sheet').classList).not.toContain('md:border-separate');
     // 40 + 240 + 120 + 96 + 64 (the minimum width of the column without one).
     expect(one(host, 'grid', 'Sheet').style.getPropertyValue('--cw-data-table-min-width')).toBe(
