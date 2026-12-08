@@ -313,6 +313,62 @@ class AriaHost {
   // #endregion
 }
 /**
+ * Component RefitHost
+ *
+ * @description
+ * Hosts an overlay menu whose items are shown and hidden through a bound `hidden` attribute, a
+ * bound class and a bound inline style, without being added or removed.
+ */
+@Component({
+  imports: [CwMenu, CwMenuTriggerFor, CwMenuItem],
+  template: `
+    <button type="button" [cwMenuTriggerFor]="lists">Listes</button>
+    <cw-menu #lists>
+      <button cwMenuItem>Backlog</button>
+      <button cwMenuItem [hidden]="byAttribute()">Sprint 13</button>
+      <button cwMenuItem [class.hidden]="byClass()">Sprint 14</button>
+      <button cwMenuItem [style.display]="byStyle() ? 'none' : null">Sprint 15</button>
+    </cw-menu>
+  `,
+})
+class RefitHost {
+  // #region Properties
+  /**
+   * Property byAttribute
+   *
+   * @description
+   * Whether the second item is hidden through the `hidden` attribute.
+   *
+   * @type {WritableSignal<boolean>}
+   * @readonly
+   */
+  public readonly byAttribute: WritableSignal<boolean> = signal(false);
+
+  /**
+   * Property byClass
+   *
+   * @description
+   * Whether the third item is hidden through a `hidden` class.
+   *
+   * @type {WritableSignal<boolean>}
+   * @readonly
+   */
+  public readonly byClass: WritableSignal<boolean> = signal(false);
+
+  /**
+   * Property byStyle
+   *
+   * @description
+   * Whether the fourth item is hidden through an inline `display: none`.
+   *
+   * @type {WritableSignal<boolean>}
+   * @readonly
+   */
+  public readonly byStyle: WritableSignal<boolean> = signal(false);
+  // #endregion
+}
+
+/**
  * Function key
  *
  * @description
@@ -720,6 +776,137 @@ describe('CwMenu', () => {
       'Afficher',
       'Grouper par',
     ]);
+  });
+});
+
+describe('CwMenu refit on item visibility', () => {
+  const ITEM_HEIGHT: number = 32;
+  let fixture: ComponentFixture<RefitHost>;
+  let component: RefitHost;
+  let panel: HTMLElement;
+  let measures: number;
+
+  /**
+   * Function visibleHeight
+   *
+   * @description
+   * Stands for the layout jsdom does not have: the content height is 32 px per item that is
+   * neither `hidden`, nor given the `hidden` class, nor `display: none`.
+   *
+   * @returns {number} Height of the shown items in pixels.
+   */
+  function visibleHeight(): number {
+    return (
+      ITEM_HEIGHT *
+      Array.from(panel.querySelectorAll<HTMLElement>('button')).filter(
+        (element: HTMLElement) =>
+          !element.hidden &&
+          !element.classList.contains('hidden') &&
+          element.style.display !== 'none',
+      ).length
+    );
+  }
+
+  /**
+   * Function nextFrame
+   *
+   * @description
+   * Waits for the animation frame that follows the mutations already made.
+   *
+   * @returns {Promise<void>} Resolves once that frame ran.
+   */
+  async function nextFrame(): Promise<void> {
+    await new Promise<void>((resolve: () => void) => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          resolve();
+        });
+      });
+    });
+  }
+
+  beforeEach(async () => {
+    fixture = TestBed.createComponent(RefitHost);
+    fixture.autoDetectChanges();
+    component = fixture.componentInstance;
+    button(fixture.nativeElement as HTMLElement, 'Listes').click();
+    await fixture.whenStable();
+    panel = menuNamed('Listes');
+    measures = 0;
+    Object.defineProperty(panel, 'scrollHeight', {
+      configurable: true,
+      get: (): number => {
+        measures += 1;
+        return visibleHeight();
+      },
+    });
+  });
+
+  afterEach(() => {
+    fixture.destroy();
+  });
+
+  it('measures the minimum height again when items are hidden by attribute, class or style', async () => {
+    component.byAttribute.set(true);
+    await fixture.whenStable();
+    await nextFrame();
+    expect(panel.style.minHeight).toBe('96px');
+
+    component.byClass.set(true);
+    await fixture.whenStable();
+    await nextFrame();
+    expect(panel.style.minHeight).toBe('64px');
+
+    component.byStyle.set(true);
+    await fixture.whenStable();
+    await nextFrame();
+    expect(panel.style.minHeight).toBe('32px');
+
+    component.byAttribute.set(false);
+    component.byClass.set(false);
+    component.byStyle.set(false);
+    await fixture.whenStable();
+    await nextFrame();
+    expect(panel.style.minHeight).toBe('96px');
+  });
+
+  it('refits once per frame however many items change', async () => {
+    const buttons: HTMLElement[] = Array.from(panel.querySelectorAll<HTMLElement>('button'));
+    const second: HTMLElement = buttons[1];
+    const third: HTMLElement = buttons[2];
+    second.hidden = true;
+    await Promise.resolve();
+    third.classList.add('hidden');
+    await Promise.resolve();
+    expect(measures).toBe(0);
+
+    await nextFrame();
+    expect(measures).toBe(1);
+    expect(panel.style.minHeight).toBe('64px');
+  });
+
+  it('ignores attributes that cannot change the layout and its own minimum height', async () => {
+    const first: HTMLElement = panel.querySelectorAll<HTMLElement>('button')[0];
+    first.setAttribute('title', 'Backlog');
+    first.setAttribute('aria-label', 'Backlog');
+    first.dataset['custom'] = 'x';
+    await nextFrame();
+    expect(measures).toBe(0);
+
+    first.hidden = true;
+    await nextFrame();
+    expect(measures).toBe(1);
+    await nextFrame();
+    expect(measures).toBe(1);
+  });
+
+  it('stops refitting once the menu closes', async () => {
+    button(fixture.nativeElement as HTMLElement, 'Listes').click();
+    await fixture.whenStable();
+    component.byAttribute.set(true);
+    await fixture.whenStable();
+    await nextFrame();
+    expect(measures).toBe(0);
   });
 });
 

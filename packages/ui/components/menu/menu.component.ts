@@ -181,6 +181,19 @@ const MIN_CAP: 96 = 96;
 const VIEWPORT_MARGIN: 8 = 8;
 
 /**
+ * Constant LAYOUT_ATTRIBUTES
+ *
+ * @description
+ * Attributes whose change can show or hide an item (`hidden`, a class such as `hidden` or
+ * `max-sm:hidden`, an inline `display: none`), watched on the open panel's content so the panel
+ * refits without an item being added or removed. Other attributes (`aria-*`, `data-highlighted`,
+ * `title`) never change the panel's height, so they are left out and cost nothing.
+ *
+ * @type {string[]}
+ */
+const LAYOUT_ATTRIBUTES: string[] = ['hidden', 'class', 'style'];
+
+/**
  * Interface OpenState
  *
  * @description
@@ -658,11 +671,24 @@ export class CwMenu {
    *
    * @description
    * Watches the projected content of the open overlay panel, so its minimum height follows the
-   * content (`fitMinCap`); null while no overlay panel is open or on a phone sheet.
+   * content (`fitMinCap`): items added, removed or renamed, and items shown or hidden through
+   * `hidden`, `class` or `style`. Null while no overlay panel is open or on a phone sheet.
    *
    * @type {MutationObserver | null}
    */
   private contentObserver: MutationObserver | null = null;
+
+  /**
+   * Property refitFrame
+   *
+   * @description
+   * Pending animation frame of the next refit, or null. Content mutations arrive in bursts (a
+   * list replaced item by item, several items toggled together): they share one frame, so the
+   * panel is measured and repositioned once per frame.
+   *
+   * @type {number | null}
+   */
+  private refitFrame: number | null = null;
 
   /**
    * Property positionSubscription
@@ -733,7 +759,7 @@ export class CwMenu {
       clearTimeout(this.hoverTimer);
       clearTimeout(this.typeaheadTimer);
       this.positionSubscription?.unsubscribe();
-      this.contentObserver?.disconnect();
+      this.stopContentWatch();
       this.release(this.state()?.parent ?? null);
       // Forget the open state first: disposing detaches the pane, which must not emit `closed`.
       this.state.set(null);
@@ -806,16 +832,23 @@ export class CwMenu {
       panel.setAttribute('data-side', sheet ? 'top' : sideOf(positions[0]));
       panel.style.minHeight = sheet ? '' : `${String(this.minCap(panel))}px`;
     }
-    this.contentObserver?.disconnect();
-    this.contentObserver = null;
+    this.stopContentWatch();
     if (panel && !sheet) {
-      // The host can project other items while the menu is open (a filtered or loaded list): the
-      // minimum measured at opening would then squeeze a longer list under 96 px, or keep a short
-      // one in an empty 96 px panel.
-      const observer: MutationObserver = new MutationObserver(() => {
-        if (this.panel === panel) this.fitMinCap(panel);
+      // The host can project other items while the menu is open (a filtered or loaded list), or
+      // show and hide the ones it has: the minimum measured at opening would then squeeze a longer
+      // list under 96 px, or keep a short one in an empty 96 px panel.
+      const observer: MutationObserver = new MutationObserver((records: MutationRecord[]) => {
+        if (records.some((record: MutationRecord) => this.changesLayout(record, panel))) {
+          this.scheduleRefit(panel);
+        }
       });
-      observer.observe(panel, { childList: true, subtree: true, characterData: true });
+      observer.observe(panel, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+        attributes: true,
+        attributeFilter: LAYOUT_ATTRIBUTES,
+      });
       this.contentObserver = observer;
     }
     const focus: CwMenuFocus = options.focus ?? 'panel';
@@ -1087,6 +1120,55 @@ export class CwMenu {
   }
 
   /**
+   * Method changesLayout
+   *
+   * @description
+   * Tells whether a mutation of the open panel can change its content height. The panel's own
+   * `style` is excluded: the refit, the entrance and `keepInView` write it themselves, and
+   * counting those writes would make every refit trigger the next one.
+   *
+   * @param {MutationRecord} record - Mutation reported for the panel or its content.
+   * @param {HTMLElement} panel - Open overlay panel.
+   * @returns {boolean} Whether the mutation calls for a refit.
+   */
+  private changesLayout(record: MutationRecord, panel: HTMLElement): boolean {
+    return !(
+      record.type === 'attributes' &&
+      record.target === panel &&
+      record.attributeName === 'style'
+    );
+  }
+
+  /**
+   * Method scheduleRefit
+   *
+   * @description
+   * Refits the panel on the next animation frame, once however many mutations came before it.
+   *
+   * @param {HTMLElement} panel - Open overlay panel.
+   */
+  private scheduleRefit(panel: HTMLElement): void {
+    if (this.refitFrame !== null) return;
+    this.refitFrame = requestAnimationFrame(() => {
+      this.refitFrame = null;
+      if (this.panel === panel) this.fitMinCap(panel);
+    });
+  }
+
+  /**
+   * Method stopContentWatch
+   *
+   * @description
+   * Stops observing the panel's content and drops the refit still waiting for its frame.
+   */
+  private stopContentWatch(): void {
+    this.contentObserver?.disconnect();
+    this.contentObserver = null;
+    if (this.refitFrame !== null) cancelAnimationFrame(this.refitFrame);
+    this.refitFrame = null;
+  }
+
+  /**
    * Method fitMinCap
    *
    * @description
@@ -1286,8 +1368,7 @@ export class CwMenu {
    * Detaches the overlay panel.
    */
   private detach(): void {
-    this.contentObserver?.disconnect();
-    this.contentObserver = null;
+    this.stopContentWatch();
     this.panel = null;
     this.overlayRef?.detach();
   }
