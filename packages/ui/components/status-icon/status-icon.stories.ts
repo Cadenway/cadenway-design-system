@@ -149,3 +149,45 @@ export const FromTransition: Story = {
     await expect(within(scope).getByText('En revue')).toBeInTheDocument();
   },
 };
+
+/**
+ * The application's reduced-motion choice (`data-reduced-motion` on the root, no system setting):
+ * a status change draws its new layers at once, without the delays of the full morph.
+ */
+export const ReducedMotionAttribute: Story = {
+  render: () => ({
+    props: { labels: CW_STATUS_LABELS, status: 'progress' as CwStatusKey },
+    template: `
+      <div class="flex items-center gap-4">
+        <span class="flex items-center gap-2 text-base">
+          <cw-status-icon [status]="status" size="5" />{{ labels[status] }}
+        </span>
+        <button cwButton variant="outline" size="sm" (click)="status = 'done'">Terminer</button>
+      </div>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const root: HTMLElement = document.documentElement;
+    root.setAttribute('data-reduced-motion', '');
+    try {
+      const scope: HTMLElement = light(canvasElement);
+      const icon: Element | null = scope.querySelector('cw-status-icon');
+      await userEvent.click(within(scope).getByRole('button', { name: 'Terminer' }));
+      await expect(icon).toHaveAttribute('data-status', 'done');
+      const check: SVGElement | null = scope.querySelector('cw-status-icon .cw-status-check');
+      if (!check) throw new Error('Status check layer missing');
+      // Two frames: far less than the 180 ms the check waits for in full motion.
+      await new Promise<void>((resolve: () => void) => {
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            resolve();
+          }),
+        );
+      });
+
+      await expect(getComputedStyle(check).strokeDashoffset).toBe('0px');
+      await expect(getComputedStyle(check).transitionDelay).toBe('0s');
+    } finally {
+      root.removeAttribute('data-reduced-motion');
+    }
+  },
+};

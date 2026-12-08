@@ -27,7 +27,8 @@ import { OPTION, OPTION_ENTER } from '../select.styles';
  *
  * `value` is what the select takes when the option is chosen; its content (glyph and text) is
  * copied into the trigger once chosen, so keep it short. The optional `description` appears beneath
- * that content in the listbox and forms part of the option's accessible name. `disabled` dims
+ * that content in the listbox; it describes the option (`aria-describedby`) and stays out of its
+ * name, which is the projected label. `disabled` dims
  * the option, sets `aria-disabled` and the arrows skip it. Glyphs are decorative (`aria-hidden`):
  * the word carries the meaning. Only valid inside `cw-select` or `cw-select-group`.
  */
@@ -42,6 +43,7 @@ import { OPTION, OPTION_ENTER } from '../select.styles';
     '[style.animation-delay.ms]': 'delay()',
     '[attr.aria-selected]': 'selected()',
     '[attr.aria-disabled]': 'disabled() ? "true" : null',
+    '[attr.aria-describedby]': 'description() ? descriptionId : null',
     '[attr.data-highlighted]': 'highlighted() ? "" : null',
     '(mousedown)': '$event.preventDefault()',
     '(click)': 'onClick()',
@@ -109,6 +111,17 @@ export class CwSelectOption<T = unknown> {
    * @type {string}
    */
   public readonly id: string = inject(_IdGenerator).getId('cw-select-option-');
+
+  /**
+   * Property descriptionId
+   *
+   * @description
+   * Id of the description, which describes the option rather than adding to its name.
+   *
+   * @type {string}
+   * @readonly
+   */
+  protected readonly descriptionId: string = `${this.id}-description`;
 
   /**
    * Property element

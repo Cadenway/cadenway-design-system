@@ -212,6 +212,17 @@ describe('CwSelect', () => {
       expect(selected?.textContent.replace(/\s+/gu, ' ').trim()).toBe(
         'Invité Accès à des listes précises',
       );
+      // The description describes the option; the name stays the label.
+      const named: (attribute: string) => string | undefined = (attribute: string) =>
+        selected
+          ?.getAttribute(attribute)
+          ?.split(' ')
+          .map((id: string) => document.getElementById(id)?.textContent.trim() ?? '')
+          .join(' ');
+      expect(selected?.querySelector('[aria-hidden="true"]')?.textContent.trim()).toBe(
+        'Accès à des listes précises',
+      );
+      expect(named('aria-describedby')).toBe('Accès à des listes précises');
 
       key(trigger, 'a');
       await fixture.whenStable();

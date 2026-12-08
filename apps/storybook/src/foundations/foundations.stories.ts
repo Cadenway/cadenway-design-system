@@ -221,6 +221,49 @@ export const Motion: Story = {
   }),
 };
 
+/**
+ * The reduced-motion choice the application stores as `data-reduced-motion` on the root (read by
+ * `ɵprefersReducedMotion`) shortens CSS animations and transitions as the system setting does.
+ */
+export const ReducedMotionAttribute: Story = {
+  render: () => ({
+    props: { themes: THEMES },
+    template: inBothThemes(`
+      <div class="flex gap-3">
+        <div class="rounded-lg border bg-popover p-3 shadow-md animate-menu-in" data-motion="animation">
+          <code class="font-mono text-xs">animate-menu-in</code>
+        </div>
+        <div class="rounded-lg border bg-popover p-3 transition-colors duration-200" data-motion="transition">
+          <code class="font-mono text-xs">transition-colors</code>
+        </div>
+      </div>`),
+  }),
+  play: async ({ canvasElement }) => {
+    const root = document.documentElement;
+    root.setAttribute('data-reduced-motion', '');
+    try {
+      for (const theme of THEMES) {
+        const element = (motion: string): HTMLElement => {
+          const found = canvasElement.querySelector<HTMLElement>(
+            `[data-theme="${theme}"] [data-motion="${motion}"]`,
+          );
+          if (!found) throw new Error(`${motion} sample missing in the ${theme} theme`);
+          return found;
+        };
+        // The global rule sets 0.01 ms, which computed styles report in seconds.
+        await expect(
+          parseFloat(getComputedStyle(element('animation')).animationDuration),
+        ).toBeLessThan(0.001);
+        await expect(
+          parseFloat(getComputedStyle(element('transition')).transitionDuration),
+        ).toBeLessThan(0.001);
+      }
+    } finally {
+      root.removeAttribute('data-reduced-motion');
+    }
+  },
+};
+
 /** How far a panel's outer shadows reach past each edge of its border box, in pixels. */
 interface ShadowReach {
   readonly top: number;

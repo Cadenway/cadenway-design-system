@@ -26,14 +26,32 @@
 }
 
 /* Reduced motion turns every animation and transition off. The compiled mockup left menu-in,
-   item-in, pop-in, fade-in and the spinner running; this rule closes that gap for every brick. */
+   item-in, pop-in, fade-in and the spinner running; this rule closes that gap for every brick.
+   Delays go to zero as well: a staggered item with a `backwards` fill would otherwise stay hidden
+   for its delay while the keyboard can already reach it, and a delayed status or priority layer
+   would show the previous state. An application setting can ask for it too with
+   `data-reduced-motion` on the root element, the attribute the bricks' scripts already read
+   (`ɵprefersReducedMotion` in `@cadenway/ui/core`). */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
+}
+
+:root[data-reduced-motion] *,
+:root[data-reduced-motion] *::before,
+:root[data-reduced-motion] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
 }

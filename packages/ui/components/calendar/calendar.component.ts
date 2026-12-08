@@ -435,7 +435,7 @@ function sameSelection(a: CwCalendarSelection, b: CwCalendarSelection): boolean 
  * Component CwCalendar
  *
  * @description
- * The month calendar, week on Monday unless `weekStartsOn` names another day: pick a day or a range (Calendar sheet of the Design System artifact). It sits in a Date Picker, a card or the sidebar, which frame it: it has no border. `[(selected)]` holds a `Date` (`mode="single"`) or a `{ start, end }` range (`mode="range"`, `end` is `null` after the first pick); `[(month)]` is the month shown (by default the month of the selection, else the current one). The calendar is a Signal Forms value control (`[formField]` binds its `value`, which mirrors `selected`) and the value accessor of a Reactive or template-driven form control. `min`, `max` and the `disabledDates` predicate disable days (struck through, skipped by the arrows); `disabled` disables the whole calendar. Today is marked by `aria-current="date"` and a bold amethyst figure. Keyboard (`role="grid"`, one focusable day): arrows move by a day or a week, Home and End go to the start and end of the week, Page Up and Page Down change month (with Shift, year), Enter and Space pick. Names come from `Intl.DateTimeFormat` in `locale` (« 18 novembre 2026 »).
+ * The month calendar, week on Monday unless `weekStartsOn` names another day: pick a day or a range (Calendar sheet of the Design System artifact). It sits in a Date Picker, a card or the sidebar, which frame it: it has no border. `[(selected)]` holds a `Date` (`mode="single"`) or a `{ start, end }` range (`mode="range"`, `end` is `null` after the first pick); `[(month)]` is the month shown (by default the month of the selection, else the current one). The calendar is a Signal Forms value control (`[formField]` binds its `value`, which mirrors `selected`) and the value accessor of a Reactive or template-driven form control. `min`, `max` and the `disabledDates` predicate disable days (struck through, skipped by the arrows); `disabled` disables the whole calendar. Today is marked by `aria-current="date"` and a bold amethyst figure. Keyboard (`role="grid"`, one focusable day): arrows move by a day or a week, Home and End go to the start and end of the week, Page Up and Page Down change month (with Shift, year), Enter and Space pick. Inside a `cw-popover`, set `initialFocus` so the panel opens with the focus on that active day. Names come from `Intl.DateTimeFormat` in `locale` (« 18 novembre 2026 »).
  */
 @Component({
   selector: 'cw-calendar',
@@ -653,6 +653,22 @@ export class CwCalendar implements FormValueControl<CwCalendarSelection>, Contro
    * @readonly
    */
   public readonly required: InputSignalWithTransform<boolean, unknown> = input(false, {
+    transform: booleanAttribute,
+  });
+
+  /**
+   * Property initialFocus
+   *
+   * @description
+   * Marks the active day (the focused one, else the selection, else today, else the first enabled
+   * day) with `cdkFocusInitial`, so an overlay that focuses its initial element on opening, such as
+   * `cw-popover` or a CDK focus trap, lands on that day instead of the previous-month button.
+   * Off by default: a calendar laid in a page or a card never takes the focus by itself.
+   *
+   * @type {InputSignalWithTransform<boolean, unknown>}
+   * @readonly
+   */
+  public readonly initialFocus: InputSignalWithTransform<boolean, unknown> = input(false, {
     transform: booleanAttribute,
   });
 

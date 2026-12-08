@@ -176,9 +176,8 @@ export const Descriptions: Story = {
     await expect(trigger).toHaveTextContent(/^Membre$/);
     await userEvent.click(trigger);
     const listbox: HTMLElement = within(document.body).getByRole('listbox', { name: 'Rôle' });
-    const guest: HTMLElement = within(listbox).getByRole('option', {
-      name: 'Invité Accès à des listes précises, gratuit',
-    });
+    const guest: HTMLElement = within(listbox).getByRole('option', { name: 'Invité' });
+    await expect(guest).toHaveAccessibleDescription('Accès à des listes précises, gratuit');
     await expect(guest).toHaveTextContent('Accès à des listes précises, gratuit');
     await userEvent.keyboard('{End}{Enter}');
     await waitFor(() => expect(trigger).toHaveTextContent(/^Invité$/));

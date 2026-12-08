@@ -1,7 +1,11 @@
 <span class="flex min-w-0 flex-col">
   <span class="flex min-w-0 items-center gap-2 truncate" data-cw-select-label><ng-content /></span>
   @if (description()) {
-    <span class="text-xs wrap-break-word text-muted-foreground">
+    <span
+      [id]="descriptionId"
+      class="text-xs wrap-break-word text-muted-foreground"
+      aria-hidden="true"
+    >
       {{ description() }}
     </span>
   }
