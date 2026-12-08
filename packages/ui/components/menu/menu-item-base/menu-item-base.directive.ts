@@ -7,6 +7,7 @@ import {
   inject,
   input,
   signal,
+  type InputSignal,
   type InputSignalWithTransform,
   type WritableSignal,
   type Signal,
@@ -17,26 +18,69 @@ import type { MenuItemHandle } from '../menu.token';
 
 /* Item of the DropdownMenu sheet (anatomy 2), 32 px: the pointer and the arrows share one highlight
    (`data-highlighted`), a submenu item whose panel is open stays selected (`aria-expanded`). Leading
-   icons are `ng-icon`, 16 px. */
+   icons are `ng-icon`, 16 px. Integration guide, "Placement des menus": options one line each. */
 /**
  * Constant ITEM
  *
  * @description
- * Classes for menu items, focus, highlight and disabled states.
+ * Classes for menu items, focus, highlight and disabled states. The row never wraps: content
+ * wider than the panel's `max-w-sm` is cut by `LINE`.
  *
  * @type {string}
  */
 const ITEM: string =
-  'relative flex w-full cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm whitespace-normal outline-hidden select-none ' +
+  'relative flex w-full min-w-0 cursor-default items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm whitespace-nowrap outline-hidden select-none ' +
   'transition-colors motion-reduce:transition-none hover:bg-accent focus-visible:bg-selected data-highlighted:bg-selected aria-expanded:bg-selected ' +
   'data-disabled:pointer-events-none data-disabled:opacity-50 ' +
   '[&_ng-icon]:shrink-0 [&_ng-icon]:[--ng-icon__size:1rem]';
+
+/* The content stays in the item's single default slot (its slots are part of the published
+   contract), so one 20 px line holds it all and clips what does not fit. */
+/**
+ * Constant LINE
+ *
+ * @description
+ * Classes of the one-line row that holds the projected content. Content made of text and leading
+ * `ng-icon`s only is a block that ends with an ellipsis, the icons floated so the text starts 8 px
+ * after them. Content with other elements (a trailing shortcut or value, a dot, a `truncate` span)
+ * stays a flex row: those elements keep one line and their place, while a bare text wraps inside
+ * the 20 px line and only its first line shows, so the trailing parts are never pushed out.
+ *
+ * @type {string}
+ */
+const LINE: string =
+  'flex h-5 min-w-0 items-start gap-2 overflow-hidden whitespace-normal wrap-anywhere [&>*]:self-center [&>*]:whitespace-nowrap ' +
+  '[&:not(:has(>:not(ng-icon)))]:block [&:not(:has(>:not(ng-icon)))]:truncate ' +
+  '[&:not(:has(>:not(ng-icon)))>ng-icon]:float-left [&:not(:has(>:not(ng-icon)))>ng-icon]:me-2 [&:not(:has(>:not(ng-icon)))>ng-icon]:mt-0.5';
+
+/**
+ * Constant TRAILING
+ *
+ * @description
+ * Selector of the trailing parts, left out of the `title` a cut label receives.
+ *
+ * @type {string}
+ */
+const TRAILING: string = 'cw-menu-shortcut, cw-menu-item-value, .ml-auto';
+
+/**
+ * Constant DESCRIPTION
+ *
+ * @description
+ * Classes of the optional description: the one part of an item that may wrap, muted, under the
+ * label.
+ *
+ * @type {string}
+ */
+const DESCRIPTION: string = 'text-xs whitespace-normal text-muted-foreground wrap-break-word';
 
 /**
  * Directive CwMenuItemBase
  *
  * @description
  * What `button[cwMenuItem]`, `button[cwMenuItemCheckbox]` and `button[cwMenuItemRadio]` share: a `<button>` out of the tab order, its place in the menu's arrow navigation, the shared highlight, the disabled state and the hover that opens a submenu. Not exported from the entry point: the three items extend it, so their inputs stay declared on their own classes. A disabled item keeps `aria-disabled` (screen readers still list it), is skipped by the arrows and the typeahead and swallows clicks before the consumer's own `(click)` listener.
+ *
+ * Layout: the projected content (leading `ng-icon`s, the label, then trailing parts such as `cw-menu-shortcut`, `cw-menu-item-value` or an element pushed right with `ml-auto`) on one line, then the check or the chevron. A label wider than the panel ends with an ellipsis when the content is text and icons only; otherwise it is cut at the edge of the line (a `truncate` span keeps its own ellipsis) and the trailing parts stay visible. Hovering or focusing a cut item gives it the full label as its `title`, unless the consumer set one. `description` is the explicit multi-line opt-in: a muted text under the label that wraps, announced as the item's description (`aria-describedby`) while the one-line content alone names it (`aria-labelledby`).
  */
 @Directive({
   host: {
@@ -48,6 +92,8 @@ const ITEM: string =
     '[attr.aria-disabled]': 'isDisabled() ? "true" : null',
     '[attr.data-disabled]': 'isDisabled() ? "" : null',
     '[attr.data-highlighted]': 'highlighted() ? "" : null',
+    '[attr.aria-labelledby]': 'description() ? labelId : null',
+    '[attr.aria-describedby]': 'description() ? descriptionId : null',
     '(pointerenter)': 'onPointerEnter($event)',
     '(pointerleave)': 'onPointerLeave()',
     '(focus)': 'onFocus()',
@@ -68,6 +114,18 @@ export abstract class CwMenuItemBase implements MenuItemHandle {
     alias: 'disabled',
     transform: booleanAttribute,
   });
+
+  /**
+   * Property description
+   *
+   * @description
+   * Optional supporting text shown under the label, the only part of the item allowed to wrap.
+   * When set, it describes the item (`aria-describedby`) and the one-line content alone names it.
+   *
+   * @type {InputSignal<string>}
+   * @readonly
+   */
+  public readonly description: InputSignal<string> = input('');
 
   /**
    * Property element
@@ -101,6 +159,61 @@ export abstract class CwMenuItemBase implements MenuItemHandle {
    * @readonly
    */
   protected readonly id: string = inject(_IdGenerator).getId('cw-menu-item-');
+
+  /**
+   * Property labelId
+   *
+   * @description
+   * Id of the one-line row of projected content, which names the item when it has a description.
+   *
+   * @type {string}
+   * @readonly
+   */
+  protected readonly labelId: string = `${this.id}-label`;
+
+  /**
+   * Property descriptionId
+   *
+   * @description
+   * Id of the description, referenced by `aria-describedby`.
+   *
+   * @type {string}
+   * @readonly
+   */
+  protected readonly descriptionId: string = `${this.id}-description`;
+
+  /**
+   * Property lineClasses
+   *
+   * @description
+   * Classes of the one-line row of projected content, shared by the three item templates.
+   *
+   * @type {string}
+   * @readonly
+   */
+  protected readonly lineClasses: string = LINE;
+
+  /**
+   * Property descriptionClasses
+   *
+   * @description
+   * Classes of the wrapping description, shared by the three item templates.
+   *
+   * @type {string}
+   * @readonly
+   */
+  protected readonly descriptionClasses: string = DESCRIPTION;
+
+  /**
+   * Property ownTitle
+   *
+   * @description
+   * Whether the current `title` was set by the item for a cut label, so a consumer's title is never
+   * replaced or removed.
+   *
+   * @type {boolean}
+   */
+  private ownTitle: boolean = false;
 
   /**
    * Property highlighted
@@ -201,11 +314,11 @@ export abstract class CwMenuItemBase implements MenuItemHandle {
    * Method getLabel
    *
    * @description
-   * Reads the button text for typeahead navigation.
+   * Reads the projected content's text for typeahead navigation, without the description.
    * @returns {string} Trimmed item text used by typeahead.
    */
   public getLabel(): string {
-    return this.element.textContent.trim();
+    return (this.lineElement() ?? this.element).textContent.trim();
   }
 
   /**
@@ -215,7 +328,47 @@ export abstract class CwMenuItemBase implements MenuItemHandle {
    * Synchronizes the containing menu when the item receives focus.
    */
   protected onFocus(): void {
+    this.syncTitle();
     this.menu?.ɵfocused(this);
+  }
+
+  /**
+   * Method lineElement
+   *
+   * @description
+   * Finds the one-line row rendered by the item's template.
+   * @returns {HTMLElement | null} Row of projected content, or null before the template renders.
+   */
+  private lineElement(): HTMLElement | null {
+    return this.element.querySelector<HTMLElement>(`#${CSS.escape(this.labelId)}`);
+  }
+
+  /**
+   * Method syncTitle
+   *
+   * @description
+   * Gives a cut label its full text, trailing parts left out, as the item's `title`, and removes
+   * that title once the label fits again. Measured on hover and focus only, when the tooltip can
+   * show.
+   */
+  private syncTitle(): void {
+    const line: HTMLElement | null = this.lineElement();
+    if (!line || (this.element.hasAttribute('title') && !this.ownTitle)) return;
+    const cut: boolean = [line, ...Array.from(line.children)].some(
+      (part: Element) =>
+        part.scrollWidth > part.clientWidth + 1 || part.scrollHeight > part.clientHeight + 1,
+    );
+    if (cut) {
+      const label: string = Array.from(line.childNodes)
+        .filter((node: ChildNode) => !(node instanceof Element && node.matches(TRAILING)))
+        .map((node: ChildNode) => node.textContent ?? '')
+        .join('');
+      this.element.title = label.replace(/\s+/gu, ' ').trim();
+      this.ownTitle = true;
+    } else if (this.ownTitle) {
+      this.element.removeAttribute('title');
+      this.ownTitle = false;
+    }
   }
 
   /**
@@ -238,7 +391,9 @@ export abstract class CwMenuItemBase implements MenuItemHandle {
    */
   protected onPointerEnter(event: PointerEvent): void {
     // A touch has no hover: the tap opens the submenu through the click.
-    if (event.pointerType !== 'touch') this.menu?.ɵhover(this);
+    if (event.pointerType === 'touch') return;
+    this.syncTitle();
+    this.menu?.ɵhover(this);
   }
   // #endregion
 }

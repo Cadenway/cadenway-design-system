@@ -208,6 +208,27 @@ class ValueHost {}
 class TrailingHost {}
 
 /**
+ * Component LayoutHost
+ *
+ * @description
+ * Hosts an inline menu with a shortcut item and an item that opts into a description.
+ */
+@Component({
+  imports: [CwMenu, CwMenuItem, CwMenuItemRadio, CwMenuRadioGroup, CwMenuShortcut],
+  template: `
+    <cw-menu inline ariaLabel="Statut">
+      <button cwMenuItem>Renommer <cw-menu-shortcut>F2</cw-menu-shortcut></button>
+      <cw-menu-radio-group value="away">
+        <button cwMenuItemRadio value="away" description="Les notifications restent silencieuses.">
+          Absent
+        </button>
+      </cw-menu-radio-group>
+    </cw-menu>
+  `,
+})
+class LayoutHost {}
+
+/**
  * Function key
  *
  * @description
@@ -631,7 +652,10 @@ describe('CwMenuItemValue', () => {
     const value: Element | null = trigger.querySelector('cw-menu-item-value');
 
     expect(trigger.textContent.replace(/\s+/g, ' ').trim()).toBe('Thème Sombre');
-    expect(value?.nextElementSibling?.getAttribute('name')).toBe('phosphorCaretRightBold');
+    // The value ends the item's one-line row, and the chevron directly follows that row.
+    expect(value?.nextElementSibling).toBeNull();
+    expect(trigger.lastElementChild?.getAttribute('name')).toBe('phosphorCaretRightBold');
+    expect(trigger.lastElementChild?.previousElementSibling?.contains(value)).toBe(true);
     fixture.destroy();
   });
 });
@@ -650,13 +674,63 @@ describe('CwMenuItem trailing text', () => {
 
     expect(current.getAttribute('aria-current')).toBe('true');
     expect(current.lastElementChild?.getAttribute('name')).toBe('phosphorCheckBold');
-    expect(current.lastElementChild?.previousElementSibling?.textContent.trim()).toBe('Produit');
+    const trailing: HTMLElement | undefined = Array.from(
+      current.querySelectorAll<HTMLElement>('span'),
+    ).find((part: HTMLElement) => part.textContent.trim() === 'Produit');
+    expect(trailing?.nextElementSibling).toBeNull();
+    expect(current.lastElementChild?.previousElementSibling?.contains(trailing ?? null)).toBe(true);
     // The slot reserves the check's width so the trailing texts line up; it stays out of the name.
     expect(other.querySelector('ng-icon')).toBeNull();
     expect(other.lastElementChild?.getAttribute('aria-hidden')).toBe('true');
     expect(other.lastElementChild?.textContent).toBe('');
     expect(other.textContent.replace(/\s+/g, ' ').trim()).toBe('Backlog Produit');
     fixture.destroy();
+  });
+});
+
+describe('CwMenuItem layout', () => {
+  let fixture: ComponentFixture<LayoutHost>;
+  let panel: HTMLElement;
+
+  beforeEach(async () => {
+    fixture = TestBed.createComponent(LayoutHost);
+    await fixture.whenStable();
+    panel = menuNamed('Statut');
+  });
+
+  afterEach(() => {
+    fixture.destroy();
+  });
+
+  it('keeps every item on one line', () => {
+    const rename: HTMLElement = item(panel, 'Renommer');
+
+    expect(rename.classList).toContain('whitespace-nowrap');
+    expect(rename.classList).not.toContain('whitespace-normal');
+  });
+
+  it('keeps the label and a trailing shortcut on one clipped line inside the item', () => {
+    const rename: HTMLElement = item(panel, 'Renommer');
+    const line: HTMLElement | null | undefined =
+      rename.querySelector('cw-menu-shortcut')?.parentElement;
+
+    expect(line).not.toBe(rename);
+    expect(rename.contains(line ?? null)).toBe(true);
+    expect(line?.textContent.replace(/\s+/gu, ' ').trim()).toBe('Renommer F2');
+    expect(line?.classList).toContain('h-5');
+    expect(line?.classList).toContain('overflow-hidden');
+  });
+
+  it('describes an item with its description and names it with its label alone', () => {
+    const away: HTMLElement = item(panel, 'Absent');
+    const describedBy: string | null = away.getAttribute('aria-describedby');
+    const labelledBy: string | null = away.getAttribute('aria-labelledby');
+
+    expect(describedBy && document.getElementById(describedBy)?.textContent.trim()).toBe(
+      'Les notifications restent silencieuses.',
+    );
+    expect(labelledBy && document.getElementById(labelledBy)?.textContent.trim()).toBe('Absent');
+    expect(item(panel, 'Renommer').hasAttribute('aria-describedby')).toBe(false);
   });
 });
 

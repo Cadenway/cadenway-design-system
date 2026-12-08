@@ -1,4 +1,9 @@
-<ng-content />
+<span class="flex min-w-0 flex-1 flex-col">
+  <span [id]="labelId" [class]="lineClasses"><ng-content /></span>
+  @if (description()) {
+    <span [id]="descriptionId" [class]="descriptionClasses">{{ description() }}</span>
+  }
+</span>
 @if (checked()) {
   <ng-icon
     class="ml-auto text-foreground! [.ml-auto~&]:ml-0"
