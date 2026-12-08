@@ -68,6 +68,11 @@ function clean(raw: string, charset: CwInputOtpCharset, length: number): string 
  * left the field. Name it with `ariaLabel`, or a `<label for>` pointing at `id`; link the help and
  * the error text with `ariaDescribedBy`. Style hooks: `data-variant`, `data-disabled`,
  * `data-invalid` on the host.
+ *
+ * Focusing the host (`element.focus()`, Signal Forms `focusBoundControl()`, a `<label>` click
+ * handled by a script) moves the focus to the native input, caret on the first empty box, or on the
+ * last box of a full code. The host is focusable by script only (`tabindex="-1"`, removed while
+ * disabled): Tab and Shift + Tab still stop once, on the input.
  */
 @Component({
   selector: 'cw-input-otp',
@@ -79,6 +84,8 @@ function clean(raw: string, charset: CwInputOtpCharset, length: number): string 
     '[attr.data-variant]': 'fullWidth() ? "full-width" : null',
     '[attr.data-disabled]': 'isDisabled() ? "" : null',
     '[attr.data-invalid]': 'showInvalid() ? "" : null',
+    '[attr.tabindex]': 'isDisabled() ? null : -1',
+    '(focus)': 'onHostFocus($event)',
   },
   templateUrl: './input-otp.component.html',
 })
@@ -411,6 +418,22 @@ export class CwInputOtp implements FormValueControl<string>, ControlValueAccesso
    */
   public focus(options?: FocusOptions): void {
     this.field().nativeElement.focus(options);
+  }
+
+  /**
+   * Method onHostFocus
+   * @method onHostFocus
+   *
+   * @description
+   * Forwards a focus received by the host to the native input, which carries the value and the
+   * caret: the host is the element form libraries focus.
+   *
+   * @param {FocusEvent} event - Focus event of the host.
+   */
+  protected onHostFocus(event: FocusEvent): void {
+    // `focus` does not bubble: this runs only when the host itself took the focus.
+    if (event.target !== event.currentTarget) return;
+    this.focus({ preventScroll: true });
   }
 
   /**

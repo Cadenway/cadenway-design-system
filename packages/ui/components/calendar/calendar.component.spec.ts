@@ -612,3 +612,41 @@ describe('provideCwCalendarLabels', () => {
     fixture.destroy();
   });
 });
+
+describe('CwCalendar initialFocus', () => {
+  /**
+   * Function marked
+   *
+   * @description
+   * Lists the names of the days an overlay would focus first (`[cdkFocusInitial]`).
+   *
+   * @param {ComponentFixture<CwCalendar>} fixture - Rendered calendar.
+   * @returns {(string | null)[]} Accessible names of the marked days.
+   */
+  function marked(fixture: ComponentFixture<CwCalendar>): (string | null)[] {
+    return Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('[cdkFocusInitial]'),
+      (element: Element) => element.getAttribute('aria-label'),
+    );
+  }
+
+  it('marks the picked day, else today, as the initial focus of its overlay', async () => {
+    const fixture: ComponentFixture<CwCalendar> = TestBed.createComponent(CwCalendar);
+    fixture.componentRef.setInput('selected', new Date(2026, 10, 18));
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    expect(marked(fixture)).toEqual([]);
+
+    fixture.componentRef.setInput('initialFocus', true);
+    await fixture.whenStable();
+    expect(marked(fixture)).toEqual(['18 novembre 2026']);
+
+    fixture.componentRef.setInput('selected', null);
+    await fixture.whenStable();
+    expect(marked(fixture)).toEqual([
+      (fixture.nativeElement as HTMLElement)
+        .querySelector('[aria-current="date"]')
+        ?.getAttribute('aria-label') ?? null,
+    ]);
+  });
+});

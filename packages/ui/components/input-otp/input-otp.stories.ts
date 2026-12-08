@@ -212,3 +212,23 @@ export const Keyboard: Story = {
     await expect(code).toHaveValue('48291');
   },
 };
+
+/**
+ * A form or a script focuses the `cw-input-otp` element (Signal Forms `focusBoundControl()` on an
+ * invalid code): the focus goes on to the input, caret on the first empty box.
+ */
+export const HostFocus: Story = {
+  render: () => ({
+    template: `<cw-input-otp ariaLabel="Code de vérification" value="48">${SIX}</cw-input-otp>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const input: HTMLInputElement = within(light(canvasElement)).getByRole('textbox', {
+      name: 'Code de vérification',
+    });
+    input.closest<HTMLElement>('cw-input-otp')?.focus();
+    await expect(input).toHaveFocus();
+    await expect(input.selectionStart).toBe(2);
+    await userEvent.keyboard('2');
+    await expect(input).toHaveValue('482');
+  },
+};

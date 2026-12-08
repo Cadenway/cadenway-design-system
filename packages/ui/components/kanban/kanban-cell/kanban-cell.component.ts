@@ -2,13 +2,18 @@ import { CdkDrag, CdkDragPlaceholder, CdkDragPreview, CdkDropList } from '@angul
 import { NgTemplateOutlet } from '@angular/common';
 import {
   Component,
+  ElementRef,
+  afterRenderEffect,
   booleanAttribute,
   computed,
   inject,
   input,
+  signal,
+  viewChild,
   type InputSignalWithTransform,
   type InputSignal,
   type Signal,
+  type WritableSignal,
 } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { phosphorTrayBold } from '@ng-icons/phosphor-icons/bold';
@@ -179,6 +184,43 @@ export class KanbanCellPart {
   protected readonly board: KanbanBoard = inject(KANBAN_BOARD);
 
   /**
+   * Property list
+   *
+   * @description
+   * The drop list, measured to know whether an empty column scrolls.
+   *
+   * @type {Signal<ElementRef<HTMLElement>>}
+   * @readonly
+   */
+  private readonly list: Signal<ElementRef<HTMLElement>> =
+    viewChild.required<ElementRef<HTMLElement>>('list');
+
+  /**
+   * Property emptyState
+   *
+   * @description
+   * The empty state of an empty column, whose height decides whether the list scrolls.
+   *
+   * @type {Signal<ElementRef<HTMLElement> | undefined>}
+   * @readonly
+   */
+  private readonly emptyState: Signal<ElementRef<HTMLElement> | undefined> =
+    viewChild<ElementRef<HTMLElement>>('emptyState');
+
+  /**
+   * Property scrolls
+   *
+   * @description
+   * Whether the list overflows its frame. An empty column is a Tab stop only then, so a keyboard
+   * user can scroll it (WCAG 2.1.1, axe `scrollable-region-focusable`); otherwise the cards hold
+   * the board's one tab stop and an empty column adds none.
+   *
+   * @type {WritableSignal<boolean>}
+   * @readonly
+   */
+  protected readonly scrolls: WritableSignal<boolean> = signal(false);
+
+  /**
    * Property item
    *
    * @description
@@ -281,6 +323,39 @@ export class KanbanCellPart {
   private readonly actionsRoom: Signal<string> = computed(() =>
     this.board.cardActionsTemplate() ? ACTIONS_ROOM : '',
   );
+  // #endregion
+
+  // #region Constructor
+  /**
+   * Constructor
+   *
+   * @description
+   * Tracks whether the list overflows while the column is empty.
+   *
+   * @constructor
+   */
+  public constructor() {
+    afterRenderEffect((onCleanup) => {
+      const list: HTMLElement = this.list().nativeElement;
+      const empty: HTMLElement | undefined = this.emptyState()?.nativeElement;
+      if (!empty) {
+        this.scrolls.set(false);
+        return;
+      }
+      const measure: () => void = (): void => {
+        this.scrolls.set(list.scrollHeight > list.clientHeight);
+      };
+      measure();
+      const view: (Window & typeof globalThis) | null = list.ownerDocument.defaultView;
+      if (!view || typeof view.ResizeObserver !== 'function') return;
+      const observer: ResizeObserver = new view.ResizeObserver(measure);
+      observer.observe(list);
+      observer.observe(empty);
+      onCleanup(() => {
+        observer.disconnect();
+      });
+    });
+  }
   // #endregion
 
   // #region Methods

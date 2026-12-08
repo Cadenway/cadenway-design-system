@@ -158,7 +158,7 @@ async function expectIconTones(canvasElement: HTMLElement, count: number): Promi
   const tokens: Record<string, string> = {
     default: '--muted-foreground',
     success: '--jade',
-    info: '--azur',
+    info: '--primary',
     warning: '--balise',
     error: '--destructive',
     loading: '--primary',

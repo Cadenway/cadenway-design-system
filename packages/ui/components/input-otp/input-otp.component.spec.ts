@@ -241,6 +241,20 @@ describe('CwInputOtp', () => {
       expect(component.code()).toBe('472913');
     });
 
+    it('moves a focus given to the host to the input, on the first empty box', async () => {
+      const code: HTMLInputElement = field(host, 'Code de vérification');
+      component.code.set('48');
+      await fixture.whenStable();
+      const otp: HTMLElement | null = code.closest('cw-input-otp');
+
+      otp?.focus();
+      await fixture.whenStable();
+
+      expect(document.activeElement).toBe(code);
+      expect(code.selectionStart).toBe(2);
+      expect(otp?.getAttribute('tabindex')).toBe('-1');
+    });
+
     it('upper-cases an alphanumeric recovery code', async () => {
       const recovery: HTMLInputElement = field(host, 'Code de récupération');
 
@@ -368,6 +382,11 @@ describe('CwInputOtp', () => {
     fixture.componentInstance.model.set({ code: '91' });
     await fixture.whenStable();
     expect(shown(code)).toBe('91');
+
+    fixture.componentInstance.mfa.code().focusBoundControl();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(code);
+    expect(code.selectionStart).toBe(2);
   });
 });
 
