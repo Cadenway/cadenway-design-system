@@ -1585,7 +1585,7 @@ function defaultRowDepth(row: unknown): number {
  * Component CwDataTable
  *
  * @description
- * The list of a view: a grid that sorts, groups, selects, edits and pages generic rows of 32, 36 or 44 px (DataTable and DataTableComplete sheets of the Design System artifact; mockup `App.dc.html` list view, `Organisation.dc.html` members). Columns come from `columns` (`CwColumnDef<T>[]`) or from `cw-data-table-column` children, which also bring the `ng-template[cwCell]`, `ng-template[cwCellEditor]` and `ng-template[cwFooterCell]` templates. A column `footer` function or `cwFooterCell` template adds a footer row, sticky at the bottom of the grid, that aggregates every row of `data` (counts, sums). `rowContextMenu` opens a `cw-menu` on a data row: right click at the pointer, a 500 ms long press on touch screens, Shift + F10 or the Menu key on the focused cell (first item focused); the menu reads the row through `data()`, the row carries `data-context-menu="open"` meanwhile, and an inner trigger that handles the event first, or an editable field, keeps its own menu. Rows are identified by `trackBy` (`row.id` by default); `sort`, `selection`, `collapsed`, `density`, `page`, `pageSize`, `columnWidths`, `columnOrder` and `columnVisibility` are models. Without `manual` the table sorts (`value(row)` or `row[key]`, French collation, empty values last) and pages `data` itself; with `manual` the consumer sorts and pages on the server, passes the page in `data` and the count in `total`. `groupBy` folds rows by the displayed group key (empty for null or undefined; dates formatted in the configured locale), groups in `groupOrder` then in order of appearance; `groups` declares groups ahead of them, rendered even when empty and counted with their declared `count`; `ng-template[cwDataTableGroup]` draws the group label; `addRow` ends each open group with an « Ajouter une tâche » row that emits `rowAdd`. Bulk actions, statuses and labels belong to the consumer: the selection bar appears with `bulkActions` (or a projected `cw-data-table-bulk-bar`) and emits `bulkAction`. Keyboard (one tab stop, roving over the cells): arrows, Home / End, Ctrl + Home / End, Page Up / Down; Space ticks the row, Shift + Space or Shift + click selects a range from the anchor, Shift + ↑ ↓ extends, Ctrl + A ticks the page, Escape empties the selection; Enter opens the row or the editor of an editable cell, F2 the editor; in an editor Escape cancels and Tab moves to the next editable cell; ← → fold a group row; Enter / Space on a header sorts, Shift adds a criterion; Ctrl + Shift + ← → moves a column. The controls of the active cell are reached with Tab. A resize handle takes ← → (8 px, Shift 32 px), Home / End and Enter (fit to content). Announcements go through the CDK `LiveAnnouncer`. `rowMotion` requests the row entrance animation. In `virtual` mode `nearEnd` asks for the next page when the window nears the last line. Under 768 px the rows become cards, or with `phoneLayout="grid"` a compact grid of the first data column and the `phoneColumns`, under its header, or with `phoneLayout="scroll"` the whole grid scrolling sideways. The sheet of the mockup (`App.dc.html`, « Feuille ») combines `cellBorders` (a vertical line on every cell), `stickyColumns` (leading columns, and the selection column, pinned at the left with the header and footer cells), `phoneLayout="scroll"` and `ng-template[cwHeaderCell]` (a header label with an icon, inside the built-in sort button).
+ * The list of a view: a grid that sorts, groups, selects, edits and pages generic rows of 32, 36 or 44 px (DataTable and DataTableComplete sheets of the Design System artifact; mockup `App.dc.html` list view, `Organisation.dc.html` members). Columns come from `columns` (`CwColumnDef<T>[]`) or from `cw-data-table-column` children, which also bring the `ng-template[cwCell]`, `ng-template[cwCellEditor]` and `ng-template[cwFooterCell]` templates. A column `footer` function or `cwFooterCell` template adds a footer row, sticky at the bottom of the grid, that aggregates every row of `data` (counts, sums). `rowContextMenu` opens a `cw-menu` on a data row: right click at the pointer, a 500 ms long press on touch screens, Shift + F10 or the Menu key on the focused cell (first item focused); the menu reads the row through `data()`, the row carries `data-context-menu="open"` meanwhile, and an inner trigger that handles the event first, or an editable field, keeps its own menu. Rows are identified by `trackBy` (`row.id` by default); `sort`, `selection`, `collapsed`, `density`, `page`, `pageSize`, `columnWidths`, `columnOrder` and `columnVisibility` are models. Without `manual` the table sorts (`value(row)` or `row[key]`, French collation, empty values last) and pages `data` itself; with `manual` the consumer sorts and pages on the server, passes the page in `data` and the count in `total`. `groupBy` folds rows by the displayed group key (empty for null or undefined; dates formatted in the configured locale), groups in `groupOrder` then in order of appearance; `groups` declares groups ahead of them, rendered even when empty and counted with their declared `count`; `ng-template[cwDataTableGroup]` draws the group label; `addRow` ends each open group with an « Ajouter une tâche » row that emits `rowAdd`. Bulk actions, statuses and labels belong to the consumer: the selection bar appears with `bulkActions` (or a projected `cw-data-table-bulk-bar`) and emits `bulkAction`. Keyboard (one tab stop, roving over the cells): arrows, Home / End, Ctrl + Home / End, Page Up / Down; Space ticks the row, Shift + Space or Shift + click selects a range from the anchor, Shift + ↑ ↓ extends, Ctrl + A ticks the page, Escape empties the selection; Enter opens the row or the editor of an editable cell, F2 the editor; in an editor Escape cancels and Tab moves to the next editable cell; ← → fold a group row; Enter / Space on a header sorts, Shift adds a criterion; Ctrl + Shift + ← → moves a column. The controls of the active cell are reached with Tab. A resize handle takes ← → (8 px, Shift 32 px), Home / End and Enter (fit to content). Announcements go through the CDK `LiveAnnouncer`. `rowMotion` requests the row entrance animation. `foldMotion`, on by default, animates group folds and the nested rows that grouped tables recognize by `row.depth` (or `rowDepth`); `[foldMotion]="false"` or reduced motion keeps folds immediate. In `virtual` mode `nearEnd` asks for the next page when the window nears the last line. Under 768 px the rows become cards, or with `phoneLayout="grid"` a compact grid of the first data column and the `phoneColumns`, under its header, or with `phoneLayout="scroll"` the whole grid scrolling sideways. The sheet of the mockup (`App.dc.html`, « Feuille ») combines `cellBorders` (a vertical line on every cell), `stickyColumns` (leading columns, and the selection column, pinned at the left with the header and footer cells), `phoneLayout="scroll"` and `ng-template[cwHeaderCell]` (a header label with an icon, inside the built-in sort button).
  */
 @Component({
   selector: 'cw-data-table',
@@ -1737,7 +1737,11 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    *
    * @description
    * Animates mounted rows when a group folds or unfolds, or descendant rows marked by
-   * `rowDepth` appear or disappear. The logical rows update immediately.
+   * `rowDepth` appear or disappear. On by default, following the mockup's collapsible motion;
+   * `[foldMotion]="false"` makes every fold immediate, and the application's
+   * `data-reduced-motion` root attribute or the system reduced-motion preference does the same.
+   * The logical rows, keyboard order and accessible row count update immediately either way.
+   * Row geometry is read only around a fold, never while scrolling.
    *
    * @type {InputSignalWithTransform<boolean, unknown>}
    * @readonly
@@ -1751,8 +1755,11 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    *
    * @description
    * Returns zero for a top-level row and a positive depth for a nested row. Grouped tables read
-   * `row.depth` by default. Supply an accessor to override that convention or mark nested rows
-   * in an ungrouped table. Consumers own expansion and supply their visible rows through `data`.
+   * `row.depth` by default; a row without a numeric `depth` is top-level. Supply an accessor to
+   * override that convention, for example when `depth` means something else in the row type, or
+   * to mark nested rows in an ungrouped table. The depth only tells `foldMotion` which rows
+   * appear or disappear under a stable parent; it changes neither rendering nor indentation.
+   * Consumers own expansion and supply their visible rows through `data`.
    *
    * @type {InputSignal<((row: T) => number) | null>}
    * @readonly
@@ -4414,56 +4421,62 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * Method observeFolds
    *
    * @description
-   * Keeps a visual baseline of rendered rows and animates it only when their logical fold state
-   * changes. Measurements and any outgoing copies stay outside the virtual row model.
+   * Animates rendered rows only when their logical fold state changes. Row geometry is read twice
+   * per fold, just before and just after the DOM update, and never on scroll, on a virtual
+   * window move or on a data change that folds nothing. Measurements and any outgoing copies stay
+   * outside the virtual row model.
    */
   private observeFolds(): void {
     const motion: TableFoldMotion = new TableFoldMotion();
     inject(DestroyRef).onDestroy((): void => {
       motion.stop();
     });
-    let previous: { groups: readonly TableFoldGroup[]; frame: TableFoldFrame } | null = null;
-    let measuredTop: number = 0;
-    let measuredLeft: number = 0;
-    // A nonvirtual scroll leaves the rows mounted. Refresh their old positions immediately before
-    // the next fold updates the DOM, without measuring the table on every scroll event.
+    // Fold state of the last render; null until the rows can be animated.
+    let rendered: readonly TableFoldGroup[] | null = null;
+    let pending: {
+      groups: readonly TableFoldGroup[];
+      frame: TableFoldFrame;
+      changes: ReturnType<typeof tableFoldChanges>;
+    } | null = null;
+    // A component effect runs before this table's template refresh, so the DOM still shows the
+    // rows of the last render: the one moment the old positions can be read without keeping a
+    // baseline up to date on every scroll frame or virtual window move.
     effect((): void => {
       const groups: readonly TableFoldGroup[] = this.foldGroups();
-      if (this.virtual() || !previous || previous.groups === groups) return;
-      const { scroller, table }: TableFoldFrame = previous.frame;
-      if (scroller.scrollTop !== measuredTop || scroller.scrollLeft !== measuredLeft) {
-        previous = { groups: previous.groups, frame: measureTableFold(scroller, table) };
-      }
+      untracked((): void => {
+        if (rendered === null || rendered === groups || this.loading() || this.error() !== null) {
+          return;
+        }
+        const changes: ReturnType<typeof tableFoldChanges> = tableFoldChanges(rendered, groups);
+        if (changes.entered.size === 0 && changes.exited.size === 0) return;
+        const table: HTMLTableElement = this.tableRef().nativeElement;
+        if (ɵprefersReducedMotion(table.ownerDocument)) return;
+        pending = {
+          groups,
+          frame: measureTableFold(this.scroller().nativeElement, table),
+          changes,
+        };
+      });
     });
     afterRenderEffect({
       mixedReadWrite: (): void => {
         const groups: readonly TableFoldGroup[] = this.foldGroups();
+        const fold: typeof pending = pending;
+        pending = null;
         if (groups.length === 0 || this.loading() || this.error() !== null) {
-          previous = null;
+          rendered = null;
           motion.stop();
           return;
         }
-        if (this.virtual()) this.virtualSegments();
+        rendered = groups;
+        if (fold?.groups !== groups) return;
         const table: HTMLTableElement = this.tableRef().nativeElement;
-        const document: Document = table.ownerDocument;
-        if (ɵprefersReducedMotion(document)) {
-          previous = null;
+        if (ɵprefersReducedMotion(table.ownerDocument)) {
           motion.stop();
           return;
         }
         const frame: TableFoldFrame = measureTableFold(this.scroller().nativeElement, table);
-        const before: typeof previous = previous;
-        previous = { groups, frame };
-        measuredTop = frame.scroller.scrollTop;
-        measuredLeft = frame.scroller.scrollLeft;
-        if (!before || before.groups === groups) return;
-        const changes: ReturnType<typeof tableFoldChanges> = tableFoldChanges(
-          before.groups,
-          groups,
-        );
-        if (changes.entered.size > 0 || changes.exited.size > 0) {
-          motion.play(before.frame, frame, changes.entered, changes.exited);
-        }
+        motion.play(fold.frame, frame, fold.changes.entered, fold.changes.exited);
       },
     });
   }
