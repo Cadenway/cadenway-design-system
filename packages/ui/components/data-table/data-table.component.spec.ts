@@ -2030,6 +2030,7 @@ describe('keyboard labels in the bulk bar', () => {
       [groups]="groups()"
       [groupLabel]="groupLabel"
       [addRow]="addRow()"
+      [stickyColumns]="sticky()"
       [texts]="texts()"
       [rowMotion]="rowMotion"
       [filtered]="filtered()"
@@ -2152,6 +2153,17 @@ class ListHost {
    * @readonly
    */
   public readonly addRow: WritableSignal<boolean> = signal(true);
+
+  /**
+   * Property sticky
+   *
+   * @description
+   * Number of pinned data columns.
+   *
+   * @type {WritableSignal<number>}
+   * @readonly
+   */
+  public readonly sticky: WritableSignal<number> = signal(0);
 
   /**
    * Property texts
@@ -2364,6 +2376,35 @@ describe('CwDataTable list view', () => {
       key(cell, { key: 'Enter' });
       key(cell, { key: ' ' });
       expect(component.added).toEqual(['review', 'todo', 'todo']);
+    });
+
+    it('draws the line under the last row of a group under a pinned column, once', async () => {
+      component.sticky.set(1);
+      component.phoneLayout.set('scroll');
+      await fixture.whenStable();
+      const before: string = '[tr:has(+tr[data-cw-row^=a],+tr[aria-hidden])>&]';
+      const last: string = '[tr:last-child>&]';
+      // Without a footer row or filler, a row before an add row, a gap, the next group or the end
+      // of the grid draws the line under it on its pinned cell, over a transparent edge.
+      for (const row of dataRows(host)) {
+        const name: HTMLElement = required(row.querySelector<HTMLElement>('[data-cw-col="name"]'));
+        expect(name.classList).toContain('[overflow-clip-margin:2px]');
+        for (const variant of [before, last]) {
+          expect(name.classList).toContain(`${variant}:border-b`);
+          expect(name.classList).toContain(`${variant}:border-b-transparent`);
+          expect(name.classList).toContain(`${variant}:before:-bottom-px`);
+          expect(name.classList).toContain(`${variant}:before:border-b`);
+        }
+        const status: HTMLElement = required(
+          row.querySelector<HTMLElement>('[data-cw-col="status"]'),
+        );
+        expect(status.classList).not.toContain(`${before}:before:border-b`);
+        expect(status.classList).not.toContain(`${last}:before:border-b`);
+      }
+      const ends: HTMLElement[] = dataRows(host).filter(
+        (row) => row.nextElementSibling?.getAttribute('data-cw-row')?.startsWith('a:') ?? false,
+      );
+      expect(ends.length).toBeGreaterThan(0);
     });
 
     it('takes its label from the texts', async () => {
@@ -3314,7 +3355,17 @@ describe('CwDataTable sheet options', () => {
     const [header, body, footer]: HTMLElement[][] = cellsOf();
     expect(header[1].classList).toContain('md:before:border-b');
     expect(body[1].classList).toContain('md:[tr:not(:first-child)>&]:before:border-t');
+    expect(body[1].classList).toContain('md:[tr:not(:first-child)>&]:before:-top-px');
+    expect(body[1].classList).toContain('md:[overflow-clip-margin:2px]');
     expect(footer[1].classList).toContain('md:before:border-t');
+    // The footer row draws the line above it: the last row only draws its own before a group.
+    expect(body[1].classList).toContain(
+      'md:[tbody:has(~tbody[role=rowgroup])>tr:last-child>&]:before:border-b',
+    );
+    expect(body[1].classList).not.toContain('md:[tr:last-child>&]:before:border-b');
+    expect(body[2].classList).not.toContain(
+      'md:[tbody:has(~tbody[role=rowgroup])>tr:last-child>&]:before:border-b',
+    );
     expect(one(host, 'grid', 'Sheet').classList).not.toContain('md:border-separate');
     // 40 + 240 + 120 + 96 + 64 (the minimum width of the column without one).
     expect(one(host, 'grid', 'Sheet').style.getPropertyValue('--cw-data-table-min-width')).toBe(
@@ -3493,7 +3544,7 @@ describe('CwDataTable sheet options', () => {
     // The pinned filler cell draws the line along the last row itself, over a transparent edge.
     for (const cell of [select, name]) {
       expect(cell.classList).toContain('md:border-t-transparent');
-      expect(cell.classList).toContain('md:before:top-0');
+      expect(cell.classList).toContain('md:before:-top-px');
       expect(cell.classList).toContain('md:before:border-t');
     }
     expect(status.classList).not.toContain('md:before:border-t');

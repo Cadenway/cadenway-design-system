@@ -1108,11 +1108,13 @@ const ROW_CARD: string =
  * Constant CELL_BASE
  *
  * @description
- * Classes for data cells, in both phone layouts.
+ * Classes for data cells, in both phone layouts. The cell clips its content without becoming a
+ * scroll container, so a pinned cell can widen its clip edge and draw its row lines on the
+ * collapsed border instead of inside its padding.
  *
  * @type {string}
  */
-const CELL_BASE: string = `align-middle overflow-hidden whitespace-nowrap ${ɵFOCUS_INSET}`;
+const CELL_BASE: string = `align-middle overflow-clip whitespace-nowrap ${ɵFOCUS_INSET}`;
 
 /**
  * Constant CELL
@@ -1354,7 +1356,9 @@ const PINNED_RIGHT_LINE_DESKTOP: string =
    body cell therefore makes the collapsed edge above it transparent (a cell border wins over a
    row border of the same width and style, so the line is not drawn twice, and the edge keeps its
    1 px so the row does not shift) and draws that line itself, a 1 px border on its
-   `::before` along its top, snapped to whole device pixels and painted above the row before. The
+   `::before` 1 px above its padding box, over the transparent edge where the scrolled cells draw
+   it, snapped to whole device pixels and painted above the row before. The cell's clip edge sits
+   2 px out (`overflow-clip-margin`) so the line is not clipped with the cell's content. The
    first row of a row group keeps the collapsed edge it shares with the header, the banner or a
    group header row. */
 /**
@@ -1367,7 +1371,7 @@ const PINNED_RIGHT_LINE_DESKTOP: string =
  * @type {string}
  */
 const PINNED_ROW_LINE: string =
-  '[tr:not(:first-child)>&]:border-t [tr:not(:first-child)>&]:border-t-transparent [tr:not(:first-child)>&]:before:pointer-events-none [tr:not(:first-child)>&]:before:absolute [tr:not(:first-child)>&]:before:inset-x-0 [tr:not(:first-child)>&]:before:top-0 [tr:not(:first-child)>&]:before:border-t [tr:not(:first-child)>&]:before:border-(--color-border)';
+  '[overflow-clip-margin:2px] [tr:not(:first-child)>&]:border-t [tr:not(:first-child)>&]:border-t-transparent [tr:not(:first-child)>&]:before:pointer-events-none [tr:not(:first-child)>&]:before:absolute [tr:not(:first-child)>&]:before:inset-x-0 [tr:not(:first-child)>&]:before:-top-px [tr:not(:first-child)>&]:before:border-t [tr:not(:first-child)>&]:before:border-(--color-border)';
 
 /**
  * Constant PINNED_ROW_LINE_DESKTOP
@@ -1378,7 +1382,7 @@ const PINNED_ROW_LINE: string =
  * @type {string}
  */
 const PINNED_ROW_LINE_DESKTOP: string =
-  'md:[tr:not(:first-child)>&]:border-t md:[tr:not(:first-child)>&]:border-t-transparent md:[tr:not(:first-child)>&]:before:pointer-events-none md:[tr:not(:first-child)>&]:before:absolute md:[tr:not(:first-child)>&]:before:inset-x-0 md:[tr:not(:first-child)>&]:before:top-0 md:[tr:not(:first-child)>&]:before:border-t md:[tr:not(:first-child)>&]:before:border-(--color-border)';
+  'md:[overflow-clip-margin:2px] md:[tr:not(:first-child)>&]:border-t md:[tr:not(:first-child)>&]:border-t-transparent md:[tr:not(:first-child)>&]:before:pointer-events-none md:[tr:not(:first-child)>&]:before:absolute md:[tr:not(:first-child)>&]:before:inset-x-0 md:[tr:not(:first-child)>&]:before:-top-px md:[tr:not(:first-child)>&]:before:border-t md:[tr:not(:first-child)>&]:before:border-(--color-border)';
 
 /**
  * Constant PINNED_FILL_LINE
@@ -1392,7 +1396,7 @@ const PINNED_ROW_LINE_DESKTOP: string =
  * @type {string}
  */
 const PINNED_FILL_LINE: string =
-  'border-t border-t-transparent before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:border-t before:border-(--color-border)';
+  'border-t border-t-transparent before:pointer-events-none before:absolute before:inset-x-0 before:-top-px before:border-t before:border-(--color-border)';
 
 /**
  * Constant PINNED_FILL_LINE_DESKTOP
@@ -1403,7 +1407,62 @@ const PINNED_FILL_LINE: string =
  * @type {string}
  */
 const PINNED_FILL_LINE_DESKTOP: string =
-  'md:border-t md:border-t-transparent md:before:pointer-events-none md:before:absolute md:before:inset-x-0 md:before:top-0 md:before:border-t md:before:border-(--color-border)';
+  'md:border-t md:border-t-transparent md:before:pointer-events-none md:before:absolute md:before:inset-x-0 md:before:-top-px md:before:border-t md:before:border-(--color-border)';
+
+/* The line under a row is drawn by the pinned cell of the row after it. A row that no pinned cell
+   follows, the last one before an add row, a virtual gap, the next group's header or the end of
+   the grid, would leave the collapsed line under its own opaque pinned cell, which covers it: its
+   pinned cell makes that edge transparent and draws the line itself along its bottom, on the same
+   `::before` as the line above it. A footer row and the `fillHeight` filler draw the line above
+   them, so the last row of the grid leaves it to them and the line is not drawn twice. */
+/**
+ * Constant PINNED_BREAK_LINE
+ *
+ * @description
+ * Bottom line of a pinned body cell whose row is followed by an add row, a virtual gap or, last of
+ * its group, by the next group: its collapsed bottom edge transparent and a 1 px border on its
+ * `::before` along its bottom, in `--color-border`.
+ *
+ * @type {string}
+ */
+const PINNED_BREAK_LINE: string =
+  '[tr:has(+tr[data-cw-row^=a],+tr[aria-hidden])>&]:border-b [tr:has(+tr[data-cw-row^=a],+tr[aria-hidden])>&]:border-b-transparent [tr:has(+tr[data-cw-row^=a],+tr[aria-hidden])>&]:before:pointer-events-none [tr:has(+tr[data-cw-row^=a],+tr[aria-hidden])>&]:before:absolute [tr:has(+tr[data-cw-row^=a],+tr[aria-hidden])>&]:before:inset-x-0 [tr:has(+tr[data-cw-row^=a],+tr[aria-hidden])>&]:before:-bottom-px [tr:has(+tr[data-cw-row^=a],+tr[aria-hidden])>&]:before:border-b [tr:has(+tr[data-cw-row^=a],+tr[aria-hidden])>&]:before:border-(--color-border) [tbody:has(~tbody[role=rowgroup])>tr:last-child>&]:border-b [tbody:has(~tbody[role=rowgroup])>tr:last-child>&]:border-b-transparent [tbody:has(~tbody[role=rowgroup])>tr:last-child>&]:before:pointer-events-none [tbody:has(~tbody[role=rowgroup])>tr:last-child>&]:before:absolute [tbody:has(~tbody[role=rowgroup])>tr:last-child>&]:before:inset-x-0 [tbody:has(~tbody[role=rowgroup])>tr:last-child>&]:before:-bottom-px [tbody:has(~tbody[role=rowgroup])>tr:last-child>&]:before:border-b [tbody:has(~tbody[role=rowgroup])>tr:last-child>&]:before:border-(--color-border)';
+
+/**
+ * Constant PINNED_BREAK_LINE_DESKTOP
+ *
+ * @description
+ * Bottom line of a pinned body cell before an add row, a gap or the next group, from 768 px up.
+ *
+ * @type {string}
+ */
+const PINNED_BREAK_LINE_DESKTOP: string =
+  'md:[tr:has(+tr[data-cw-row^=a],+tr[aria-hidden])>&]:border-b md:[tr:has(+tr[data-cw-row^=a],+tr[aria-hidden])>&]:border-b-transparent md:[tr:has(+tr[data-cw-row^=a],+tr[aria-hidden])>&]:before:pointer-events-none md:[tr:has(+tr[data-cw-row^=a],+tr[aria-hidden])>&]:before:absolute md:[tr:has(+tr[data-cw-row^=a],+tr[aria-hidden])>&]:before:inset-x-0 md:[tr:has(+tr[data-cw-row^=a],+tr[aria-hidden])>&]:before:-bottom-px md:[tr:has(+tr[data-cw-row^=a],+tr[aria-hidden])>&]:before:border-b md:[tr:has(+tr[data-cw-row^=a],+tr[aria-hidden])>&]:before:border-(--color-border) md:[tbody:has(~tbody[role=rowgroup])>tr:last-child>&]:border-b md:[tbody:has(~tbody[role=rowgroup])>tr:last-child>&]:border-b-transparent md:[tbody:has(~tbody[role=rowgroup])>tr:last-child>&]:before:pointer-events-none md:[tbody:has(~tbody[role=rowgroup])>tr:last-child>&]:before:absolute md:[tbody:has(~tbody[role=rowgroup])>tr:last-child>&]:before:inset-x-0 md:[tbody:has(~tbody[role=rowgroup])>tr:last-child>&]:before:-bottom-px md:[tbody:has(~tbody[role=rowgroup])>tr:last-child>&]:before:border-b md:[tbody:has(~tbody[role=rowgroup])>tr:last-child>&]:before:border-(--color-border)';
+
+/**
+ * Constant PINNED_END_LINE
+ *
+ * @description
+ * Bottom line of a pinned body cell whose row is followed by an add row or a virtual gap, or ends
+ * its group, for a grid that ends without a footer row or filler under its rows.
+ *
+ * @type {string}
+ */
+const PINNED_END_LINE: string =
+  '[tr:has(+tr[data-cw-row^=a],+tr[aria-hidden])>&]:border-b [tr:has(+tr[data-cw-row^=a],+tr[aria-hidden])>&]:border-b-transparent [tr:has(+tr[data-cw-row^=a],+tr[aria-hidden])>&]:before:pointer-events-none [tr:has(+tr[data-cw-row^=a],+tr[aria-hidden])>&]:before:absolute [tr:has(+tr[data-cw-row^=a],+tr[aria-hidden])>&]:before:inset-x-0 [tr:has(+tr[data-cw-row^=a],+tr[aria-hidden])>&]:before:-bottom-px [tr:has(+tr[data-cw-row^=a],+tr[aria-hidden])>&]:before:border-b [tr:has(+tr[data-cw-row^=a],+tr[aria-hidden])>&]:before:border-(--color-border) [tr:last-child>&]:border-b [tr:last-child>&]:border-b-transparent [tr:last-child>&]:before:pointer-events-none [tr:last-child>&]:before:absolute [tr:last-child>&]:before:inset-x-0 [tr:last-child>&]:before:-bottom-px [tr:last-child>&]:before:border-b [tr:last-child>&]:before:border-(--color-border)';
+
+/**
+ * Constant PINNED_END_LINE_DESKTOP
+ *
+ * @description
+ * Bottom line of a pinned body cell before an add row, a gap or the end of its group, for a grid
+ * without a footer row or filler, from 768 px up.
+ *
+ * @type {string}
+ */
+const PINNED_END_LINE_DESKTOP: string =
+  'md:[tr:has(+tr[data-cw-row^=a],+tr[aria-hidden])>&]:border-b md:[tr:has(+tr[data-cw-row^=a],+tr[aria-hidden])>&]:border-b-transparent md:[tr:has(+tr[data-cw-row^=a],+tr[aria-hidden])>&]:before:pointer-events-none md:[tr:has(+tr[data-cw-row^=a],+tr[aria-hidden])>&]:before:absolute md:[tr:has(+tr[data-cw-row^=a],+tr[aria-hidden])>&]:before:inset-x-0 md:[tr:has(+tr[data-cw-row^=a],+tr[aria-hidden])>&]:before:-bottom-px md:[tr:has(+tr[data-cw-row^=a],+tr[aria-hidden])>&]:before:border-b md:[tr:has(+tr[data-cw-row^=a],+tr[aria-hidden])>&]:before:border-(--color-border) md:[tr:last-child>&]:border-b md:[tr:last-child>&]:border-b-transparent md:[tr:last-child>&]:before:pointer-events-none md:[tr:last-child>&]:before:absolute md:[tr:last-child>&]:before:inset-x-0 md:[tr:last-child>&]:before:-bottom-px md:[tr:last-child>&]:before:border-b md:[tr:last-child>&]:before:border-(--color-border)';
+
 /* The header and the footer stick to the scroller while the rows scroll under them, and a
    collapsed border stays with the table's grid: the line under the header and the one above the
    footer were left behind, under every column, once the grid scrolled. Every header and footer
@@ -4631,7 +4690,9 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    *
    * @description
    * Builds the cell's column rule and sticky fill. Separated grids use native borders. In a
-   * collapsed table the sticky cells draw their own row or column rules so they move with the cells.
+   * collapsed table the sticky cells draw their own row or column rules so they move with the cells:
+   * a pinned body cell draws the line above it and, where no pinned cell follows its row, the line
+   * under it.
    *
    * @param {string} key - Key of the cell's column (the selection column's key included).
    * @param {'head' | 'body' | 'foot' | 'fill'} part - Row group of the cell (`fill`: the `fillHeight` filler, its pinned cell drawing the line along the last row).
@@ -4658,7 +4719,14 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
     const rowLines: Record<'head' | 'body' | 'foot' | 'fill', string> = scroll
       ? { head: '', body: PINNED_ROW_LINE, foot: '', fill: PINNED_FILL_LINE }
       : { head: '', body: PINNED_ROW_LINE_DESKTOP, foot: '', fill: PINNED_FILL_LINE_DESKTOP };
-    const rowLine: string = rowLines[part];
+    // No footer row or filler follows the last row, or a virtual spacer stands in between.
+    const ends: boolean =
+      (!this.footerShown() && !this.fillShown()) ||
+      (this.virtual() && this.virtualSegments().bottom > 0);
+    const endLine: string = scroll ? PINNED_END_LINE : PINNED_END_LINE_DESKTOP;
+    const breakLine: string = scroll ? PINNED_BREAK_LINE : PINNED_BREAK_LINE_DESKTOP;
+    const rowLine: string =
+      part === 'body' ? `${rowLines.body} ${ends ? endLine : breakLine}` : rowLines[part];
     return `${this.pinnedPosition()} ${fill} ${lines} ${rowLine} ${groupLine}`;
   }
 
