@@ -1,5 +1,69 @@
 # @cadenway/ui
 
+## 0.30.0
+
+### Minor Changes
+
+- dba0496: `cw-calendar` takes an `initialFocus` input: inside a `cw-popover`, the panel opens with the focus
+  on the active day (the selected day, else today) instead of the first tabbable control.
+- 4512f20: Settle menu placement and item layout on one rule, taken from the mockup and the overlay placement guide. This changes what consumers see, hence a minor.
+  
+  - Every overlay menu opens on its `side` when its content fits, otherwise on the side with the most room. Its height is capped at the room left on that side, less the 8 px viewport margin, never below 96 px, and the rest scrolls inside the panel. In a window too short for 96 px the panel slides back inside the margin, and drops that slide again after a scroll, a resize or a moved trigger. The cap follows the room at every reposition, so a menu opened with little room grows when a scroll or a moved trigger gives it more. Long action menus are no longer pushed over their trigger at full height, as they were since `CwMenu.scrollable` shipped.
+  - `scrollable` keeps its meaning: a 20 rem ceiling for long option pickers, on top of the room cap.
+  - Menu items stay on one line again instead of wrapping (the wrapping came with the select description change). A label wider than the panel is cut: with an ellipsis when the item holds only text and icons, at the line's edge otherwise, so trailing shortcuts and values stay visible. Hovering or focusing a cut item shows its full label as a `title`. On a coarse pointer (touch), where no hover shows that title, labels wrap instead of being cut, a label element such as a `truncate` span included, while trailing shortcuts and values keep one line. The items keep their single content slot, so the projected markup does not change.
+  - New `description` input on `cwMenuItem`, `cwMenuItemCheckbox` and `cwMenuItemRadio`: the explicit multi-line opt-in, a muted text under the label, exposed through `aria-describedby` while the one-line content names the item only when the caller gave no `aria-label` or `aria-labelledby`; a caller's `aria-describedby` is kept, the description appended to it. These references are set in server rendering too. An item that showed a hint by projecting a two-line span should move it to `description`.
+  - The leading icons of a default `cwMenuItem` and its submenu chevron are now muted, as the sheet asks. Their `text-muted-foreground` lost to the icon's own unlayered colour, so released versions showed them in the foreground colour.
+  
+  Changelog note: the earlier `CwMenu.scrollable` (#119) and `CwDependency.checkOverlap` (#123) entries were released as patches (0.29.3 and 0.29.5) although each added a public API and visibly changed behaviour; they should have been minors. Released changelogs are not rewritten, so this entry records it.
+
+### Patch Changes
+
+- dba0496: Close focus and accessibility gaps:
+  
+  - `cw-input-otp` passes a focus given to its host (a Signal Forms `focusBoundControl()`, a label)
+    to its input, with the caret on the first empty box.
+  - `cw-data-table` leaves the keys of an overlay opened from an edited cell (a select, a popover) to
+    that overlay: Tab, arrows and Escape no longer commit or move the cell.
+  - `cw-kanban` no longer adds a tab stop on every empty column: an empty column is focusable only
+    while its body scrolls. The folded column's hover uses the `bg-accent` token instead of a 60 %
+    veil with a hard-coded 200 ms transition.
+  - `cw-select-option` exposes its description as the option's accessible description
+    (`aria-describedby`) and keeps it out of the option's name.
+  - `cw-timeline` moves dependency lines by transform (pieces that translate and scale) instead of
+    animating the SVG `d` path; the line still follows its bars while they move.
+  - The `info` toast's symbol uses `text-primary`, like the `info` alert.
+- a23c6cd: Menus follow content changed while they are open, and keep a consumer's item title.
+  
+  - An open menu measures its minimum height again when the host replaces its items (a filtered or loaded list) and repositions its pane. A list that grows keeps the 96 px minimum and scrolls instead of being squeezed below it, and a list that shrinks fits its items instead of keeping an empty 96 px panel.
+  - A cut menu item only replaces or removes the `title` it wrote itself. A `title` the consumer sets or binds later, after the item showed its full label, is kept on the next hover or focus.
+- 90dbaa3: `cw-data-table` without `cellBorders` draws the line under the last rendered row of a pinned grid
+  from the full-width cell after it rather than from the clipped edge of the row's pinned cells: an
+  end row group, hidden from assistive technologies, at the end of a grid without a footer row or
+  `fillHeight` filler, and every `virtual` spacer that follows rendered rows, including the gap
+  before a focused or edited row kept outside the window. The line no longer fades at fractional
+  device pixel ratios, and cells keep clipping their content as scroll containers.
+- fca0bee: `cw-data-table` without `cellBorders` keeps the line under a row under its pinned columns where no
+  pinned cell follows: an add row or the next group's header now draws it along its top across every
+  column, and the pinned cells of the last row draw it when the grid has no footer row or `fillHeight`
+  filler. No line is drawn twice, and cells keep clipping their content as scroll containers, so a
+  focused control overflowing a narrow column still scrolls into view.
+- c948297: Stop DataTable fold motion from reading row layout while the table scrolls. Row positions are now
+  read only when a group folds or unfolds or nested rows appear or disappear: once just before and
+  once just after that update, on the rows rendered around the viewport. Scrolling, virtual window
+  moves and data changes that fold nothing no longer read any row geometry.
+  
+  Fold motion, introduced in 0.26.0, is on by default to follow the mockup. Set `[foldMotion]="false"`
+  to make folds immediate; the `data-reduced-motion` root attribute and the system reduced-motion
+  preference also turn it off. Grouped tables read `row.depth` to recognize nested rows: a row with a
+  positive numeric `depth` is treated as nested, and any other row as top-level. The depth is
+  used only to animate nested rows that appear or disappear under a parent; it does not change
+  rendering or indentation. Pass `rowDepth` to read another field, or when `depth` means something else
+  in your row type.
+- 3b45797: `CwTimeline` dependency lines stay joined while they move. The corners of an elbow keep one fixed
+  path and take their bend and direction from their transform, which transitions with the straight
+  pieces over the same 300 ms. Before, a corner switched its path at once when the successor moved
+  before the end of its predecessor, and the line came apart during the move.
+
 ## 0.29.5
 
 ### Patch Changes
