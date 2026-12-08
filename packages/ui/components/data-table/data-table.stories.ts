@@ -1844,9 +1844,8 @@ function separatedLine(
  * @description
  * Checks how a cell takes part in the line along one side of its row. In a collapsed grid, a cell
  * that draws the line itself (`own`) makes its collapsed edge on that side transparent and draws a
- * 1 px border on its `::before`, which moves with the cell when it sticks: a header or footer cell
- * along its padding box, a body or filler cell 1 px further out, over the transparent edge, its
- * clip edge widened so the line is not clipped. In a separated grid the line is the native bottom
+ * 1 px border on its `::before` along its padding box, which moves with the cell when it sticks.
+ * In a separated grid the line is the native bottom
  * border of the cell above it, or the rule on top of the footer group, and no cell draws its own.
  * A play function cannot read pixels, so the pull request records the pixel reads.
  *
@@ -1884,18 +1883,13 @@ async function checkRowLine(
   }
   await expect(computed[style]).not.toBe('hidden');
   if (own) {
-    const offset: string = cell.closest('thead, tfoot') ? '0px' : '-1px';
     await expect(computed[width]).toBe('1px');
     await expect(computed[color]).toBe('rgba(0, 0, 0, 0)');
     await expect(before.position).toBe('absolute');
-    await expect(before[side]).toBe(offset);
+    await expect(before[side]).toBe('0px');
     await expect(before[style]).toBe('solid');
     await expect(before[width]).toBe('1px');
     await expect(before[color]).toBe(lineColor);
-    if (offset !== '0px' && computed.overflowY !== 'visible') {
-      await expect(computed.overflowY).toBe('clip');
-      await expect(computed.overflowClipMargin).toContain('2px');
-    }
   } else {
     // No transparent 1 px edge over the row's line, and no line of its own.
     await expect(computed[width] === '1px' && computed[color] === 'rgba(0, 0, 0, 0)').toBe(false);
@@ -2051,6 +2045,65 @@ export const SheetFillHeight: Story = {
     // Rows and row count ignore the filler: one header, three tasks, one footer.
     await expect(within(grid).getAllByRole('row')).toHaveLength(5);
     await expect(grid).toHaveAttribute('aria-rowcount', '5');
+  },
+};
+
+/**
+ * Narrow columns whose cells hold a control past their width, the name pinned at the left: a
+ * focused control comes into view inside its cell, pinned or scrolled, since a cell clips its
+ * content as a scroll container rather than with `overflow: clip`.
+ */
+export const FocusInNarrowCells: Story = {
+  render: () => ({
+    props: SHEET_PROPS,
+    template: `
+      <cw-data-table class="w-[480px] max-w-full" ariaLabel="Colonnes étroites" [data]="tasks"
+                     [page]="null" [rowLabel]="rowLabel" [selectable]="false" [stickyColumns]="1"
+                     phoneLayout="scroll">
+        <cw-data-table-column key="name" header="Nom" [width]="120">
+          <ng-template cwCell let-t>
+            <span class="inline-block w-48 align-middle">{{ t.name }}</span>
+            <button type="button" class="ml-2 underline">Ouvrir</button>
+          </ng-template>
+        </cw-data-table-column>
+        <cw-data-table-column key="status" header="Statut" [width]="120">
+          <ng-template cwCell let-t>
+            <span class="inline-block w-48 align-middle">{{ statusLabels[t.status] }}</span>
+            <button type="button" class="ml-2 underline">Changer</button>
+          </ng-template>
+        </cw-data-table-column>
+        <cw-data-table-column key="due" header="Échéance" [width]="160">
+          <ng-template cwCell let-t>{{ t.dueLabel }}</ng-template>
+        </cw-data-table-column>
+        <cw-data-table-column key="client" header="Client" [width]="200" />
+      </cw-data-table>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const grid: HTMLElement = within(light(canvasElement)).getByRole('grid', {
+      name: 'Colonnes étroites',
+    });
+    const row: HTMLElement | null = grid.querySelector<HTMLElement>('tbody tr[data-cw-row^="r:"]');
+    if (!row) throw new Error('Row missing');
+    for (const [key, label] of [
+      ['name', 'Ouvrir'],
+      ['status', 'Changer'],
+    ]) {
+      const cell: HTMLElement | null = row.querySelector<HTMLElement>(`[data-cw-col="${key}"]`);
+      if (!cell) throw new Error(`Cell ${key} missing`);
+      const control: HTMLElement = within(cell).getByRole('button', { name: label });
+      // The control starts past the cell's right edge, hidden by the cell.
+      await expect(control.getBoundingClientRect().left).toBeGreaterThan(
+        cell.getBoundingClientRect().right,
+      );
+      control.focus();
+      await expect(control).toHaveFocus();
+      // Focus scrolls the cell's content until the control lies inside the cell.
+      await waitFor(() => expect(cell.scrollLeft).toBeGreaterThan(0));
+      const box: DOMRect = cell.getBoundingClientRect();
+      const inner: DOMRect = control.getBoundingClientRect();
+      await expect(inner.left).toBeGreaterThanOrEqual(box.left - 1);
+      await expect(inner.right).toBeLessThanOrEqual(box.right + 1);
+    }
   },
 };
 
@@ -2345,13 +2398,31 @@ function groupFollows(row: HTMLElement): boolean {
 }
 
 /**
+ * Function nextGroupHeader
+ *
+ * @description
+ * Finds the cell of the header row of the group after a row's group.
+ *
+ * @param {HTMLElement} row - Last body row of its group.
+ * @returns {HTMLElement} The full-width cell of the next group's header row.
+ */
+function nextGroupHeader(row: HTMLElement): HTMLElement {
+  let body: Element | null = row.parentElement?.nextElementSibling ?? null;
+  while (body && !body.matches('tbody[role="rowgroup"]')) body = body.nextElementSibling;
+  const cell: HTMLElement | null =
+    body?.querySelector<HTMLElement>('[data-cw-col="group"]') ?? null;
+  if (!cell) throw new Error('Next group header missing');
+  return cell;
+}
+
+/**
  * Function checkRowEnds
  *
  * @description
  * Checks the line under every data row of the light grid, under its pinned name and a scrolled
- * status cell, at rest and scrolled sideways. The pinned cell of the next data row draws the line
- * above it; a row followed by an add row, a virtual gap or the next group, or the last row of a
- * grid without a footer row or filler, draws the line under it itself, once.
+ * status cell, at rest and scrolled sideways. What follows the row draws the line along its top:
+ * the next data row's pinned cell, or the full-width cell of an add row or of the next group's
+ * header. The pinned cell of the grid's last row draws it only without a footer row or filler.
  *
  * @param {HTMLElement} canvasElement - Canvas containing the themed examples.
  * @param {'add row' | 'end' | 'group header'} last - What follows the last row of the first group.
@@ -2401,12 +2472,19 @@ async function checkRowEnds(
       await expect(
         Math.abs(name.getBoundingClientRect().left - scroller.getBoundingClientRect().left),
       ).toBeLessThan(1);
-      const next: Element | null = row.nextElementSibling;
-      const owns: boolean = next ? !next.matches('[data-cw-row^="r:"]') : ends || groupFollows(row);
-      await checkRowLine(name, status, 'bottom', owns);
+      const next: HTMLElement | null = row.nextElementSibling as HTMLElement | null;
+      const header: HTMLElement | null = groupFollows(row) ? nextGroupHeader(row) : null;
+      // Only the grid's last row, without a footer row or filler, draws the line under it.
+      await checkRowLine(name, status, 'bottom', !next && !header && ends);
       await checkRowLine(status, status, 'bottom', false);
+      // Otherwise what follows draws it along its top: the next row's pinned cell, or the
+      // full-width cell of an add row or of the next group's header.
       if (next?.matches('[data-cw-row^="r:"]')) {
-        await checkRowLine(cellOf(next as HTMLElement, 'name'), status, 'top', true);
+        await checkRowLine(cellOf(next, 'name'), status, 'top', true);
+      } else if (next?.matches('[data-cw-row^="a:"]')) {
+        await checkRowLine(cellOf(next, 'add'), status, 'top', true);
+      } else if (header) {
+        await checkRowLine(header, status, 'top', true);
       }
     }
   }
