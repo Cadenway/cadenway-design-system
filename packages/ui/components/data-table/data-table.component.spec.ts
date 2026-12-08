@@ -1768,6 +1768,43 @@ describe('CwDataTable', () => {
       return task;
     }
 
+    /**
+     * Function animateFolds
+     *
+     * @description
+     * Lets folds animate in jsdom: rows get a 36 px box at their table position, the viewport
+     * gets the fold timing tokens, and a stubbed Web Animations API keeps every effect running
+     * until it is cancelled.
+     *
+     * @returns {() => number} Number of effects still running.
+     */
+    function animateFolds(): () => number {
+      boxes.mockImplementation(function (this: Element): DOMRect {
+        return this instanceof HTMLTableRowElement
+          ? new DOMRect(0, this.rowIndex * 36, 600, 36)
+          : new DOMRect();
+      });
+      scroller.style.setProperty('--duration-table-fold', '300ms');
+      scroller.style.setProperty('--ease-snap', 'ease-out');
+      let running: number = 0;
+      Object.defineProperty(Element.prototype, 'animate', {
+        configurable: true,
+        writable: true,
+        value: (): Animation => {
+          running += 1;
+          let cancelled: boolean = false;
+          return {
+            cancel: (): void => {
+              if (!cancelled) running -= 1;
+              cancelled = true;
+            },
+            finished: new Promise<Animation>(() => undefined),
+          } as unknown as Animation;
+        },
+      });
+      return (): number => running;
+    }
+
     beforeEach(async () => {
       component.data.set(
         Array.from({ length: 200 }, (_, index): Task => ({
@@ -1798,6 +1835,7 @@ describe('CwDataTable', () => {
 
     afterEach(() => {
       boxes.mockRestore();
+      Reflect.deleteProperty(Element.prototype, 'animate');
       document.documentElement.removeAttribute('data-reduced-motion');
     });
 
@@ -1880,6 +1918,88 @@ describe('CwDataTable', () => {
         if (media) Object.defineProperty(window, 'matchMedia', media);
         else Reflect.deleteProperty(window, 'matchMedia');
       }
+    });
+
+    it('ends a running fold when reduced motion is requested before the next fold', async () => {
+      const running: () => number = animateFolds();
+      const media: PropertyDescriptor | undefined = Object.getOwnPropertyDescriptor(
+        window,
+        'matchMedia',
+      );
+      try {
+        for (const prefer of [
+          (): void => {
+            document.documentElement.setAttribute('data-reduced-motion', '');
+          },
+          (): void => {
+            document.documentElement.removeAttribute('data-reduced-motion');
+            Object.defineProperty(window, 'matchMedia', {
+              configurable: true,
+              value: (query: string): { matches: boolean } => ({
+                matches: query.includes('prefers-reduced-motion'),
+              }),
+            });
+          },
+        ]) {
+          document.documentElement.removeAttribute('data-reduced-motion');
+          if (media) Object.defineProperty(window, 'matchMedia', media);
+          else Reflect.deleteProperty(window, 'matchMedia');
+          button(host, 'En cours').click();
+          await stable();
+          expect(running()).toBeGreaterThan(0);
+          expect(host.querySelector('[data-cw-fold-exit]')).not.toBeNull();
+
+          prefer();
+          boxes.mockClear();
+          button(host, 'En cours').click();
+          await stable();
+          expect(component.collapsed()).toEqual([]);
+          expect(running()).toBe(0);
+          expect(host.querySelector('[data-cw-fold-exit]')).toBeNull();
+          expect(rowReads()).toBe(0);
+        }
+      } finally {
+        if (media) Object.defineProperty(window, 'matchMedia', media);
+        else Reflect.deleteProperty(window, 'matchMedia');
+      }
+    });
+
+    it('ends a running fold when fold motion is turned off or the table starts loading', async () => {
+      const running: () => number = animateFolds();
+      try {
+        for (const end of [
+          (): void => {
+            component.foldMotion.set(false);
+          },
+          (): void => {
+            component.loading.set(true);
+          },
+        ]) {
+          component.foldMotion.set(true);
+          component.loading.set(false);
+          component.collapsed.set([]);
+          await stable();
+          button(host, 'En cours').click();
+          await stable();
+          expect(running()).toBeGreaterThan(0);
+          end();
+          await stable();
+          expect(running()).toBe(0);
+          expect(host.querySelector('[data-cw-fold-exit]')).toBeNull();
+        }
+      } finally {
+        component.loading.set(false);
+      }
+    });
+
+    it('ends a running fold when the table is destroyed', async () => {
+      const running: () => number = animateFolds();
+      button(host, 'En cours').click();
+      await stable();
+      expect(running()).toBeGreaterThan(0);
+      fixture.destroy();
+      expect(running()).toBe(0);
+      expect(document.querySelector('[data-cw-fold-exit]')).toBeNull();
     });
 
     it('turns fold motion off with foldMotion set to false', async () => {

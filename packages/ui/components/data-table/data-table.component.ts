@@ -4450,7 +4450,12 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
         const changes: ReturnType<typeof tableFoldChanges> = tableFoldChanges(rendered, groups);
         if (changes.entered.size === 0 && changes.exited.size === 0) return;
         const table: HTMLTableElement = this.tableRef().nativeElement;
-        if (ɵprefersReducedMotion(table.ownerDocument)) return;
+        // A preference turned on during a fold must also end the effects of that fold now,
+        // since no new fold will replace them.
+        if (ɵprefersReducedMotion(table.ownerDocument)) {
+          motion.stop();
+          return;
+        }
         pending = {
           groups,
           frame: measureTableFold(this.scroller().nativeElement, table),
