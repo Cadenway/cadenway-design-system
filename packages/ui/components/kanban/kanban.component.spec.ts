@@ -602,6 +602,16 @@ describe('CwKanban', () => {
     expect(cardNames(group(host, 'Colonne À faire'))).toEqual(['CAD-488', 'CAD-485']);
   });
 
+  it('keeps an empty column out of the tab order: its controls hold the stops', () => {
+    const blocked: HTMLElement = group(host, 'Colonne Bloqué');
+    expect(blocked.querySelector('[role="list"]')?.hasAttribute('tabindex')).toBe(false);
+    expect(
+      Array.from(host.querySelectorAll('[role="list"]')).filter((list: Element) =>
+        list.hasAttribute('tabindex'),
+      ),
+    ).toEqual([]);
+  });
+
   it('draws the empty state of a column with the consumer text', () => {
     const blocked: HTMLElement = group(host, 'Colonne Bloqué');
     expect(blocked.textContent).toContain('Rien dans Bloqué');

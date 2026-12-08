@@ -4,7 +4,9 @@ import {
   type StoryObj,
   moduleMetadata,
 } from '@storybook/angular-vite';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { CwButton } from '@cadenway/ui/components/button';
+import { CwPopover, CwPopoverTrigger } from '@cadenway/ui/components/popover';
 import { provideCwLocale } from '@cadenway/ui/core';
 
 import { CwCalendar } from './calendar.component';
@@ -156,6 +158,40 @@ export const Keyboard: Story = {
 
     await userEvent.keyboard('{Enter}');
     await expect(twelfth.closest('td')).toHaveAttribute('aria-selected', 'true');
+  },
+};
+
+/**
+ * In a popover: `initialFocus` marks the picked day as the panel's initial focus, so the popover
+ * opens on that day instead of the previous-month button; Escape gives the focus back.
+ */
+export const InPopover: Story = {
+  decorators: [moduleMetadata({ imports: [CwButton, CwCalendar, CwPopover, CwPopoverTrigger] })],
+  render: () => ({
+    props: { holidays, due: new Date(2026, 10, 18) },
+    template: `
+      <button cwButton variant="outline" [cwPopoverTrigger]="duePicker">
+        Échéance
+      </button>
+      <cw-popover #duePicker ariaLabel="Échéance">
+        <cw-calendar initialFocus [selected]="due" [disabledDates]="holidays" />
+      </cw-popover>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const trigger: HTMLElement = within(light(canvasElement)).getByRole('button', {
+      name: 'Échéance',
+    });
+    await userEvent.click(trigger);
+    const panel: HTMLElement = await within(document.body).findByRole('dialog', {
+      name: 'Échéance',
+    });
+    await waitFor(() =>
+      expect(within(panel).getByRole('button', { name: '18 novembre 2026' })).toHaveFocus(),
+    );
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(within(panel).getByRole('button', { name: '19 novembre 2026' })).toHaveFocus();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(trigger).toHaveFocus());
   },
 };
 

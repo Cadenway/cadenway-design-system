@@ -9,6 +9,7 @@ import {
   CwEmptyTitle,
 } from '@cadenway/ui/components/empty';
 import { CwMenu, CwMenuItem, CwMenuSeparator } from '@cadenway/ui/components/menu';
+import { CwPopover, CwPopoverTrigger } from '@cadenway/ui/components/popover';
 import { CwPriorityIcon } from '@cadenway/ui/components/priority-icon';
 import { CwStatusIcon } from '@cadenway/ui/components/status-icon';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -1145,6 +1146,58 @@ export const EditOnClick: Story = {
     await userEvent.click(cell);
     await expect(scope.getByRole('textbox', { name: 'Nom de CAD-482' })).toHaveFocus();
     await userEvent.keyboard('{Escape}');
+  },
+};
+
+/** An overlay opened from an editor (a popover of suggestions here) keeps its own keys: Tab moves
+ *  between its buttons instead of committing the cell and opening the next editor. */
+export const OverlayInEditor: Story = {
+  decorators: [moduleMetadata({ imports: [CwPopover, CwPopoverTrigger] })],
+  render: () => ({
+    props: { ...PROPS, edited: '' },
+    template: `
+      <cw-data-table class="w-full" ariaLabel="Feuille de Produit" [data]="tasks" [page]="null"
+                     [rowLabel]="rowLabel" (cellEdit)="edited = $event.value">
+        <cw-data-table-column key="name" header="Nom">
+          <ng-template cwCell let-t><span class="truncate font-medium">{{ t.name }}</span></ng-template>
+          <ng-template cwCellEditor let-t let-commit="commit">
+            <button cwButton size="sm" variant="outline" [cwPopoverTrigger]="names">Suggestions pour {{ t.id }}</button>
+            <cw-popover #names ariaLabel="Noms suggérés">
+              <div class="flex flex-col gap-1">
+                <button cwButton variant="ghost" (click)="commit('Export corrigé')">Export corrigé</button>
+                <button cwButton variant="ghost" (click)="commit('Export validé')">Export validé</button>
+              </div>
+            </cw-popover>
+          </ng-template>
+        </cw-data-table-column>
+        <cw-data-table-column key="estimate" header="Estimation" align="end" [width]="104" />
+      </cw-data-table>
+      <p class="text-sm text-muted-foreground">Dernière valeur : {{ edited || '—' }}</p>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: {
+      getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
+      findByRole: (role: string, options?: { name?: string | RegExp }) => Promise<HTMLElement>;
+      getByText: (text: string) => HTMLElement;
+    } = within(light(canvasElement));
+    const cell: HTMLElement = scope.getByRole('gridcell', {
+      name: "Corriger l'export CSV des tâches",
+    });
+    cell.focus();
+    await userEvent.keyboard('{F2}');
+    await userEvent.click(scope.getByRole('button', { name: 'Suggestions pour CAD-482' }));
+    const panel: HTMLElement = await within(document.body).findByRole('dialog', {
+      name: 'Noms suggérés',
+    });
+    // The popover renders next to its trigger, inside the cell: its keys bubble through the grid.
+    await expect(cell.contains(panel)).toBe(true);
+    const first: HTMLElement = within(panel).getByRole('button', { name: 'Export corrigé' });
+    await waitFor(() => expect(first).toHaveFocus());
+    await userEvent.tab();
+    await expect(within(panel).getByRole('button', { name: 'Export validé' })).toHaveFocus();
+    await expect(cell).toHaveAttribute('data-editing');
+    await userEvent.click(within(panel).getByRole('button', { name: 'Export validé' }));
+    await expect(scope.getByText('Dernière valeur : Export validé')).toBeVisible();
   },
 };
 

@@ -104,6 +104,34 @@ function light(canvasElement: HTMLElement): HTMLElement {
 }
 
 /**
+ * Function dependencyEnds
+ *
+ * @description
+ * Reads where a dependency line starts and ends on screen: the start of its first piece and the
+ * end of its last, with the transforms that place them.
+ *
+ * @param {HTMLElement} grid - Timeline grid holding the dependency.
+ * @param {string} key - Dependency key, `from>to`.
+ *
+ * @returns {{ start: DOMPoint; end: DOMPoint }} Screen coordinates of both ends.
+ */
+function dependencyEnds(grid: HTMLElement, key: string): { start: DOMPoint; end: DOMPoint } {
+  const line: Element | null = grid.querySelector(`[data-dependency="${key}"]`);
+  const first: Element | null | undefined = line?.firstElementChild;
+  const last: Element | null | undefined = line?.lastElementChild;
+  if (!(first instanceof SVGPathElement) || !(last instanceof SVGPathElement)) {
+    throw new Error(`Missing pieces of the ${key} dependency`);
+  }
+  const firstMatrix: DOMMatrix | null = first.getScreenCTM();
+  const lastMatrix: DOMMatrix | null = last.getScreenCTM();
+  if (!firstMatrix || !lastMatrix) throw new Error('Missing dependency coordinates');
+  return {
+    start: first.getPointAtLength(0).matrixTransform(firstMatrix),
+    end: last.getPointAtLength(last.getTotalLength()).matrixTransform(lastMatrix),
+  };
+}
+
+/**
  * Function day
  *
  * @description
@@ -472,18 +500,16 @@ export const GanttPlanning: Story = {
       ['CAD-482', 'CAD-488'],
       ['CAD-479', 'CAD-503'],
     ]) {
-      const arrow: SVGPathElement | null = grid.querySelector(
-        `[data-dependency="${fromId}>${toId}"]`,
-      );
+      const arrow: SVGGElement | null = grid.querySelector(`[data-dependency="${fromId}>${toId}"]`);
       const from: Element | null = grid.querySelector(`[data-bar-id="${fromId}"]`);
       const to: Element | null = grid.querySelector(`[data-bar-id="${toId}"]`);
       if (!arrow || !from || !to) throw new Error('Missing dependency endpoints');
       await expect(arrow).toBeVisible();
       await expect(getComputedStyle(arrow).stroke).not.toBe('none');
-      const matrix: DOMMatrix | null = arrow.getScreenCTM();
-      if (!matrix) throw new Error('Missing dependency coordinates');
-      const start: DOMPoint = arrow.getPointAtLength(0).matrixTransform(matrix);
-      const end: DOMPoint = arrow.getPointAtLength(arrow.getTotalLength()).matrixTransform(matrix);
+      const { start, end }: { start: DOMPoint; end: DOMPoint } = dependencyEnds(
+        grid,
+        `${fromId}>${toId}`,
+      );
       await expect(start.x).toBeCloseTo(from.getBoundingClientRect().right, 0);
       await expect(end.x).toBeCloseTo(to.getBoundingClientRect().left, 0);
       await expect(end.y).toBeCloseTo(
@@ -492,23 +518,26 @@ export const GanttPlanning: Story = {
       );
     }
     await userEvent.click(scope.getByRole('button', { name: 'Ajuster' }));
+    const animations: Animation[] = grid.getAnimations({ subtree: true });
+    // The motion rule animates transform and opacity only: no transition redraws a path (`d`).
+    await expect(
+      animations.filter(
+        (animation) => animation instanceof CSSTransition && animation.transitionProperty === 'd',
+      ),
+    ).toEqual([]);
     // Sample all geometry transitions at the same instant, including a reduced-motion run with none.
-    const transitions: Animation[] = grid
-      .getAnimations({ subtree: true })
-      .filter(
-        (animation) =>
-          animation instanceof CSSTransition &&
-          ['left', 'width', 'd'].includes(animation.transitionProperty),
-      );
+    const transitions: Animation[] = animations.filter(
+      (animation) =>
+        animation instanceof CSSTransition &&
+        ['left', 'width', 'transform'].includes(animation.transitionProperty),
+    );
     for (const transition of transitions) {
       transition.pause();
       transition.currentTime = 150;
     }
-    const arrow: SVGPathElement | null = grid.querySelector('[data-dependency="CAD-482>CAD-488"]');
     const successor: Element | null = grid.querySelector('[data-bar-id="CAD-488"]');
-    const matrix: DOMMatrix | null | undefined = arrow?.getScreenCTM();
-    if (!arrow || !successor || !matrix) throw new Error('Missing moving dependency');
-    const tip: DOMPoint = arrow.getPointAtLength(arrow.getTotalLength()).matrixTransform(matrix);
+    if (!successor) throw new Error('Missing moving dependency');
+    const tip: DOMPoint = dependencyEnds(grid, 'CAD-482>CAD-488').end;
     await expect(tip.x).toBeCloseTo(successor.getBoundingClientRect().left, 0);
     for (const transition of transitions) transition.play();
     await expect(

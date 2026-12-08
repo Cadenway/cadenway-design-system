@@ -72,8 +72,9 @@ const ICONS: Partial<Record<CwToastTone, string>> = {
  * Constant ICON_TONES
  *
  * @description
- * Colors the leading symbol according to the toast's purpose. Loading uses the active accent and
- * informational notices use blue. Warning yellow is reserved for the symbol. The color goes on
+ * Colors the leading symbol according to the toast's purpose. Information uses the primary color,
+ * as on the Alert (Design System Toast sheet: `info` `text-primary`), and so does loading. Warning
+ * yellow is reserved for the symbol. The color goes on
  * its wrapper so both an `ng-icon` and the spinner inherit it through `currentColor`.
  *
  * @type {Record<CwToastTone, string>}
@@ -81,7 +82,7 @@ const ICONS: Partial<Record<CwToastTone, string>> = {
 const ICON_TONES: Record<CwToastTone, string> = {
   default: 'text-muted-foreground',
   success: 'text-jade',
-  info: 'text-azur',
+  info: 'text-primary',
   warning: 'text-balise',
   error: 'text-destructive',
   loading: 'text-primary',

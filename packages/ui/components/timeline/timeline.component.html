@@ -197,15 +197,23 @@
             />
           }
           @for (dependency of dependencyLines(); track dependency.key) {
-            <path
-              [attr.d]="dependency.line"
+            <g
               [attr.data-dependency]="dependency.key"
               fill="none"
               stroke-width="1.25"
               [class]="dependency.stroke"
-            />
+            >
+              @for (segment of dependency.segments; track $index) {
+                <path
+                  [attr.d]="segment.d"
+                  [style.transform]="segment.transform"
+                  [class]="dependency.stroke"
+                />
+              }
+            </g>
             <path
-              [attr.d]="dependency.head"
+              [attr.d]="dependency.head.d"
+              [style.transform]="dependency.head.transform"
               fill="none"
               stroke-width="1.25"
               stroke-linecap="round"

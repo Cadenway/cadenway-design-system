@@ -605,7 +605,7 @@ export const Swimlanes: Story = {
   },
 };
 
-/** Read-only (guests, closed sprint): no dragging, no quick add. */
+/** Read-only (guests, closed sprint): no dragging, no quick add; an empty column adds no tab stop. */
 export const ReadOnly: Story = {
   render: () => ({
     props,
@@ -623,6 +623,7 @@ export const ReadOnly: Story = {
       const column: HTMLElement | null = emptyState.closest('cw-kanban-column');
       if (!column) throw new Error('Empty column missing');
       await expect(column.querySelector('[data-kanban-add]')).toBeNull();
+      await expect(column.querySelector('[role="list"]')).not.toHaveAttribute('tabindex');
     }
   },
 };
@@ -1350,10 +1351,81 @@ export const EmptyColumnShortFrame: Story = {
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    // Scrolling, the empty column is a Tab stop so a keyboard user can scroll it.
+    const list: HTMLElement | null | undefined =
+      light(canvasElement).querySelector('[data-kanban-empty]')?.parentElement;
+    await waitFor(() => expect(list).toHaveAttribute('tabindex', '0'));
     await expectOverflowingEmptyStateReachable(canvasElement);
   },
 };
 
+/**
+ * Function hoverBackgrounds
+ *
+ * @description
+ * Lists the background colours that the page's `:hover` rules give an element, read from the
+ * style sheets: a synthetic pointer event does not set `:hover`, so the rule is checked instead.
+ *
+ * @param {Element} element - Element whose hover rules are read.
+ * @returns {string[]} Declared `background-color` values of the matching hover rules.
+ */
+function hoverBackgrounds(element: Element): string[] {
+  const found: string[] = [];
+  const visit: (rules: CSSRuleList, parent: string) => void = (
+    rules: CSSRuleList,
+    parent: string,
+  ): void => {
+    for (const rule of Array.from(rules)) {
+      let selector: string = parent;
+      if (rule instanceof CSSStyleRule) {
+        selector = parent ? rule.selectorText.replaceAll('&', parent) : rule.selectorText;
+        const base: string = selector.replaceAll(':hover', '');
+        let matches: boolean;
+        try {
+          matches = selector.includes(':hover') && element.matches(base);
+        } catch {
+          matches = false;
+        }
+        const color: string = rule.style.getPropertyValue('background-color');
+        if (matches && color) found.push(color.trim());
+      }
+      if ('cssRules' in rule) visit((rule as CSSGroupingRule).cssRules, selector);
+    }
+  };
+  for (const sheet of Array.from(document.styleSheets)) {
+    try {
+      visit(sheet.cssRules, '');
+    } catch {
+      // A cross-origin sheet cannot be read; the theme sheets are local.
+    }
+  }
+  return found;
+}
+
+/** A folded column takes the `hover` veil token at once on hover, like any transparent control
+ *  (mockup `App.dc.html`: `hover:bg-accent` on the folded column), with no veil of its own. */
+export const FoldedColumnHover: Story = {
+  render: () => ({
+    props: { ...props, folded: ['blocked'] },
+    template: `
+      <cw-kanban ${NAME} [columns]="columns.slice(0, 3)" [items]="tasks" [trackBy]="id"
+        [groupBy]="status" [itemLabel]="label" [collapsedColumns]="folded" class="w-full">
+        ${CARD}
+      </cw-kanban>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const button: HTMLElement | null = light(canvasElement).querySelector<HTMLElement>(
+      '[data-kanban-toggle="blocked"]',
+    );
+    if (!button) throw new Error('Folded column missing');
+    // The `accent` alias of the `hover` token, as `@theme inline` writes it.
+    await expect(hoverBackgrounds(button)).toContainEqual(
+      expect.stringMatching(/var\(--(color-)?accent\)/),
+    );
+    await expect(getComputedStyle(button, '::before').content).toBe('none');
+    await expect(getComputedStyle(button).transitionDuration).toBe('0s');
+  },
+};
 /** A long column name stays readable when a short board is folded and unfolded. */
 export const LongColumnName: Story = {
   render: () => ({

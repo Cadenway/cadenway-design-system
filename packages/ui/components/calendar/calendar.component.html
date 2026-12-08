@@ -112,6 +112,7 @@
                 [class]="day.dayClass"
                 [attr.data-day]="day.key"
                 [attr.tabindex]="day.key === tabStop() ? 0 : -1"
+                [attr.cdkFocusInitial]="initialFocus() && day.key === tabStop() ? '' : null"
                 [attr.aria-label]="day.label"
                 [attr.aria-current]="day.today ? 'date' : null"
                 [attr.data-selected]="day.selected ? '' : null"

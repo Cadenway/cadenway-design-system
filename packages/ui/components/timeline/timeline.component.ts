@@ -1620,51 +1620,115 @@ function dependencyOverlapDays(
 }
 
 /**
- * Function dependencyPath
+ * Interface DependencySegment
+ *
+ * @description
+ * One piece of a dependency line: a fixed shape drawn around the origin and the CSS transform
+ * that places it, so a schedule change moves the line by transform only.
+ */
+interface DependencySegment {
+  // #region Properties
+  /**
+   * Property d
+   *
+   * @description
+   * SVG path of the piece around the origin; it changes only with the direction of the elbow.
+   *
+   * @type {string}
+   * @readonly
+   */
+  readonly d: string;
+
+  /**
+   * Property transform
+   *
+   * @description
+   * CSS transform placing the piece in the chart, in pixels: a translation, plus a scale along
+   * the length of a straight piece.
+   *
+   * @type {string}
+   * @readonly
+   */
+  readonly transform: string;
+  // #endregion
+}
+
+/**
+ * Function rounded
+ *
+ * @description
+ * Formats a coordinate with at most two decimals for an SVG path or a CSS transform.
+ *
+ * @param {number} value - Coordinate or scale factor.
+ *
+ * @returns {string} The rounded value.
+ */
+function rounded(value: number): string {
+  return String(Math.round(value * 100) / 100);
+}
+
+/**
+ * Function dependencySegments
  *
  * @description
  * The elbow of a finish-to-start dependency (sheet, "Dépendance"): out of the end of the
  * predecessor, down to the row of the successor, into its start. When the successor starts too
- * early, the line goes back through the gap between the rows.
+ * early, the line goes back through the gap between the rows. The motion rule animates transform
+ * and opacity only, so the elbow is cut into corners that translate and straight unit lines that
+ * translate and scale: each piece follows the bar it hangs from with the bars' own transition.
  *
  * @param {number} x1 - Horizontal position at the predecessor endpoint.
  * @param {number} y1 - Vertical position at the predecessor endpoint.
  * @param {number} x2 - Horizontal position at the successor endpoint.
  * @param {number} y2 - Vertical position at the successor endpoint.
  *
- * @returns {string} SVG path for the dependency elbow.
+ * @returns {DependencySegment[]} The pieces from the predecessor to the successor, in order.
  */
-function dependencyPath(x1: number, y1: number, x2: number, y2: number): string {
+function dependencySegments(x1: number, y1: number, x2: number, y2: number): DependencySegment[] {
   const r: number = 4;
   const out: number = x1 + 8;
   const s: number = y2 >= y1 ? 1 : -1;
-  const n: (value: number) => string = (value: number): string =>
-    String(Math.round(value * 100) / 100);
-  // The shared path shape can interpolate between any two schedules, even across a conflict.
   const gap: number = y2 - s * (ROW_HEIGHT / 2);
   const back: number = x2 - 9;
   const turn: number = Math.sign(back - out) * Math.min(r, Math.abs(back - out) / 2);
-  return (
-    `M${n(x1)} ${n(y1)} H${n(out - r)} Q${n(out)} ${n(y1)} ${n(out)} ${n(y1 + s * r)} ` +
-    `V${n(gap - s * r)} Q${n(out)} ${n(gap)} ${n(out + turn)} ${n(gap)} H${n(back - turn)} ` +
-    `Q${n(back)} ${n(gap)} ${n(back)} ${n(gap + s * r)} V${n(y2 - s * r)} ` +
-    `Q${n(back)} ${n(y2)} ${n(back + r)} ${n(y2)} H${n(x2)}`
-  );
+  const at: (x: number, y: number) => string = (x: number, y: number): string =>
+    `translate(${rounded(x)}px, ${rounded(y)}px)`;
+  return [
+    { d: `M0 0 H${rounded(8 - r)} Q8 0 8 ${rounded(s * r)}`, transform: at(x1, y1) },
+    {
+      d: 'M0 0 V1',
+      transform: `${at(out, y1 + s * r)} scaleY(${rounded(gap - y1 - 2 * s * r)})`,
+    },
+    { d: `M0 ${rounded(-s * r)} Q0 0 ${rounded(turn)} 0`, transform: at(out, gap) },
+    {
+      d: 'M0 0 H1',
+      transform: `${at(out + turn, gap)} scaleX(${rounded(back - out - 2 * turn)})`,
+    },
+    { d: `M${rounded(-turn)} 0 Q0 0 0 ${rounded(s * r)}`, transform: at(back, gap) },
+    {
+      d: 'M0 0 V1',
+      transform: `${at(back, gap + s * r)} scaleY(${rounded(y2 - gap - 2 * s * r)})`,
+    },
+    { d: `M-9 ${rounded(-s * r)} Q-9 0 ${rounded(r - 9)} 0 H0`, transform: at(x2, y2) },
+  ];
 }
 
 /**
  * Function arrowHead
  *
  * @description
- * Builds the SVG arrowhead path at a dependency endpoint.
+ * Builds the arrowhead at a dependency endpoint, placed by transform like the line's pieces.
  *
  * @param {number} x - Horizontal endpoint position.
  * @param {number} y - Vertical endpoint position.
  *
- * @returns {string} SVG path for the arrowhead.
+ * @returns {DependencySegment} The arrowhead shape and its placement.
  */
-function arrowHead(x: number, y: number): string {
-  return `M${String(x - 5)} ${String(y - 3.5)} L${String(x)} ${String(y)} L${String(x - 5)} ${String(y + 3.5)}`;
+function arrowHead(x: number, y: number): DependencySegment {
+  return {
+    d: 'M-5 -3.5 L0 0 L-5 3.5',
+    transform: `translate(${rounded(x)}px, ${rounded(y)}px)`,
+  };
 }
 
 /**
@@ -2623,12 +2687,12 @@ export class CwTimeline {
    * @readonly
    *
    * @description
-   * SVG paths and colors for visible dependency arrows.
+   * Pieces, arrowhead and classes (color, transform transition) of visible dependency arrows.
    *
-   * @type {Signal< { key: string; line: string; head: string; stroke: string }[] >}
+   * @type {Signal< { key: string; segments: DependencySegment[]; head: DependencySegment; stroke: string }[] >}
    */
   protected readonly dependencyLines: Signal<
-    { key: string; line: string; head: string; stroke: string }[]
+    { key: string; segments: DependencySegment[]; head: DependencySegment; stroke: string }[]
   > = computed(() => {
     if (!this.showDependencies()) return [];
     const rows: Map<string, ItemRow> = new Map<string, ItemRow>();
@@ -2645,13 +2709,13 @@ export class CwTimeline {
       return [
         {
           key: `${dependency.from}>${dependency.to}`,
-          line: dependencyPath(x1, y1, x2, y2),
+          segments: dependencySegments(x1, y1, x2, y2),
           head: arrowHead(x2, y2),
           stroke: [
             conflict ? 'stroke-destructive' : 'stroke-muted-foreground',
             from.bar.dragging || to.bar.dragging
               ? ''
-              : 'transition-[d] duration-300 ease-snap motion-reduce:transition-none',
+              : 'transition-transform duration-300 ease-snap motion-reduce:transition-none',
           ].join(' '),
         },
       ];

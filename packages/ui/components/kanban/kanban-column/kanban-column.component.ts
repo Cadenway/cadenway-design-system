@@ -58,13 +58,13 @@ const HOSTS: Record<Shape, string> = {
  * Constant FOLDED_BUTTON
  *
  * @description
- * The full-height hover veil fades over the column canvas at a lower opacity than a small control.
+ * The folded column's button: the `hover` token veil over the column canvas, at once, as on the
+ * mockup's folded column (`App.dc.html`, `hover:bg-accent`); colours never transition.
  *
  * @type {string}
  */
 const FOLDED_BUTTON: string =
-  'relative isolate flex w-full flex-col items-center gap-2.5 overflow-hidden rounded-xl py-2.5 text-sm outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring [&_ng-icon]:[--ng-icon__size:1rem] ' +
-  'before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:bg-accent before:opacity-0 before:transition-opacity before:duration-200 before:ease-snap hover:before:opacity-60 motion-reduce:before:transition-none';
+  'relative isolate flex w-full flex-col items-center gap-2.5 overflow-hidden rounded-xl py-2.5 text-sm outline-hidden hover:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring [&_ng-icon]:[--ng-icon__size:1rem]';
 
 /**
  * Constant FOOTER_BUTTON
