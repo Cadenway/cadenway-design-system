@@ -14,6 +14,7 @@ import {
   createRepositionScrollStrategy,
 } from '@angular/cdk/overlay';
 import { _getEventTarget } from '@angular/cdk/platform';
+import { ViewportRuler } from '@angular/cdk/scrolling';
 import { TemplatePortal } from '@angular/cdk/portal';
 import { NgTemplateOutlet } from '@angular/common';
 import {
@@ -571,6 +572,18 @@ export class CwMenu {
   private readonly scrollDispatcher: ScrollDispatcher = inject(ScrollDispatcher);
 
   /**
+   * Property viewportRuler
+   *
+   * @description
+   * Reports viewport resizes, throttled, so the open panel refits when a breakpoint changes which
+   * items are shown.
+   *
+   * @type {ViewportRuler}
+   * @readonly
+   */
+  private readonly viewportRuler: ViewportRuler = inject(ViewportRuler);
+
+  /**
    * Property viewContainerRef
    *
    * @description
@@ -677,6 +690,18 @@ export class CwMenu {
    * @type {MutationObserver | null}
    */
   private contentObserver: MutationObserver | null = null;
+
+  /**
+   * Property viewportSubscription
+   *
+   * @description
+   * Subscription to viewport size changes while an overlay panel is open. A breakpoint crossing
+   * can show or hide an item (`max-sm:hidden`) without any DOM mutation, so the content observer
+   * never sees it.
+   *
+   * @type {Subscription | null}
+   */
+  private viewportSubscription: Subscription | null = null;
 
   /**
    * Property refitFrame
@@ -836,7 +861,8 @@ export class CwMenu {
     if (panel && !sheet) {
       // The host can project other items while the menu is open (a filtered or loaded list), or
       // show and hide the ones it has: the minimum measured at opening would then squeeze a longer
-      // list under 96 px, or keep a short one in an empty 96 px panel.
+      // list under 96 px, or keep a short one in an empty 96 px panel. A viewport resize does the
+      // same through a responsive class (`max-sm:hidden`), with no mutation to observe.
       const observer: MutationObserver = new MutationObserver((records: MutationRecord[]) => {
         if (records.some((record: MutationRecord) => this.changesLayout(record, panel))) {
           this.scheduleRefit(panel);
@@ -850,6 +876,9 @@ export class CwMenu {
         attributeFilter: LAYOUT_ATTRIBUTES,
       });
       this.contentObserver = observer;
+      this.viewportSubscription = this.viewportRuler.change().subscribe(() => {
+        this.scheduleRefit(panel);
+      });
     }
     const focus: CwMenuFocus = options.focus ?? 'panel';
     this.ɵfocus(focus);
@@ -1159,11 +1188,14 @@ export class CwMenu {
    * Method stopContentWatch
    *
    * @description
-   * Stops observing the panel's content and drops the refit still waiting for its frame.
+   * Stops observing the panel's content and the viewport, and drops the refit still waiting for
+   * its frame.
    */
   private stopContentWatch(): void {
     this.contentObserver?.disconnect();
     this.contentObserver = null;
+    this.viewportSubscription?.unsubscribe();
+    this.viewportSubscription = null;
     if (this.refitFrame !== null) cancelAnimationFrame(this.refitFrame);
     this.refitFrame = null;
   }

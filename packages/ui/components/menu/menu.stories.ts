@@ -1128,6 +1128,70 @@ export const ItemVisibilityWhileOpen: Story = {
     await expect(lists).toHaveFocus();
   },
 };
+/** A breakpoint shows and hides items of an open menu with no change to the DOM (`max-sm:hidden`):
+ *  in a 200 px window, a forty-item menu keeps the 96 px minimum and scrolls; below the `sm`
+ *  breakpoint only its first item shows and the panel fits it, and above it the panel grows back
+ *  to 96 px. The test run resizes its headless viewport (`cwSetViewport`); in the Storybook UI,
+ *  use the viewport toolbar. */
+export const BreakpointWhileOpen: Story = {
+  parameters: {
+    viewport: {
+      options: {
+        short: { name: 'Fenêtre basse', styles: { width: '1200px', height: '200px' } },
+      },
+    },
+  },
+  globals: { viewport: { value: 'short', isRotated: false } },
+  render: () => ({
+    props: { first: SPRINTS[0], others: SPRINTS.slice(1) },
+    template: `
+      <div class="fixed top-[84px] left-8 rounded-lg bg-background dark:left-[calc(50%+2rem)]">
+        <button cwButton variant="outline" [cwMenuTriggerFor]="lists">Listes</button>
+      </div>
+      <cw-menu #lists>
+        <button cwMenuItem>{{ first }}</button>
+        @for (sprint of others; track sprint) { <button cwMenuItem class="max-sm:hidden">{{ sprint }}</button> }
+      </cw-menu>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const setViewport: ((width: number, height: number) => Promise<void>) | undefined = (
+      globalThis as { cwSetViewport?: (width: number, height: number) => Promise<void> }
+    ).cwSetViewport;
+    await expect(window.innerHeight).toBe(200);
+    const lists: HTMLElement = within(light(canvasElement)).getByRole('button', {
+      name: 'Listes',
+    });
+    const menu: HTMLElement = await openByKeyboard(lists, 'Listes');
+    await waitFor(() => expect(Math.round(menu.getBoundingClientRect().height)).toBe(96));
+    await expect(menu.scrollHeight).toBeGreaterThan(menu.clientHeight);
+    if (!setViewport) return;
+
+    try {
+      await setViewport(600, 200);
+      await waitFor(() => expect(window.innerWidth).toBe(600));
+      const only: HTMLElement = within(menu).getByRole('menuitem', { name: 'Sprint 1' });
+      await waitFor(() => expect(within(menu).getAllByRole('menuitem')).toHaveLength(1));
+      await waitFor(() =>
+        expect(
+          menu.getBoundingClientRect().bottom - only.getBoundingClientRect().bottom,
+        ).toBeLessThan(12),
+      );
+      await expect(menu.getBoundingClientRect().height).toBeLessThan(96);
+      await expect(menu.scrollHeight).toBe(menu.clientHeight);
+
+      await setViewport(1200, 200);
+      await waitFor(() => expect(window.innerWidth).toBe(1200));
+      await waitFor(() => expect(Math.round(menu.getBoundingClientRect().height)).toBe(96));
+      await expect(menu.scrollHeight).toBeGreaterThan(menu.clientHeight);
+      await expect(menu.getBoundingClientRect().top).toBeGreaterThanOrEqual(8 - 0.5);
+      await expect(menu.getBoundingClientRect().bottom).toBeLessThanOrEqual(200 - 8 + 0.5);
+    } finally {
+      await setViewport(1200, 200);
+    }
+    await userEvent.keyboard('{Escape}');
+    await expect(lists).toHaveFocus();
+  },
+};
 /** A cut item first shows its full label as its title; once the consumer binds a title of its own,
  *  hovering or focusing the item again keeps the consumer's title. */
 export const ConsumerTitle: Story = {

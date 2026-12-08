@@ -785,17 +785,20 @@ describe('CwMenu refit on item visibility', () => {
   let component: RefitHost;
   let panel: HTMLElement;
   let measures: number;
+  let narrow: boolean;
 
   /**
    * Function visibleHeight
    *
    * @description
    * Stands for the layout jsdom does not have: the content height is 32 px per item that is
-   * neither `hidden`, nor given the `hidden` class, nor `display: none`.
+   * neither `hidden`, nor given the `hidden` class, nor `display: none`. A narrow viewport shows
+   * the first item only, as a responsive class such as `max-sm:hidden` would, with no mutation.
    *
    * @returns {number} Height of the shown items in pixels.
    */
   function visibleHeight(): number {
+    if (narrow) return ITEM_HEIGHT;
     return (
       ITEM_HEIGHT *
       Array.from(panel.querySelectorAll<HTMLElement>('button')).filter(
@@ -833,6 +836,7 @@ describe('CwMenu refit on item visibility', () => {
     await fixture.whenStable();
     panel = menuNamed('Listes');
     measures = 0;
+    narrow = false;
     Object.defineProperty(panel, 'scrollHeight', {
       configurable: true,
       get: (): number => {
@@ -898,6 +902,29 @@ describe('CwMenu refit on item visibility', () => {
     expect(measures).toBe(1);
     await nextFrame();
     expect(measures).toBe(1);
+  });
+
+  it('refits once per frame when the viewport resizes, as a breakpoint can hide items', async () => {
+    narrow = true;
+    window.dispatchEvent(new Event('resize'));
+    window.dispatchEvent(new Event('resize'));
+    await vi.waitFor(() => {
+      expect(panel.style.minHeight).toBe('32px');
+    });
+    await nextFrame();
+    expect(measures).toBe(1);
+  });
+
+  it('stops refitting on a resize once the menu closes', async () => {
+    button(fixture.nativeElement as HTMLElement, 'Listes').click();
+    await fixture.whenStable();
+    narrow = true;
+    window.dispatchEvent(new Event('resize'));
+    await new Promise<void>((resolve: () => void) => {
+      setTimeout(resolve, 60);
+    });
+    await nextFrame();
+    expect(measures).toBe(0);
   });
 
   it('stops refitting once the menu closes', async () => {
