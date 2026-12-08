@@ -654,6 +654,17 @@ export class CwMenu {
   private panel: HTMLElement | null = null;
 
   /**
+   * Property contentObserver
+   *
+   * @description
+   * Watches the projected content of the open overlay panel, so its minimum height follows the
+   * content (`fitMinCap`); null while no overlay panel is open or on a phone sheet.
+   *
+   * @type {MutationObserver | null}
+   */
+  private contentObserver: MutationObserver | null = null;
+
+  /**
    * Property positionSubscription
    *
    * @description
@@ -722,6 +733,7 @@ export class CwMenu {
       clearTimeout(this.hoverTimer);
       clearTimeout(this.typeaheadTimer);
       this.positionSubscription?.unsubscribe();
+      this.contentObserver?.disconnect();
       this.release(this.state()?.parent ?? null);
       // Forget the open state first: disposing detaches the pane, which must not emit `closed`.
       this.state.set(null);
@@ -793,6 +805,18 @@ export class CwMenu {
       panel.style.setProperty('--menu-from', sheet?.menuFrom ?? ɵmenuFrom(positions[0]));
       panel.setAttribute('data-side', sheet ? 'top' : sideOf(positions[0]));
       panel.style.minHeight = sheet ? '' : `${String(this.minCap(panel))}px`;
+    }
+    this.contentObserver?.disconnect();
+    this.contentObserver = null;
+    if (panel && !sheet) {
+      // The host can project other items while the menu is open (a filtered or loaded list): the
+      // minimum measured at opening would then squeeze a longer list under 96 px, or keep a short
+      // one in an empty 96 px panel.
+      const observer: MutationObserver = new MutationObserver(() => {
+        if (this.panel === panel) this.fitMinCap(panel);
+      });
+      observer.observe(panel, { childList: true, subtree: true, characterData: true });
+      this.contentObserver = observer;
     }
     const focus: CwMenuFocus = options.focus ?? 'panel';
     this.ɵfocus(focus);
@@ -1063,6 +1087,23 @@ export class CwMenu {
   }
 
   /**
+   * Method fitMinCap
+   *
+   * @description
+   * Sets the panel's minimum height from its current content (`minCap`) and repositions the pane,
+   * whose room cap and side depend on it. The previous minimum is cleared first: it would
+   * otherwise count as content height and keep a shrunk list in a 96 px panel.
+   *
+   * @param {HTMLElement} panel - Open overlay panel.
+   */
+  private fitMinCap(panel: HTMLElement): void {
+    panel.style.minHeight = '';
+    const minimum: string = `${String(this.minCap(panel))}px`;
+    panel.style.minHeight = minimum;
+    this.overlayRef?.updatePosition();
+  }
+
+  /**
    * Method positionStrategy
    *
    * @description
@@ -1245,6 +1286,8 @@ export class CwMenu {
    * Detaches the overlay panel.
    */
   private detach(): void {
+    this.contentObserver?.disconnect();
+    this.contentObserver = null;
     this.panel = null;
     this.overlayRef?.detach();
   }
