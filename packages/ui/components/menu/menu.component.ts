@@ -14,10 +14,12 @@ import {
   createRepositionScrollStrategy,
 } from '@angular/cdk/overlay';
 import { _getEventTarget } from '@angular/cdk/platform';
+import { ViewportRuler } from '@angular/cdk/scrolling';
 import { TemplatePortal } from '@angular/cdk/portal';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
+  afterRenderEffect,
   booleanAttribute,
   Component,
   computed,
@@ -181,6 +183,19 @@ const MIN_CAP: 96 = 96;
 const VIEWPORT_MARGIN: 8 = 8;
 
 /**
+ * Constant LAYOUT_ATTRIBUTES
+ *
+ * @description
+ * Attributes whose change can show or hide an item (`hidden`, a class such as `hidden` or
+ * `max-sm:hidden`, an inline `display: none`), watched on the open panel's content so the panel
+ * refits without an item being added or removed. Other attributes (`aria-*`, `data-highlighted`,
+ * `title`) never change the panel's height, so they are left out and cost nothing.
+ *
+ * @type {string[]}
+ */
+const LAYOUT_ATTRIBUTES: string[] = ['hidden', 'class', 'style'];
+
+/**
  * Interface OpenState
  *
  * @description
@@ -235,6 +250,30 @@ interface OpenState {
 }
 
 /**
+ * Function isRendered
+ *
+ * @description
+ * Tells whether an element can be seen and reached: connected, and not cut out by `hidden`, a
+ * `hidden` class, `display: none`, a responsive class or `visibility: hidden`, on itself or an
+ * ancestor. Uses `checkVisibility()` and, without it, the computed `display` up the ancestors and
+ * the computed `visibility`, which inherits.
+ *
+ * @param {HTMLElement} element - Element to test.
+ * @returns {boolean} Whether the element is rendered.
+ */
+function isRendered(element: HTMLElement): boolean {
+  if (!element.isConnected) return false;
+  if (typeof element.checkVisibility === 'function') {
+    return element.checkVisibility({ visibilityProperty: true });
+  }
+  for (let node: HTMLElement | null = element; node; node = node.parentElement) {
+    if (getComputedStyle(node).display === 'none') return false;
+  }
+  const { visibility }: CSSStyleDeclaration = getComputedStyle(element);
+  return visibility !== 'hidden' && visibility !== 'collapse';
+}
+
+/**
  * Function sideOf
  *
  * @description
@@ -254,7 +293,7 @@ function sideOf(pair: ConnectedPosition): CwMenuSide {
  * Component CwMenu
  *
  * @description
- * A menu of actions or options opened from a button (`[cwMenuTriggerFor]`), from a right click (`[cwContextMenuTriggerFor]`) or from another menu's item (submenu): DropdownMenu sheet of the Design System artifact. Holds `button[cwMenuItem]`, `button[cwMenuItemCheckbox]`, `cw-menu-radio-group` with `button[cwMenuItemRadio]`, `cw-menu-group`, `cw-menu-label` and `cw-menu-separator`. The panel (`role="menu"`) renders in a CDK overlay at the body level, placed on `side` and `align`. Its width follows the content up to `max-w-sm`. Placement follows one rule (mockup `App.dc.html`, integration guide "Placement des menus"): the panel opens on `side` when its content fits there, otherwise on the side with the most room; its height is capped at the room left on that side, less an 8 px viewport margin, never below 96 px, and what exceeds the cap scrolls inside the panel. `scrollable` adds a 20 rem ceiling for long option pickers. Items stay on one line. It opens from the trigger's corner (`animate-menu-in`) and closes with `animate-menu-out`, at once under reduced motion. One menu is open at a time, and opening it closes an open select, combobox, popover or date picker unless it sits inside them. Keyboard: ↓ ↑ in a loop skipping disabled items, Home and End, → opens a submenu, ← closes it, Enter and Space activate, a letter highlights the next item starting with it, Escape closes the current menu and gives the focus back to its trigger, Tab closes every menu. A click outside closes the menus. The pointer and the arrows share one highlight (`data-highlighted`). `inline` renders the panel in place, always open (a menu shown inside a page, the stories); name it with `ariaLabel` then. A panel opened by a trigger is named by that trigger (`aria-labelledby`), or by `ariaLabel` when given. `closed` fires when an opened menu closes.
+ * A menu of actions or options opened from a button (`[cwMenuTriggerFor]`), from a right click (`[cwContextMenuTriggerFor]`) or from another menu's item (submenu): DropdownMenu sheet of the Design System artifact. Holds `button[cwMenuItem]`, `button[cwMenuItemCheckbox]`, `cw-menu-radio-group` with `button[cwMenuItemRadio]`, `cw-menu-group`, `cw-menu-label` and `cw-menu-separator`. The panel (`role="menu"`) renders in a CDK overlay at the body level, placed on `side` and `align`. Its width follows the content up to `max-w-sm`. Placement follows one rule (mockup `App.dc.html`, integration guide "Placement des menus"): the panel opens on `side` when its content fits there, otherwise on the side with the most room; its height is capped at the room left on that side, less an 8 px viewport margin, never below 96 px, and what exceeds the cap scrolls inside the panel. `scrollable` adds a 20 rem ceiling for long option pickers. Items stay on one line. It opens from the trigger's corner (`animate-menu-in`) and closes with `animate-menu-out`, at once under reduced motion. One menu is open at a time, and opening it closes an open select, combobox, popover or date picker unless it sits inside them. Keyboard: ↓ ↑ in a loop skipping disabled and hidden items, Home and End, → opens a submenu, ← closes it, Enter and Space activate, a letter highlights the next item starting with it, Escape closes the current menu and gives the focus back to its trigger, Tab closes every menu. A click outside closes the menus. The pointer and the arrows share one highlight (`data-highlighted`). `inline` renders the panel in place, always open (a menu shown inside a page, the stories); name it with `ariaLabel` then. A panel opened by a trigger is named by that trigger (`aria-labelledby`), or by `ariaLabel` when given. `closed` fires when an opened menu closes.
  *
  * With `provideCwPhoneSheets` (`@cadenway/ui/core`), below 768 px the panel opens as a sheet docked
  * above the bottom tab bar, full width between gutters (mockup `App.dc.html`); the keyboard, the focus,
@@ -558,6 +597,18 @@ export class CwMenu {
   private readonly scrollDispatcher: ScrollDispatcher = inject(ScrollDispatcher);
 
   /**
+   * Property viewportRuler
+   *
+   * @description
+   * Reports viewport resizes, throttled, so the open panel refits when a breakpoint changes which
+   * items are shown.
+   *
+   * @type {ViewportRuler}
+   * @readonly
+   */
+  private readonly viewportRuler: ViewportRuler = inject(ViewportRuler);
+
+  /**
    * Property viewContainerRef
    *
    * @description
@@ -631,7 +682,9 @@ export class CwMenu {
   private readonly keyManager: FocusKeyManager<MenuItemHandle> = new FocusKeyManager(
     this.items,
     this.injector,
-  ).withWrap();
+  )
+    .withWrap()
+    .skipPredicate((item: MenuItemHandle) => !this.reachable(item));
 
   /**
    * Property overlayRef
@@ -657,12 +710,37 @@ export class CwMenu {
    * Property contentObserver
    *
    * @description
-   * Watches the projected content of the open overlay panel, so its minimum height follows the
-   * content (`fitMinCap`); null while no overlay panel is open or on a phone sheet.
+   * Watches the projected content of the open panel, an inline panel or a phone sheet included:
+   * items added, removed or renamed, and items shown or hidden through `hidden`, `class` or
+   * `style`. Null while no panel is open.
    *
    * @type {MutationObserver | null}
    */
   private contentObserver: MutationObserver | null = null;
+
+  /**
+   * Property viewportSubscription
+   *
+   * @description
+   * Subscription to viewport size changes while a panel is open or inline. A breakpoint crossing
+   * can show or hide an item (`max-sm:hidden`) without any DOM mutation, so the content observer
+   * never sees it.
+   *
+   * @type {Subscription | null}
+   */
+  private viewportSubscription: Subscription | null = null;
+
+  /**
+   * Property refitFrame
+   *
+   * @description
+   * Pending animation frame of the next settle (and refit), or null. Content mutations arrive in
+   * bursts (a list replaced item by item, several items toggled together): they share one frame,
+   * so the panel is measured and repositioned once per frame.
+   *
+   * @type {number | null}
+   */
+  private refitFrame: number | null = null;
 
   /**
    * Property positionSubscription
@@ -733,12 +811,23 @@ export class CwMenu {
       clearTimeout(this.hoverTimer);
       clearTimeout(this.typeaheadTimer);
       this.positionSubscription?.unsubscribe();
-      this.contentObserver?.disconnect();
+      this.stopContentWatch();
       this.release(this.state()?.parent ?? null);
       // Forget the open state first: disposing detaches the pane, which must not emit `closed`.
       this.state.set(null);
       this.child = null;
       this.overlayRef?.dispose();
+    });
+    // An inline panel is always open and has no overlay: it watches its items from its first render.
+    afterRenderEffect((onCleanup: (cleanupFn: () => void) => void) => {
+      const panel: HTMLElement | undefined = this.inline()
+        ? this.inlinePanel()?.nativeElement
+        : undefined;
+      if (!panel) return;
+      this.watchContent(panel, false);
+      onCleanup(() => {
+        this.stopContentWatch();
+      });
     });
   }
   // #endregion
@@ -806,18 +895,8 @@ export class CwMenu {
       panel.setAttribute('data-side', sheet ? 'top' : sideOf(positions[0]));
       panel.style.minHeight = sheet ? '' : `${String(this.minCap(panel))}px`;
     }
-    this.contentObserver?.disconnect();
-    this.contentObserver = null;
-    if (panel && !sheet) {
-      // The host can project other items while the menu is open (a filtered or loaded list): the
-      // minimum measured at opening would then squeeze a longer list under 96 px, or keep a short
-      // one in an empty 96 px panel.
-      const observer: MutationObserver = new MutationObserver(() => {
-        if (this.panel === panel) this.fitMinCap(panel);
-      });
-      observer.observe(panel, { childList: true, subtree: true, characterData: true });
-      this.contentObserver = observer;
-    }
+    this.stopContentWatch();
+    if (panel) this.watchContent(panel, !sheet);
     const focus: CwMenuFocus = options.focus ?? 'panel';
     this.ɵfocus(focus);
     if (focus === 'first' || focus === 'last') {
@@ -897,10 +976,12 @@ export class CwMenu {
   public ɵfocus(focus: CwMenuFocus): void {
     switch (focus) {
       case 'first':
-        this.keyManager.setFirstItemActive();
-        break;
       case 'last':
-        this.keyManager.setLastItemActive();
+        // Every item hidden or disabled: the panel takes the focus, or it would stay on the trigger.
+        if (!this.items().some((item: MenuItemHandle) => this.reachable(item))) {
+          this.panelElement()?.focus();
+        } else if (focus === 'first') this.keyManager.setFirstItemActive();
+        else this.keyManager.setLastItemActive();
         break;
       case 'panel':
         this.panelElement()?.focus();
@@ -1061,7 +1142,7 @@ export class CwMenu {
     const from: number = this.typed.length === 1 ? current + 1 : Math.max(current, 0);
     for (let step: number = 0; step < items.length; step++) {
       const item: MenuItemHandle = items[(from + step) % items.length];
-      if (!item.disabled && ɵfold(item.getLabel()).startsWith(this.typed)) {
+      if (this.reachable(item) && ɵfold(item.getLabel()).startsWith(this.typed)) {
         this.keyManager.setActiveItem(item);
         this.child?.ɵclose('none');
         break;
@@ -1084,6 +1165,157 @@ export class CwMenu {
     // `scrollHeight` is the content height whatever the cap; the borders are outside it.
     const borders: number = panel.offsetHeight - panel.clientHeight;
     return Math.min(MIN_CAP, panel.scrollHeight + borders);
+  }
+
+  /**
+   * Method changesLayout
+   *
+   * @description
+   * Tells whether a mutation of the open panel can change its content height. The panel's own
+   * `style` is excluded: the refit, the entrance and `keepInView` write it themselves, and
+   * counting those writes would make every refit trigger the next one.
+   *
+   * @param {MutationRecord} record - Mutation reported for the panel or its content.
+   * @param {HTMLElement} panel - Open overlay panel.
+   * @returns {boolean} Whether the mutation calls for a refit.
+   */
+  private changesLayout(record: MutationRecord, panel: HTMLElement): boolean {
+    return !(
+      record.type === 'attributes' &&
+      record.target === panel &&
+      record.attributeName === 'style'
+    );
+  }
+
+  /**
+   * Method watchContent
+   *
+   * @description
+   * Starts watching the items of a panel, for every presentation (overlay, phone sheet, inline):
+   * a mutation of the content or a viewport resize schedules `settleHidden`, and, for an overlay
+   * panel next to its trigger, the refit of its minimum height too. Call `stopContentWatch` first.
+   *
+   * @param {HTMLElement} panel - Panel to watch.
+   * @param {boolean} refit - Whether the panel also refits its height and position, as an overlay
+   * panel beside its trigger does; a phone sheet and an inline panel do not.
+   */
+  private watchContent(panel: HTMLElement, refit: boolean): void {
+    // The host can project other items while the menu is open (a filtered or loaded list), or
+    // show and hide the ones it has: the minimum measured at opening would then squeeze a longer
+    // list under 96 px, or keep a short one in an empty 96 px panel, and a hidden item must stop
+    // being a keyboard target. A viewport resize does the same through a responsive class
+    // (`max-sm:hidden`), with no mutation to observe.
+    const observer: MutationObserver = new MutationObserver((records: MutationRecord[]) => {
+      if (records.some((record: MutationRecord) => this.changesLayout(record, panel))) {
+        this.scheduleSettle(panel, refit);
+      }
+    });
+    observer.observe(panel, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+      attributeFilter: LAYOUT_ATTRIBUTES,
+    });
+    this.contentObserver = observer;
+    this.viewportSubscription = this.viewportRuler.change().subscribe(() => {
+      this.scheduleSettle(panel, refit);
+    });
+  }
+
+  /**
+   * Method scheduleSettle
+   *
+   * @description
+   * Settles hidden items, and refits an overlay panel, on the next animation frame, once however
+   * many mutations came before it.
+   *
+   * @param {HTMLElement} panel - Watched panel.
+   * @param {boolean} refit - Whether to refit the panel's height and position too.
+   */
+  private scheduleSettle(panel: HTMLElement, refit: boolean): void {
+    if (this.refitFrame !== null) return;
+    this.refitFrame = requestAnimationFrame(() => {
+      this.refitFrame = null;
+      if (this.panelElement() !== panel) return;
+      this.settleHidden();
+      if (refit) this.fitMinCap(panel);
+    });
+  }
+
+  /**
+   * Method reachable
+   *
+   * @description
+   * Whether the arrows, Home, End and the typeahead may land on an item: it is enabled and
+   * rendered. A hidden item is never a keyboard target, whichever way it was hidden.
+   *
+   * @param {MenuItemHandle} item - Item of this menu.
+   * @returns {boolean} Whether the item can take the focus.
+   */
+  private reachable(item: MenuItemHandle): boolean {
+    return !item.disabled && isRendered(item.element);
+  }
+
+  /**
+   * Method settleHidden
+   *
+   * @description
+   * Runs once the content changed: closes an open submenu whose trigger was hidden, and moves the
+   * highlight off a hidden active item to the next reachable item, else the previous one, else
+   * none. A browser drops the focus of an element that stops being rendered, so the focus follows
+   * the highlight (to the panel when no item is left), but only when it was in the menu or lost
+   * (on the body): a focus the user moved to another control stays there.
+   */
+  private settleHidden(): void {
+    const focused: Element | null = this.document.activeElement;
+    const restore: boolean = this.containsFocus() || !focused || focused === this.document.body;
+    const child: CwMenu | null = this.child;
+    const trigger: HTMLElement | null = child?.openedBy() ?? null;
+    const closedChild: boolean = !!child && !!trigger && !isRendered(trigger);
+    if (closedChild) child?.ɵclose('none');
+    const active: MenuItemHandle | null = this.keyManager.activeItem;
+    if (active && isRendered(active.element)) {
+      if (closedChild && restore) active.focus();
+      return;
+    }
+    if (!active && !(closedChild && restore)) return;
+    const items: MenuItemHandle[] = this.items();
+    const index: number = active ? items.indexOf(active) : -1;
+    const next: MenuItemHandle | undefined =
+      items.slice(index + 1).find((item: MenuItemHandle) => this.reachable(item)) ??
+      items
+        .slice(0, Math.max(index, 0))
+        .reverse()
+        .find((item: MenuItemHandle) => this.reachable(item));
+    if (next && restore) {
+      this.keyManager.setActiveItem(next);
+      return;
+    }
+    if (next) {
+      this.keyManager.updateActiveItem(next);
+      this.ɵactive.set(next);
+      return;
+    }
+    this.keyManager.updateActiveItem(-1);
+    this.ɵactive.set(null);
+    if (restore) this.panelElement()?.focus();
+  }
+
+  /**
+   * Method stopContentWatch
+   *
+   * @description
+   * Stops observing the panel's content and the viewport, and drops the settle still waiting for
+   * its frame.
+   */
+  private stopContentWatch(): void {
+    this.contentObserver?.disconnect();
+    this.contentObserver = null;
+    this.viewportSubscription?.unsubscribe();
+    this.viewportSubscription = null;
+    if (this.refitFrame !== null) cancelAnimationFrame(this.refitFrame);
+    this.refitFrame = null;
   }
 
   /**
@@ -1225,6 +1457,7 @@ export class CwMenu {
     overlayRef.detachments().subscribe(() => {
       // Detached from outside (navigation): forget the open state.
       if (this.state()) this.ɵclose('none');
+      this.stopContentWatch();
       this.panel = null;
     });
     this.overlayRef = overlayRef;
@@ -1286,8 +1519,7 @@ export class CwMenu {
    * Detaches the overlay panel.
    */
   private detach(): void {
-    this.contentObserver?.disconnect();
-    this.contentObserver = null;
+    this.stopContentWatch();
     this.panel = null;
     this.overlayRef?.detach();
   }

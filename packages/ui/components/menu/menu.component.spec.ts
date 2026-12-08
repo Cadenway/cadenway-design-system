@@ -1,6 +1,8 @@
+import { Location } from '@angular/common';
 import { Component, PLATFORM_ID, signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideCwPhoneSheets } from '@cadenway/ui/core';
+import type { MockInstance } from 'vitest';
 
 import { CwMenuGroup } from './menu-group/menu-group.component';
 import { CwMenuItemCheckbox } from './menu-item-checkbox/menu-item-checkbox.component';
@@ -312,6 +314,203 @@ class AriaHost {
   public readonly description: WritableSignal<string> = signal('');
   // #endregion
 }
+/**
+ * Component RefitHost
+ *
+ * @description
+ * Hosts an overlay menu whose items are shown and hidden through a bound `hidden` attribute, a
+ * bound class and a bound inline style, without being added or removed.
+ */
+@Component({
+  imports: [CwMenu, CwMenuTriggerFor, CwMenuItem],
+  template: `
+    <button type="button" [cwMenuTriggerFor]="lists">Listes</button>
+    <cw-menu #lists>
+      <button cwMenuItem [hidden]="byFirst()">Backlog</button>
+      <button cwMenuItem [hidden]="byAttribute()">Sprint 13</button>
+      <button cwMenuItem [class.hidden]="byClass()">Sprint 14</button>
+      <button cwMenuItem [style.display]="byStyle() ? 'none' : null">Sprint 15</button>
+    </cw-menu>
+  `,
+})
+class RefitHost {
+  // #region Properties
+  /**
+   * Property byFirst
+   *
+   * @description
+   * Whether the first item is hidden through the `hidden` attribute.
+   *
+   * @type {WritableSignal<boolean>}
+   * @readonly
+   */
+  public readonly byFirst: WritableSignal<boolean> = signal(false);
+
+  /**
+   * Property byAttribute
+   *
+   * @description
+   * Whether the second item is hidden through the `hidden` attribute.
+   *
+   * @type {WritableSignal<boolean>}
+   * @readonly
+   */
+  public readonly byAttribute: WritableSignal<boolean> = signal(false);
+
+  /**
+   * Property byClass
+   *
+   * @description
+   * Whether the third item is hidden through a `hidden` class.
+   *
+   * @type {WritableSignal<boolean>}
+   * @readonly
+   */
+  public readonly byClass: WritableSignal<boolean> = signal(false);
+
+  /**
+   * Property byStyle
+   *
+   * @description
+   * Whether the fourth item is hidden through an inline `display: none`.
+   *
+   * @type {WritableSignal<boolean>}
+   * @readonly
+   */
+  public readonly byStyle: WritableSignal<boolean> = signal(false);
+  // #endregion
+}
+
+/**
+ * Component SubmenuRefitHost
+ *
+ * @description
+ * Hosts a menu whose first item opens a submenu and can be hidden through a bound `hidden`.
+ */
+@Component({
+  imports: [CwMenu, CwMenuTriggerFor, CwMenuItem],
+  template: `
+    <button type="button" [cwMenuTriggerFor]="parent">Parent</button>
+    <cw-menu #parent>
+      <button cwMenuItem [cwMenuTriggerFor]="child" [hidden]="hideTrigger()">Déplacer vers…</button>
+      <button cwMenuItem [hidden]="hideArchive()">Archiver</button>
+      <button cwMenuItem>Renommer</button>
+    </cw-menu>
+    <cw-menu #child>
+      <button cwMenuItem>Backlog</button>
+      <button cwMenuItem>Bugs</button>
+    </cw-menu>
+  `,
+})
+class SubmenuRefitHost {
+  // #region Properties
+  /**
+   * Property hideArchive
+   *
+   * @description
+   * Whether the second item is hidden.
+   *
+   * @type {WritableSignal<boolean>}
+   * @readonly
+   */
+  public readonly hideArchive: WritableSignal<boolean> = signal(false);
+
+  /**
+   * Property hideTrigger
+   *
+   * @description
+   * Whether the submenu's trigger item is hidden.
+   *
+   * @type {WritableSignal<boolean>}
+   * @readonly
+   */
+  public readonly hideTrigger: WritableSignal<boolean> = signal(false);
+  // #endregion
+}
+
+/**
+ * Component InlineSubmenuHost
+ *
+ * @description
+ * Hosts an inline menu whose first item opens a submenu; the first two items can be hidden.
+ */
+@Component({
+  imports: [CwMenu, CwMenuTriggerFor, CwMenuItem],
+  template: `
+    <cw-menu inline ariaLabel="En ligne">
+      <button cwMenuItem [cwMenuTriggerFor]="child" [hidden]="hideTrigger()">Déplacer vers…</button>
+      <button cwMenuItem [hidden]="hideArchive()">Archiver</button>
+      <button cwMenuItem>Renommer</button>
+    </cw-menu>
+    <cw-menu #child>
+      <button cwMenuItem>Backlog</button>
+      <button cwMenuItem>Bugs</button>
+    </cw-menu>
+  `,
+})
+class InlineSubmenuHost {
+  // #region Properties
+  /**
+   * Property hideTrigger
+   *
+   * @description
+   * Whether the submenu's trigger item is hidden.
+   *
+   * @type {WritableSignal<boolean>}
+   * @readonly
+   */
+  public readonly hideTrigger: WritableSignal<boolean> = signal(false);
+
+  /**
+   * Property hideArchive
+   *
+   * @description
+   * Whether the second item is hidden.
+   *
+   * @type {WritableSignal<boolean>}
+   * @readonly
+   */
+  public readonly hideArchive: WritableSignal<boolean> = signal(false);
+  // #endregion
+}
+
+/**
+ * Component VisibilityHost
+ *
+ * @description
+ * Hosts an overlay menu with an item and a group whose `visibility` is hidden, and an item whose
+ * `visibility` can be toggled.
+ */
+@Component({
+  imports: [CwMenu, CwMenuTriggerFor, CwMenuItem, CwMenuGroup],
+  template: `
+    <button type="button" [cwMenuTriggerFor]="lists">Listes</button>
+    <cw-menu #lists>
+      <button cwMenuItem>Backlog</button>
+      <button cwMenuItem style="visibility: hidden">Sprint 13</button>
+      <cw-menu-group style="visibility: hidden">
+        <button cwMenuItem>Sprint 14</button>
+      </cw-menu-group>
+      <button cwMenuItem [style.visibility]="invisible() ? 'hidden' : null">Sprint 15</button>
+      <button cwMenuItem>Sprint 16</button>
+    </cw-menu>
+  `,
+})
+class VisibilityHost {
+  // #region Properties
+  /**
+   * Property invisible
+   *
+   * @description
+   * Whether the fourth item is `visibility: hidden`.
+   *
+   * @type {WritableSignal<boolean>}
+   * @readonly
+   */
+  public readonly invisible: WritableSignal<boolean> = signal(false);
+  // #endregion
+}
+
 /**
  * Function key
  *
@@ -720,6 +919,553 @@ describe('CwMenu', () => {
       'Afficher',
       'Grouper par',
     ]);
+  });
+});
+
+describe('CwMenu refit on item visibility', () => {
+  const ITEM_HEIGHT: number = 32;
+  let fixture: ComponentFixture<RefitHost>;
+  let component: RefitHost;
+  let panel: HTMLElement;
+  let measures: number;
+  let narrow: boolean;
+
+  /**
+   * Function visibleHeight
+   *
+   * @description
+   * Stands for the layout jsdom does not have: the content height is 32 px per item that is
+   * neither `hidden`, nor given the `hidden` class, nor `display: none`. A narrow viewport shows
+   * the first item only, as a responsive class such as `max-sm:hidden` would, with no mutation.
+   *
+   * @returns {number} Height of the shown items in pixels.
+   */
+  function visibleHeight(): number {
+    if (narrow) return ITEM_HEIGHT;
+    return (
+      ITEM_HEIGHT *
+      Array.from(panel.querySelectorAll<HTMLElement>('button')).filter(
+        (element: HTMLElement) =>
+          !element.hidden &&
+          !element.classList.contains('hidden') &&
+          element.style.display !== 'none',
+      ).length
+    );
+  }
+
+  /**
+   * Function nextFrame
+   *
+   * @description
+   * Waits for the animation frame that follows the mutations already made.
+   *
+   * @returns {Promise<void>} Resolves once that frame ran.
+   */
+  async function nextFrame(): Promise<void> {
+    await new Promise<void>((resolve: () => void) => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          resolve();
+        });
+      });
+    });
+  }
+
+  beforeEach(async () => {
+    fixture = TestBed.createComponent(RefitHost);
+    fixture.autoDetectChanges();
+    component = fixture.componentInstance;
+    button(fixture.nativeElement as HTMLElement, 'Listes').click();
+    await fixture.whenStable();
+    panel = menuNamed('Listes');
+    measures = 0;
+    narrow = false;
+    Object.defineProperty(panel, 'scrollHeight', {
+      configurable: true,
+      get: (): number => {
+        measures += 1;
+        return visibleHeight();
+      },
+    });
+  });
+
+  afterEach(() => {
+    fixture.destroy();
+  });
+
+  it('measures the minimum height again when items are hidden by attribute, class or style', async () => {
+    component.byAttribute.set(true);
+    await fixture.whenStable();
+    await nextFrame();
+    expect(panel.style.minHeight).toBe('96px');
+
+    component.byClass.set(true);
+    await fixture.whenStable();
+    await nextFrame();
+    expect(panel.style.minHeight).toBe('64px');
+
+    component.byStyle.set(true);
+    await fixture.whenStable();
+    await nextFrame();
+    expect(panel.style.minHeight).toBe('32px');
+
+    component.byAttribute.set(false);
+    component.byClass.set(false);
+    component.byStyle.set(false);
+    await fixture.whenStable();
+    await nextFrame();
+    expect(panel.style.minHeight).toBe('96px');
+  });
+
+  it('refits once per frame however many items change', async () => {
+    const buttons: HTMLElement[] = Array.from(panel.querySelectorAll<HTMLElement>('button'));
+    const second: HTMLElement = buttons[1];
+    const third: HTMLElement = buttons[2];
+    second.hidden = true;
+    await Promise.resolve();
+    third.classList.add('hidden');
+    await Promise.resolve();
+    expect(measures).toBe(0);
+
+    await nextFrame();
+    expect(measures).toBe(1);
+    expect(panel.style.minHeight).toBe('64px');
+  });
+
+  it('ignores attributes that cannot change the layout and its own minimum height', async () => {
+    const first: HTMLElement = panel.querySelectorAll<HTMLElement>('button')[0];
+    first.setAttribute('title', 'Backlog');
+    first.setAttribute('aria-label', 'Backlog');
+    first.dataset['custom'] = 'x';
+    await nextFrame();
+    expect(measures).toBe(0);
+
+    first.hidden = true;
+    await nextFrame();
+    expect(measures).toBe(1);
+    await nextFrame();
+    expect(measures).toBe(1);
+  });
+
+  it('refits once per frame when the viewport resizes, as a breakpoint can hide items', async () => {
+    narrow = true;
+    window.dispatchEvent(new Event('resize'));
+    window.dispatchEvent(new Event('resize'));
+    await vi.waitFor(() => {
+      expect(panel.style.minHeight).toBe('32px');
+    });
+    await nextFrame();
+    expect(measures).toBe(1);
+  });
+
+  it('stops refitting on a resize once the menu closes', async () => {
+    button(fixture.nativeElement as HTMLElement, 'Listes').click();
+    await fixture.whenStable();
+    narrow = true;
+    window.dispatchEvent(new Event('resize'));
+    await new Promise<void>((resolve: () => void) => {
+      setTimeout(resolve, 60);
+    });
+    await nextFrame();
+    expect(measures).toBe(0);
+  });
+
+  it('stops refitting once the menu closes', async () => {
+    button(fixture.nativeElement as HTMLElement, 'Listes').click();
+    await fixture.whenStable();
+    component.byAttribute.set(true);
+    await fixture.whenStable();
+    await nextFrame();
+    expect(measures).toBe(0);
+  });
+});
+
+describe('CwMenu with hidden items', () => {
+  let fixture: ComponentFixture<RefitHost>;
+  let component: RefitHost;
+  let panel: HTMLElement;
+  let style: HTMLStyleElement;
+
+  /**
+   * Function frames
+   *
+   * @description
+   * Waits for the refit that follows the mutations already made.
+   *
+   * @returns {Promise<void>} Resolves once the frames ran.
+   */
+  async function frames(): Promise<void> {
+    await fixture.whenStable();
+    await new Promise<void>((resolve: () => void) => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          resolve();
+        });
+      });
+    });
+  }
+
+  beforeEach(async () => {
+    // The `hidden` utility class comes from Tailwind in an application; the spec stands for it.
+    style = document.createElement('style');
+    style.textContent = '.hidden { display: none; }';
+    document.head.append(style);
+    fixture = TestBed.createComponent(RefitHost);
+    fixture.autoDetectChanges();
+    component = fixture.componentInstance;
+    key(button(fixture.nativeElement as HTMLElement, 'Listes'), 'ArrowDown');
+    await fixture.whenStable();
+    panel = menuNamed('Listes');
+  });
+
+  afterEach(() => {
+    fixture.destroy();
+    style.remove();
+  });
+
+  it('skips items hidden by attribute, class or style with the arrows', async () => {
+    expect(document.activeElement).toBe(item(panel, 'Backlog'));
+    component.byAttribute.set(true);
+    component.byClass.set(true);
+    await frames();
+
+    key(document.activeElement ?? panel, 'ArrowDown');
+    expect(document.activeElement).toBe(item(panel, 'Sprint 15'));
+    component.byStyle.set(true);
+    await frames();
+    expect(document.activeElement).toBe(item(panel, 'Backlog'));
+    key(document.activeElement ?? panel, 'ArrowDown');
+    expect(document.activeElement).toBe(item(panel, 'Backlog'));
+    key(document.activeElement ?? panel, 'ArrowUp');
+    expect(document.activeElement).toBe(item(panel, 'Backlog'));
+  });
+
+  it('skips hidden items with Home, End and the typeahead', async () => {
+    component.byAttribute.set(true);
+    component.byStyle.set(true);
+    await frames();
+
+    key(document.activeElement ?? panel, 'End');
+    expect(document.activeElement).toBe(item(panel, 'Sprint 14'));
+    key(document.activeElement ?? panel, 'Home');
+    expect(document.activeElement).toBe(item(panel, 'Backlog'));
+    key(document.activeElement ?? panel, 's');
+    expect(document.activeElement).toBe(item(panel, 'Sprint 14'));
+  });
+
+  it('moves the focus to the next visible item when the focused item is hidden', async () => {
+    key(document.activeElement ?? panel, 'ArrowDown');
+    expect(document.activeElement).toBe(item(panel, 'Sprint 13'));
+
+    component.byAttribute.set(true);
+    await frames();
+    expect(document.activeElement).toBe(item(panel, 'Sprint 14'));
+    expect(item(panel, 'Sprint 14').hasAttribute('data-highlighted')).toBe(true);
+
+    component.byClass.set(true);
+    await frames();
+    expect(document.activeElement).toBe(item(panel, 'Sprint 15'));
+  });
+
+  it('moves the focus to the previous visible item when no later one is left', async () => {
+    key(document.activeElement ?? panel, 'End');
+    expect(document.activeElement).toBe(item(panel, 'Sprint 15'));
+
+    component.byStyle.set(true);
+    await frames();
+    expect(document.activeElement).toBe(item(panel, 'Sprint 14'));
+  });
+
+  it('moves the focus to the panel when no item is left to show', async () => {
+    component.byAttribute.set(true);
+    component.byClass.set(true);
+    component.byStyle.set(true);
+    item(panel, 'Backlog').hidden = true;
+    await frames();
+
+    expect(document.activeElement).toBe(panel);
+    expect(menus()).toHaveLength(1);
+  });
+});
+
+describe('CwMenu submenu whose trigger is hidden', () => {
+  let fixture: ComponentFixture<SubmenuRefitHost>;
+
+  beforeEach(async () => {
+    fixture = TestBed.createComponent(SubmenuRefitHost);
+    fixture.autoDetectChanges();
+    key(button(fixture.nativeElement as HTMLElement, 'Parent'), 'ArrowDown');
+    await fixture.whenStable();
+  });
+
+  afterEach(() => {
+    fixture.destroy();
+  });
+
+  it('closes the open submenu and puts the focus on a visible item of the parent', async () => {
+    const parent: HTMLElement = menuNamed('Parent');
+    key(item(parent, 'Déplacer'), 'ArrowRight');
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(item(menuNamed('Déplacer vers…'), 'Backlog'));
+
+    fixture.componentInstance.hideTrigger.set(true);
+    await fixture.whenStable();
+    await vi.waitFor(() => {
+      expect(menus()).toHaveLength(1);
+    });
+    expect(document.activeElement).toBe(item(parent, 'Archiver'));
+  });
+});
+
+describe('CwMenu detached from outside', () => {
+  it('stops watching the viewport and its content once the overlay is disposed', async () => {
+    const fixture: ComponentFixture<RefitHost> = TestBed.createComponent(RefitHost);
+    fixture.autoDetectChanges();
+    button(fixture.nativeElement as HTMLElement, 'Listes').click();
+    await fixture.whenStable();
+    expect(menus()).toHaveLength(1);
+
+    // Navigation disposes the overlay (`disposeOnNavigation`) without the menu closing itself.
+    const frame: MockInstance<typeof globalThis.requestAnimationFrame> = vi.spyOn(
+      window,
+      'requestAnimationFrame',
+    );
+    TestBed.inject(Location).go('/elsewhere');
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    await fixture.whenStable();
+    expect(menus()).toHaveLength(0);
+
+    frame.mockClear();
+    window.dispatchEvent(new Event('resize'));
+    await new Promise<void>((resolve: () => void) => {
+      setTimeout(resolve, 60);
+    });
+    expect(frame).not.toHaveBeenCalled();
+    frame.mockRestore();
+    fixture.destroy();
+  });
+});
+
+describe('CwMenu hidden items beyond the overlay', () => {
+  afterEach(() => {
+    Reflect.deleteProperty(window, 'matchMedia');
+  });
+
+  /**
+   * Function frames
+   *
+   * @description
+   * Waits for the settle that follows the mutations already made.
+   *
+   * @param {ComponentFixture<unknown>} fixture - Fixture whose bindings are settled first.
+   * @returns {Promise<void>} Resolves once the frames ran.
+   */
+  async function frames(fixture: ComponentFixture<unknown>): Promise<void> {
+    await fixture.whenStable();
+    await new Promise<void>((resolve: () => void) => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          resolve();
+        });
+      });
+    });
+  }
+
+  describe('in a phone sheet', () => {
+    beforeEach(() => {
+      emulatePhone();
+      TestBed.configureTestingModule({ providers: [provideCwPhoneSheets()] });
+    });
+
+    it('moves the focus off a hidden focused item', async () => {
+      const fixture: ComponentFixture<RefitHost> = TestBed.createComponent(RefitHost);
+      fixture.autoDetectChanges();
+      key(button(fixture.nativeElement as HTMLElement, 'Listes'), 'ArrowDown');
+      await fixture.whenStable();
+      const panel: HTMLElement = menuNamed('Listes');
+      expect(panel.closest('[data-presentation]')?.getAttribute('data-presentation')).toBe('sheet');
+      key(document.activeElement ?? panel, 'ArrowDown');
+      expect(document.activeElement).toBe(item(panel, 'Sprint 13'));
+
+      fixture.componentInstance.byAttribute.set(true);
+      await frames(fixture);
+
+      expect(document.activeElement).toBe(item(panel, 'Sprint 14'));
+      fixture.destroy();
+    });
+
+    it('closes an open submenu whose trigger is hidden', async () => {
+      const fixture: ComponentFixture<SubmenuRefitHost> = TestBed.createComponent(SubmenuRefitHost);
+      fixture.autoDetectChanges();
+      key(button(fixture.nativeElement as HTMLElement, 'Parent'), 'ArrowDown');
+      await fixture.whenStable();
+      const parent: HTMLElement = menuNamed('Parent');
+      key(item(parent, 'Déplacer'), 'ArrowRight');
+      await fixture.whenStable();
+      expect(menus()).toHaveLength(2);
+
+      fixture.componentInstance.hideTrigger.set(true);
+      await fixture.whenStable();
+      await vi.waitFor(() => {
+        expect(menus()).toHaveLength(1);
+      });
+      expect(document.activeElement).toBe(item(parent, 'Archiver'));
+      fixture.destroy();
+    });
+  });
+
+  describe('inline', () => {
+    let fixture: ComponentFixture<InlineSubmenuHost>;
+    let panel: HTMLElement;
+
+    beforeEach(async () => {
+      fixture = TestBed.createComponent(InlineSubmenuHost);
+      fixture.autoDetectChanges();
+      await fixture.whenStable();
+      panel = menuNamed('En ligne');
+    });
+
+    afterEach(() => {
+      fixture.destroy();
+    });
+
+    it('moves the focus off a hidden focused item', async () => {
+      key(panel, 'ArrowDown');
+      key(document.activeElement ?? panel, 'ArrowDown');
+      expect(document.activeElement).toBe(item(panel, 'Archiver'));
+
+      fixture.componentInstance.hideArchive.set(true);
+      await frames(fixture);
+
+      expect(document.activeElement).toBe(item(panel, 'Renommer'));
+    });
+
+    it('closes an open submenu whose trigger is hidden', async () => {
+      key(panel, 'ArrowDown');
+      key(item(panel, 'Déplacer'), 'ArrowRight');
+      await fixture.whenStable();
+      expect(menus()).toHaveLength(2);
+
+      fixture.componentInstance.hideTrigger.set(true);
+      await fixture.whenStable();
+      await vi.waitFor(() => {
+        expect(menus()).toHaveLength(1);
+      });
+      expect(document.activeElement).toBe(item(panel, 'Archiver'));
+    });
+
+    it('stops watching once destroyed', async () => {
+      const frame: MockInstance<typeof globalThis.requestAnimationFrame> = vi.spyOn(
+        window,
+        'requestAnimationFrame',
+      );
+      fixture.destroy();
+      frame.mockClear();
+      window.dispatchEvent(new Event('resize'));
+      await new Promise<void>((resolve: () => void) => {
+        setTimeout(resolve, 60);
+      });
+      expect(frame).not.toHaveBeenCalled();
+      frame.mockRestore();
+    });
+  });
+});
+
+describe('CwMenu with a hidden visibility', () => {
+  let fixture: ComponentFixture<VisibilityHost>;
+  let panel: HTMLElement;
+
+  beforeEach(async () => {
+    fixture = TestBed.createComponent(VisibilityHost);
+    fixture.autoDetectChanges();
+    key(button(fixture.nativeElement as HTMLElement, 'Listes'), 'ArrowDown');
+    await fixture.whenStable();
+    panel = menuNamed('Listes');
+  });
+
+  afterEach(() => {
+    fixture.destroy();
+  });
+
+  it('skips an item and a group set to visibility: hidden', () => {
+    expect(document.activeElement).toBe(item(panel, 'Backlog'));
+    key(document.activeElement ?? panel, 'ArrowDown');
+    expect(document.activeElement).toBe(item(panel, 'Sprint 15'));
+    key(document.activeElement ?? panel, 'ArrowDown');
+    expect(document.activeElement).toBe(item(panel, 'Sprint 16'));
+    key(document.activeElement ?? panel, 'ArrowUp');
+    key(document.activeElement ?? panel, 'ArrowUp');
+    expect(document.activeElement).toBe(item(panel, 'Backlog'));
+    key(document.activeElement ?? panel, 'End');
+    expect(document.activeElement).toBe(item(panel, 'Sprint 16'));
+    key(document.activeElement ?? panel, 'Home');
+    key(document.activeElement ?? panel, 's');
+    expect(document.activeElement).toBe(item(panel, 'Sprint 15'));
+  });
+
+  it('moves the focus on when the focused item becomes visibility: hidden', async () => {
+    key(document.activeElement ?? panel, 'ArrowDown');
+    expect(document.activeElement).toBe(item(panel, 'Sprint 15'));
+
+    fixture.componentInstance.invisible.set(true);
+    await fixture.whenStable();
+    await vi.waitFor(() => {
+      expect(document.activeElement).toBe(item(panel, 'Sprint 16'));
+    });
+  });
+});
+
+describe('CwMenu opened with every item hidden', () => {
+  it('focuses the panel, not the trigger', async () => {
+    const fixture: ComponentFixture<RefitHost> = TestBed.createComponent(RefitHost);
+    fixture.autoDetectChanges();
+    const component: RefitHost = fixture.componentInstance;
+    component.byFirst.set(true);
+    component.byAttribute.set(true);
+    component.byClass.set(true);
+    component.byStyle.set(true);
+    await fixture.whenStable();
+    const style: HTMLStyleElement = document.createElement('style');
+    style.textContent = '.hidden { display: none; }';
+    document.head.append(style);
+
+    key(button(fixture.nativeElement as HTMLElement, 'Listes'), 'ArrowDown');
+    await fixture.whenStable();
+
+    expect(document.activeElement).toBe(menuNamed('Listes'));
+    style.remove();
+    fixture.destroy();
+  });
+});
+
+describe('CwMenu when the focus left the menu', () => {
+  it('keeps the focus on the outside control when the active item is hidden', async () => {
+    const outside: HTMLButtonElement = document.createElement('button');
+    outside.textContent = 'Dehors';
+    document.body.append(outside);
+    const fixture: ComponentFixture<RefitHost> = TestBed.createComponent(RefitHost);
+    fixture.autoDetectChanges();
+    key(button(fixture.nativeElement as HTMLElement, 'Listes'), 'ArrowDown');
+    await fixture.whenStable();
+    const panel: HTMLElement = menuNamed('Listes');
+    key(document.activeElement ?? panel, 'ArrowDown');
+    expect(document.activeElement).toBe(item(panel, 'Sprint 13'));
+    outside.focus();
+
+    fixture.componentInstance.byAttribute.set(true);
+    await fixture.whenStable();
+    await new Promise<void>((resolve: () => void) => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          resolve();
+        });
+      });
+    });
+
+    expect(document.activeElement).toBe(outside);
+    expect(item(panel, 'Sprint 14').hasAttribute('data-highlighted')).toBe(true);
+    outside.remove();
+    fixture.destroy();
   });
 });
 
