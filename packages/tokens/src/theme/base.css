@@ -31,7 +31,8 @@
    for its delay while the keyboard can already reach it, and a delayed status or priority layer
    would show the previous state. An application setting can ask for it too with
    `data-reduced-motion` on the root element, the attribute the bricks' scripts already read
-   (`ɵprefersReducedMotion` in `@cadenway/ui/core`). */
+   (`ɵprefersReducedMotion` in `@cadenway/ui/core`); the root itself is included, as `*` includes it
+   under the media query, so a smooth `scroll-behavior` on `html` goes too. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -45,6 +46,7 @@
   }
 }
 
+:root[data-reduced-motion],
 :root[data-reduced-motion] *,
 :root[data-reduced-motion] *::before,
 :root[data-reduced-motion] *::after {
