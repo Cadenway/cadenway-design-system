@@ -224,12 +224,12 @@ export abstract class CwMenuItemBase implements MenuItemHandle {
    * Property ownTitle
    *
    * @description
-   * Whether the current `title` was set by the item for a cut label, so a consumer's title is never
-   * replaced or removed.
+   * The `title` the item last set for a cut label, or null. The item only replaces or removes a
+   * `title` that still holds this value, so a consumer's title, set or bound at any time, wins.
    *
-   * @type {boolean}
+   * @type {string | null}
    */
-  private ownTitle: boolean = false;
+  private ownTitle: string | null = null;
 
   /**
    * Property highlighted
@@ -446,7 +446,10 @@ export abstract class CwMenuItemBase implements MenuItemHandle {
    */
   private syncTitle(): void {
     const line: HTMLElement | null = this.lineElement();
-    if (!line || (this.element.hasAttribute('title') && !this.ownTitle)) return;
+    const current: string | null = this.element.getAttribute('title');
+    // Another value than the one the item wrote: the consumer's, which the item never touches.
+    if (current !== this.ownTitle) this.ownTitle = null;
+    if (!line || current !== this.ownTitle) return;
     const cut: boolean = [line, ...Array.from(line.children)].some(
       (part: Element) =>
         part.scrollWidth > part.clientWidth + 1 || part.scrollHeight > part.clientHeight + 1,
@@ -456,11 +459,11 @@ export abstract class CwMenuItemBase implements MenuItemHandle {
         .filter((node: ChildNode) => !(node instanceof Element && node.matches(TRAILING)))
         .map((node: ChildNode) => node.textContent ?? '')
         .join('');
-      this.element.title = label.replace(/\s+/gu, ' ').trim();
-      this.ownTitle = true;
-    } else if (this.ownTitle) {
+      this.ownTitle = label.replace(/\s+/gu, ' ').trim();
+      this.element.title = this.ownTitle;
+    } else if (this.ownTitle !== null) {
       this.element.removeAttribute('title');
-      this.ownTitle = false;
+      this.ownTitle = null;
     }
   }
 

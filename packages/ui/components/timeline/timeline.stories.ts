@@ -549,7 +549,8 @@ export const GanttPlanning: Story = {
 /**
  * A successor moved before the end of its predecessor: the dependency line turns back through the
  * gap between the rows. Its corners move and bend with its straight pieces, so the line stays one
- * line at every instant of the 300 ms transition.
+ * line at every instant of the 300 ms transition. Under reduced motion it takes its new route at
+ * once, joined as well.
  */
 export const DependencyTurnsBack: Story = {
   render: () => ({
@@ -594,25 +595,9 @@ export const DependencyTurnsBack: Story = {
     const grid: HTMLElement = scope.getByRole('treegrid');
     const line: Element | null = grid.querySelector('[data-dependency="CAD-482>CAD-488"]');
     if (!line) throw new Error('Missing dependency line');
-    await userEvent.click(scope.getByRole('button', { name: 'Avancer « Importer les espaces »' }));
-    const geometry: () => Animation[] = (): Animation[] =>
-      grid
-        .getAnimations({ subtree: true })
-        .filter(
-          (animation) =>
-            animation instanceof CSSTransition &&
-            ['left', 'width', 'transform'].includes(animation.transitionProperty),
-        );
-    // The new dates render on the next change detection; wait for the line to start moving.
-    await waitFor(() => expect(line.getAnimations({ subtree: true }).length).toBeGreaterThan(0));
-    const transitions: Animation[] = geometry();
-    // Early in the transition, where the snap easing is still near the middle of the move and the
-    // elbow crosses from a forward turn to a backward one.
-    for (const transition of transitions) {
-      transition.pause();
-      transition.currentTime = 20;
-    }
-    try {
+    const successor: Element | null = grid.querySelector('[data-bar-id="CAD-488"]');
+    if (!successor) throw new Error('Missing successor bar');
+    const expectJoined: () => Promise<void> = async (): Promise<void> => {
       const pieces: SVGPathElement[] = Array.from(line.children).filter(
         (piece): piece is SVGPathElement => piece instanceof SVGPathElement,
       );
@@ -629,17 +614,47 @@ export const DependencyTurnsBack: Story = {
         const start: DOMPoint = next.getPointAtLength(0).matrixTransform(nextMatrix);
         await expect(Math.hypot(end.x - start.x, end.y - start.y)).toBeLessThan(0.25);
       }
+    };
+    const settled: () => Promise<void> = async (): Promise<void> => {
+      await waitFor(async () => {
+        await expect(dependencyEnds(grid, 'CAD-482>CAD-488').end.x).toBeCloseTo(
+          successor.getBoundingClientRect().left,
+          0,
+        );
+      });
+    };
+    await userEvent.click(scope.getByRole('button', { name: 'Avancer « Importer les espaces »' }));
+    if (
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      document.documentElement.hasAttribute('data-reduced-motion')
+    ) {
+      // No transition to sample under reduced motion: the line jumps to its new route, joined.
+      await settled();
+      await expectJoined();
+      return;
+    }
+    // The new dates render on the next change detection; wait for the line to start moving.
+    await waitFor(() => expect(line.getAnimations({ subtree: true }).length).toBeGreaterThan(0));
+    const transitions: Animation[] = grid
+      .getAnimations({ subtree: true })
+      .filter(
+        (animation) =>
+          animation instanceof CSSTransition &&
+          ['left', 'width', 'transform'].includes(animation.transitionProperty),
+      );
+    // Early in the transition, where the snap easing is still near the middle of the move and the
+    // elbow crosses from a forward turn to a backward one.
+    for (const transition of transitions) {
+      transition.pause();
+      transition.currentTime = 20;
+    }
+    try {
+      await expectJoined();
     } finally {
       for (const transition of transitions) transition.play();
     }
-    const successor: Element | null = grid.querySelector('[data-bar-id="CAD-488"]');
-    if (!successor) throw new Error('Missing successor bar');
-    await waitFor(async () => {
-      await expect(dependencyEnds(grid, 'CAD-482>CAD-488').end.x).toBeCloseTo(
-        successor.getBoundingClientRect().left,
-        0,
-      );
-    });
+    await settled();
+    await expectJoined();
   },
 };
 /** In the Gantt of a list (mockup `App.dc.html`), a status group repeats its icon next to its label. */

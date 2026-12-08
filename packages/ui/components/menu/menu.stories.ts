@@ -1002,6 +1002,99 @@ export const LongLabels: Story = {
   },
 };
 
+/** The host replaces the items of an open menu (a filtered or loaded list): in a 200 px window,
+ *  a two-item menu that grows to forty items keeps the 96 px minimum and scrolls, and shrunk to one
+ *  item it fits that item instead of keeping an empty 96 px panel. */
+export const ContentChangesWhileOpen: Story = {
+  parameters: {
+    viewport: {
+      options: {
+        short: { name: 'Fenêtre basse', styles: { width: '1200px', height: '200px' } },
+      },
+    },
+  },
+  globals: { viewport: { value: 'short', isRotated: false } },
+  render: () => ({
+    props: { sprints: SPRINTS.slice(0, 2), all: SPRINTS },
+    template: `
+      <div class="fixed top-[84px] left-8 rounded-lg bg-background dark:left-[calc(50%+2rem)]"
+           (cwstorycount)="sprints = all.slice(0, $any($event).detail)">
+        <button cwButton variant="outline" [cwMenuTriggerFor]="lists">Listes</button>
+      </div>
+      <cw-menu #lists>
+        @for (sprint of sprints; track sprint) { <button cwMenuItem>{{ sprint }}</button> }
+      </cw-menu>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await expect(window.innerHeight).toBe(200);
+    const lists: HTMLElement = within(light(canvasElement)).getByRole('button', {
+      name: 'Listes',
+    });
+    const wrapper: HTMLElement | null = lists.parentElement;
+    if (!wrapper) throw new Error('Trigger wrapper missing');
+    const menu: HTMLElement = await openByKeyboard(lists, 'Listes');
+    await expect(menu.getBoundingClientRect().height).toBeLessThan(96);
+    await expect(menu.scrollHeight).toBe(menu.clientHeight);
+
+    // The story's host replaces the list while the menu stays open.
+    wrapper.dispatchEvent(new CustomEvent('cwstorycount', { detail: 40 }));
+    await waitFor(() => expect(within(menu).getAllByRole('menuitem')).toHaveLength(40));
+    await waitFor(() => expect(Math.round(menu.getBoundingClientRect().height)).toBe(96));
+    await expect(menu.scrollHeight).toBeGreaterThan(menu.clientHeight);
+    await expect(menu.getBoundingClientRect().top).toBeGreaterThanOrEqual(8 - 0.5);
+    await expect(menu.getBoundingClientRect().bottom).toBeLessThanOrEqual(200 - 8 + 0.5);
+
+    wrapper.dispatchEvent(new CustomEvent('cwstorycount', { detail: 1 }));
+    await waitFor(() => expect(within(menu).getAllByRole('menuitem')).toHaveLength(1));
+    const only: HTMLElement = within(menu).getByRole('menuitem', { name: 'Sprint 1' });
+    await waitFor(() =>
+      expect(
+        menu.getBoundingClientRect().bottom - only.getBoundingClientRect().bottom,
+      ).toBeLessThan(12),
+    );
+    await expect(menu.getBoundingClientRect().height).toBeLessThan(96);
+    await expect(menu.scrollHeight).toBe(menu.clientHeight);
+    await userEvent.keyboard('{Escape}');
+    await expect(lists).toHaveFocus();
+  },
+};
+
+/** A cut item first shows its full label as its title; once the consumer binds a title of its own,
+ *  hovering or focusing the item again keeps the consumer's title. */
+export const ConsumerTitle: Story = {
+  render: () => ({
+    props: { hint: null as string | null },
+    template: `
+      <div class="flex flex-col items-start gap-4">
+        <button cwButton variant="outline" size="sm" (click)="hint = 'Liste archivée le 12 mars'">Ajouter une infobulle</button>
+        <cw-menu inline ariaLabel="Archives">
+          <button cwMenuItem>Backlog</button>
+          <button cwMenuItem [attr.title]="hint">Archives de la refonte de la documentation et des exemples d’intégration</button>
+        </cw-menu>
+      </div>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: HTMLElement = light(canvasElement);
+    const menu: HTMLElement = within(scope).getByRole('menu', { name: 'Archives' });
+    const archive: HTMLElement = within(menu).getByRole('menuitem', { name: /^Archives/ });
+    const backlog: HTMLElement = within(menu).getByRole('menuitem', { name: 'Backlog' });
+    await userEvent.hover(archive);
+    await expect(archive).toHaveAttribute(
+      'title',
+      'Archives de la refonte de la documentation et des exemples d’intégration',
+    );
+
+    await userEvent.click(within(scope).getByRole('button', { name: 'Ajouter une infobulle' }));
+    await waitFor(() => expect(archive).toHaveAttribute('title', 'Liste archivée le 12 mars'));
+    await userEvent.hover(backlog);
+    await userEvent.hover(archive);
+    await expect(archive).toHaveAttribute('title', 'Liste archivée le 12 mars');
+    archive.focus();
+    await expect(archive).toHaveFocus();
+    await expect(archive).toHaveAttribute('title', 'Liste archivée le 12 mars');
+  },
+};
+
 /** On a touch screen no hover shows the `title` of a cut label: at phone width and under a coarse
  *  pointer, long options that only differ at their end wrap, so each can be read whole, a label in
  *  its own `truncate` element too. The test run emulates touch (`cwEmulateTouch`); in the
