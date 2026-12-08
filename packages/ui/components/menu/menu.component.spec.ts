@@ -523,6 +523,43 @@ class InlineAncestorHost {
 }
 
 /**
+ * Component InlineDetailsHost
+ *
+ * @description
+ * Hosts an inline menu inside a `<details>` element whose first item opens a submenu.
+ */
+@Component({
+  imports: [CwMenu, CwMenuTriggerFor, CwMenuItem],
+  template: `
+    <details [open]="opened()">
+      <summary>Menu</summary>
+      <cw-menu inline ariaLabel="En ligne">
+        <button cwMenuItem [cwMenuTriggerFor]="child">Déplacer vers…</button>
+        <button cwMenuItem>Archiver</button>
+      </cw-menu>
+    </details>
+    <cw-menu #child>
+      <button cwMenuItem>Backlog</button>
+      <button cwMenuItem>Bugs</button>
+    </cw-menu>
+  `,
+})
+class InlineDetailsHost {
+  // #region Properties
+  /**
+   * Property opened
+   *
+   * @description
+   * Whether the `<details>` element is open.
+   *
+   * @type {WritableSignal<boolean>}
+   * @readonly
+   */
+  public readonly opened: WritableSignal<boolean> = signal(true);
+  // #endregion
+}
+
+/**
  * Component VisibilityHost
  *
  * @description
@@ -1492,6 +1529,37 @@ describe('CwMenu inline whose submenu trigger is hidden from outside the panel',
     observe.mockRestore();
   });
 });
+describe('CwMenu inline inside a details element', () => {
+  it('closes the submenu when the details element is closed', async () => {
+    // Browsers hide the content of a closed `<details>`; jsdom's computed styles do not.
+    const style: HTMLStyleElement = document.createElement('style');
+    style.textContent = 'details:not([open]) > :not(summary) { display: none; }';
+    document.head.append(style);
+    const fixture: ComponentFixture<InlineDetailsHost> = TestBed.createComponent(InlineDetailsHost);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const panel: HTMLElement = menuNamed('En ligne');
+    key(panel, 'ArrowDown');
+    key(item(panel, 'Déplacer'), 'ArrowRight');
+    await fixture.whenStable();
+    expect(menus()).toHaveLength(2);
+    const submenu: HTMLElement = menuNamed('Déplacer vers…');
+    expect(submenu.contains(document.activeElement)).toBe(true);
+
+    fixture.componentInstance.opened.set(false);
+    await fixture.whenStable();
+    await vi.waitFor(() => {
+      expect(menus()).toHaveLength(1);
+    });
+    // Every item is hidden with the details content, so nothing is left to take the focus; it is
+    // no longer in the closed submenu.
+    expect(menus()).toEqual([panel]);
+    expect(submenu.contains(document.activeElement)).toBe(false);
+    style.remove();
+    fixture.destroy();
+  });
+});
+
 describe('CwMenu with a hidden visibility', () => {
   let fixture: ComponentFixture<VisibilityHost>;
   let panel: HTMLElement;

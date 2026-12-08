@@ -196,6 +196,17 @@ const VIEWPORT_MARGIN: 8 = 8;
 const LAYOUT_ATTRIBUTES: string[] = ['hidden', 'class', 'style'];
 
 /**
+ * Constant ANCESTOR_ATTRIBUTES
+ *
+ * @description
+ * Attributes watched on the ancestors of an inline panel while a submenu is open: those of
+ * `LAYOUT_ATTRIBUTES`, and `open`, whose removal from a `<details>` ancestor hides its content.
+ *
+ * @type {string[]}
+ */
+const ANCESTOR_ATTRIBUTES: string[] = [...LAYOUT_ATTRIBUTES, 'open'];
+
+/**
  * Interface OpenState
  *
  * @description
@@ -1605,8 +1616,8 @@ export class CwMenu {
    * Method watchAncestors
    *
    * @description
-   * For an inline menu with an open submenu, schedules the settle when `hidden`, `class` or `style`
-   * changes on any ancestor of its panel up to the document element, so a trigger hidden from
+   * For an inline menu with an open submenu, schedules the settle when `hidden`, `class`, `style` or
+   * `open` (a closed `<details>` hides its content) changes on any ancestor of its panel up to the document element, so a trigger hidden from
    * outside the panel closes its submenu. A mutation observer on those few elements is cheaper
    * than a `ResizeObserver` or an `IntersectionObserver` on the trigger, which a
    * `visibility: hidden` trigger never wakes. It lives only while the submenu is open
@@ -1626,7 +1637,7 @@ export class CwMenu {
       ancestor;
       ancestor = ancestor.parentElement
     ) {
-      observer.observe(ancestor, { attributes: true, attributeFilter: LAYOUT_ATTRIBUTES });
+      observer.observe(ancestor, { attributes: true, attributeFilter: ANCESTOR_ATTRIBUTES });
     }
     this.ancestorObserver = observer;
   }
