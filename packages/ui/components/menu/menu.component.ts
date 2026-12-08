@@ -249,6 +249,26 @@ interface OpenState {
 }
 
 /**
+ * Function isRendered
+ *
+ * @description
+ * Tells whether an element takes part in the layout: connected, and not cut out by `hidden`, a
+ * `hidden` class, `display: none` or a responsive class, on itself or an ancestor. Uses
+ * `checkVisibility()` and, without it, the computed `display` up the ancestors.
+ *
+ * @param {HTMLElement} element - Element to test.
+ * @returns {boolean} Whether the element is rendered.
+ */
+function isRendered(element: HTMLElement): boolean {
+  if (!element.isConnected) return false;
+  if (typeof element.checkVisibility === 'function') return element.checkVisibility();
+  for (let node: HTMLElement | null = element; node; node = node.parentElement) {
+    if (getComputedStyle(node).display === 'none') return false;
+  }
+  return true;
+}
+
+/**
  * Function sideOf
  *
  * @description
@@ -268,7 +288,7 @@ function sideOf(pair: ConnectedPosition): CwMenuSide {
  * Component CwMenu
  *
  * @description
- * A menu of actions or options opened from a button (`[cwMenuTriggerFor]`), from a right click (`[cwContextMenuTriggerFor]`) or from another menu's item (submenu): DropdownMenu sheet of the Design System artifact. Holds `button[cwMenuItem]`, `button[cwMenuItemCheckbox]`, `cw-menu-radio-group` with `button[cwMenuItemRadio]`, `cw-menu-group`, `cw-menu-label` and `cw-menu-separator`. The panel (`role="menu"`) renders in a CDK overlay at the body level, placed on `side` and `align`. Its width follows the content up to `max-w-sm`. Placement follows one rule (mockup `App.dc.html`, integration guide "Placement des menus"): the panel opens on `side` when its content fits there, otherwise on the side with the most room; its height is capped at the room left on that side, less an 8 px viewport margin, never below 96 px, and what exceeds the cap scrolls inside the panel. `scrollable` adds a 20 rem ceiling for long option pickers. Items stay on one line. It opens from the trigger's corner (`animate-menu-in`) and closes with `animate-menu-out`, at once under reduced motion. One menu is open at a time, and opening it closes an open select, combobox, popover or date picker unless it sits inside them. Keyboard: ↓ ↑ in a loop skipping disabled items, Home and End, → opens a submenu, ← closes it, Enter and Space activate, a letter highlights the next item starting with it, Escape closes the current menu and gives the focus back to its trigger, Tab closes every menu. A click outside closes the menus. The pointer and the arrows share one highlight (`data-highlighted`). `inline` renders the panel in place, always open (a menu shown inside a page, the stories); name it with `ariaLabel` then. A panel opened by a trigger is named by that trigger (`aria-labelledby`), or by `ariaLabel` when given. `closed` fires when an opened menu closes.
+ * A menu of actions or options opened from a button (`[cwMenuTriggerFor]`), from a right click (`[cwContextMenuTriggerFor]`) or from another menu's item (submenu): DropdownMenu sheet of the Design System artifact. Holds `button[cwMenuItem]`, `button[cwMenuItemCheckbox]`, `cw-menu-radio-group` with `button[cwMenuItemRadio]`, `cw-menu-group`, `cw-menu-label` and `cw-menu-separator`. The panel (`role="menu"`) renders in a CDK overlay at the body level, placed on `side` and `align`. Its width follows the content up to `max-w-sm`. Placement follows one rule (mockup `App.dc.html`, integration guide "Placement des menus"): the panel opens on `side` when its content fits there, otherwise on the side with the most room; its height is capped at the room left on that side, less an 8 px viewport margin, never below 96 px, and what exceeds the cap scrolls inside the panel. `scrollable` adds a 20 rem ceiling for long option pickers. Items stay on one line. It opens from the trigger's corner (`animate-menu-in`) and closes with `animate-menu-out`, at once under reduced motion. One menu is open at a time, and opening it closes an open select, combobox, popover or date picker unless it sits inside them. Keyboard: ↓ ↑ in a loop skipping disabled and hidden items, Home and End, → opens a submenu, ← closes it, Enter and Space activate, a letter highlights the next item starting with it, Escape closes the current menu and gives the focus back to its trigger, Tab closes every menu. A click outside closes the menus. The pointer and the arrows share one highlight (`data-highlighted`). `inline` renders the panel in place, always open (a menu shown inside a page, the stories); name it with `ariaLabel` then. A panel opened by a trigger is named by that trigger (`aria-labelledby`), or by `ariaLabel` when given. `closed` fires when an opened menu closes.
  *
  * With `provideCwPhoneSheets` (`@cadenway/ui/core`), below 768 px the panel opens as a sheet docked
  * above the bottom tab bar, full width between gutters (mockup `App.dc.html`); the keyboard, the focus,
@@ -657,7 +677,9 @@ export class CwMenu {
   private readonly keyManager: FocusKeyManager<MenuItemHandle> = new FocusKeyManager(
     this.items,
     this.injector,
-  ).withWrap();
+  )
+    .withWrap()
+    .skipPredicate((item: MenuItemHandle) => !this.reachable(item));
 
   /**
    * Property overlayRef
@@ -1123,7 +1145,7 @@ export class CwMenu {
     const from: number = this.typed.length === 1 ? current + 1 : Math.max(current, 0);
     for (let step: number = 0; step < items.length; step++) {
       const item: MenuItemHandle = items[(from + step) % items.length];
-      if (!item.disabled && ɵfold(item.getLabel()).startsWith(this.typed)) {
+      if (this.reachable(item) && ɵfold(item.getLabel()).startsWith(this.typed)) {
         this.keyManager.setActiveItem(item);
         this.child?.ɵclose('none');
         break;
@@ -1180,8 +1202,62 @@ export class CwMenu {
     if (this.refitFrame !== null) return;
     this.refitFrame = requestAnimationFrame(() => {
       this.refitFrame = null;
-      if (this.panel === panel) this.fitMinCap(panel);
+      if (this.panel !== panel) return;
+      this.settleHidden();
+      this.fitMinCap(panel);
     });
+  }
+
+  /**
+   * Method reachable
+   *
+   * @description
+   * Whether the arrows, Home, End and the typeahead may land on an item: it is enabled and
+   * rendered. A hidden item is never a keyboard target, whichever way it was hidden.
+   *
+   * @param {MenuItemHandle} item - Item of this menu.
+   * @returns {boolean} Whether the item can take the focus.
+   */
+  private reachable(item: MenuItemHandle): boolean {
+    return !item.disabled && isRendered(item.element);
+  }
+
+  /**
+   * Method settleHidden
+   *
+   * @description
+   * Runs in the refit, once the content changed: closes an open submenu whose trigger was hidden,
+   * and moves the highlight and the focus off a hidden active item, to the next reachable item,
+   * else the previous one, else the panel. A browser drops the focus of an element that stops being
+   * rendered, so without this the keys would no longer reach the menu.
+   */
+  private settleHidden(): void {
+    const hadFocus: boolean = this.containsFocus();
+    const child: CwMenu | null = this.child;
+    const trigger: HTMLElement | null = child?.openedBy() ?? null;
+    const closedChild: boolean = !!child && !!trigger && !isRendered(trigger);
+    if (closedChild) child?.ɵclose('none');
+    const active: MenuItemHandle | null = this.keyManager.activeItem;
+    if (active && isRendered(active.element)) {
+      if (closedChild && hadFocus) active.focus();
+      return;
+    }
+    if (!active && !(closedChild && hadFocus)) return;
+    const items: MenuItemHandle[] = this.items();
+    const index: number = active ? items.indexOf(active) : -1;
+    const next: MenuItemHandle | undefined =
+      items.slice(index + 1).find((item: MenuItemHandle) => this.reachable(item)) ??
+      items
+        .slice(0, Math.max(index, 0))
+        .reverse()
+        .find((item: MenuItemHandle) => this.reachable(item));
+    if (next) {
+      this.keyManager.setActiveItem(next);
+      return;
+    }
+    this.keyManager.updateActiveItem(-1);
+    this.ɵactive.set(null);
+    this.panelElement()?.focus();
   }
 
   /**
@@ -1339,6 +1415,7 @@ export class CwMenu {
     overlayRef.detachments().subscribe(() => {
       // Detached from outside (navigation): forget the open state.
       if (this.state()) this.ɵclose('none');
+      this.stopContentWatch();
       this.panel = null;
     });
     this.overlayRef = overlayRef;

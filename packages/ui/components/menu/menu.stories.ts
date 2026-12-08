@@ -1192,6 +1192,93 @@ export const BreakpointWhileOpen: Story = {
     await expect(lists).toHaveFocus();
   },
 };
+/** An item hidden while the menu is open (a `hidden` attribute, a `hidden` class, or a breakpoint
+ *  through `max-sm:hidden`) is never a keyboard target: the arrows and the typeahead skip it, and
+ *  hiding the focused item moves the focus to the next visible one instead of losing it. The test
+ *  run resizes its headless viewport (`cwSetViewport`) for the breakpoint; in the Storybook UI,
+ *  use the viewport toolbar. */
+export const HiddenItemsWhileOpen: Story = {
+  parameters: {
+    viewport: {
+      options: {
+        wide: { name: 'Bureau', styles: { width: '1200px', height: '500px' } },
+      },
+    },
+  },
+  globals: { viewport: { value: 'wide', isRotated: false } },
+  render: () => ({
+    props: { byAttribute: false, byClass: false },
+    template: `
+      <div class="fixed top-[84px] left-8 rounded-lg bg-background dark:left-[calc(50%+2rem)]"
+           (cwstoryattribute)="byAttribute = $any($event).detail"
+           (cwstoryclass)="byClass = $any($event).detail">
+        <button cwButton variant="outline" [cwMenuTriggerFor]="lists">Listes</button>
+      </div>
+      <cw-menu #lists>
+        <button cwMenuItem>Backlog</button>
+        <button cwMenuItem [hidden]="byAttribute">Sprint 13</button>
+        <button cwMenuItem [class.hidden]="byClass">Sprint 14</button>
+        <button cwMenuItem class="max-sm:hidden">Sprint 15</button>
+        <button cwMenuItem>Sprint 16</button>
+      </cw-menu>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const setViewport: ((width: number, height: number) => Promise<void>) | undefined = (
+      globalThis as { cwSetViewport?: (width: number, height: number) => Promise<void> }
+    ).cwSetViewport;
+    const lists: HTMLElement = within(light(canvasElement)).getByRole('button', {
+      name: 'Listes',
+    });
+    const wrapper: HTMLElement | null = lists.parentElement;
+    if (!wrapper) throw new Error('Trigger wrapper missing');
+    const menu: HTMLElement = await openByKeyboard(lists, 'Listes');
+    const backlog: HTMLElement = within(menu).getByRole('menuitem', { name: 'Backlog' });
+    const sprint13: HTMLElement = within(menu).getByRole('menuitem', { name: 'Sprint 13' });
+    const sprint14: HTMLElement = within(menu).getByRole('menuitem', { name: 'Sprint 14' });
+    const sprint15: HTMLElement = within(menu).getByRole('menuitem', { name: 'Sprint 15' });
+    const sprint16: HTMLElement = within(menu).getByRole('menuitem', { name: 'Sprint 16' });
+    await expect(backlog).toHaveFocus();
+
+    // The focused item is hidden by its attribute: the focus goes to the next visible item.
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(sprint13).toHaveFocus();
+    wrapper.dispatchEvent(new CustomEvent('cwstoryattribute', { detail: true }));
+    await waitFor(() => expect(sprint14).toHaveFocus());
+
+    // Hidden by its class: the same.
+    wrapper.dispatchEvent(new CustomEvent('cwstoryclass', { detail: true }));
+    await waitFor(() => expect(sprint15).toHaveFocus());
+
+    // The arrows and the typeahead never land on the two hidden items.
+    await userEvent.keyboard('{ArrowUp}');
+    await expect(backlog).toHaveFocus();
+    await userEvent.keyboard('{ArrowDown}');
+    await expect(sprint15).toHaveFocus();
+    await userEvent.keyboard('{Home}');
+    await expect(backlog).toHaveFocus();
+    await userEvent.keyboard('s');
+    await expect(sprint15).toHaveFocus();
+    await userEvent.keyboard('{Escape}');
+    await expect(lists).toHaveFocus();
+    if (!setViewport) return;
+
+    // Hidden by a breakpoint, with no change to the DOM: the focus moves on and the key skips it.
+    try {
+      await userEvent.keyboard('{ArrowDown}');
+      await expect(backlog).toHaveFocus();
+      await userEvent.keyboard('{ArrowDown}');
+      await expect(sprint15).toHaveFocus();
+      await setViewport(600, 500);
+      await waitFor(() => expect(sprint16).toHaveFocus());
+      await userEvent.keyboard('{ArrowUp}');
+      await expect(backlog).toHaveFocus();
+      await userEvent.keyboard('{End}');
+      await expect(sprint16).toHaveFocus();
+    } finally {
+      await setViewport(1200, 500);
+    }
+  },
+};
 /** A cut item first shows its full label as its title; once the consumer binds a title of its own,
  *  hovering or focusing the item again keeps the consumer's title. */
 export const ConsumerTitle: Story = {
