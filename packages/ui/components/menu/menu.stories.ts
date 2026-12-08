@@ -339,6 +339,51 @@ export const Account: Story = {
   },
 };
 
+/** The application's reduced-motion choice (`data-reduced-motion` on the root, no system setting):
+ *  the staggered items show at once, so the twelfth item is visible as soon as the keyboard can
+ *  reach it. */
+export const ReducedMotionAttribute: Story = {
+  render: () => ({
+    props: { sprints: Array.from({ length: 12 }, (_: unknown, index: number) => index + 1) },
+    template: `
+      <button cwButton variant="outline" size="sm" [cwMenuTriggerFor]="sprintMenu">Déplacer vers</button>
+      <cw-menu #sprintMenu>
+        @for (sprint of sprints; track sprint) {
+          <button cwMenuItem>Sprint {{ sprint }}</button>
+        }
+      </cw-menu>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const root: HTMLElement = document.documentElement;
+    root.setAttribute('data-reduced-motion', '');
+    try {
+      const trigger: HTMLElement = within(light(canvasElement)).getByRole('button', {
+        name: 'Déplacer vers',
+      });
+      await userEvent.click(trigger);
+      const menu: HTMLElement = await within(document.body).findByRole('menu');
+      const last: HTMLElement = within(menu).getByRole('menuitem', { name: 'Sprint 12' });
+      // Two frames: far less than the 465 ms the twelfth item waits for in full motion.
+      await new Promise<void>((resolve: () => void) => {
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            resolve();
+          }),
+        );
+      });
+
+      await expect(getComputedStyle(last).opacity).toBe('1');
+      await expect(getComputedStyle(last).animationDelay).toBe('0s');
+      await userEvent.keyboard('{End}');
+      await expect(last).toHaveFocus();
+      await userEvent.keyboard('{Escape}');
+      await expect(trigger).toHaveFocus();
+    } finally {
+      root.removeAttribute('data-reduced-motion');
+    }
+  },
+};
+
 /** The `…` button of a task row (`align="end"`): a click opens the menu, an action closes it and
  *  gives the focus back to the button. */
 export const Dropdown: Story = {
