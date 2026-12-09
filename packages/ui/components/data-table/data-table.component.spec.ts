@@ -3332,23 +3332,57 @@ describe('CwDataTable footer and row context menu', () => {
     expect(footerRow()).toBeNull();
   });
 
-  it('keeps the line under the last row off the bottom border unless a footer row ends the grid', async () => {
-    const scroller: HTMLElement = required(one(host, 'grid', 'Sheet').parentElement);
-    const clip: HTMLElement = required(scroller.parentElement);
-    // A rectangular clip that cannot be scrolled: focusing a row never shifts the grid inside it.
-    expect(clip.classList).toContain('overflow-clip');
-    expect(clip.className).not.toContain('rounded');
-    // The footer row draws no line under it: the scroller ends with the clip.
-    expect(scroller.classList).not.toContain('-mb-[2px]');
-    // Without it, the last row's line would lie along the frame's bottom border: the scroller
-    // reaches 2 px under the clip, so that this line falls outside it.
+  it('marks the scroller while the last row meets its bottom edge, unless a footer row ends the grid', async () => {
+    const grid: HTMLElement = one(host, 'grid', 'Sheet');
+    const scroller: HTMLElement = required(grid.parentElement);
+    let tableBottom: number = 200;
+    let scrollerHeight: number = 200;
+    Object.defineProperty(scroller, 'clientHeight', { configurable: true, value: 200 });
+    Object.defineProperty(scroller, 'offsetHeight', {
+      configurable: true,
+      get: (): number => scrollerHeight,
+    });
+    vi.spyOn(scroller, 'getBoundingClientRect').mockReturnValue({ top: 0 } as DOMRect);
+    vi.spyOn(grid, 'getBoundingClientRect').mockImplementation(
+      () => ({ bottom: tableBottom }) as DOMRect,
+    );
+
+    /**
+     * Function flushAfterScroll
+     *
+     * @description
+     * Scrolls the grid, then reads whether its scroller is marked as flush with its bottom edge.
+     * @returns {Promise<boolean>} Whether the scroller carries `data-cw-flush`.
+     */
+    async function flushAfterScroll(): Promise<boolean> {
+      scroller.dispatchEvent(new Event('scroll'));
+      await fixture.whenStable();
+      return scroller.hasAttribute('data-cw-flush');
+    }
+
+    // The footer row draws no line under it: nothing doubles the bottom border.
+    expect(await flushAfterScroll()).toBe(false);
     component.loading.set(true);
     await fixture.whenStable();
     expect(footerRow()).toBeNull();
-    expect(scroller.classList).toContain('-mb-[2px]');
+    expect(await flushAfterScroll()).toBe(true);
+    // A collapsed table ends half a pixel into its last line.
+    tableBottom = 199.5;
+    expect(await flushAfterScroll()).toBe(true);
+    // Free space under the rows, then scrolled away from the end.
+    tableBottom = 150;
+    expect(await flushAfterScroll()).toBe(false);
+    tableBottom = 260;
+    expect(await flushAfterScroll()).toBe(false);
+    // A horizontal scrollbar lies between the rows and the bottom border.
+    tableBottom = 200;
+    scrollerHeight = 215;
+    expect(await flushAfterScroll()).toBe(false);
+    scrollerHeight = 200;
+    expect(await flushAfterScroll()).toBe(true);
     component.loading.set(false);
     await fixture.whenStable();
-    expect(scroller.classList).not.toContain('-mb-[2px]');
+    expect(scroller.hasAttribute('data-cw-flush')).toBe(false);
   });
 
   it('reaches the footer cells with the arrows', async () => {
