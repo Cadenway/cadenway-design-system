@@ -1540,6 +1540,28 @@ const FOOT_LINE: string =
  */
 const FOOT_LINE_DESKTOP: string =
   'relative md:border-t md:border-t-transparent md:before:pointer-events-none md:before:absolute md:before:inset-x-0 md:before:top-0 md:before:border-t md:before:border-(--color-border)';
+
+/* Every row draws the line under it (a data, add, group header or loading row, the cells of the
+   separated grid of `cellBorders`, or under pinned columns the end row group), and the frame draws
+   its own along its bottom, as does the pagination along its top. Where the last row's line meets
+   that border, in a grid sized to its rows or scrolled to its end, the two lay side by side: a
+   2 px line. The scroller is then marked `data-cw-flush` and the last row's line turns
+   transparent, so the border is the one line: the rows keep their height, their focus rings and
+   the scrollbars stay whole. With free space under the rows, a horizontal scrollbar between them
+   and the border, or once scrolled away from the end, the mark goes and the line comes back. */
+/**
+ * Constant FLUSH_END_LINE
+ *
+ * @description
+ * Hides the line under the grid's last row while the scroller is marked `data-cw-flush`: the
+ * collapsed row border, the bottom border of its cells in a separated grid, and the end row
+ * group's line under pinned columns. Classes of the table.
+ *
+ * @type {string}
+ */
+const FLUSH_END_LINE: string =
+  '[[data-cw-flush]>&>tbody[role=rowgroup]:not(:has(~tbody[role=rowgroup]))>tr:last-child]:border-b-transparent [[data-cw-flush]>&>tbody[role=rowgroup]:not(:has(~tbody[role=rowgroup]))>tr:last-child>td]:border-b-transparent [[data-cw-flush]>&>tbody[data-cw-end]>tr>td]:before:border-t-transparent';
+
 /* Rows enter one by one, 60 ms then +30 ms, twelve at most (cw-motion-tokens); sorting reorders
    without animation because the rows are tracked by id. */
 /**
@@ -2784,17 +2806,18 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * Property tableClasses
    *
    * @description
-   * Classes of the table: the phone block of the `cards` layout, and the least width of
-   * `tableMinWidth`, from 768 px up unless the phone layout scrolls.
+   * Classes of the table: the phone block of the `cards` layout, the least width of
+   * `tableMinWidth`, from 768 px up unless the phone layout scrolls, the separated grid of pinned
+   * `cellBorders`, and the last row's line hidden while the scroller is marked `data-cw-flush`.
    *
    * @type {Signal<string>}
    * @readonly
    */
   protected readonly tableClasses: Signal<string> = computed(() => {
     const fill: string = this.fillShown() ? ` ${this.fillTableHeight()}` : '';
-    const grid: string = this.pinnedGrid()
-      ? ` ${this.cards() ? PINNED_GRID_DESKTOP : PINNED_GRID}`
-      : '';
+    const grid: string = `${
+      this.pinnedGrid() ? ` ${this.cards() ? PINNED_GRID_DESKTOP : PINNED_GRID}` : ''
+    } ${FLUSH_END_LINE}`;
     if (this.tableMinWidth() === null) return `${this.phoneBlock()}${fill}${grid}`;
     return this.phoneLayout() === 'scroll'
       ? `min-w-(--cw-data-table-min-width)${fill}${grid}`
@@ -4196,6 +4219,68 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
   });
 
   /**
+   * Property endFlush
+   *
+   * @description
+   * Whether the bottom of the table meets the bottom of the scroller's client area, with no
+   * horizontal scrollbar in between: measured on scroll and on any change of the scroller's or
+   * the table's size.
+   *
+   * @type {WritableSignal<boolean>}
+   * @readonly
+   */
+  private readonly endFlush: WritableSignal<boolean> = signal(false);
+
+  /**
+   * Property fillSpace
+   *
+   * @description
+   * Whether the `fillHeight` filler takes more than 1 px of height, measured with `endFlush`: rows
+   * that fill or overflow the scroll area leave it no spare height, and the last row's line then
+   * meets the bottom edge.
+   *
+   * @type {WritableSignal<boolean>}
+   * @readonly
+   */
+  private readonly fillSpace: WritableSignal<boolean> = signal(false);
+
+  /**
+   * Property fillDisplayed
+   *
+   * @description
+   * Whether the `fillHeight` filler is rendered and displayed at the current breakpoint: below
+   * 768 px the `cards` layout hides it (`max-md:hidden`, the same `(width < 48rem)` query as
+   * `phoneViewport`) and the table keeps the height of its cards.
+   *
+   * @type {Signal<boolean>}
+   * @readonly
+   */
+  private readonly fillDisplayed: Signal<boolean> = computed(
+    () => this.fillShown() && !(this.cards() && this.phoneViewport()),
+  );
+
+  /**
+   * Property bottomFlush
+   *
+   * @description
+   * Whether the line under the grid's last row meets the frame's bottom border or the
+   * pagination's top border (`data-cw-flush` on the scroller): the table meets the bottom of the
+   * scroller, and its rows end with a line, which a footer row and the error and empty states do
+   * not draw; nor does a `fillHeight` filler that is displayed and takes spare height between the
+   * last row and that edge.
+   *
+   * @type {Signal<boolean>}
+   * @readonly
+   */
+  protected readonly bottomFlush: Signal<boolean> = computed(
+    () =>
+      this.endFlush() &&
+      !this.footerShown() &&
+      !(this.fillDisplayed() && this.fillSpace()) &&
+      (this.loading() || (this.error() === null && !this.isEmpty())),
+  );
+
+  /**
    * Property footerGroupClasses
    *
    * @description
@@ -4266,6 +4351,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
     });
     if (isPlatformBrowser(inject(PLATFORM_ID))) {
       this.observeFolds();
+      this.observeBottomEdge();
       // nearEnd: once per approach of the end; a new `data` (the next page) or leaving the zone arms
       // it again, so a consumer that has no more rows is not called on every scroll frame.
       let armed: boolean = true;
@@ -4542,6 +4628,72 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
   // Template helpers -------------------------------------------------------------------------
 
   // #region Methods
+  /**
+   * Method observeBottomEdge
+   *
+   * @description
+   * Keeps `endFlush` up to date: whether the table's bottom lies within 1 px of the bottom of the
+   * scroller's client area, where the line under the last row meets the frame's or the
+   * pagination's border; and `fillSpace`: whether the `fillHeight` filler still takes height
+   * there. Read on scroll, which browsers dispatch once per frame at most, when the scroller, the
+   * table or the filler changes size, and after a render that shows or hides the filler or
+   * changes the rows; always after layout, never during a render, and without scheduling a frame.
+   * A horizontal scrollbar that takes room under the rows separates that line from the border, so
+   * the table is not flush then.
+   */
+  private observeBottomEdge(): void {
+    let stop: (() => void) | null = null;
+    let measureEdge: (() => void) | null = null;
+    inject(DestroyRef).onDestroy((): void => {
+      stop?.();
+    });
+    // Rows that fill the table's height shrink the filler without resizing the table.
+    afterRenderEffect({
+      read: (): void => {
+        this.fillShown();
+        this.displayedGroups();
+        measureEdge?.();
+      },
+    });
+    afterNextRender((): void => {
+      const scroller: HTMLElement = this.scroller().nativeElement;
+      const table: HTMLTableElement = this.tableRef().nativeElement;
+      let observedFill: HTMLElement | null = null;
+      const measure: () => void = (): void => {
+        const filler: HTMLElement | null = table.querySelector<HTMLElement>('tbody[data-cw-fill]');
+        if (filler !== observedFill) {
+          if (observedFill) observer?.unobserve(observedFill);
+          if (filler) observer?.observe(filler);
+          observedFill = filler;
+        }
+        this.fillSpace.set(filler !== null && filler.getBoundingClientRect().height > 1);
+        const bottom: number =
+          scroller.getBoundingClientRect().top + scroller.clientTop + scroller.clientHeight;
+        // A classic horizontal scrollbar takes room under the client area; an overlay one does not.
+        const scrollbar: boolean =
+          scroller.offsetHeight - scroller.clientTop * 2 - scroller.clientHeight > 2;
+        // A scroller that is not laid out (hidden, or no layout engine) has no bottom edge.
+        this.endFlush.set(
+          scroller.clientHeight > 0 &&
+            !scrollbar &&
+            Math.abs(table.getBoundingClientRect().bottom - bottom) < 1,
+        );
+      };
+      scroller.addEventListener('scroll', measure, { passive: true });
+      const observer: ResizeObserver | null =
+        typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+      observer?.observe(scroller);
+      observer?.observe(table);
+      measure();
+      measureEdge = measure;
+      stop = (): void => {
+        measureEdge = null;
+        scroller.removeEventListener('scroll', measure);
+        observer?.disconnect();
+      };
+    });
+  }
+
   /**
    * Method observeFolds
    *

@@ -2358,6 +2358,7 @@ describe('keyboard labels in the bulk bar', () => {
       [error]="error()"
       [phoneLayout]="phoneLayout()"
       [phoneColumns]="['estimate']"
+      [fillHeight]="fill()"
       [(collapsed)]="collapsed"
       (rowAdd)="added.push($event)"
       (nearEnd)="nearEnds.set(nearEnds() + 1)"
@@ -2386,6 +2387,17 @@ class ListHost {
    * @readonly
    */
   public readonly data: WritableSignal<readonly Task[]> = signal<readonly Task[]>(TASKS);
+
+  /**
+   * Property fill
+   *
+   * @description
+   * Whether the grid stretches to its scroll area with a filler below the rows.
+   *
+   * @type {WritableSignal<boolean>}
+   * @readonly
+   */
+  public readonly fill: WritableSignal<boolean> = signal(false);
 
   /**
    * Property virtual
@@ -2905,6 +2917,61 @@ describe('CwDataTable list view', () => {
       expect(dataRows(host)[0].parentElement?.classList).toContain('max-md:block');
     });
 
+    it('marks the scroller flush where the fillHeight filler is hidden in phone cards or has no height left', async () => {
+      const original: PropertyDescriptor | undefined = Object.getOwnPropertyDescriptor(
+        window,
+        'matchMedia',
+      );
+      let mobile: boolean = false;
+      Object.defineProperty(window, 'matchMedia', {
+        configurable: true,
+        value: () => ({ matches: mobile }),
+      });
+      try {
+        const grid: HTMLElement = one(host, 'grid', 'Product list');
+        const scroller: HTMLElement = required(grid.parentElement);
+        Object.defineProperty(scroller, 'clientHeight', { configurable: true, value: 200 });
+        Object.defineProperty(scroller, 'offsetHeight', { configurable: true, value: 200 });
+        vi.spyOn(scroller, 'getBoundingClientRect').mockReturnValue({ top: 0 } as DOMRect);
+        vi.spyOn(grid, 'getBoundingClientRect').mockReturnValue({ bottom: 200 } as DOMRect);
+        component.fill.set(true);
+        await fixture.whenStable();
+        const filler: HTMLElement = required(
+          host.querySelector<HTMLElement>('tbody[data-cw-fill]'),
+        );
+        let fillerHeight: number = 40;
+        vi.spyOn(filler, 'getBoundingClientRect').mockImplementation(
+          () => ({ height: fillerHeight }) as DOMRect,
+        );
+        window.dispatchEvent(new Event('resize'));
+        scroller.dispatchEvent(new Event('scroll'));
+        await fixture.whenStable();
+        // From 768 px up the filler ends the grid without a line under it.
+        expect(scroller.hasAttribute('data-cw-flush')).toBe(false);
+        // Rows that fill or overflow the height leave the filler none: the last row meets the edge.
+        fillerHeight = 0.5;
+        scroller.dispatchEvent(new Event('scroll'));
+        await fixture.whenStable();
+        expect(scroller.hasAttribute('data-cw-flush')).toBe(true);
+        fillerHeight = 40;
+        scroller.dispatchEvent(new Event('scroll'));
+        await fixture.whenStable();
+        expect(scroller.hasAttribute('data-cw-flush')).toBe(false);
+        // Below 768 px the cards layout hides the filler: the last card's line meets the border.
+        mobile = true;
+        window.dispatchEvent(new Event('resize'));
+        await fixture.whenStable();
+        expect(scroller.hasAttribute('data-cw-flush')).toBe(true);
+        // The grid layout keeps its filler on a phone.
+        component.phoneLayout.set('grid');
+        await fixture.whenStable();
+        expect(scroller.hasAttribute('data-cw-flush')).toBe(false);
+      } finally {
+        if (original) Object.defineProperty(window, 'matchMedia', original);
+        else Reflect.deleteProperty(window, 'matchMedia');
+      }
+    });
+
     for (const virtual of [false, true]) {
       it(`keeps keyboard navigation on phone-visible columns (virtual: ${String(virtual)})`, async () => {
         const original: PropertyDescriptor | undefined = Object.getOwnPropertyDescriptor(
@@ -3316,6 +3383,59 @@ describe('CwDataTable footer and row context menu', () => {
     component.data.set([]);
     await fixture.whenStable();
     expect(footerRow()).toBeNull();
+  });
+
+  it('marks the scroller while the last row meets its bottom edge, unless a footer row ends the grid', async () => {
+    const grid: HTMLElement = one(host, 'grid', 'Sheet');
+    const scroller: HTMLElement = required(grid.parentElement);
+    let tableBottom: number = 200;
+    let scrollerHeight: number = 200;
+    Object.defineProperty(scroller, 'clientHeight', { configurable: true, value: 200 });
+    Object.defineProperty(scroller, 'offsetHeight', {
+      configurable: true,
+      get: (): number => scrollerHeight,
+    });
+    vi.spyOn(scroller, 'getBoundingClientRect').mockReturnValue({ top: 0 } as DOMRect);
+    vi.spyOn(grid, 'getBoundingClientRect').mockImplementation(
+      () => ({ bottom: tableBottom }) as DOMRect,
+    );
+
+    /**
+     * Function flushAfterScroll
+     *
+     * @description
+     * Scrolls the grid, then reads whether its scroller is marked as flush with its bottom edge.
+     * @returns {Promise<boolean>} Whether the scroller carries `data-cw-flush`.
+     */
+    async function flushAfterScroll(): Promise<boolean> {
+      scroller.dispatchEvent(new Event('scroll'));
+      await fixture.whenStable();
+      return scroller.hasAttribute('data-cw-flush');
+    }
+
+    // The footer row draws no line under it: nothing doubles the bottom border.
+    expect(await flushAfterScroll()).toBe(false);
+    component.loading.set(true);
+    await fixture.whenStable();
+    expect(footerRow()).toBeNull();
+    expect(await flushAfterScroll()).toBe(true);
+    // A collapsed table ends half a pixel into its last line.
+    tableBottom = 199.5;
+    expect(await flushAfterScroll()).toBe(true);
+    // Free space under the rows, then scrolled away from the end.
+    tableBottom = 150;
+    expect(await flushAfterScroll()).toBe(false);
+    tableBottom = 260;
+    expect(await flushAfterScroll()).toBe(false);
+    // A horizontal scrollbar lies between the rows and the bottom border.
+    tableBottom = 200;
+    scrollerHeight = 215;
+    expect(await flushAfterScroll()).toBe(false);
+    scrollerHeight = 200;
+    expect(await flushAfterScroll()).toBe(true);
+    component.loading.set(false);
+    await fixture.whenStable();
+    expect(scroller.hasAttribute('data-cw-flush')).toBe(false);
   });
 
   it('reaches the footer cells with the arrows', async () => {

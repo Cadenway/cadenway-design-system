@@ -5,6 +5,7 @@
     <div
       #scroller
       class="relative min-h-0 flex-1 overflow-auto"
+      [attr.data-cw-flush]="bottomFlush() ? '' : null"
       [style.overflow-anchor]="virtual() ? 'none' : null"
       [style.scroll-padding-bottom.px]="footerShown() ? 36 : null"
     >
