@@ -20,7 +20,7 @@ const SIZES: Readonly<Record<'sm' | 'default', string>> = {
  * Directive CwAlertDialogTitle
  *
  * @description
- * The question of a `cw-alert-dialog`, with the object's name (« Supprimer la liste « Backlog » ? »);
+ * The question of a `cw-alert-dialog`, with the object's name (“Delete the “Backlog” list?”);
  * required, it names the dialog (`aria-labelledby`).
  *
  * Put it on an `h2`; its `id` is set by the dialog, its size follows the dialog's.

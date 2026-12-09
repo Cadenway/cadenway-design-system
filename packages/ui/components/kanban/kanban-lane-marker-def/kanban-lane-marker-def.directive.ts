@@ -6,7 +6,7 @@ import type { CwKanbanLaneMarkerContext } from '../kanban.types';
  * Directive CwKanbanLaneMarkerDef
  *
  * @description
- * The marker drawn before a swimlane's label in a `cw-kanban`: `<ng-template cwKanbanLaneMarker let-lane>`, priority bars or an `xs` avatar (Kanban sheet, "Variantes"). It receives the lane; without it, the header shows the label alone.
+ * The marker drawn before a swimlane's label in a `cw-kanban`: `<ng-template cwKanbanLaneMarker let-lane>`, priority bars or an `xs` avatar (Kanban sheet, "Variants"). It receives the lane; without it, the header shows the label alone.
  */
 @Directive({ selector: 'ng-template[cwKanbanLaneMarker]' })
 export class CwKanbanLaneMarkerDef {

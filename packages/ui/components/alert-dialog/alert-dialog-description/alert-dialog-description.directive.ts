@@ -7,8 +7,8 @@ import { CW_ALERT_DIALOG } from '../alert-dialog.token';
  * Directive CwAlertDialogDescription
  *
  * @description
- * The consequences in a `cw-alert-dialog`, counted (« Its 64 tasks … will be permanently
- * deleted. »); it describes the dialog (`aria-describedby`), read as soon as it opens.
+ * The consequences in a `cw-alert-dialog`, counted (“Its 64 tasks … will be permanently
+ * deleted.”); it describes the dialog (`aria-describedby`), read as soon as it opens.
  *
  * Put it on a `p`; its `id` is set by the dialog.
  */

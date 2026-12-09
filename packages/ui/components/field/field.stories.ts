@@ -86,31 +86,31 @@ export const FieldSet: Story = {
     template: `
       <form class="w-96" (submit)="$event.preventDefault()">
         <fieldset cwFieldSet>
-          <legend cwFieldLegend>Nouvel espace</legend>
-          <cw-field-description>Un espace regroupe les listes, tableaux et sprints d'une équipe.</cw-field-description>
+          <legend cwFieldLegend>New space</legend>
+          <cw-field-description>A space groups a team's lists, boards and sprints.</cw-field-description>
           <cw-field-group>
             <cw-field>
-              <label cwFieldLabel>Nom</label>
-              <input cwInput value="Produit" />
+              <label cwFieldLabel>Name</label>
+              <input cwInput value="Product" />
             </cw-field>
             <cw-field invalid>
-              <label cwFieldLabel>Préfixe des identifiants</label>
+              <label cwFieldLabel>Identifier prefix</label>
               <input cwInput value="CAD" />
-              <cw-field-description>2 à 6 lettres majuscules.</cw-field-description>
-              <cw-field-error>Ce préfixe est déjà utilisé par l'espace « Plateforme ».</cw-field-error>
+              <cw-field-description>2 to 6 capital letters.</cw-field-description>
+              <cw-field-error>This prefix is already used by the “Platform” space.</cw-field-error>
             </cw-field>
             <cw-field-separator />
             <cw-field orientation="horizontal">
               <cw-field-content>
-                <label cwFieldLabel>Espace privé</label>
-                <cw-field-description>Visible uniquement par ses membres.</cw-field-description>
+                <label cwFieldLabel>Private space</label>
+                <cw-field-description>Visible to its members only.</cw-field-description>
               </cw-field-content>
               <cw-switch [checked]="true" />
             </cw-field>
           </cw-field-group>
           <div class="flex justify-end gap-2 pt-1">
-            <button cwButton variant="outline">Annuler</button>
-            <button cwButton type="submit">Créer l'espace</button>
+            <button cwButton variant="outline">Cancel</button>
+            <button cwButton type="submit">Create the space</button>
           </div>
         </fieldset>
       </form>`,
@@ -121,12 +121,12 @@ export const FieldSet: Story = {
       getByLabelText: (label: string) => HTMLElement;
     } = within(light(canvasElement));
 
-    await expect(scope.getByRole('group', { name: 'Nouvel espace' })).toBeInTheDocument();
-    await expect(scope.getByLabelText('Préfixe des identifiants')).toHaveAccessibleDescription(
-      "2 à 6 lettres majuscules. Ce préfixe est déjà utilisé par l'espace « Plateforme ».",
+    await expect(scope.getByRole('group', { name: 'New space' })).toBeInTheDocument();
+    await expect(scope.getByLabelText('Identifier prefix')).toHaveAccessibleDescription(
+      '2 to 6 capital letters. This prefix is already used by the “Platform” space.',
     );
-    await expect(scope.getByRole('switch', { name: 'Espace privé' })).toHaveAccessibleDescription(
-      'Visible uniquement par ses membres.',
+    await expect(scope.getByRole('switch', { name: 'Private space' })).toHaveAccessibleDescription(
+      'Visible to its members only.',
     );
   },
 };
@@ -138,8 +138,8 @@ export const Horizontal: Story = {
       <cw-field orientation="horizontal" class="w-96">
         <cw-checkbox [checked]="true" />
         <cw-field-content>
-          <label cwFieldLabel>Notifier les membres</label>
-          <cw-field-description>Un e-mail annonce la création de l'espace.</cw-field-description>
+          <label cwFieldLabel>Notify the members</label>
+          <cw-field-description>An email announces the new space.</cw-field-description>
         </cw-field-content>
       </cw-field>`,
   }),
@@ -153,22 +153,22 @@ export const ChoiceCards: Story = {
         <label cwFieldLabel variant="card">
           <cw-checkbox class="mt-0.5" />
           <cw-field-content>
-            <cw-field-title>Tableau</cw-field-title>
-            <span class="text-xs text-muted-foreground">Colonnes par statut.</span>
+            <cw-field-title>Board</cw-field-title>
+            <span class="text-xs text-muted-foreground">Columns by status.</span>
           </cw-field-content>
         </label>
         <label cwFieldLabel variant="card">
           <cw-checkbox class="mt-0.5" [checked]="true" />
           <cw-field-content>
             <cw-field-title>Calendrier</cw-field-title>
-            <span class="text-xs text-muted-foreground">Tâches par échéance.</span>
+            <span class="text-xs text-muted-foreground">Tasks by due date.</span>
           </cw-field-content>
         </label>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const board: HTMLElement = within(light(canvasElement)).getByRole('checkbox', {
-      name: /Tableau/,
+      name: /Board/,
     });
 
     await userEvent.click(board);
@@ -181,9 +181,9 @@ export const Disabled: Story = {
   render: () => ({
     template: `
       <cw-field disabled class="w-96">
-        <label cwFieldLabel>Propriétaire</label>
+        <label cwFieldLabel>Owner</label>
         <input cwInput value="Léa Martin" disabled />
-        <cw-field-description>Seul un administrateur peut changer le propriétaire.</cw-field-description>
+        <cw-field-description>Only an administrator can change the owner.</cw-field-description>
       </cw-field>`,
   }),
 };
@@ -196,26 +196,22 @@ export const Validation: Story = {
         nonNullable: true,
         validators: [(control) => Validators.required(control)],
       }),
-      messages: { required: 'Indiquez un préfixe de 2 à 6 lettres majuscules.' },
+      messages: { required: 'Enter a prefix of 2 to 6 capital letters.' },
     },
     template: `
       <cw-field class="w-96">
-        <label cwFieldLabel>Préfixe des identifiants</label>
+        <label cwFieldLabel>Identifier prefix</label>
         <input cwInput [formControl]="prefix" />
         <cw-field-error [errors]="prefix.errors" [messages]="messages" />
       </cw-field>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-    const prefix: HTMLElement = within(light(canvasElement)).getByLabelText(
-      'Préfixe des identifiants',
-    );
+    const prefix: HTMLElement = within(light(canvasElement)).getByLabelText('Identifier prefix');
 
     await userEvent.click(prefix);
     await userEvent.tab();
     await expect(prefix).toHaveAttribute('aria-invalid', 'true');
-    await expect(prefix).toHaveAccessibleDescription(
-      'Indiquez un préfixe de 2 à 6 lettres majuscules.',
-    );
+    await expect(prefix).toHaveAccessibleDescription('Enter a prefix of 2 to 6 capital letters.');
   },
 };
 

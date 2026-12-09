@@ -45,8 +45,8 @@ describe('CwInputGroup', () => {
           <cw-input-group-addon
             ><cw-input-group-text>https://</cw-input-group-text></cw-input-group-addon
           >
-          <input cwInputGroupInput aria-label="URL du webhook" />
-          <cw-input-group-addon align="inline-end">heures</cw-input-group-addon>
+          <input cwInputGroupInput aria-label="Webhook URL" />
+          <cw-input-group-addon align="inline-end">hours</cw-input-group-addon>
         </cw-input-group>
       `,
     })
@@ -56,10 +56,10 @@ describe('CwInputGroup', () => {
     fixture.detectChanges();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
     const group: HTMLElement | null = host.querySelector<HTMLElement>('[role="group"]');
-    const url: HTMLInputElement = byName(host, 'input', 'URL du webhook') as HTMLInputElement;
+    const url: HTMLInputElement = byName(host, 'input', 'Webhook URL') as HTMLInputElement;
 
     expect(group?.dataset['size']).toBe('sm');
-    expect(host.querySelector('[data-align="inline-end"]')?.textContent.trim()).toBe('heures');
+    expect(host.querySelector('[data-align="inline-end"]')?.textContent.trim()).toBe('hours');
 
     byName(host, 'cw-input-group-text', 'https://').click();
     expect(document.activeElement).toBe(url);
@@ -77,15 +77,15 @@ describe('CwInputGroup', () => {
       template: `
         <form (submit)="$event.preventDefault(); submitted.set(true)">
           <cw-input-group>
-            <input cwInputGroupInput aria-label="Clé d'API" />
+            <input cwInputGroupInput aria-label="API key" />
             <cw-input-group-addon align="inline-end">
               <button
                 cwInputGroupButton
                 size="icon-xs"
-                aria-label="Copier la clé"
+                aria-label="Copy the key"
                 (click)="copies.set(copies() + 1)"
               ></button>
-              <button cwInputGroupButton variant="default" [loading]="true">Envoyer</button>
+              <button cwInputGroupButton variant="default" [loading]="true">Send</button>
             </cw-input-group-addon>
           </cw-input-group>
         </form>
@@ -120,8 +120,8 @@ describe('CwInputGroup', () => {
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.detectChanges();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
-    const copy: HTMLButtonElement = byName(host, 'button', 'Copier la clé') as HTMLButtonElement;
-    const send: HTMLButtonElement = byName(host, 'button', 'Envoyer') as HTMLButtonElement;
+    const copy: HTMLButtonElement = byName(host, 'button', 'Copy the key') as HTMLButtonElement;
+    const send: HTMLButtonElement = byName(host, 'button', 'Send') as HTMLButtonElement;
 
     copy.dispatchEvent(new PointerEvent('pointerdown', { button: 0 }));
     copy.click();
@@ -136,7 +136,7 @@ describe('CwInputGroup', () => {
     expect(send.getAttribute('aria-busy')).toBe('true');
     expect(fixture.componentInstance.copies()).toBe(1);
     expect(fixture.componentInstance.submitted()).toBe(false);
-    expect(document.activeElement).not.toBe(byName(host, 'input', "Clé d'API"));
+    expect(document.activeElement).not.toBe(byName(host, 'input', 'API key'));
   });
 
   it('keeps the native value accessor of a reactive form and reports invalid once touched', async () => {
@@ -150,7 +150,7 @@ describe('CwInputGroup', () => {
       imports: [CwInputGroup, CwInputGroupInput, ReactiveFormsModule],
       template: `
         <cw-input-group>
-          <input cwInputGroupInput [formControl]="url" aria-label="URL du webhook" />
+          <input cwInputGroupInput [formControl]="url" aria-label="Webhook URL" />
         </cw-input-group>
       `,
     })
@@ -177,17 +177,17 @@ describe('CwInputGroup', () => {
     const url: HTMLInputElement = byName(
       fixture.nativeElement as HTMLElement,
       'input',
-      'URL du webhook',
+      'Webhook URL',
     ) as HTMLInputElement;
 
     url.dispatchEvent(new FocusEvent('blur'));
     await fixture.whenStable();
     expect(url.getAttribute('aria-invalid')).toBe('true');
 
-    url.value = 'hooks.exemple.fr/cadenway';
+    url.value = 'hooks.example.com/cadenway';
     url.dispatchEvent(new Event('input'));
     await fixture.whenStable();
-    expect(fixture.componentInstance.url.value).toBe('hooks.exemple.fr/cadenway');
+    expect(fixture.componentInstance.url.value).toBe('hooks.example.com/cadenway');
     expect(url.hasAttribute('aria-invalid')).toBe(false);
   });
 
@@ -205,7 +205,7 @@ describe('CwInputGroup', () => {
           <textarea
             cwInputGroupTextarea
             [formField]="composer.comment"
-            aria-label="Commentaire"
+            aria-label="Comment"
           ></textarea>
         </cw-input-group>
       `,
@@ -243,16 +243,16 @@ describe('CwInputGroup', () => {
     const comment: HTMLTextAreaElement = byName(
       fixture.nativeElement as HTMLElement,
       'textarea',
-      'Commentaire',
+      'Comment',
     ) as HTMLTextAreaElement;
 
     comment.dispatchEvent(new FocusEvent('blur'));
     await fixture.whenStable();
     expect(comment.getAttribute('aria-invalid')).toBe('true');
 
-    comment.value = 'Je reprends après la revue.';
+    comment.value = 'I will pick it up after the review.';
     comment.dispatchEvent(new Event('input'));
     await fixture.whenStable();
-    expect(fixture.componentInstance.model().comment).toBe('Je reprends après la revue.');
+    expect(fixture.componentInstance.model().comment).toBe('I will pick it up after the review.');
   });
 });

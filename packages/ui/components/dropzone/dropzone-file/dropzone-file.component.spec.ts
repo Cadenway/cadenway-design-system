@@ -19,7 +19,7 @@ import { CwDropzoneFile } from './dropzone-file.component';
   template: `
     <ul>
       <cw-dropzone-file
-        name="export-taches.csv"
+        name="tasks-export.csv"
         [size]="488 * 1024"
         [state]="state()"
         [progress]="64"
@@ -116,11 +116,11 @@ describe('CwDropzoneFile', () => {
     const bar: Element | null = host.querySelector('[role="progressbar"]');
 
     expect(host.querySelector('[role="listitem"]')).not.toBeNull();
-    expect(bar?.getAttribute('aria-label')).toBe('Uploading export-taches.csv');
+    expect(bar?.getAttribute('aria-label')).toBe('Uploading tasks-export.csv');
     expect(bar?.getAttribute('aria-valuenow')).toBe('64');
     expect(host.textContent).toContain('64% · 312 KB of 488 KB');
 
-    button(host, 'Cancel upload of export-taches.csv').click();
+    button(host, 'Cancel upload of tasks-export.csv').click();
     expect(component.events()).toEqual(['cancel']);
   });
 
@@ -140,9 +140,9 @@ describe('CwDropzoneFile', () => {
     component.state.set('done');
     await fixture.whenStable();
 
-    expect(announce).toHaveBeenCalledWith('export-taches.csv attached');
+    expect(announce).toHaveBeenCalledWith('tasks-export.csv attached');
     expect(host.textContent).toContain('488 KB');
-    button(host, 'Remove export-taches.csv').click();
+    button(host, 'Remove tasks-export.csv').click();
     expect(component.events()).toEqual(['remove']);
   });
 
@@ -152,11 +152,11 @@ describe('CwDropzoneFile', () => {
     await fixture.whenStable();
 
     expect(host.textContent).toContain('Upload interrupted: connection lost.');
-    expect(() => button(host, 'Retry upload of export-taches.csv')).toThrow();
+    expect(() => button(host, 'Retry upload of tasks-export.csv')).toThrow();
 
     component.retryable.set(true);
     await fixture.whenStable();
-    button(host, 'Retry upload of export-taches.csv').click();
+    button(host, 'Retry upload of tasks-export.csv').click();
     expect(component.events()).toEqual(['retry']);
   });
 });
@@ -185,7 +185,7 @@ describe('provideCwDropzoneFileLabels', () => {
     fixture.autoDetectChanges();
     await fixture.whenStable();
     expect(
-      button(fixture.nativeElement as HTMLElement, 'Stop uploading export-taches.csv'),
+      button(fixture.nativeElement as HTMLElement, 'Stop uploading tasks-export.csv'),
     ).toBeTruthy();
   });
 });

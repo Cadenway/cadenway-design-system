@@ -558,7 +558,7 @@ export class CwAutocomplete<T = unknown> implements AutocompleteHost {
     });
 
     // The number of suggestions, the loading state or the empty message, said politely (sheet,
-    // "Accessibilité").
+    // "Accessibility").
     effect(() => {
       if (!this.isOpen()) return;
       const count: number = this.options().length;
@@ -666,7 +666,7 @@ export class CwAutocomplete<T = unknown> implements AutocompleteHost {
     if (this.isOpen()) this.entering.set(false);
     this.typed.set(text);
     this.query.emit(text);
-    // No suggestion is forced: nothing is highlighted until the arrows move (sheet, "Règles").
+    // No suggestion is forced: nothing is highlighted until the arrows move (sheet, "Rules").
     this.keyManager.updateActiveItem(-1);
     this.active.set(null);
   }

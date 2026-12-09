@@ -102,12 +102,12 @@ export const EmptyList: Story = {
       <cw-empty variant="outline" class="w-[28rem]">
         <cw-empty-header>
           <cw-empty-media><ng-icon name="phosphorTrayBold" /></cw-empty-media>
-          <cw-empty-title>Aucune tâche dans cette liste</cw-empty-title>
-          <cw-empty-description>Créez une première tâche ou importez un fichier CSV.</cw-empty-description>
+          <cw-empty-title>No tasks in this list</cw-empty-title>
+          <cw-empty-description>Create a first task or import a CSV file.</cw-empty-description>
         </cw-empty-header>
         <cw-empty-content>
-          <button cwButton><ng-icon name="phosphorPlusBold" /> Créer une tâche</button>
-          <button cwButton variant="outline">Importer un CSV</button>
+          <button cwButton><ng-icon name="phosphorPlusBold" /> Create a task</button>
+          <button cwButton variant="outline">Import a CSV</button>
         </cw-empty-content>
       </cw-empty>`,
   }),
@@ -120,17 +120,17 @@ export const NoResults: Story = {
       <cw-empty role="status" class="w-[28rem]">
         <cw-empty-header>
           <cw-empty-media><ng-icon name="phosphorMagnifyingGlassBold" /></cw-empty-media>
-          <cw-empty-title>Aucun résultat pour « export pdf »</cw-empty-title>
-          <cw-empty-description>Vérifiez l'orthographe ou retirez des filtres.</cw-empty-description>
+          <cw-empty-title>No results for “export pdf”</cw-empty-title>
+          <cw-empty-description>Check the spelling or remove some filters.</cw-empty-description>
         </cw-empty-header>
         <cw-empty-content>
-          <button cwButton variant="outline">Effacer les filtres</button>
+          <button cwButton variant="outline">Clear the filters</button>
         </cw-empty-content>
       </cw-empty>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     await expect(within(light(canvasElement)).getByRole('status')).toHaveTextContent(
-      'Aucun résultat pour « export pdf »',
+      'No results for “export pdf”',
     );
   },
 };
@@ -141,16 +141,16 @@ export const Section: Story = {
     template: `
       <div class="w-80 rounded-xl border">
         <div class="flex h-10 items-center gap-2 border-b px-3 text-sm font-medium">
-          Sous-tâches <span class="text-xs text-muted-foreground tabular-nums">0</span>
+          Subtasks <span class="text-xs text-muted-foreground tabular-nums">0</span>
         </div>
         <cw-empty size="sm">
           <cw-empty-header>
             <cw-empty-media><ng-icon name="phosphorListChecksBold" /></cw-empty-media>
-            <cw-empty-title>Aucune sous-tâche</cw-empty-title>
-            <cw-empty-description>Découpez la tâche en étapes.</cw-empty-description>
+            <cw-empty-title>No subtasks</cw-empty-title>
+            <cw-empty-description>Split the task into steps.</cw-empty-description>
           </cw-empty-header>
           <cw-empty-content>
-            <button cwButton variant="ghost" size="sm"><ng-icon name="phosphorPlusBold" /> Ajouter une sous-tâche</button>
+            <button cwButton variant="ghost" size="sm"><ng-icon name="phosphorPlusBold" /> Add a subtask</button>
           </cw-empty-content>
         </cw-empty>
       </div>`,
@@ -165,26 +165,26 @@ export const UpToDate: Story = {
         <cw-empty size="sm">
           <cw-empty-header>
             <cw-empty-media><ng-icon name="phosphorCheckCircleBold" /></cw-empty-media>
-            <cw-empty-title>Vous êtes à jour</cw-empty-title>
-            <cw-empty-description>Aucune notification non lue.</cw-empty-description>
+            <cw-empty-title>You are all caught up</cw-empty-title>
+            <cw-empty-description>No unread notifications.</cw-empty-description>
           </cw-empty-header>
         </cw-empty>
       </div>`,
   }),
 };
 
-/** Loading error of a section: `outline` `sm`, the icon in `destructive`, Réessayer. */
+/** Loading error of a section: `outline` `sm`, the icon in `destructive`, Retry. */
 export const LoadError: Story = {
   render: () => ({
     template: `
       <cw-empty variant="outline" size="sm" class="w-80">
         <cw-empty-header>
           <cw-empty-media tone="destructive"><ng-icon name="phosphorWarningCircleBold" /></cw-empty-media>
-          <cw-empty-title>Impossible de charger l'activité</cw-empty-title>
-          <cw-empty-description>La connexion au serveur a échoué.</cw-empty-description>
+          <cw-empty-title>Could not load the activity</cw-empty-title>
+          <cw-empty-description>The connection to the server failed.</cw-empty-description>
         </cw-empty-header>
         <cw-empty-content>
-          <button cwButton variant="outline" size="sm"><ng-icon name="phosphorArrowClockwiseBold" /> Réessayer</button>
+          <button cwButton variant="outline" size="sm"><ng-icon name="phosphorArrowClockwiseBold" /> Retry</button>
         </cw-empty-content>
       </cw-empty>`,
   }),
@@ -192,7 +192,7 @@ export const LoadError: Story = {
 
 /**
  * The loading error panel of a view (integration guide, "Erreurs"; mockup `App.dc.html`): an
- * Empty composition in a `role="alert"` container, with Réessayer, État du service and the error
+ * Empty composition in a `role="alert"` container, with Retry, Service status and the error
  * code under the actions.
  */
 export const ErrorPanel: Story = {
@@ -203,20 +203,20 @@ export const ErrorPanel: Story = {
         <cw-empty>
           <cw-empty-header>
             <cw-empty-media tone="destructive"><ng-icon name="phosphorWarningCircleBold" /></cw-empty-media>
-            <cw-empty-title>Impossible de charger les tâches</cw-empty-title>
-            <cw-empty-description>Le serveur n'a pas répondu à temps. Vos données ne sont pas perdues : réessayez dans un instant.</cw-empty-description>
+            <cw-empty-title>Could not load the tasks</cw-empty-title>
+            <cw-empty-description>The server did not respond in time. Your data is not lost: try again in a moment.</cw-empty-description>
           </cw-empty-header>
           <cw-empty-content>
-            <button cwButton variant="outline" (click)="retries = retries + 1"><ng-icon name="phosphorArrowClockwiseBold" /> Réessayer</button>
-            <button cwButton variant="ghost">État du service</button>
+            <button cwButton variant="outline" (click)="retries = retries + 1"><ng-icon name="phosphorArrowClockwiseBold" /> Retry</button>
+            <button cwButton variant="ghost">Service status</button>
           </cw-empty-content>
-          <p class="font-mono text-xs text-muted-foreground">Erreur 503 · réf. PRODUITL</p>
+          <p class="font-mono text-xs text-muted-foreground">Error 503 · ref. PRODUCTL</p>
         </cw-empty>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const alert: HTMLElement = within(light(canvasElement)).getByRole('alert');
-    await expect(alert).toHaveTextContent('Impossible de charger les tâches');
-    await expect(within(alert).getByRole('button', { name: 'Réessayer' })).toBeEnabled();
+    await expect(alert).toHaveTextContent('Could not load the tasks');
+    await expect(within(alert).getByRole('button', { name: 'Retry' })).toBeEnabled();
   },
 };

@@ -53,11 +53,11 @@ export const States: Story = {
   render: () => ({
     template: `
       <div class="flex flex-col gap-3">
-        <cw-checkbox ariaLabel="Sélectionner CAD-482" />
-        <cw-checkbox ariaLabel="Sélectionner CAD-483" [checked]="true" />
-        <cw-checkbox ariaLabel="Tout sélectionner" [indeterminate]="true" />
-        <cw-checkbox ariaLabel="Option indisponible" disabled />
-        <cw-checkbox ariaLabel="Option cochée indisponible" [checked]="true" disabled />
+        <cw-checkbox ariaLabel="Select CAD-482" />
+        <cw-checkbox ariaLabel="Select CAD-483" [checked]="true" />
+        <cw-checkbox ariaLabel="Select all" [indeterminate]="true" />
+        <cw-checkbox ariaLabel="Unavailable option" disabled />
+        <cw-checkbox ariaLabel="Unavailable checked option" [checked]="true" disabled />
       </div>`,
   }),
 };
@@ -67,10 +67,10 @@ export const WithDescription: Story = {
   render: () => ({
     template: `
       <div class="flex items-start gap-2">
-        <cw-checkbox class="mt-0.5" ariaLabel="Résumé quotidien" />
+        <cw-checkbox class="mt-0.5" ariaLabel="Daily summary" />
         <div class="grid gap-0.5">
-          <span class="text-sm leading-5 font-medium">Résumé quotidien</span>
-          <span class="text-xs text-muted-foreground">Un e-mail chaque matin avec vos tâches du jour.</span>
+          <span class="text-sm leading-5 font-medium">Daily summary</span>
+          <span class="text-xs text-muted-foreground">An email every morning with your tasks for the day.</span>
         </div>
       </div>`,
   }),
@@ -79,11 +79,11 @@ export const WithDescription: Story = {
 /** Space and click toggle the box; a mixed box becomes checked. */
 export const Keyboard: Story = {
   render: () => ({
-    template: `<cw-checkbox ariaLabel="Tout sélectionner" [indeterminate]="true" />`,
+    template: `<cw-checkbox ariaLabel="Select all" [indeterminate]="true" />`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const box: HTMLElement = within(light(canvasElement)).getByRole('checkbox', {
-      name: 'Tout sélectionner',
+      name: 'Select all',
     });
     await expect(box).toHaveAttribute('aria-checked', 'mixed');
 

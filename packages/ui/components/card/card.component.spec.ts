@@ -29,18 +29,18 @@ import { CwCard } from './card.component';
   template: `
     <cw-card>
       <cw-card-header>
-        <cw-card-title>Membres de l'espace</cw-card-title>
-        <cw-card-description>4 personnes ont accès à Produit.</cw-card-description>
-        <cw-card-action><button type="button">Inviter</button></cw-card-action>
+        <cw-card-title>Space members</cw-card-title>
+        <cw-card-description>4 people have access to Product.</cw-card-description>
+        <cw-card-action><button type="button">Invite</button></cw-card-action>
       </cw-card-header>
       <cw-card-content>Léa Martin</cw-card-content>
-      <cw-card-footer><a href="/acces">Gérer les accès</a></cw-card-footer>
+      <cw-card-footer><a href="/access">Manage access</a></cw-card-footer>
     </cw-card>
     <cw-card size="sm" interactive [selected]="selected()" (click)="opened.set(true)">
-      Espace Produit
+      Product space
     </cw-card>
-    <div role="listbox" aria-label="Espaces">
-      <cw-card role="option" size="sm" interactive [selected]="selected()">Espace Design</cw-card>
+    <div role="listbox" aria-label="Spaces">
+      <cw-card role="option" size="sm" interactive [selected]="selected()">Design space</cw-card>
     </div>
   `,
 })
@@ -98,17 +98,17 @@ describe('CwCard', () => {
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.detectChanges();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
-    const members: HTMLElement = card(host, "Membres de l'espace");
+    const members: HTMLElement = card(host, 'Space members');
 
     expect(members.getAttribute('tabindex')).toBeNull();
-    expect(members.querySelector('button')?.textContent).toBe('Inviter');
-    expect(members.querySelector('a')?.getAttribute('href')).toBe('/acces');
+    expect(members.querySelector('button')?.textContent).toBe('Invite');
+    expect(members.querySelector('a')?.getAttribute('href')).toBe('/access');
   });
 
   it('becomes a tab stop that reports clicks when interactive', () => {
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.detectChanges();
-    const space: HTMLElement = card(fixture.nativeElement as HTMLElement, 'Espace Produit');
+    const space: HTMLElement = card(fixture.nativeElement as HTMLElement, 'Product space');
 
     space.click();
 
@@ -124,7 +124,7 @@ describe('CwCard', () => {
     fixture.componentInstance.selected.set(true);
     await fixture.whenStable();
 
-    const plain: HTMLElement = card(host, 'Espace Produit');
+    const plain: HTMLElement = card(host, 'Product space');
     const option: Element | null = host.querySelector('[role="option"]');
 
     expect(plain.getAttribute('aria-selected')).toBeNull();

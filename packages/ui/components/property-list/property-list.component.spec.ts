@@ -79,12 +79,12 @@ function control(host: HTMLElement, name: string): HTMLElement {
             <cw-select-option value="done">Done</cw-select-option>
           </cw-select>
         </cw-property>
-        <cw-property label="Estimation" [error]="estimateError()">
+        <cw-property label="Estimate" [error]="estimateError()">
           <cw-inline-edit
             cwPropertyValue
             [(value)]="estimate"
             placeholder="None"
-            ariaLabel="Estimation"
+            ariaLabel="Estimate"
           />
         </cw-property>
         <cw-property label="Sprint" readonly>
@@ -212,14 +212,14 @@ describe('CwPropertyList', () => {
     const terms: string[] = Array.from(host.querySelectorAll('dt')).map((term) =>
       term.textContent.trim(),
     );
-    expect(terms).toEqual(['Status', 'Estimation', 'Sprint', 'Version']);
+    expect(terms).toEqual(['Status', 'Estimate', 'Sprint', 'Version']);
     const groups: string[] = Array.from(host.querySelectorAll('[role="group"]')).map(nameOf);
     expect(groups).toEqual(['Properties', 'Custom fields']);
   });
 
   it('names each value “label value” and keeps the control working', async () => {
     const status: HTMLElement = control(host, 'Status In progress');
-    expect(control(host, 'Estimation 3 h').tagName).toBe('BUTTON');
+    expect(control(host, 'Estimate 3 h').tagName).toBe('BUTTON');
 
     status.click();
     await fixture.whenStable();
@@ -259,7 +259,7 @@ describe('CwPropertyList', () => {
     component.estimateError.set('Enter a duration.');
     await fixture.whenStable();
 
-    const estimate: HTMLElement = control(host, 'Estimation 3 h');
+    const estimate: HTMLElement = control(host, 'Estimate 3 h');
     expect(estimate.getAttribute('aria-invalid')).toBe('true');
     const described: string = (estimate.getAttribute('aria-describedby') ?? '').split(' ')[0] ?? '';
     expect(document.getElementById(described)?.textContent.trim()).toBe('Enter a duration.');

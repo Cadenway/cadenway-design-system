@@ -22,8 +22,8 @@ import { TOGGLE_GROUP_ITEM } from '../toggle-group-item.token';
 import type { CwToggleGroupSize, CwToggleGroupVariant } from '../toggle-group.types';
 
 /* Literal class strings (Toggle Group sheet and preview of the Design System artifact), so Tailwind
-   finds them in the compiled package. The items carry the classes of the Toggle sheet ("mêmes
-   classes que Toggle"); they are repeated here because one entry point never reaches into another's
+   finds them in the compiled package. The items carry the classes of the Toggle sheet ("same
+   classes as Toggle"); they are repeated here because one entry point never reaches into another's
    internals. Icons are `ng-icon`: their size goes through `--ng-icon__size`. */
 /**
  * Constant ITEM_BASE

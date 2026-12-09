@@ -16,12 +16,12 @@ import { CwFilterChip } from './filter-chip.component';
  */
 const STATUS: CwFilterField = {
   key: 'status',
-  label: 'Statut',
+  label: 'Status',
   type: 'status',
-  operators: [{ value: 'is', label: 'est' }],
+  operators: [{ value: 'is', label: 'is' }],
   options: [
-    { value: 'progress', label: 'En cours' },
-    { value: 'blocked', label: 'Bloqué' },
+    { value: 'progress', label: 'In progress' },
+    { value: 'blocked', label: 'Blocked' },
   ],
 };
 
@@ -35,9 +35,9 @@ const STATUS: CwFilterField = {
  */
 const DUE: CwFilterField = {
   key: 'due',
-  label: 'Échéance',
+  label: 'Due date',
   type: 'date',
-  operators: [{ value: 'before', label: 'avant le' }],
+  operators: [{ value: 'before', label: 'before' }],
 };
 
 /**
@@ -176,23 +176,23 @@ describe('CwFilterChip', () => {
   });
 
   it('works alone, with its own option template and overridden labels', () => {
-    const chip: HTMLElement = named(host, '[role="group"]', 'Statut filter');
+    const chip: HTMLElement = named(host, '[role="group"]', 'Status filter');
     const value: HTMLButtonElement = Array.from(chip.querySelectorAll('button'))[1];
-    expect(value.textContent).toContain('En cours');
+    expect(value.textContent).toContain('In progress');
     expect(value.querySelector('[aria-hidden="true"]')?.textContent).toContain('progress');
 
-    named(chip, 'button', 'Discard Statut').click();
+    named(chip, 'button', 'Discard Status').click();
     expect(fixture.componentInstance.removed).toEqual(['status']);
   });
 
   it('picks a day in a calendar popover and closes it', async () => {
-    const chip: HTMLElement = named(host, '[role="group"]', 'Échéance filter');
+    const chip: HTMLElement = named(host, '[role="group"]', 'Due date filter');
     const value: HTMLElement = named(chip, 'button', 'Choose…');
     value.click();
     await fixture.whenStable();
 
     const panel: Element | null = document.querySelector(
-      '[role="dialog"][aria-label="Échéance filter values"]',
+      '[role="dialog"][aria-label="Due date filter values"]',
     );
     expect(panel).not.toBeNull();
     const day: HTMLButtonElement | null | undefined = panel?.querySelector<HTMLButtonElement>(
@@ -223,7 +223,7 @@ describe('provideCwLocale', () => {
     const chip: HTMLElement = named(
       fixture.nativeElement as HTMLElement,
       '[role="group"]',
-      'Échéance filter',
+      'Due date filter',
     );
 
     expect(named(chip, 'button', '30 Nov')).toBeTruthy();

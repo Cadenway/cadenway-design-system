@@ -39,7 +39,7 @@ interface UploadFormats {
    * Property relative
    *
    * @description
-   * Short relative time for recent minutes and hours (« 5 min. ago » in American English).
+   * Short relative time for recent minutes and hours (“5 min. ago” in American English).
    *
    * @type {Intl.RelativeTimeFormat}
    * @readonly
@@ -50,7 +50,7 @@ interface UploadFormats {
    * Property relativeDay
    *
    * @description
-   * Relative time with calendar words (« yesterday » in American English).
+   * Relative time with calendar words (“yesterday” in American English).
    *
    * @type {Intl.RelativeTimeFormat}
    * @readonly
@@ -61,7 +61,7 @@ interface UploadFormats {
    * Property day
    *
    * @description
-   * Day and abbreviated month (« Nov 6 » in American English).
+   * Day and abbreviated month (“Nov 6” in American English).
    *
    * @type {Intl.DateTimeFormat}
    * @readonly
@@ -101,8 +101,8 @@ const FORMATS: (locale: string) => UploadFormats = ɵperLocale((locale: string):
  *
  * @description
  * When a file was uploaded, as the mockup writes it after the uploader (`App.dc.html`, attachments:
- * « just now », « yesterday », « Nov 6 »): `justNow` under a minute, « 5 min. ago » under an
- * hour, « 2 hr. ago » the same day, « yesterday » the day before, the day and month before that (with
+ * “just now”, “yesterday”, “Nov 6”): `justNow` under a minute, “5 min. ago” under an
+ * hour, “2 hr. ago” the same day, “yesterday” the day before, the day and month before that (with
  * the year when it differs) and for a future time; words and formats are those of `locale`.
  *
  * @param {Date} time - Upload time.
@@ -233,7 +233,7 @@ export function typeIcon(type: CwAttachmentType, name: string): string {
  * @description
  * The second line of an attachment at rest: the domain of a link; otherwise the size, then either
  * the uploader and the upload time when one of them is known (mockup `App.dc.html`, attachments:
- * « 2.4 MB · Inès · yesterday ») or the type word (« 2.4 MB · PDF »). Empty parts are left out.
+ * “2.4 MB · Inès · yesterday”) or the type word (“2.4 MB · PDF”). Empty parts are left out.
  *
  * @param {CwAttachmentType} type - Explicit or detected media type.
  * @param {string} name - File name, whose extension names a file type.

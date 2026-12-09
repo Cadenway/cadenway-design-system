@@ -11,7 +11,7 @@ import type { CwMeterFormat, CwMeterZone } from './meter.types';
  *
  * @description
  * Meter, every state of its sheet in the Design System artifact, in the light and the dark theme.
- * Copy from the sheet's "Dans Cadenway" section; the password strength from the mockup
+ * Copy from the sheet's section on uses in Cadenway; the password strength from the mockup
  * (`Inscription.dc.html`).
  *
  * @type {Meta}

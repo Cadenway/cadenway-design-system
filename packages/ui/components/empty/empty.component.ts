@@ -51,12 +51,12 @@ const SIZES: Record<CwEmptySize, string> = {
  * Compose it with `cw-empty-header` (`cw-empty-media`, `cw-empty-title`, `cw-empty-description`)
  * and `cw-empty-content` for the actions: one `default` button at most, one `outline`. The state
  * itself never takes the focus. An empty state that appears after a search is announced: give the
- * host `role="status"` (« Aucun résultat pour export pdf »).
+ * host `role="status"` (“No results for export pdf”).
  *
  * The loading error panel of the integration guide ("Erreurs") is a composition of this brick in a
  * `role="alert"` container: `cw-empty-media tone="destructive"` with the warning-circle icon,
- * a title « Impossible de charger les tâches », the text, the actions Réessayer (`outline`, arrow
- * icon) and État du service (`ghost`), then the code `Erreur 503 · réf. …` in
+ * a title “Could not load the tasks”, the text, the actions Retry (`outline`, arrow
+ * icon) and Service status (`ghost`), then the code `Error 503 · ref. …` in
  * `font-mono text-xs text-muted-foreground` (story `ErrorPanel`).
  */
 @Component({

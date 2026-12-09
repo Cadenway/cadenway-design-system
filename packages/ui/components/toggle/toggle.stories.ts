@@ -20,7 +20,7 @@ import { CwToggle } from './toggle.component';
  *
  * @description
  * Toggle, every state of its sheet in the Design System artifact, in the light and the dark theme.
- * Copy from the sheet's "Dans Cadenway" section (view toolbar, description editor).
+ * Copy from the sheet's "In Cadenway" section (view toolbar, description editor).
  *
  * @type {Meta}
  */
@@ -77,10 +77,10 @@ export const Variants: Story = {
   render: () => ({
     template: `
       <div class="flex flex-wrap items-center gap-2">
-        <button cwToggle><ng-icon name="phosphorArrowElbowDownRightBold" /> Sous-tâches</button>
-        <button cwToggle [pressed]="true"><ng-icon name="phosphorArrowElbowDownRightBold" /> Afficher les sous-tâches</button>
-        <button cwToggle variant="outline"><ng-icon name="phosphorUserBold" /> Moi uniquement</button>
-        <button cwToggle variant="outline" [pressed]="true">Masquer les terminées</button>
+        <button cwToggle><ng-icon name="phosphorArrowElbowDownRightBold" /> Subtasks</button>
+        <button cwToggle [pressed]="true"><ng-icon name="phosphorArrowElbowDownRightBold" /> Show subtasks</button>
+        <button cwToggle variant="outline"><ng-icon name="phosphorUserBold" /> Only mine</button>
+        <button cwToggle variant="outline" [pressed]="true">Hide completed</button>
       </div>`,
   }),
 };
@@ -90,12 +90,12 @@ export const Sizes: Story = {
   render: () => ({
     template: `
       <div class="flex flex-wrap items-center gap-2">
-        <button cwToggle size="sm" aria-label="Gras (petit)"><ng-icon name="phosphorTextBBold" /></button>
-        <button cwToggle aria-label="Gras"><ng-icon name="phosphorTextBBold" /></button>
-        <button cwToggle size="lg" aria-label="Gras (grand)"><ng-icon name="phosphorTextBBold" /></button>
-        <button cwToggle variant="outline" size="sm">Moi uniquement</button>
-        <button cwToggle variant="outline">Moi uniquement</button>
-        <button cwToggle variant="outline" size="lg">Moi uniquement</button>
+        <button cwToggle size="sm" aria-label="Bold (small)"><ng-icon name="phosphorTextBBold" /></button>
+        <button cwToggle aria-label="Bold"><ng-icon name="phosphorTextBBold" /></button>
+        <button cwToggle size="lg" aria-label="Bold (large)"><ng-icon name="phosphorTextBBold" /></button>
+        <button cwToggle variant="outline" size="sm">Only mine</button>
+        <button cwToggle variant="outline">Only mine</button>
+        <button cwToggle variant="outline" size="lg">Only mine</button>
       </div>`,
   }),
 };
@@ -105,13 +105,13 @@ export const Disabled: Story = {
   render: () => ({
     template: `
       <div class="flex flex-wrap items-center gap-2">
-        <button cwToggle variant="outline" disabled>Moi uniquement</button>
-        <button cwToggle variant="outline" disabled [pressed]="true">Masquer les terminées</button>
+        <button cwToggle variant="outline" disabled>Only mine</button>
+        <button cwToggle variant="outline" disabled [pressed]="true">Hide completed</button>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const hide: HTMLElement = within(light(canvasElement)).getByRole('button', {
-      name: 'Masquer les terminées',
+      name: 'Hide completed',
     });
 
     await expect(hide).toBeDisabled();
@@ -124,12 +124,12 @@ export const Keyboard: Story = {
   render: () => ({
     template: `
       <div class="flex items-center gap-1">
-        <button cwToggle size="sm" aria-label="Gras"><ng-icon name="phosphorTextBBold" /></button>
-        <button cwToggle size="sm" aria-label="Italique"><ng-icon name="phosphorTextItalicBold" /></button>
+        <button cwToggle size="sm" aria-label="Bold"><ng-icon name="phosphorTextBBold" /></button>
+        <button cwToggle size="sm" aria-label="Italic"><ng-icon name="phosphorTextItalicBold" /></button>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-    const bold: HTMLElement = within(light(canvasElement)).getByRole('button', { name: 'Gras' });
+    const bold: HTMLElement = within(light(canvasElement)).getByRole('button', { name: 'Bold' });
 
     await userEvent.tab();
     await expect(bold).toHaveFocus();

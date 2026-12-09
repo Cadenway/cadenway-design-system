@@ -54,8 +54,8 @@ import type { CwSidebarCollapsible, CwSidebarState } from './sidebar.types';
  *
  * @description
  * Sidebar states from the design system sheet in light and dark themes.
- * Content and copy from the sheet's preview and the mockup (`App.dc.html`, « Navigation des
- * espaces »): the spaces, lists, counts and account are the consumer's, the brick knows none.
+ * Content and copy from the sheet's preview and the mockup (`App.dc.html`, the space
+ * navigation): the spaces, lists, counts and account are the consumer's, the brick knows none.
  *
  * @type {Meta}
  */
@@ -189,23 +189,23 @@ function colorOf(element: Element | null): string {
 const HEADER: string = `
   <cw-sidebar-header>
     @if (sb.rail()) {
-      <button cwButton variant="ghost" size="icon" aria-label="Changer d'instance : Cadenway">
+      <button cwButton variant="ghost" size="icon" aria-label="Switch instance: Cadenway">
         <span class="flex size-7 items-center justify-center rounded-md bg-sidebar-primary text-xs font-semibold text-sidebar-primary-foreground" aria-hidden="true">C</span>
       </button>
-      <button cwButton variant="ghost" size="icon" class="text-muted-foreground" aria-label="Rechercher">
+      <button cwButton variant="ghost" size="icon" class="text-muted-foreground" aria-label="Search">
         <ng-icon name="phosphorMagnifyingGlassBold" />
       </button>
     } @else {
       <div class="flex h-9 items-center gap-1">
         <button type="button" class="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 py-1 text-left transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset">
           <span class="flex size-7 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-xs font-semibold text-sidebar-primary-foreground" aria-hidden="true">C</span>
-          <span class="flex min-w-0 flex-col"><span class="truncate text-sm leading-4 font-semibold">Cadenway</span><span class="truncate text-xs text-muted-foreground">atelier.exemple.fr</span></span>
+          <span class="flex min-w-0 flex-col"><span class="truncate text-sm leading-4 font-semibold">Cadenway</span><span class="truncate text-xs text-muted-foreground">workshop.example.com</span></span>
           <ng-icon name="phosphorCaretUpDownBold" class="ml-auto [--ng-icon__color:var(--muted-foreground)]" aria-hidden="true" />
         </button>
         <button cwButton variant="ghost" size="icon-sm" cwSidebarToggle><ng-icon name="phosphorSidebarSimpleBold" /></button>
       </div>
       <button cwButton variant="outline" class="w-full justify-start font-normal text-muted-foreground">
-        <ng-icon name="phosphorMagnifyingGlassBold" />Rechercher…
+        <ng-icon name="phosphorMagnifyingGlassBold" />Search…
         <span class="ml-auto inline-flex gap-1"><kbd cwKbd>Ctrl</kbd><kbd cwKbd>K</kbd></span>
       </button>
     }
@@ -221,27 +221,27 @@ const HEADER: string = `
  */
 const NAVIGATION: string = `
   <cw-sidebar-group>
-    <a cwSidebarItem href="#" icon="phosphorHouseBold" (click)="$event.preventDefault()">Accueil</a>
-    <a cwSidebarItem href="#" icon="phosphorTrayBold" [count]="3" countLabel="3 non lus" (click)="$event.preventDefault()">Boîte de réception</a>
-    <a cwSidebarItem href="#" icon="phosphorCheckSquareBold" [count]="12" countLabel="12 ouvertes" (click)="$event.preventDefault()">Mes tâches</a>
+    <a cwSidebarItem href="#" icon="phosphorHouseBold" (click)="$event.preventDefault()">Home</a>
+    <a cwSidebarItem href="#" icon="phosphorTrayBold" [count]="3" countLabel="3 unread" (click)="$event.preventDefault()">Inbox</a>
+    <a cwSidebarItem href="#" icon="phosphorCheckSquareBold" [count]="12" countLabel="12 open" (click)="$event.preventDefault()">My tasks</a>
   </cw-sidebar-group>
-  <cw-sidebar-group label="Espaces">
-    <button cwButton variant="ghost" size="icon-xs" cwSidebarGroupAction class="text-muted-foreground" aria-label="Créer un espace">
+  <cw-sidebar-group label="Spaces">
+    <button cwButton variant="ghost" size="icon-xs" cwSidebarGroupAction class="text-muted-foreground" aria-label="Create a space">
       <ng-icon name="phosphorPlusBold" />
     </button>
-    <cw-sidebar-space name="Produit" icon="phosphorRocketBold" color="amethyste" [count]="89" [expanded]="true">
-      <button cwButton variant="ghost" size="icon-xs" cwSidebarSpaceAction class="text-muted-foreground" aria-label="Modifier l'espace Produit"><ng-icon name="phosphorPencilSimpleBold" /></button>
-      <button cwButton variant="ghost" size="icon-xs" cwSidebarSpaceAction class="text-muted-foreground" aria-label="Vue d'ensemble de Produit"><ng-icon name="phosphorSquaresFourBold" /></button>
+    <cw-sidebar-space name="Product" icon="phosphorRocketBold" color="amethyste" [count]="89" [expanded]="true">
+      <button cwButton variant="ghost" size="icon-xs" cwSidebarSpaceAction class="text-muted-foreground" aria-label="Edit the Product space"><ng-icon name="phosphorPencilSimpleBold" /></button>
+      <button cwButton variant="ghost" size="icon-xs" cwSidebarSpaceAction class="text-muted-foreground" aria-label="Product overview"><ng-icon name="phosphorSquaresFourBold" /></button>
       <a cwSidebarItem href="#" icon="phosphorListBulletsBold" [count]="18" active (click)="$event.preventDefault()">Sprint 14</a>
       <a cwSidebarItem href="#" icon="phosphorStackBold" [count]="64" (click)="$event.preventDefault()">Backlog</a>
       <a cwSidebarItem href="#" icon="phosphorBugBold" [count]="7" (click)="$event.preventDefault()">Bugs</a>
     </cw-sidebar-space>
     <cw-sidebar-space name="Marketing" icon="phosphorMegaphoneBold" color="cornaline" [count]="32">
-      <a cwSidebarItem href="#" icon="phosphorListBulletsBold" [count]="23" (click)="$event.preventDefault()">Lancement v2</a>
-      <a cwSidebarItem href="#" icon="phosphorListBulletsBold" [count]="9" (click)="$event.preventDefault()">Contenus</a>
+      <a cwSidebarItem href="#" icon="phosphorListBulletsBold" [count]="23" (click)="$event.preventDefault()">v2 launch</a>
+      <a cwSidebarItem href="#" icon="phosphorListBulletsBold" [count]="9" (click)="$event.preventDefault()">Content</a>
     </cw-sidebar-space>
-    <cw-sidebar-space name="Opérations" color="ardoise" [count]="5">
-      <a cwSidebarItem href="#" icon="phosphorListBulletsBold" [count]="5" (click)="$event.preventDefault()">Astreinte</a>
+    <cw-sidebar-space name="Operations" color="ardoise" [count]="5">
+      <a cwSidebarItem href="#" icon="phosphorListBulletsBold" [count]="5" (click)="$event.preventDefault()">On call</a>
     </cw-sidebar-space>
   </cw-sidebar-group>`;
 
@@ -260,12 +260,12 @@ const FOOTER: string = `
     } @else {
       <div class="grid gap-1.5 px-1">
         <div class="flex items-center justify-between text-xs"><span class="font-medium">Sprint 14</span><span class="text-muted-foreground tabular-nums">68 %</span></div>
-        <cw-progress ariaLabel="Avancement du sprint 14" variant="success" size="sm" [value]="68" />
-        <div class="text-xs text-muted-foreground">Fin le 20 nov. · 6 jours</div>
+        <cw-progress ariaLabel="Sprint 14 progress" variant="success" size="sm" [value]="68" />
+        <div class="text-xs text-muted-foreground">Ends Nov 20 · 6 days</div>
       </div>
       <button type="button" aria-haspopup="menu" class="flex h-11 w-full min-w-0 items-center gap-2.5 rounded-md px-1.5 text-left text-sm transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset">
         <cw-avatar name="Léa Martin" size="sm" />
-        <span class="grid min-w-0 flex-1 leading-tight"><span class="truncate font-medium">Léa Martin</span><span class="truncate text-xs text-muted-foreground">Administratrice</span></span>
+        <span class="grid min-w-0 flex-1 leading-tight"><span class="truncate font-medium">Léa Martin</span><span class="truncate text-xs text-muted-foreground">Admin</span></span>
         <ng-icon name="phosphorDotsThreeBold" class="ml-auto [--ng-icon__color:var(--muted-foreground)]" aria-hidden="true" />
       </button>
     }
@@ -302,10 +302,10 @@ function frame(
           @if (sb.collapsed()) {
             <button cwButton variant="ghost" size="icon-sm" class="text-muted-foreground" [cwSidebarToggle]="sb"><ng-icon name="phosphorSidebarSimpleBold" /></button>
           }
-          <span class="text-xs text-muted-foreground">Produit › Sprint 14</span>
+          <span class="text-xs text-muted-foreground">Product › Sprint 14</span>
         </div>
         <h2 class="text-2xl font-semibold tracking-tight">Sprint 14</h2>
-        <p class="mt-1 text-sm text-muted-foreground">18 tâches ouvertes · fin le 20 nov.</p>
+        <p class="mt-1 text-sm text-muted-foreground">18 open tasks · ends Nov 20</p>
       </div>
     </div>`;
 }
@@ -324,9 +324,9 @@ export const CurrentWithoutFill: Story = {
   render: () => ({
     template: `
       <div class="relative flex h-40 w-full max-w-xs overflow-hidden rounded-lg border">
-        <cw-sidebar collapsible="none" [ariaLabel]="cwTheme === 'light' ? 'Favoris' : 'Favoris, dark theme'">
-          <cw-sidebar-group label="Favoris">
-            <a cwSidebarItem href="#bugs" icon="phosphorFunnelSimpleBold" active>Bugs ouverts</a>
+        <cw-sidebar collapsible="none" [ariaLabel]="cwTheme === 'light' ? 'Favorites' : 'Favorites, dark theme'">
+          <cw-sidebar-group label="Favorites">
+            <a cwSidebarItem href="#bugs" icon="phosphorFunnelSimpleBold" active>Open bugs</a>
             <a cwSidebarItem href="#backlog" icon="phosphorListBulletsBold">Backlog</a>
           </cw-sidebar-group>
         </cw-sidebar>
@@ -334,7 +334,7 @@ export const CurrentWithoutFill: Story = {
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const current: HTMLElement = within(light(canvasElement)).getByRole('link', {
-      name: 'Bugs ouverts',
+      name: 'Open bugs',
     });
     await expect(current.querySelector('ng-icon svg')).not.toBeNull();
   },
@@ -342,19 +342,19 @@ export const CurrentWithoutFill: Story = {
 
 /**
  * A private space with its lock next to the name (`cwSidebarSpaceBadge`, mockup `App.dc.html`,
- * « Espace privé ») and lists in their colors (`color`, mockup `listIcon`): a colored list keeps
+ * the private space lock) and lists in their colors (`color`, mockup `listIcon`): a colored list keeps
  * its hue when current.
  */
 export const ColorsAndBadges: Story = {
   render: () => ({
     template: `
       <div class="relative flex h-56 w-full max-w-xs overflow-hidden rounded-lg border">
-        <cw-sidebar collapsible="none" [ariaLabel]="cwTheme === 'light' ? 'Espaces' : 'Espaces, dark theme'">
-          <cw-sidebar-group label="Espaces">
-            <cw-sidebar-space name="Direction" color="grenat" [count]="12" [expanded]="true">
-              <ng-template cwSidebarSpaceBadge><span role="img" aria-label="Espace privé" class="flex text-muted-foreground"><ng-icon name="phosphorLockSimpleBold" class="[--ng-icon__size:0.75rem]" /></span></ng-template>
+        <cw-sidebar collapsible="none" [ariaLabel]="cwTheme === 'light' ? 'Spaces' : 'Spaces, dark theme'">
+          <cw-sidebar-group label="Spaces">
+            <cw-sidebar-space name="Leadership" color="grenat" [count]="12" [expanded]="true">
+              <ng-template cwSidebarSpaceBadge><span role="img" aria-label="Private space" class="flex text-muted-foreground"><ng-icon name="phosphorLockSimpleBold" class="[--ng-icon__size:0.75rem]" /></span></ng-template>
               <a cwSidebarItem href="#" icon="phosphorListBulletsBold" color="jade" [count]="8" active (click)="$event.preventDefault()">Budget 2025</a>
-              <a cwSidebarItem href="#" icon="phosphorStackBold" color="azur" [count]="4" (click)="$event.preventDefault()">Recrutements</a>
+              <a cwSidebarItem href="#" icon="phosphorStackBold" color="azur" [count]="4" (click)="$event.preventDefault()">Hiring</a>
             </cw-sidebar-space>
           </cw-sidebar-group>
         </cw-sidebar>
@@ -363,7 +363,7 @@ export const ColorsAndBadges: Story = {
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: HTMLElement = light(canvasElement);
     await expect(
-      within(scope).getByRole('button', { name: /Direction Espace privé/ }),
+      within(scope).getByRole('button', { name: /Leadership Private space/ }),
     ).toBeInTheDocument();
     await expect(within(scope).getByRole('link', { name: /Budget 2025/ })).toHaveAttribute(
       'aria-current',
@@ -371,7 +371,7 @@ export const ColorsAndBadges: Story = {
     );
     for (const [name, token] of [
       [/Budget 2025/, 'jade'],
-      [/Recrutements/, 'azur'],
+      [/Hiring/, 'azur'],
     ] as const) {
       const icon: HTMLElement | null = within(scope)
         .getByRole('link', { name })
@@ -387,22 +387,22 @@ export const LongNamesWithActions: Story = {
   render: () => ({
     props: {
       names: [
-        'Retours et assistance aux commerçants',
-        'DocumentationOpérationnelleDesRetoursMarchands',
+        'Returns and support for merchants',
+        'MerchantReturnsOperationalDocumentationHandbook',
       ],
     },
     template: `
       <div class="relative flex h-48 w-full max-w-xs overflow-hidden rounded-lg border">
-        <cw-sidebar collapsible="none" [ariaLabel]="cwTheme === 'light' ? 'Espaces et actions' : 'Espaces et actions, dark theme'">
-          <cw-sidebar-group label="Espaces">
+        <cw-sidebar collapsible="none" [ariaLabel]="cwTheme === 'light' ? 'Spaces and actions' : 'Spaces and actions, dark theme'">
+          <cw-sidebar-group label="Spaces">
             @for (name of names; track name) {
               <cw-sidebar-space [name]="name" icon="phosphorRocketBold" color="amethyste" [count]="243">
-                <ng-template cwSidebarSpaceBadge><span role="img" aria-label="Espace privé" class="flex text-muted-foreground"><ng-icon name="phosphorLockSimpleBold" class="[--ng-icon__size:0.75rem]" /></span></ng-template>
-                <button cwButton variant="ghost" size="icon-xs" cwSidebarSpaceAction [attr.aria-label]="'Modifier : ' + name"><ng-icon name="phosphorPencilSimpleBold" /></button>
-                <a cwButton variant="ghost" size="icon-xs" cwSidebarSpaceAction href="#overview" [attr.aria-label]="'Vue d’ensemble : ' + name" (click)="$event.preventDefault()"><ng-icon name="phosphorSquaresFourBold" /></a>
+                <ng-template cwSidebarSpaceBadge><span role="img" aria-label="Private space" class="flex text-muted-foreground"><ng-icon name="phosphorLockSimpleBold" class="[--ng-icon__size:0.75rem]" /></span></ng-template>
+                <button cwButton variant="ghost" size="icon-xs" cwSidebarSpaceAction [attr.aria-label]="'Edit: ' + name"><ng-icon name="phosphorPencilSimpleBold" /></button>
+                <a cwButton variant="ghost" size="icon-xs" cwSidebarSpaceAction href="#overview" [attr.aria-label]="'Overview: ' + name" (click)="$event.preventDefault()"><ng-icon name="phosphorSquaresFourBold" /></a>
               </cw-sidebar-space>
             }
-            <cw-sidebar-space name="Opérations" color="ardoise" [count]="32" />
+            <cw-sidebar-space name="Operations" color="ardoise" [count]="32" />
           </cw-sidebar-group>
         </cw-sidebar>
       </div>`,
@@ -410,18 +410,18 @@ export const LongNamesWithActions: Story = {
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: HTMLElement = light(canvasElement);
     for (const name of [
-      'Retours et assistance aux commerçants',
-      'DocumentationOpérationnelleDesRetoursMarchands',
+      'Returns and support for merchants',
+      'MerchantReturnsOperationalDocumentationHandbook',
     ]) {
       const trigger: HTMLElement = within(scope).getByRole('button', {
-        name: name + ' Espace privé 243',
+        name: name + ' Private space 243',
       });
       const label: HTMLElement = within(trigger).getByTitle(name);
-      const badge: HTMLElement = within(trigger).getByRole('img', { name: 'Espace privé' });
+      const badge: HTMLElement = within(trigger).getByRole('img', { name: 'Private space' });
       const count: HTMLElement = within(trigger).getByText('243');
-      const edit: HTMLElement = within(scope).getByRole('button', { name: 'Modifier : ' + name });
+      const edit: HTMLElement = within(scope).getByRole('button', { name: 'Edit: ' + name });
       const overview: HTMLElement = within(scope).getByRole('link', {
-        name: 'Vue d’ensemble : ' + name,
+        name: 'Overview: ' + name,
       });
       const actions: HTMLElement | null = edit.parentElement;
       if (!actions) throw new Error('Sidebar action slot missing');
@@ -447,7 +447,7 @@ export const LongNamesWithActions: Story = {
       await expect(trigger).toHaveFocus();
     }
 
-    const actionless: HTMLElement = within(scope).getByRole('button', { name: 'Opérations 32' });
+    const actionless: HTMLElement = within(scope).getByRole('button', { name: 'Operations 32' });
     actionless.focus();
     await expect(getComputedStyle(within(actionless).getByText('32')).opacity).toBe('1');
   },
@@ -459,18 +459,18 @@ export const LongNamesWithActions: Story = {
     play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
       const scope: HTMLElement = light(canvasElement);
       const inbox: HTMLElement = within(scope).getByRole('link', {
-        name: 'Boîte de réception, 3 non lus',
+        name: 'Inbox, 3 unread',
       });
-      const home: HTMLElement = within(scope).getByRole('link', { name: 'Accueil' });
+      const home: HTMLElement = within(scope).getByRole('link', { name: 'Home' });
 
       home.focus();
       await userEvent.tab();
       await expect(inbox).toHaveFocus();
       await waitFor(() =>
-        expect(within(scope).getByRole('tooltip')).toHaveTextContent('Boîte de réception · 3'),
+        expect(within(scope).getByRole('tooltip')).toHaveTextContent('Inbox · 3'),
       );
       await userEvent.tab();
-      await waitFor(() => expect(within(scope).queryByText('Boîte de réception · 3')).toBeNull());
+      await waitFor(() => expect(within(scope).queryByText('Inbox · 3')).toBeNull());
     },
   };
 
@@ -508,9 +508,7 @@ export const Keyboard: Story = {
     await expect(marketing).toHaveAttribute('aria-expanded', 'false');
 
     await userEvent.keyboard('{Control>}b{/Control}');
-    await waitFor(() =>
-      expect(scope.getByRole('link', { name: 'Boîte de réception, 3 non lus' })).toBeVisible(),
-    );
+    await waitFor(() => expect(scope.getByRole('link', { name: 'Inbox, 3 unread' })).toBeVisible());
     // The lists of the spaces leave the accessibility tree in the rail (`inert`).
     await expect(scope.queryByRole('link', { name: /Sprint 14/ })).toBeNull();
 

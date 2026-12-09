@@ -98,7 +98,7 @@ function colorOf(element: Element | null): string {
  * @type {string}
  */
 const compose: string = [
-  '# Cadenway — instance de production',
+  '# Cadenway — production instance',
   'services:',
   '  cadenway:',
   '-    image: ghcr.io/cadenway/cadenway:1.3.2',
@@ -118,7 +118,7 @@ const compose: string = [
  * @type {string}
  */
 const install: string =
-  'curl -fsSL https://cadenway.exemple.fr/install.sh | CADENWAY_VERSION=1.4.0 sh -s -- --data /srv/cadenway';
+  'curl -fsSL https://cadenway.example.com/install.sh | CADENWAY_VERSION=1.4.0 sh -s -- --data /srv/cadenway';
 
 /** Header, line numbers, a comment, a diff and a line put forward. */
 export const Default: Story = {
@@ -133,10 +133,10 @@ export const Default: Story = {
 export const Destructive: Story = {
   render: () => ({
     props: {
-      log: '› Connexion à la base…\nError: connect ECONNREFUSED 10.0.0.4:5432',
+      log: '› Connecting to the database…\nError: connect ECONNREFUSED 10.0.0.4:5432',
     },
     template: `
-      <cw-code-block class="w-full max-w-md" variant="destructive" filename="Clore les tâches terminées — échec" [lineNumbers]="false" [highlight]="[2]" [code]="log" />`,
+      <cw-code-block class="w-full max-w-md" variant="destructive" filename="Close completed tasks — failed" [lineNumbers]="false" [highlight]="[2]" [code]="log" />`,
   }),
 };
 
@@ -185,7 +185,7 @@ export const Copy: Story = {
     template: `
       <div class="grid w-full max-w-md gap-2">
         <cw-code-block size="sm" [lineNumbers]="false" language="bash" code="docker compose up -d" (copied)="copies = copies + 1" />
-        <p class="text-sm text-muted-foreground">{{ copies }} copie(s)</p>
+        <p class="text-sm text-muted-foreground">Copies: {{ copies }}</p>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -200,7 +200,7 @@ export const Copy: Story = {
       'data-state',
       'copied',
     );
-    await expect(scope.getByText('1 copie(s)')).toBeVisible();
+    await expect(scope.getByText('Copies: 1')).toBeVisible();
     const check: HTMLElement | null = scope
       .getByRole('button', { name: 'Copied' })
       .querySelector('ng-icon');

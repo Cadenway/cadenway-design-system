@@ -13,7 +13,7 @@ import { CwSpinner } from './spinner.component';
 @Component({
   imports: [CwSpinner],
   template: `
-    <svg cwSpinner label="Envoi du fichier"></svg>
+    <svg cwSpinner label="Uploading the file"></svg>
     <svg cwSpinner size="sm"></svg>
   `,
 })
@@ -27,7 +27,7 @@ describe('CwSpinner', () => {
     const [named, silent]: SVGSVGElement[] = Array.from(host.querySelectorAll('svg'));
 
     expect(named.getAttribute('role')).toBe('status');
-    expect(named.getAttribute('aria-label')).toBe('Envoi du fichier');
+    expect(named.getAttribute('aria-label')).toBe('Uploading the file');
     expect(silent.getAttribute('aria-hidden')).toBe('true');
   });
 });

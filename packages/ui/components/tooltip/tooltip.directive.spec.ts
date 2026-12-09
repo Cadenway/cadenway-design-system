@@ -15,25 +15,20 @@ import { CwTooltip } from './tooltip.directive';
   template: `
     <button
       type="button"
-      aria-label="Créer une tâche"
-      cwTooltip="Créer une tâche"
+      aria-label="Create a task"
+      cwTooltip="Create a task"
       [cwTooltipShortcut]="['C']"
     >
       +
     </button>
-    <button
-      type="button"
-      aria-label="Rechercher"
-      cwTooltip="Rechercher"
-      aria-describedby="search-hint"
-    >
+    <button type="button" aria-label="Search" cwTooltip="Search" aria-describedby="search-hint">
       R
     </button>
     <span id="search-hint">Ctrl K</span>
-    <button type="button" cwTooltip="Copier le lien" [cwTooltipOpenDelay]="200">Copier</button>
-    <button type="button" cwTooltip="Masqué" [cwTooltipDisabled]="hidden()">Visible</button>
-    <button type="button" [cwTooltip]="due" [cwTooltipArrow]="false">Échéance</button>
-    <ng-template #due><strong>Jeudi 12 novembre 2026</strong>, 18:00</ng-template>
+    <button type="button" cwTooltip="Copy link" [cwTooltipOpenDelay]="200">Copy</button>
+    <button type="button" cwTooltip="Hidden" [cwTooltipDisabled]="hidden()">Visible</button>
+    <button type="button" [cwTooltip]="due" [cwTooltipArrow]="false">Due date</button>
+    <ng-template #due><strong>Thursday, November 12, 2026</strong>, 6:00 PM</ng-template>
   `,
 })
 class Host {
@@ -160,7 +155,7 @@ describe('CwTooltip', () => {
   });
 
   it('opens after 700 ms of hover and describes its trigger without naming it', () => {
-    const create: HTMLButtonElement = button(host, 'Créer une tâche');
+    const create: HTMLButtonElement = button(host, 'Create a task');
     hover(create);
     vi.advanceTimersByTime(699);
     render();
@@ -168,29 +163,27 @@ describe('CwTooltip', () => {
 
     vi.advanceTimersByTime(1);
     render();
-    const bubble: HTMLElement | undefined = tooltip('Créer une tâche');
+    const bubble: HTMLElement | undefined = tooltip('Create a task');
     expect(bubble?.dataset['state']).toBe('delayed-open');
     expect(create.getAttribute('aria-describedby')).toBe(bubble?.id);
-    expect(create.getAttribute('aria-label')).toBe('Créer une tâche');
+    expect(create.getAttribute('aria-label')).toBe('Create a task');
   });
 
   it('shows the shortcut as keys', () => {
-    hover(button(host, 'Créer une tâche'));
+    hover(button(host, 'Create a task'));
     vi.advanceTimersByTime(700);
     render();
 
-    const keys: HTMLElement[] = Array.from(
-      tooltip('Créer une tâche')?.querySelectorAll('kbd') ?? [],
-    );
+    const keys: HTMLElement[] = Array.from(tooltip('Create a task')?.querySelectorAll('kbd') ?? []);
     expect(keys.map((key) => key.textContent.trim())).toEqual(['C']);
   });
 
   it('closes when the pointer leaves and restores the other descriptions', () => {
-    const search: HTMLButtonElement = button(host, 'Rechercher');
+    const search: HTMLButtonElement = button(host, 'Search');
     hover(search);
     vi.advanceTimersByTime(700);
     render();
-    const bubble: HTMLElement | undefined = tooltip('Rechercher');
+    const bubble: HTMLElement | undefined = tooltip('Search');
     expect(search.getAttribute('aria-describedby')).toBe(`search-hint ${bubble?.id ?? ''}`);
 
     leave(search);
@@ -201,11 +194,11 @@ describe('CwTooltip', () => {
   });
 
   it('stays open while the pointer moves onto the bubble', () => {
-    const create: HTMLButtonElement = button(host, 'Créer une tâche');
+    const create: HTMLButtonElement = button(host, 'Create a task');
     hover(create);
     vi.advanceTimersByTime(700);
     render();
-    const bubble: HTMLElement | undefined = tooltip('Créer une tâche');
+    const bubble: HTMLElement | undefined = tooltip('Create a task');
     const pane: HTMLElement | null | undefined = bubble?.parentElement;
     if (!pane) throw new Error('No overlay pane');
 
@@ -213,7 +206,7 @@ describe('CwTooltip', () => {
     hover(pane);
     vi.advanceTimersByTime(500);
     render();
-    expect(tooltip('Créer une tâche')).toBeDefined();
+    expect(tooltip('Create a task')).toBeDefined();
 
     leave(pane);
     vi.advanceTimersByTime(100);
@@ -222,10 +215,10 @@ describe('CwTooltip', () => {
   });
 
   it('opens at once on keyboard focus and closes on Escape, the focus staying', () => {
-    const create: HTMLButtonElement = button(host, 'Créer une tâche');
+    const create: HTMLButtonElement = button(host, 'Create a task');
     focusWithKeyboard(create);
     render();
-    expect(tooltip('Créer une tâche')?.dataset['state']).toBe('instant-open');
+    expect(tooltip('Create a task')?.dataset['state']).toBe('instant-open');
 
     create.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     render();
@@ -234,7 +227,7 @@ describe('CwTooltip', () => {
   });
 
   it('does not open on a programmatic focus and closes on blur', () => {
-    const create: HTMLButtonElement = button(host, 'Créer une tâche');
+    const create: HTMLButtonElement = button(host, 'Create a task');
     create.focus();
     render();
     expect(tooltips()).toHaveLength(0);
@@ -249,7 +242,7 @@ describe('CwTooltip', () => {
   });
 
   it('closes on a press of the trigger', () => {
-    const create: HTMLButtonElement = button(host, 'Créer une tâche');
+    const create: HTMLButtonElement = button(host, 'Create a task');
     hover(create);
     vi.advanceTimersByTime(700);
     render();
@@ -260,8 +253,8 @@ describe('CwTooltip', () => {
   });
 
   it('keeps one bubble open and skips the delay within 300 ms of the previous one', () => {
-    const create: HTMLButtonElement = button(host, 'Créer une tâche');
-    const search: HTMLButtonElement = button(host, 'Rechercher');
+    const create: HTMLButtonElement = button(host, 'Create a task');
+    const search: HTMLButtonElement = button(host, 'Search');
     hover(create);
     vi.advanceTimersByTime(700);
     render();
@@ -269,8 +262,8 @@ describe('CwTooltip', () => {
     leave(create);
     hover(search);
     render();
-    expect(tooltips().map((element) => element.textContent.trim())).toEqual(['Rechercher']);
-    expect(tooltip('Rechercher')?.dataset['state']).toBe('instant-open');
+    expect(tooltips().map((element) => element.textContent.trim())).toEqual(['Search']);
+    expect(tooltip('Search')?.dataset['state']).toBe('instant-open');
 
     leave(search);
     vi.advanceTimersByTime(100 + 300);
@@ -281,10 +274,10 @@ describe('CwTooltip', () => {
   });
 
   it('takes the open delay of its trigger', () => {
-    hover(button(host, 'Copier'));
+    hover(button(host, 'Copy'));
     vi.advanceTimersByTime(200);
     render();
-    expect(tooltip('Copier le lien')).toBeDefined();
+    expect(tooltip('Copy link')).toBeDefined();
   });
 
   it('shows nothing while disabled', () => {
@@ -300,7 +293,7 @@ describe('CwTooltip', () => {
     hover(visible);
     vi.advanceTimersByTime(700);
     render();
-    expect(tooltip('Masqué')).toBeDefined();
+    expect(tooltip('Hidden')).toBeDefined();
   });
 });
 
@@ -317,11 +310,11 @@ describe('CwTooltip with a template', () => {
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     TestBed.tick();
 
-    hover(button(fixture.nativeElement as HTMLElement, 'Échéance'));
+    hover(button(fixture.nativeElement as HTMLElement, 'Due date'));
     vi.advanceTimersByTime(700);
     TestBed.tick();
-    expect(tooltip('Jeudi 12 novembre 2026')?.querySelector('strong')?.textContent).toBe(
-      'Jeudi 12 novembre 2026',
+    expect(tooltip('Thursday, November 12, 2026')?.querySelector('strong')?.textContent).toBe(
+      'Thursday, November 12, 2026',
     );
     fixture.destroy();
   });
@@ -341,10 +334,10 @@ describe('provideCwTooltip', () => {
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     TestBed.tick();
 
-    hover(button(fixture.nativeElement as HTMLElement, 'Créer une tâche'));
+    hover(button(fixture.nativeElement as HTMLElement, 'Create a task'));
     vi.advanceTimersByTime(400);
     TestBed.tick();
-    expect(tooltip('Créer une tâche')).toBeDefined();
+    expect(tooltip('Create a task')).toBeDefined();
     fixture.destroy();
   });
 });

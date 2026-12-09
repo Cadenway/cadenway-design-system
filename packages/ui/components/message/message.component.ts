@@ -757,7 +757,7 @@ export class CwMessage implements MessageRef {
    * @param {KeyboardEvent} event - Keyboard event received by the message.
    */
   protected menuKey(event: KeyboardEvent): void {
-    // Message sheet, "Clavier": Shift + F10 or the Menu key opens “More actions”.
+    // Message sheet, "Keyboard": Shift + F10 or the Menu key opens “More actions”.
     const menuKey: boolean = event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey);
     const button: ElementRef<HTMLElement> | undefined = this.moreButton();
     if (!menuKey || !button) return;

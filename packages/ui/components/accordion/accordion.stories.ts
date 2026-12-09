@@ -55,7 +55,7 @@ const meta: Meta = {
     }),
   ],
   parameters: {
-    // Each open section is a `region` named by its trigger (Accordion sheet, "Accessibilité"). The
+    // Each open section is a `region` named by its trigger (Accordion sheet, accessibility section). The
     // stories render every accordion twice, once per theme, so each name exists twice on the page:
     // only that copy makes the regions' names repeat, never one accordion.
     a11y: {
@@ -139,68 +139,68 @@ function colorOf(element: Element | null): string {
  * @type {string}
  */
 const DETAIL_SECTIONS: string = `
-  <cw-accordion-item value="champs">
-    <button cwAccordionTrigger>Champs personnalisés</button>
+  <cw-accordion-item value="fields">
+    <button cwAccordionTrigger>Custom fields</button>
     <cw-accordion-content>
       <dl class="grid grid-cols-[7rem_1fr] gap-y-1.5">
-        <dt class="text-muted-foreground">Client</dt><dd>Mairie de Lyon</dd>
-        <dt class="text-muted-foreground">Estimation</dt><dd>5 points</dd>
+        <dt class="text-muted-foreground">Client</dt><dd>City of Lyon</dd>
+        <dt class="text-muted-foreground">Estimate</dt><dd>5 points</dd>
         <dt class="text-muted-foreground">Version</dt><dd>1.4.0</dd>
       </dl>
     </cw-accordion-content>
   </cw-accordion-item>
-  <cw-accordion-item value="dependances">
-    <button cwAccordionTrigger>Dépendances</button>
+  <cw-accordion-item value="dependencies">
+    <button cwAccordionTrigger>Dependencies</button>
     <cw-accordion-content>
       <p class="flex items-center gap-2">
-        <ng-icon name="phosphorProhibitBold" class="[--ng-icon__color:var(--grenat)]" aria-hidden="true" />Bloquée par
+        <ng-icon name="phosphorProhibitBold" class="[--ng-icon__color:var(--grenat)]" aria-hidden="true" />Blocked by
         <span class="font-mono text-xs text-muted-foreground">CAD-471</span>
       </p>
     </cw-accordion-content>
   </cw-accordion-item>
-  <cw-accordion-item value="historique">
-    <button cwAccordionTrigger>Historique</button>
+  <cw-accordion-item value="history">
+    <button cwAccordionTrigger>History</button>
     <cw-accordion-content>
-      <p class="text-muted-foreground">Créée par Léa Martin le 2 nov. · 14 modifications.</p>
+      <p class="text-muted-foreground">Created by Léa Martin on Nov 2 · 14 changes.</p>
     </cw-accordion-content>
   </cw-accordion-item>`;
 
 /** `type="single"`: one section open at a time. */
 export const Single: Story = {
   render: () => ({
-    template: `<cw-accordion class="w-96" value="champs">${DETAIL_SECTIONS}</cw-accordion>`,
+    template: `<cw-accordion class="w-96" value="fields">${DETAIL_SECTIONS}</cw-accordion>`,
   }),
 };
 
-/** `type="multiple"`: icons, counts, and a disabled section (« Automatisations » without rights). */
+/** `type="multiple"`: icons, counts, and a disabled section (“Automations” without rights). */
 export const Multiple: Story = {
   render: () => ({
     template: `
-      <cw-accordion class="w-96" type="multiple" [value]="['dependances', 'pieces']">
-        <cw-accordion-item value="dependances">
+      <cw-accordion class="w-96" type="multiple" [value]="['dependencies', 'attachments']">
+        <cw-accordion-item value="dependencies">
           <button cwAccordionTrigger>
-            <ng-icon name="phosphorLinkBold" aria-hidden="true" />Dépendances<span cwBadge variant="secondary">1</span>
+            <ng-icon name="phosphorLinkBold" aria-hidden="true" />Dependencies<span cwBadge variant="secondary">1</span>
           </button>
           <cw-accordion-content>
             <p class="flex items-center gap-2">
-              <ng-icon name="phosphorProhibitBold" class="[--ng-icon__color:var(--grenat)]" aria-hidden="true" />Bloquée par
+              <ng-icon name="phosphorProhibitBold" class="[--ng-icon__color:var(--grenat)]" aria-hidden="true" />Blocked by
               <span class="font-mono text-xs text-muted-foreground">CAD-471</span>
             </p>
           </cw-accordion-content>
         </cw-accordion-item>
-        <cw-accordion-item value="pieces">
+        <cw-accordion-item value="attachments">
           <button cwAccordionTrigger>
-            <ng-icon name="phosphorPaperclipBold" aria-hidden="true" />Pièces jointes<span cwBadge variant="secondary">2</span>
+            <ng-icon name="phosphorPaperclipBold" aria-hidden="true" />Attachments<span cwBadge variant="secondary">2</span>
           </button>
           <cw-accordion-content>
             <ul class="grid gap-1">
-              <li class="flex items-center gap-2 text-muted-foreground"><ng-icon name="phosphorFileBold" aria-hidden="true" />export-v2.csv · 18 Ko</li>
-              <li class="flex items-center gap-2 text-muted-foreground"><ng-icon name="phosphorFileBold" aria-hidden="true" />capture-excel.png · 240 Ko</li>
+              <li class="flex items-center gap-2 text-muted-foreground"><ng-icon name="phosphorFileBold" aria-hidden="true" />export-v2.csv · 18 KB</li>
+              <li class="flex items-center gap-2 text-muted-foreground"><ng-icon name="phosphorFileBold" aria-hidden="true" />excel-screenshot.png · 240 KB</li>
             </ul>
           </cw-accordion-content>
         </cw-accordion-item>
-        <cw-accordion-item value="automatisations" disabled>
-          <button cwAccordionTrigger><ng-icon name="phosphorLightningBold" aria-hidden="true" />Automatisations</button>
+        <cw-accordion-item value="automations" disabled>
+          <button cwAccordionTrigger><ng-icon name="phosphorLightningBold" aria-hidden="true" />Automations</button>
           <cw-accordion-content />
         </cw-accordion-item>
       </cw-accordion>`,
@@ -220,15 +220,15 @@ export const Multiple: Story = {
 export const Card: Story = {
   render: () => ({
     template: `
-      <cw-accordion class="w-96" variant="card" value="sauvegarde">
-        <cw-accordion-item value="sauvegarde">
-          <button cwAccordionTrigger>Comment sauvegarder mon instance ?</button>
+      <cw-accordion class="w-96" variant="card" value="backup">
+        <cw-accordion-item value="backup">
+          <button cwAccordionTrigger>How do I back up my instance?</button>
           <cw-accordion-content>
-            <p class="text-pretty text-muted-foreground">Une sauvegarde chiffrée est faite chaque nuit ; lancez-en une à la main dans Réglages › Instance.</p>
+            <p class="text-pretty text-muted-foreground">An encrypted backup runs every night; start one by hand in Settings › Instance.</p>
           </cw-accordion-content>
         </cw-accordion-item>
         <cw-accordion-item value="import">
-          <button cwAccordionTrigger>Puis-je importer depuis un autre outil ?</button>
+          <button cwAccordionTrigger>Can I import from another tool?</button>
           <cw-accordion-content />
         </cw-accordion-item>
       </cw-accordion>`,
@@ -238,15 +238,15 @@ export const Card: Story = {
 /** Click opens a section and closes the other one; ↓ ↑ Home End move between the triggers. */
 export const Keyboard: Story = {
   render: () => ({
-    template: `<cw-accordion class="w-96" value="champs">${DETAIL_SECTIONS}</cw-accordion>`,
+    template: `<cw-accordion class="w-96" value="fields">${DETAIL_SECTIONS}</cw-accordion>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: { getByRole(role: string, options?: { name?: string }): HTMLElement } = within(
       light(canvasElement),
     );
-    const fields: HTMLElement = scope.getByRole('button', { name: 'Champs personnalisés' });
-    const dependencies: HTMLElement = scope.getByRole('button', { name: 'Dépendances' });
-    const history: HTMLElement = scope.getByRole('button', { name: 'Historique' });
+    const fields: HTMLElement = scope.getByRole('button', { name: 'Custom fields' });
+    const dependencies: HTMLElement = scope.getByRole('button', { name: 'Dependencies' });
+    const history: HTMLElement = scope.getByRole('button', { name: 'History' });
 
     fields.focus();
     await userEvent.keyboard('{ArrowDown}');
@@ -259,6 +259,6 @@ export const Keyboard: Story = {
     await userEvent.keyboard('{Home}');
     await expect(fields).toHaveFocus();
     // The region is reachable again once open (it fades in over 300 ms).
-    await expect(scope.getByRole('region', { name: 'Dépendances' }).closest('[inert]')).toBeNull();
+    await expect(scope.getByRole('region', { name: 'Dependencies' }).closest('[inert]')).toBeNull();
   },
 };

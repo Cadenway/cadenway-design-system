@@ -75,8 +75,8 @@ function named(scope: ParentNode, selector: string, name: string): HTMLElement {
       <cw-page-header-tabs>
         <cw-tabs [(value)]="view">
           <cw-tabs-list ariaLabel="Views">
-            <button cwTab value="liste">List</button>
-            <button cwTab value="tableau">Board</button>
+            <button cwTab value="list">List</button>
+            <button cwTab value="board">Board</button>
           </cw-tabs-list>
         </cw-tabs>
         <button cwButton variant="ghost" size="xs">View</button>
@@ -118,9 +118,9 @@ class ViewHeaderHost {
    * Selected view value updated by the tab list.
    *
    * @type {WritableSignal<string>}
-   * @default 'liste'
+   * @default 'list'
    */
-  public readonly view: WritableSignal<string> = signal('liste');
+  public readonly view: WritableSignal<string> = signal('list');
   // #endregion
 }
 
@@ -188,7 +188,7 @@ describe('CwPageHeader', () => {
 
     named(list, '[role="tab"]', 'Board').click();
     await fixture.whenStable();
-    expect(fixture.componentInstance.view()).toBe('tableau');
+    expect(fixture.componentInstance.view()).toBe('board');
   });
 
   it('exposes its size', async () => {

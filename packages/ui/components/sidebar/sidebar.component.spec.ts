@@ -52,22 +52,22 @@ import type {
       [overlayBelow]="overlayBelow()"
       [backdrop]="backdrop()"
     >
-      <cw-sidebar-header><input aria-label="Rechercher" /></cw-sidebar-header>
+      <cw-sidebar-header><input aria-label="Search" /></cw-sidebar-header>
       <cw-sidebar-group>
-        <a cwSidebarItem href="/accueil" icon="phosphorHouseBold" active>Accueil</a>
-        <a cwSidebarItem href="/boite" icon="phosphorTrayBold" [count]="3" countLabel="3 non lus"
-          >Boîte de réception</a
+        <a cwSidebarItem href="/home" icon="phosphorHouseBold" active>Home</a>
+        <a cwSidebarItem href="/inbox" icon="phosphorTrayBold" [count]="3" countLabel="3 unread"
+          >Inbox</a
         >
       </cw-sidebar-group>
-      <cw-sidebar-group label="Espaces">
-        <cw-sidebar-space name="Produit" color="amethyste" [count]="89" [(expanded)]="produit">
+      <cw-sidebar-group label="Spaces">
+        <cw-sidebar-space name="Product" color="amethyste" [count]="89" [(expanded)]="product">
           <a cwSidebarItem href="/l/sprint-14" [count]="18" [active]="sprintActive()">Sprint 14</a>
           <a cwSidebarItem href="/l/backlog" [count]="64">Backlog</a>
         </cw-sidebar-space>
       </cw-sidebar-group>
       <cw-sidebar-footer>Léa Martin</cw-sidebar-footer>
     </cw-sidebar>
-    <button type="button" [cwSidebarToggle]="sidebar">Basculer</button>
+    <button type="button" [cwSidebarToggle]="sidebar">Toggle</button>
   `,
 })
 class Host {
@@ -96,7 +96,7 @@ class Host {
     signal<CwSidebarCollapsible>('icon');
 
   /**
-   * Property produit
+   * Property product
    *
    * @description
    * Whether the example space is expanded.
@@ -104,7 +104,7 @@ class Host {
    * @type {WritableSignal<boolean>}
    * @readonly
    */
-  public readonly produit: WritableSignal<boolean> = signal(false);
+  public readonly product: WritableSignal<boolean> = signal(false);
 
   /**
    * Property overlayBelow
@@ -250,28 +250,28 @@ describe('CwSidebar', () => {
     expect(nav?.getAttribute('aria-label')).toBe('Main navigation');
     expect(spaces.getAttribute('role')).toBe('group');
     expect(document.getElementById(spaces.getAttribute('aria-labelledby') ?? '')?.textContent).toBe(
-      'Espaces',
+      'Spaces',
     );
-    expect(link(host, 'Boîte de réception, 3 non lus')).toBeTruthy();
+    expect(link(host, 'Inbox, 3 unread')).toBeTruthy();
   });
 
   it('reads the count in the same text as the label', () => {
-    const inbox: HTMLAnchorElement = link(host, 'Boîte de réception, 3 non lus');
+    const inbox: HTMLAnchorElement = link(host, 'Inbox, 3 unread');
     const label: Element | undefined = Array.from(inbox.children).find((child) =>
-      child.textContent.includes('Boîte de réception'),
+      child.textContent.includes('Inbox'),
     );
 
-    expect(label?.textContent.replace(/\s+/g, ' ').trim()).toBe('Boîte de réception, 3 non lus');
+    expect(label?.textContent.replace(/\s+/g, ' ').trim()).toBe('Inbox, 3 unread');
   });
 
   it('marks the current item for assistive technologies', () => {
-    expect(link(host, 'Accueil').getAttribute('aria-current')).toBe('page');
-    expect(link(host, 'Boîte de réception, 3 non lus').hasAttribute('aria-current')).toBe(false);
+    expect(link(host, 'Home').getAttribute('aria-current')).toBe('page');
+    expect(link(host, 'Inbox, 3 unread').hasAttribute('aria-current')).toBe(false);
   });
 
   it('shows the filled icon on the current item and the bold one elsewhere', () => {
-    expect(link(host, 'Accueil').querySelector('ng-icon')?.innerHTML).toBe(phosphorHouseFill);
-    expect(link(host, 'Boîte de réception, 3 non lus').querySelector('ng-icon')?.innerHTML).toBe(
+    expect(link(host, 'Home').querySelector('ng-icon')?.innerHTML).toBe(phosphorHouseFill);
+    expect(link(host, 'Inbox, 3 unread').querySelector('ng-icon')?.innerHTML).toBe(
       phosphorTrayBold,
     );
   });
@@ -286,12 +286,12 @@ describe('CwSidebar', () => {
 
     press(trigger, 'ArrowRight');
     await fixture.whenStable();
-    expect(fixture.componentInstance.produit()).toBe(true);
+    expect(fixture.componentInstance.product()).toBe(true);
     expect(lists?.hasAttribute('inert')).toBe(false);
 
     press(trigger, 'ArrowLeft');
     await fixture.whenStable();
-    expect(fixture.componentInstance.produit()).toBe(false);
+    expect(fixture.componentInstance.product()).toBe(false);
 
     trigger.click();
     await fixture.whenStable();
@@ -307,7 +307,7 @@ describe('CwSidebar', () => {
 
     expect(fixture.componentInstance.state()).toBe('collapsed');
     expect(toggle.getAttribute('aria-label')).toBe('Expand sidebar');
-    expect(link(host, 'Boîte de réception, 3 non lus')).toBeTruthy();
+    expect(link(host, 'Inbox, 3 unread')).toBeTruthy();
     expect(host.querySelector('nav')?.hasAttribute('inert')).toBe(false);
   });
 
@@ -315,13 +315,13 @@ describe('CwSidebar', () => {
     fixture.componentInstance.state.set('collapsed');
     await fixture.whenStable();
 
-    const inbox: HTMLAnchorElement = link(host, 'Boîte de réception, 3 non lus');
+    const inbox: HTMLAnchorElement = link(host, 'Inbox, 3 unread');
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
     inbox.focus();
     await fixture.whenStable();
 
     const bubble: Element | null = document.querySelector('[role="tooltip"]');
-    expect(bubble?.textContent).toContain('Boîte de réception · 3');
+    expect(bubble?.textContent).toContain('Inbox · 3');
 
     inbox.blur();
     await fixture.whenStable();
@@ -331,13 +331,13 @@ describe('CwSidebar', () => {
     fixture.componentInstance.state.set('collapsed');
     await fixture.whenStable();
 
-    const rail: HTMLButtonElement = button(host, 'Produit');
+    const rail: HTMLButtonElement = button(host, 'Product');
     expect(rail.getAttribute('data-active')).toBe('true');
 
     rail.click();
     await fixture.whenStable();
     expect(fixture.componentInstance.state()).toBe('expanded');
-    expect(fixture.componentInstance.produit()).toBe(true);
+    expect(fixture.componentInstance.product()).toBe(true);
   });
 
   it('toggles on Ctrl B, except in a text field', async () => {
@@ -417,7 +417,7 @@ describe('CwSidebar on a phone', () => {
     toggle.focus();
     toggle.click();
     await fixture.whenStable();
-    const home: HTMLAnchorElement = link(host, 'Accueil');
+    const home: HTMLAnchorElement = link(host, 'Home');
     home.addEventListener('click', (event) => {
       event.preventDefault();
     });
@@ -438,7 +438,7 @@ describe('CwSidebar on a phone', () => {
 
     fixture.componentInstance.state.set('expanded');
     await fixture.whenStable();
-    const home: HTMLAnchorElement = link(host, 'Accueil');
+    const home: HTMLAnchorElement = link(host, 'Home');
     home.addEventListener('click', (event) => {
       event.preventDefault();
     });
@@ -548,14 +548,14 @@ describe('CwSidebar on a tablet', () => {
     toggle.focus();
     toggle.click();
     await fixture.whenStable();
-    link(host, 'Accueil').focus();
+    link(host, 'Home').focus();
     press(document.body, 'Escape');
     await fixture.whenStable();
     expect(document.activeElement).toBe(toggle);
 
     toggle.click();
     await fixture.whenStable();
-    link(host, 'Accueil').focus();
+    link(host, 'Home').focus();
     button(host, 'Close sidebar').click();
     await fixture.whenStable();
     expect(document.activeElement).toBe(toggle);
@@ -565,7 +565,7 @@ describe('CwSidebar on a tablet', () => {
     await render('lg');
     fixture.componentInstance.state.set('expanded');
     await fixture.whenStable();
-    link(host, 'Accueil').focus();
+    link(host, 'Home').focus();
     press(document.body, 'Escape');
     await fixture.whenStable();
 
@@ -578,7 +578,7 @@ describe('CwSidebar on a tablet', () => {
     toggle.focus();
     toggle.click();
     await fixture.whenStable();
-    link(host, 'Accueil').focus();
+    link(host, 'Home').focus();
     fixture.componentInstance.state.set('collapsed');
     await fixture.whenStable();
 
@@ -611,7 +611,7 @@ describe('CwSidebar on a tablet', () => {
     await render('lg');
     fixture.componentInstance.state.set('expanded');
     await fixture.whenStable();
-    const home: HTMLAnchorElement = link(host, 'Accueil');
+    const home: HTMLAnchorElement = link(host, 'Home');
     home.addEventListener('click', (event) => {
       event.preventDefault();
     });
@@ -636,11 +636,11 @@ describe('CwSidebar on a tablet', () => {
   template: `
     <cw-sidebar #sidebar overlayBelow="lg">
       <cw-sidebar-group>
-        <a cwSidebarItem href="/accueil">Accueil</a>
+        <a cwSidebarItem href="/home">Home</a>
       </cw-sidebar-group>
     </cw-sidebar>
     @if (sidebar.collapsed()) {
-      <button type="button" [cwSidebarToggle]="sidebar">Basculer</button>
+      <button type="button" [cwSidebarToggle]="sidebar">Toggle</button>
     }
   `,
 })
@@ -664,7 +664,7 @@ describe('CwSidebar with a toggle shown only while collapsed', () => {
       opener.focus();
       opener.click();
       await fixture.whenStable();
-      link(host, 'Accueil').focus();
+      link(host, 'Home').focus();
       press(document.body, 'Escape');
       await fixture.whenStable();
 
@@ -707,17 +707,15 @@ describe('provideCwSidebarLabels', () => {
   template: `
     <cw-sidebar>
       <cw-sidebar-group>
-        <a cwSidebarItem href="/v/bugs" icon="phosphorFunnelSimpleBold" active>Bugs ouverts</a>
-        <a cwSidebarItem href="/accueil" icon="phosphorHouseBold" [activeIcon]="null" active
-          >Accueil</a
-        >
+        <a cwSidebarItem href="/v/bugs" icon="phosphorFunnelSimpleBold" active>Open bugs</a>
+        <a cwSidebarItem href="/home" icon="phosphorHouseBold" [activeIcon]="null" active>Home</a>
         <a
           cwSidebarItem
-          href="/boite"
+          href="/inbox"
           icon="phosphorHouseBold"
           activeIcon="phosphorFunnelSimpleBold"
           active
-          >Boîte de réception</a
+          >Inbox</a
         >
       </cw-sidebar-group>
     </cw-sidebar>
@@ -736,16 +734,14 @@ describe('CwSidebar current icons', () => {
   });
 
   it('keeps the Bold icon of a current item without a registered Fill twin', () => {
-    expect(link(host, 'Bugs ouverts').querySelector('ng-icon')?.innerHTML).toBe(
+    expect(link(host, 'Open bugs').querySelector('ng-icon')?.innerHTML).toBe(
       phosphorFunnelSimpleBold,
     );
   });
 
   it('keeps the icon with activeIcon null and uses a given activeIcon', () => {
-    expect(link(host, 'Accueil').querySelector('ng-icon')?.innerHTML).toBe(phosphorHouseBold);
-    expect(link(host, 'Boîte de réception').querySelector('ng-icon')?.innerHTML).toBe(
-      phosphorFunnelSimpleBold,
-    );
+    expect(link(host, 'Home').querySelector('ng-icon')?.innerHTML).toBe(phosphorHouseBold);
+    expect(link(host, 'Inbox').querySelector('ng-icon')?.innerHTML).toBe(phosphorFunnelSimpleBold);
   });
 });
 
@@ -787,16 +783,16 @@ describe('CwSidebar current icons with an icon loader', () => {
   template: `
     <cw-sidebar>
       <cw-sidebar-group>
-        <cw-sidebar-space name="Direction" color="grenat" [expanded]="true">
+        <cw-sidebar-space name="Leadership" color="grenat" [expanded]="true">
           <ng-template cwSidebarSpaceBadge
-            ><span role="img" aria-label="Espace privé">*</span></ng-template
+            ><span role="img" aria-label="Private space">*</span></ng-template
           >
           <a cwSidebarItem href="/l/budget" icon="phosphorHouseBold" color="jade">Budget</a>
           <a cwSidebarItem href="/l/okr" icon="phosphorHouseBold" color="jade" active>OKR</a>
           <a cwSidebarItem href="/l/notes" icon="phosphorHouseBold" color="neutral" active>Notes</a>
-          <a cwSidebarItem href="/l/flux" icon="phosphorHouseBold"
-            >Flux<ng-template cwSidebarItemBadge
-              ><span role="img" aria-label="Liste privée">*</span></ng-template
+          <a cwSidebarItem href="/l/feed" icon="phosphorHouseBold"
+            >Feed<ng-template cwSidebarItemBadge
+              ><span role="img" aria-label="Private list">*</span></ng-template
             ></a
           >
         </cw-sidebar-space>
@@ -820,8 +816,10 @@ describe('CwSidebar colors and badges', () => {
     const trigger: HTMLButtonElement = spaceTrigger(host);
     const badge: HTMLElement | null = trigger.querySelector('[role="img"][aria-label]');
 
-    expect(badge?.getAttribute('aria-label')).toBe('Espace privé');
-    expect(trigger.textContent.indexOf('Direction')).toBeLessThan(trigger.textContent.indexOf('*'));
+    expect(badge?.getAttribute('aria-label')).toBe('Private space');
+    expect(trigger.textContent.indexOf('Leadership')).toBeLessThan(
+      trigger.textContent.indexOf('*'),
+    );
   });
 
   it('colors the icon of an item, current or not, and keeps the tones without a color', () => {
@@ -832,16 +830,16 @@ describe('CwSidebar colors and badges', () => {
     expect(link(host, 'OKR').querySelector('ng-icon')?.classList).toContain(jade);
     expect(link(host, 'OKR').querySelector('ng-icon')?.classList).not.toContain(primary);
     expect(link(host, 'Notes').querySelector('ng-icon')?.classList).toContain(primary);
-    expect(link(host, 'Flux*').querySelector('ng-icon')?.classList).toContain(
+    expect(link(host, 'Feed*').querySelector('ng-icon')?.classList).toContain(
       '[--ng-icon__color:var(--muted-foreground)]',
     );
   });
 
   it('shows an item badge after the label, inside the link', () => {
-    const flux: HTMLAnchorElement = link(host, 'Flux*');
-    const badge: HTMLElement | null = flux.querySelector('[role="img"][aria-label]');
+    const feed: HTMLAnchorElement = link(host, 'Feed*');
+    const badge: HTMLElement | null = feed.querySelector('[role="img"][aria-label]');
 
-    expect(badge?.getAttribute('aria-label')).toBe('Liste privée');
-    expect(nameFromContent(flux)).toBe('Flux*');
+    expect(badge?.getAttribute('aria-label')).toBe('Private list');
+    expect(nameFromContent(feed)).toBe('Feed*');
   });
 });

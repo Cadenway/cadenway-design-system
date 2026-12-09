@@ -37,7 +37,7 @@ import { CwToolbar } from './toolbar.component';
  *
  * @description
  * Toolbar (Toolbar sheet of the Design System artifact), in the light and the dark theme: the
- * view bar of the mockup's Liste screen (`App.dc.html`, « Outils de la vue »), in both sizes, then
+ * view bar of the mockup's List screen (`App.dc.html`, the view tools), in both sizes, then
  * narrowed so that the movable controls go into the “More” menu. Copy from the mockup and the
  * sheet's preview.
  *
@@ -111,7 +111,7 @@ function light(canvasElement: HTMLElement): HTMLElement {
 }
 
 /* The filter count is hidden from screen readers: the number is in the button's name (sheet,
-   "Accessibilité"). */
+   "Accessibility"). */
 /**
  * Constant COUNT
  *
@@ -137,27 +137,27 @@ const COUNT: string =
 function bar(size: 'default' | 'sm', search: string): string {
   const button: 'sm' | 'default' = size === 'sm' ? 'sm' : 'default';
   return `
-    <cw-toolbar-group ariaLabel="Affichage">
-      <button cwButton variant="outline" size="${button}" cwToolbarItem pinned aria-label="Filtrer, 2 filtres actifs">
-        <ng-icon name="phosphorFunnelSimpleBold" /> Filtrer <span aria-hidden="true" class="${COUNT}">2</span>
+    <cw-toolbar-group ariaLabel="Display">
+      <button cwButton variant="outline" size="${button}" cwToolbarItem pinned aria-label="Filter, 2 active filters">
+        <ng-icon name="phosphorFunnelSimpleBold" /> Filter <span aria-hidden="true" class="${COUNT}">2</span>
       </button>
       <button cwButton variant="outline" size="${button}" cwToolbarItem overflowIcon="phosphorSortAscendingBold">
-        <ng-icon name="phosphorSortAscendingBold" /> Trier
+        <ng-icon name="phosphorSortAscendingBold" /> Sort
       </button>
       <button cwButton variant="outline" size="${button}" cwToolbarItem overflowIcon="phosphorSquaresFourBold">
-        <ng-icon name="phosphorSquaresFourBold" /> Grouper
+        <ng-icon name="phosphorSquaresFourBold" /> Group
       </button>
     </cw-toolbar-group>
     <cw-toolbar-separator />
-    <cw-toggle-group ariaLabel="Vue" size="${size}" [(value)]="view">
-      <button cwToggleGroupItem value="liste" aria-label="Liste"><ng-icon name="phosphorListBulletsBold" /></button>
-      <button cwToggleGroupItem value="tableau" aria-label="Tableau"><ng-icon name="phosphorKanbanBold" /></button>
-      <button cwToggleGroupItem value="calendrier" aria-label="Calendrier"><ng-icon name="phosphorCalendarBlankBold" /></button>
+    <cw-toggle-group ariaLabel="View" size="${size}" [(value)]="view">
+      <button cwToggleGroupItem value="list" aria-label="List"><ng-icon name="phosphorListBulletsBold" /></button>
+      <button cwToggleGroupItem value="board" aria-label="Board"><ng-icon name="phosphorKanbanBold" /></button>
+      <button cwToggleGroupItem value="calendar" aria-label="Calendar"><ng-icon name="phosphorCalendarBlankBold" /></button>
     </cw-toggle-group>
     <cw-toolbar-spacer />
     <cw-input-group size="${size}" class="${search}">
       <cw-input-group-addon><ng-icon name="phosphorMagnifyingGlassBold" aria-hidden="true" /></cw-input-group-addon>
-      <input cwInputGroupInput placeholder="Rechercher" aria-label="Rechercher dans la liste" />
+      <input cwInputGroupInput placeholder="Search" aria-label="Search the list" />
     </cw-input-group>`;
 }
 
@@ -172,14 +172,14 @@ function bar(size: 'default' | 'sm', search: string): string {
  */
 const CREATE: (size: 'default' | 'sm') => string = (size: 'default' | 'sm'): string => `
   <cw-toolbar-overflow />
-  <button cwButton size="${size}" cwToolbarItem pinned><ng-icon name="phosphorPlusBold" /> Créer une tâche</button>`;
+  <button cwButton size="${size}" cwToolbarItem pinned><ng-icon name="phosphorPlusBold" /> Create a task</button>`;
 
 /** Default size, 32 px: a group, a separator, the active view, the search and the primary action. */
 export const Default: Story = {
   render: () => ({
-    props: { view: 'liste' },
+    props: { view: 'list' },
     template: `
-      <cw-toolbar ariaLabel="Vue Liste">
+      <cw-toolbar ariaLabel="List view">
         ${bar('default', 'w-56')}
         ${CREATE('default')}
       </cw-toolbar>`,
@@ -189,9 +189,9 @@ export const Default: Story = {
 /** Size `sm`, 28 px for every control: the task panel and the dashboard widgets. */
 export const Small: Story = {
   render: () => ({
-    props: { view: 'liste' },
+    props: { view: 'list' },
     template: `
-      <cw-toolbar ariaLabel="Panneau de tâche" size="sm">
+      <cw-toolbar ariaLabel="Task panel" size="sm">
         ${bar('sm', 'w-44')}
         ${CREATE('sm')}
       </cw-toolbar>`,
@@ -202,11 +202,11 @@ export const Small: Story = {
 export const Disabled: Story = {
   render: () => ({
     template: `
-      <cw-toolbar ariaLabel="Vue Tableau">
-        <cw-toolbar-group ariaLabel="Affichage">
-          <button cwButton variant="outline" cwToolbarItem pinned><ng-icon name="phosphorFunnelSimpleBold" /> Filtrer</button>
-          <button cwButton variant="outline" cwToolbarItem><ng-icon name="phosphorSortAscendingBold" /> Trier</button>
-          <button cwButton variant="outline" cwToolbarItem disabled><ng-icon name="phosphorSquaresFourBold" /> Colonnes</button>
+      <cw-toolbar ariaLabel="Board view">
+        <cw-toolbar-group ariaLabel="Display">
+          <button cwButton variant="outline" cwToolbarItem pinned><ng-icon name="phosphorFunnelSimpleBold" /> Filter</button>
+          <button cwButton variant="outline" cwToolbarItem><ng-icon name="phosphorSortAscendingBold" /> Sort</button>
+          <button cwButton variant="outline" cwToolbarItem disabled><ng-icon name="phosphorSquaresFourBold" /> Columns</button>
         </cw-toolbar-group>
         <cw-toolbar-spacer />
         ${CREATE('default')}
@@ -216,33 +216,33 @@ export const Disabled: Story = {
     const scope: { getByRole(role: string, options?: { name?: string }): HTMLElement } = within(
       light(canvasElement),
     );
-    scope.getByRole('button', { name: 'Trier' }).focus();
+    scope.getByRole('button', { name: 'Sort' }).focus();
     await userEvent.keyboard('{ArrowRight}');
-    await expect(scope.getByRole('button', { name: 'Créer une tâche' })).toHaveFocus();
+    await expect(scope.getByRole('button', { name: 'Create a task' })).toHaveFocus();
   },
 };
 
-/** Narrow width (500 px): Grouper, Exporter and the search go into “More” ; Filtrer and Créer une
- *  tâche are pinned. The menu opens aligned on the button's right edge. */
+/** Narrow width (500 px): Group, Export and the search go into “More”; Filter and Create a task
+ *  are pinned. The menu opens aligned on the button's right edge. */
 export const Overflow: Story = {
   render: () => ({
-    props: { view: 'liste', count: 0 },
+    props: { view: 'list', count: 0 },
     template: `
-      <cw-toolbar ariaLabel="Vue Liste, largeur réduite" class="w-[500px]" (overflowChange)="count = $event">
-        <cw-toolbar-group ariaLabel="Affichage">
-          <button cwButton variant="outline" cwToolbarItem pinned><ng-icon name="phosphorFunnelSimpleBold" /> Filtrer</button>
-          <button cwButton variant="outline" cwToolbarItem overflowIcon="phosphorSortAscendingBold"><ng-icon name="phosphorSortAscendingBold" /> Trier</button>
-          <button cwButton variant="outline" cwToolbarItem overflowIcon="phosphorSquaresFourBold"><ng-icon name="phosphorSquaresFourBold" /> Grouper</button>
+      <cw-toolbar ariaLabel="List view, narrow" class="w-[500px]" (overflowChange)="count = $event">
+        <cw-toolbar-group ariaLabel="Display">
+          <button cwButton variant="outline" cwToolbarItem pinned><ng-icon name="phosphorFunnelSimpleBold" /> Filter</button>
+          <button cwButton variant="outline" cwToolbarItem overflowIcon="phosphorSortAscendingBold"><ng-icon name="phosphorSortAscendingBold" /> Sort</button>
+          <button cwButton variant="outline" cwToolbarItem overflowIcon="phosphorSquaresFourBold"><ng-icon name="phosphorSquaresFourBold" /> Group</button>
         </cw-toolbar-group>
         <cw-toolbar-separator />
-        <cw-toggle-group ariaLabel="Vue" [(value)]="view">
-          <button cwToggleGroupItem value="liste" aria-label="Liste"><ng-icon name="phosphorListBulletsBold" /></button>
-          <button cwToggleGroupItem value="tableau" aria-label="Tableau"><ng-icon name="phosphorKanbanBold" /></button>
-          <button cwToggleGroupItem value="calendrier" aria-label="Calendrier"><ng-icon name="phosphorCalendarBlankBold" /></button>
+        <cw-toggle-group ariaLabel="View" [(value)]="view">
+          <button cwToggleGroupItem value="list" aria-label="List"><ng-icon name="phosphorListBulletsBold" /></button>
+          <button cwToggleGroupItem value="board" aria-label="Board"><ng-icon name="phosphorKanbanBold" /></button>
+          <button cwToggleGroupItem value="calendar" aria-label="Calendar"><ng-icon name="phosphorCalendarBlankBold" /></button>
         </cw-toggle-group>
         <cw-toolbar-spacer />
-        <button cwButton variant="outline" cwToolbarItem overflowIcon="phosphorMagnifyingGlassBold"><ng-icon name="phosphorMagnifyingGlassBold" /> Rechercher</button>
-        <button cwButton variant="outline" cwToolbarItem overflowIcon="phosphorDownloadSimpleBold" overflowLabel="Exporter en CSV"><ng-icon name="phosphorDownloadSimpleBold" /> Exporter</button>
+        <button cwButton variant="outline" cwToolbarItem overflowIcon="phosphorMagnifyingGlassBold"><ng-icon name="phosphorMagnifyingGlassBold" /> Search</button>
+        <button cwButton variant="outline" cwToolbarItem overflowIcon="phosphorDownloadSimpleBold" overflowLabel="Export as CSV"><ng-icon name="phosphorDownloadSimpleBold" /> Export</button>
         ${CREATE('default')}
       </cw-toolbar>
       <p class="text-xs text-muted-foreground">{{ count }} item(s) in “More”</p>`,
@@ -255,16 +255,14 @@ export const Overflow: Story = {
     const more: HTMLElement = await scope.findByRole('button', { name: 'More options' });
     await waitFor(() => expect(more).toBeVisible());
     await expect(scope.getByRole('toolbar')).toHaveAttribute('data-overflowing');
-    await expect(scope.getByRole('button', { name: 'Filtrer' })).toBeVisible();
+    await expect(scope.getByRole('button', { name: 'Filter' })).toBeVisible();
 
     await userEvent.click(more);
     await expect(more).toHaveAttribute('aria-expanded', 'true');
     const menu: HTMLElement = await within(document.body).findByRole('menu', {
       name: 'More options',
     });
-    await expect(
-      within(menu).getByRole('menuitem', { name: 'Exporter en CSV' }),
-    ).toBeInTheDocument();
+    await expect(within(menu).getByRole('menuitem', { name: 'Export as CSV' })).toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
     await expect(more).toHaveFocus();
   },
@@ -275,24 +273,24 @@ export const Overflow: Story = {
 export const Wrap: Story = {
   render: () => ({
     template: `
-      <cw-toolbar ariaLabel="Vue Liste, sur deux lignes" wrap class="w-[240px]">
-        <cw-toolbar-group ariaLabel="Affichage">
-          <button cwButton variant="outline" cwToolbarItem><ng-icon name="phosphorFunnelSimpleBold" /> Filtrer</button>
-          <button cwButton variant="outline" cwToolbarItem><ng-icon name="phosphorSortAscendingBold" /> Trier</button>
-          <button cwButton variant="outline" cwToolbarItem><ng-icon name="phosphorSquaresFourBold" /> Grouper</button>
+      <cw-toolbar ariaLabel="List view, on two rows" wrap class="w-[240px]">
+        <cw-toolbar-group ariaLabel="Display">
+          <button cwButton variant="outline" cwToolbarItem><ng-icon name="phosphorFunnelSimpleBold" /> Filter</button>
+          <button cwButton variant="outline" cwToolbarItem><ng-icon name="phosphorSortAscendingBold" /> Sort</button>
+          <button cwButton variant="outline" cwToolbarItem><ng-icon name="phosphorSquaresFourBold" /> Group</button>
         </cw-toolbar-group>
-        <button cwButton variant="outline" cwToolbarItem><ng-icon name="phosphorDownloadSimpleBold" /> Exporter</button>
+        <button cwButton variant="outline" cwToolbarItem><ng-icon name="phosphorDownloadSimpleBold" /> Export</button>
       </cw-toolbar>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: HTMLElement = light(canvasElement);
     await expect(within(scope).getByRole('toolbar')).not.toHaveAttribute('data-overflowing');
-    await expect(within(scope).getByRole('button', { name: 'Exporter' })).toBeVisible();
+    await expect(within(scope).getByRole('button', { name: 'Export' })).toBeVisible();
     await expect(within(scope).queryByRole('button', { name: 'More options' })).toBeNull();
     // The group, wider than the bar, wraps inside it instead of running off its edge.
     const bar: DOMRect = within(scope).getByRole('toolbar').getBoundingClientRect();
     const group: DOMRect = within(scope)
-      .getByRole('group', { name: 'Affichage' })
+      .getByRole('group', { name: 'Display' })
       .getBoundingClientRect();
     await expect(group.right).toBeLessThanOrEqual(bar.right + 0.5);
   },
@@ -302,17 +300,17 @@ export const Wrap: Story = {
  *  its own stop and its own arrows. */
 export const Keyboard: Story = {
   render: () => ({
-    props: { view: 'liste' },
+    props: { view: 'list' },
     template: `
-      <cw-toolbar ariaLabel="Vue Liste">
-        <cw-toolbar-group ariaLabel="Affichage">
-          <button cwButton variant="outline" cwToolbarItem pinned><ng-icon name="phosphorFunnelSimpleBold" /> Filtrer</button>
-          <button cwButton variant="outline" cwToolbarItem><ng-icon name="phosphorSortAscendingBold" /> Trier</button>
+      <cw-toolbar ariaLabel="List view">
+        <cw-toolbar-group ariaLabel="Display">
+          <button cwButton variant="outline" cwToolbarItem pinned><ng-icon name="phosphorFunnelSimpleBold" /> Filter</button>
+          <button cwButton variant="outline" cwToolbarItem><ng-icon name="phosphorSortAscendingBold" /> Sort</button>
         </cw-toolbar-group>
         <cw-toolbar-separator />
-        <cw-toggle-group ariaLabel="Vue" [(value)]="view">
-          <button cwToggleGroupItem value="liste" aria-label="Liste"><ng-icon name="phosphorListBulletsBold" /></button>
-          <button cwToggleGroupItem value="tableau" aria-label="Tableau"><ng-icon name="phosphorKanbanBold" /></button>
+        <cw-toggle-group ariaLabel="View" [(value)]="view">
+          <button cwToggleGroupItem value="list" aria-label="List"><ng-icon name="phosphorListBulletsBold" /></button>
+          <button cwToggleGroupItem value="board" aria-label="Board"><ng-icon name="phosphorKanbanBold" /></button>
         </cw-toggle-group>
         <cw-toolbar-spacer />
         ${CREATE('default')}
@@ -322,12 +320,12 @@ export const Keyboard: Story = {
     const scope: { getByRole(role: string, options?: { name?: string }): HTMLElement } = within(
       light(canvasElement),
     );
-    const filter: HTMLElement = scope.getByRole('button', { name: 'Filtrer' });
-    const create: HTMLElement = scope.getByRole('button', { name: 'Créer une tâche' });
+    const filter: HTMLElement = scope.getByRole('button', { name: 'Filter' });
+    const create: HTMLElement = scope.getByRole('button', { name: 'Create a task' });
     filter.focus();
 
     await userEvent.keyboard('{ArrowRight}');
-    await expect(scope.getByRole('button', { name: 'Trier' })).toHaveFocus();
+    await expect(scope.getByRole('button', { name: 'Sort' })).toHaveFocus();
     await userEvent.keyboard('{End}');
     await expect(create).toHaveFocus();
     await userEvent.keyboard('{ArrowRight}');
@@ -336,6 +334,6 @@ export const Keyboard: Story = {
     await expect(filter).toHaveAttribute('tabindex', '0');
 
     await userEvent.tab();
-    await expect(scope.getByRole('radio', { name: 'Liste' })).toHaveFocus();
+    await expect(scope.getByRole('radio', { name: 'List' })).toHaveFocus();
   },
 };

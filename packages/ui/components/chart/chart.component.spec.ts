@@ -27,9 +27,9 @@ import type {
  * @type {CwChartDatum[]}
  */
 const WEEKS: CwChartDatum[] = [
-  { week: 'S44', done: 18, late: 1 },
-  { week: 'S45', done: 14, late: 2 },
-  { week: 'S46', done: 1200, late: 1 },
+  { week: 'W44', done: 18, late: 1 },
+  { week: 'W45', done: 14, late: 2 },
+  { week: 'W46', done: 1200, late: 1 },
 ];
 
 /**
@@ -41,8 +41,8 @@ const WEEKS: CwChartDatum[] = [
  * @type {CwChartSeries[]}
  */
 const SERIES: CwChartSeries[] = [
-  { key: 'done', label: 'Terminées', color: 'chart-2' },
-  { key: 'late', label: 'En retard', color: 'chart-4' },
+  { key: 'done', label: 'Done', color: 'chart-2' },
+  { key: 'late', label: 'Late', color: 'chart-4' },
 ];
 
 /**
@@ -60,9 +60,9 @@ const SERIES: CwChartSeries[] = [
       [data]="data()"
       x="week"
       [series]="series"
-      ariaLabel="Tâches terminées et en retard, S44 à S46"
+      ariaLabel="Tasks done and late, W44 to W46"
       [loading]="loading()"
-      unit="tâches"
+      unit="tasks"
       (categorySelect)="selected.set($event)"
     />
   `,
@@ -208,36 +208,36 @@ describe('CwChart', () => {
   });
 
   it('is one focusable image named by its summary, with every value in a hidden table', () => {
-    expect(plot().getAttribute('aria-label')).toBe('Tâches terminées et en retard, S44 à S46');
+    expect(plot().getAttribute('aria-label')).toBe('Tasks done and late, W44 to W46');
     expect(plot().tabIndex).toBe(0);
 
     const table: HTMLTableElement | null = host.querySelector('table');
     expect(table?.querySelector('caption')?.textContent.trim()).toBe(
-      'Tâches terminées et en retard, S44 à S46',
+      'Tasks done and late, W44 to W46',
     );
     const headers: string[] = Array.from(table?.querySelectorAll('thead th') ?? []).map((th) =>
       th.textContent.trim(),
     );
-    expect(headers).toEqual(['Category', 'Terminées', 'En retard']);
+    expect(headers).toEqual(['Category', 'Done', 'Late']);
     const lastRow: string[] = Array.from(
       table?.querySelectorAll('tbody tr:last-child > *') ?? [],
     ).map((cell) => cell.textContent.trim());
     // French number format: a narrow no-break space groups the thousands.
-    expect(lastRow).toEqual(['S46', '1,200', '1']);
+    expect(lastRow).toEqual(['W46', '1,200', '1']);
   });
 
   it('moves through the categories with the arrows and announces the active one', async () => {
     keydown(plot(), 'ArrowRight');
     await fixture.whenStable();
-    expect(live()).toBe('S44: Terminées 18, En retard 1');
+    expect(live()).toBe('W44: Done 18, Late 1');
 
     keydown(plot(), 'End');
     await fixture.whenStable();
-    expect(plot().dataset['active']).toBe('S46');
+    expect(plot().dataset['active']).toBe('W46');
 
     keydown(plot(), 'ArrowLeft');
     await fixture.whenStable();
-    expect(live()).toBe('S45: Terminées 14, En retard 2');
+    expect(live()).toBe('W45: Done 14, Late 2');
 
     keydown(plot(), 'Escape');
     await fixture.whenStable();
@@ -250,11 +250,11 @@ describe('CwChart', () => {
     keydown(plot(), 'Enter');
     await fixture.whenStable();
 
-    expect(component.selected()).toEqual({ x: 'S45', values: { done: 14, late: 2 } });
+    expect(component.selected()).toEqual({ x: 'W45', values: { done: 14, late: 2 } });
   });
 
   it('hides and shows a series from its legend button', async () => {
-    const late: HTMLButtonElement = legendItem('En retard');
+    const late: HTMLButtonElement = legendItem('Late');
     expect(late.getAttribute('aria-pressed')).toBe('true');
 
     late.click();
@@ -263,7 +263,7 @@ describe('CwChart', () => {
     await fixture.whenStable();
 
     expect(late.getAttribute('aria-pressed')).toBe('false');
-    expect(live()).toBe('S44: Terminées 18');
+    expect(live()).toBe('W44: Done 18');
   });
 
   it('follows ↑ ↓ on horizontal bars', async () => {
@@ -274,7 +274,7 @@ describe('CwChart', () => {
     keydown(plot(), 'ArrowDown');
     await fixture.whenStable();
 
-    expect(plot().dataset['active']).toBe('S45');
+    expect(plot().dataset['active']).toBe('W45');
   });
 
   it('moves through the segments of a ring', async () => {
@@ -284,8 +284,8 @@ describe('CwChart', () => {
     keydown(plot(), 'ArrowRight');
     await fixture.whenStable();
 
-    expect(live()).toBe('Terminées: Terminées 1,232');
-    expect(host.textContent).toContain('tâches');
+    expect(live()).toBe('Done: Done 1,232');
+    expect(host.textContent).toContain('tasks');
   });
 
   it('shows the empty state without any value', async () => {
@@ -312,7 +312,7 @@ describe('provideCwLocale', () => {
 
   it('formats chart table values in English', () => {
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
-    fixture.componentInstance.data.set([{ week: 'S46', done: 1234.5, late: 1 }]);
+    fixture.componentInstance.data.set([{ week: 'W46', done: 1234.5, late: 1 }]);
     fixture.detectChanges();
 
     const table: HTMLTableElement | null = (fixture.nativeElement as HTMLElement).querySelector(
@@ -738,14 +738,14 @@ describe('CwChart “Others” key', () => {
  * @type {CwChartDatum[]}
  */
 const COMPLETED: CwChartDatum[] = [
-  { week: 'S38', done: 6 },
-  { week: 'S39', done: 8 },
-  { week: 'S40', done: 5 },
-  { week: 'S41', done: 8 },
-  { week: 'S42', done: 6 },
-  { week: 'S43', done: 9 },
-  { week: 'S44', done: 7 },
-  { week: 'S45', done: 3 },
+  { week: 'W38', done: 6 },
+  { week: 'W39', done: 8 },
+  { week: 'W40', done: 5 },
+  { week: 'W41', done: 8 },
+  { week: 'W42', done: 6 },
+  { week: 'W43', done: 9 },
+  { week: 'W44', done: 7 },
+  { week: 'W45', done: 3 },
 ];
 
 /**
@@ -762,10 +762,10 @@ const COMPLETED: CwChartDatum[] = [
       [data]="data"
       x="week"
       [series]="series"
-      current="S45"
+      current="W45"
       [valueLabels]="valueLabels()"
       [legend]="false"
-      ariaLabel="Tâches terminées par semaine, S38 à S45"
+      ariaLabel="Tasks completed per week, W38 to W45"
     />
   `,
 })
@@ -791,7 +791,7 @@ class CompletionHost {
    * @type {CwChartSeries[]}
    * @readonly
    */
-  public readonly series: CwChartSeries[] = [{ key: 'done', label: 'Terminées', color: 'chart-1' }];
+  public readonly series: CwChartSeries[] = [{ key: 'done', label: 'Done', color: 'chart-1' }];
 
   /**
    * Property valueLabels
@@ -833,7 +833,7 @@ describe('CwChart large completion chart', () => {
     expect(svg?.getAttribute('height')).toBe('192');
     expect(host.querySelector('cw-chart')?.getAttribute('data-size')).toBe('lg');
     const label: Element | undefined = Array.from(host.querySelectorAll('svg text')).find(
-      (text) => text.textContent.trim() === 'S38',
+      (text) => text.textContent.trim() === 'W38',
     );
     expect(label?.classList).toContain('text-xs');
   });
@@ -882,7 +882,7 @@ describe('CwChart large completion chart', () => {
       [valueFormat]="valueFormat()"
       [markers]="markers()"
       [legend]="false"
-      ariaLabel="Tâches par semaine"
+      ariaLabel="Tasks per week"
     />
   `,
 })
@@ -898,9 +898,9 @@ class LabelsHost {
    * @readonly
    */
   public readonly data: WritableSignal<readonly CwChartDatum[]> = signal<readonly CwChartDatum[]>([
-    { week: 'S43', done: 4 },
-    { week: 'S44', done: 6 },
-    { week: 'S45', done: 0 },
+    { week: 'W43', done: 4 },
+    { week: 'W44', done: 6 },
+    { week: 'W45', done: 0 },
   ]);
 
   /**
@@ -913,7 +913,7 @@ class LabelsHost {
    * @readonly
    */
   public readonly series: WritableSignal<CwChartSeries[]> = signal<CwChartSeries[]>([
-    { key: 'done', label: 'Terminées', color: 'chart-1' },
+    { key: 'done', label: 'Done', color: 'chart-1' },
   ]);
 
   /**
@@ -936,7 +936,7 @@ class LabelsHost {
    * @type {WritableSignal<string | null>}
    * @readonly
    */
-  public readonly current: WritableSignal<string | null> = signal<string | null>('S45');
+  public readonly current: WritableSignal<string | null> = signal<string | null>('W45');
 
   /**
    * Property valueLabels
@@ -1011,9 +1011,9 @@ describe('CwChart value labels', () => {
     fixture.componentInstance.current.set(null);
     fixture.componentInstance.valueLabels.set('all');
     fixture.componentInstance.data.set([
-      { week: 'S43', done: 4 },
-      { week: 'S44', done: 0 },
-      { week: 'S45', done: null },
+      { week: 'W43', done: 4 },
+      { week: 'W44', done: 0 },
+      { week: 'W45', done: null },
     ]);
     await fixture.whenStable();
     expect(tags().map((label) => label.text)).toEqual(['4', '0']);
@@ -1021,14 +1021,14 @@ describe('CwChart value labels', () => {
 
   it('labels an all-zero stacked column with its total', async () => {
     fixture.componentInstance.series.set([
-      { key: 'done', label: 'Terminées', color: 'chart-2' },
-      { key: 'late', label: 'En retard', color: 'chart-4' },
+      { key: 'done', label: 'Done', color: 'chart-2' },
+      { key: 'late', label: 'Late', color: 'chart-4' },
     ]);
     fixture.componentInstance.stacked.set(true);
     fixture.componentInstance.valueLabels.set('all');
     fixture.componentInstance.data.set([
-      { week: 'S43', done: 3, late: 1 },
-      { week: 'S44', done: 0, late: 0 },
+      { week: 'W43', done: 3, late: 1 },
+      { week: 'W44', done: 0, late: 0 },
     ]);
     await fixture.whenStable();
     expect(tags().map((label) => label.text)).toEqual(['4', '0']);
@@ -1036,13 +1036,13 @@ describe('CwChart value labels', () => {
 
   it('labels grouped bars once per category, with their highest value', async () => {
     fixture.componentInstance.series.set([
-      { key: 'done', label: 'Terminées', color: 'chart-2' },
-      { key: 'late', label: 'En retard', color: 'chart-4' },
+      { key: 'done', label: 'Done', color: 'chart-2' },
+      { key: 'late', label: 'Late', color: 'chart-4' },
     ]);
     fixture.componentInstance.valueLabels.set('all');
     fixture.componentInstance.data.set([
-      { week: 'S43', done: 18, late: 1 },
-      { week: 'S44', done: 14, late: 22 },
+      { week: 'W43', done: 18, late: 1 },
+      { week: 'W44', done: 14, late: 22 },
     ]);
     await fixture.whenStable();
     expect(tags().map((label) => label.text)).toEqual(['18', '22']);
@@ -1052,8 +1052,8 @@ describe('CwChart value labels', () => {
     fixture.componentInstance.current.set(null);
     fixture.componentInstance.valueLabels.set('all');
     fixture.componentInstance.data.set([
-      { week: 'S43', done: 4 },
-      { week: 'S44', done: -3 },
+      { week: 'W43', done: 4 },
+      { week: 'W44', done: -3 },
     ]);
     await fixture.whenStable();
     expect(tags().map((label) => label.text)).toEqual(['4']);
@@ -1061,27 +1061,27 @@ describe('CwChart value labels', () => {
 
   it('labels a mixed unstacked category with its highest positive value', async () => {
     fixture.componentInstance.series.set([
-      { key: 'done', label: 'Terminées', color: 'chart-2' },
-      { key: 'late', label: 'En retard', color: 'chart-4' },
+      { key: 'done', label: 'Done', color: 'chart-2' },
+      { key: 'late', label: 'Late', color: 'chart-4' },
     ]);
     fixture.componentInstance.current.set(null);
     fixture.componentInstance.valueLabels.set('all');
-    fixture.componentInstance.data.set([{ week: 'S43', done: 5, late: -2 }]);
+    fixture.componentInstance.data.set([{ week: 'W43', done: 5, late: -2 }]);
     await fixture.whenStable();
     expect(tags().map((label) => label.text)).toEqual(['5']);
   });
 
   it('labels no stacked category with a negative part', async () => {
     fixture.componentInstance.series.set([
-      { key: 'done', label: 'Terminées', color: 'chart-2' },
-      { key: 'late', label: 'En retard', color: 'chart-4' },
+      { key: 'done', label: 'Done', color: 'chart-2' },
+      { key: 'late', label: 'Late', color: 'chart-4' },
     ]);
     fixture.componentInstance.stacked.set(true);
     fixture.componentInstance.current.set(null);
     fixture.componentInstance.valueLabels.set('all');
     fixture.componentInstance.data.set([
-      { week: 'S43', done: 3, late: 1 },
-      { week: 'S44', done: 6, late: -2 },
+      { week: 'W43', done: 3, late: 1 },
+      { week: 'W44', done: 6, late: -2 },
     ]);
     await fixture.whenStable();
     expect(tags().map((label) => label.text)).toEqual(['4']);
@@ -1125,28 +1125,28 @@ describe('CwChart value labels', () => {
 
   it('centers a grouped label on the bar holding the highest value', async () => {
     fixture.componentInstance.series.set([
-      { key: 'done', label: 'Terminées', color: 'chart-1' },
-      { key: 'late', label: 'En retard', color: 'chart-2' },
-      { key: 'blocked', label: 'Bloquées', color: 'chart-3' },
+      { key: 'done', label: 'Done', color: 'chart-1' },
+      { key: 'late', label: 'Late', color: 'chart-2' },
+      { key: 'blocked', label: 'Blocked', color: 'chart-3' },
     ]);
     fixture.componentInstance.current.set(null);
     fixture.componentInstance.valueLabels.set('all');
-    fixture.componentInstance.data.set([{ week: 'S43', done: 9, late: 4, blocked: 2 }]);
+    fixture.componentInstance.data.set([{ week: 'W43', done: 9, late: 4, blocked: 2 }]);
     await fixture.whenStable();
     expect(tagX()).toBeCloseTo(barCenter('chart-1'), 0);
 
-    fixture.componentInstance.data.set([{ week: 'S43', done: 2, late: 4, blocked: 9 }]);
+    fixture.componentInstance.data.set([{ week: 'W43', done: 2, late: 4, blocked: 9 }]);
     await fixture.whenStable();
     expect(tagX()).toBeCloseTo(barCenter('chart-3'), 0);
     expect(tagX()).toBeGreaterThan(barCenter('chart-1'));
   });
 
   it('keeps wide labels of the first and last categories inside the plot bounds', async () => {
-    fixture.componentInstance.valueFormat.set((value: number) => `${String(value)} tâches`);
-    fixture.componentInstance.current.set('S12');
+    fixture.componentInstance.valueFormat.set((value: number) => `${String(value)} tasks`);
+    fixture.componentInstance.current.set('W12');
     fixture.componentInstance.data.set(
       Array.from({ length: 12 }, (_, index) => ({
-        week: `S${String(index + 1)}`,
+        week: `W${String(index + 1)}`,
         done: index === 0 ? 1000 : 5,
       })),
     );
@@ -1170,12 +1170,10 @@ describe('CwChart value labels', () => {
   });
 
   it('pushes value labels below a marker label', async () => {
-    fixture.componentInstance.markers.set([{ x: 'S44', label: 'Aujourd’hui' }]);
+    fixture.componentInstance.markers.set([{ x: 'W44', label: 'Today' }]);
     await fixture.whenStable();
     const texts: Element[] = Array.from(host.querySelectorAll('svg text'));
-    const marker: Element | undefined = texts.find(
-      (text) => text.textContent.trim() === 'Aujourd’hui',
-    );
+    const marker: Element | undefined = texts.find((text) => text.textContent.trim() === 'Today');
     const peak: Element | undefined = texts.find(
       (text) => text.classList.contains('tabular-nums') && text.textContent.trim() === '6',
     );
@@ -1209,7 +1207,7 @@ describe('CwChart value labels', () => {
     <cw-chart
       type="bar"
       x="sprint"
-      ariaLabel="Vélocité des cinq derniers sprints"
+      ariaLabel="Velocity of the last five sprints"
       categoryHeader="Sprint"
       tableToggle
       [legend]="false"
@@ -1246,7 +1244,7 @@ class VelocityHost {
    * @type {CwChartSeries[]}
    * @readonly
    */
-  public readonly series: CwChartSeries[] = [{ key: 'done', label: 'Livrés', color: 'chart-2' }];
+  public readonly series: CwChartSeries[] = [{ key: 'done', label: 'Delivered', color: 'chart-2' }];
 
   /**
    * Property barColor
@@ -1304,7 +1302,7 @@ describe('CwChart bar colors and table view', () => {
     const table: HTMLTableElement | null = host.querySelector('table');
     expect(host.querySelectorAll('table')).toHaveLength(1);
     expect(table?.classList.contains('sr-only')).toBe(false);
-    expect(table?.caption?.textContent.trim()).toBe('Vélocité des cinq derniers sprints');
+    expect(table?.caption?.textContent.trim()).toBe('Velocity of the last five sprints');
     expect(
       Array.from(table?.querySelectorAll('tbody tr') ?? []).map((row) =>
         Array.from(row.children).map((cell) => cell.textContent.trim()),
@@ -1350,7 +1348,7 @@ describe('CwChart bar colors and table view', () => {
     <cw-chart
       type="bar"
       x="day"
-      ariaLabel="Tâches par personne"
+      ariaLabel="Tasks per person"
       [legend]="false"
       [maxSeries]="2"
       [orientation]="orientation()"

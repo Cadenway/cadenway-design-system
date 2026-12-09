@@ -121,26 +121,26 @@ const ITEMS: string = `flex max-h-36 flex-col gap-0.5 overflow-y-auto rounded-lg
  * @description
  * A modal confirmation before an irreversible or heavy action: it names the object, counts what
  * will be lost and closes only on an explicit choice (Alert Dialog sheet of the Design System
- * artifact). An action that can be undone runs at once with « Undo » in a toast instead.
+ * artifact). An action that can be undone runs at once with “Undo” in a toast instead.
  *
  * Compose it with `h2[cwAlertDialogTitle]` (the question, with the object's name),
  * `p[cwAlertDialogDescription]` (the consequences, counted), an optional `cw-alert-dialog-media`,
- * then `button[cwAlertDialogCancel]` (`outline` « Cancel ») and `button[cwAlertDialogAction]`
+ * then `button[cwAlertDialogCancel]` (`outline` “Cancel”) and `button[cwAlertDialogAction]`
  * (`destructive` or `default`, repeating the verb of the title); the parts are laid out in that
  * order. It renders in a CDK Dialog overlay only while `open`, `role="alertdialog"` named by the
- * title and described by the description; focus starts on « Cancel » (on the field when
+ * title and described by the description; focus starts on “Cancel” (on the field when
  * `confirmText` is set; `initialFocus` chooses), stays trapped inside and returns to the trigger on
  * close. A backdrop click never closes it.
  *
- * `items` lists the objects concerned when there are several: the first eight, then « + n
- * more » (`moreLabel`). `confirmText` adds the field « To confirm, type … »
+ * `items` lists the objects concerned when there are several: the first eight, then “+ n
+ * more” (`moreLabel`). `confirmText` adds the field “To confirm, type …”
  * (`confirmLabel`, where a `{text}` placeholder places the text inside the sentence): the action
  * stays `aria-disabled` until the typed text equals it. The action (click, or Enter in the field)
  * emits `confirm`, then the dialog closes unless `pending` became true meanwhile: the consumer
  * closes it with `[(open)]` or `close()` when the work ends (the action shows its spinner through
  * `[loading]`). That check happens on the next render, so a refusal that resets `pending` before
  * it would still close the dialog: an action whose answer decides set `closeOnConfirm` to false,
- * and the dialog then closes only when the consumer closes it. « Cancel » and Escape emit
+ * and the dialog then closes only when the consumer closes it. “Cancel” and Escape emit
  * `cancel` and close; both are ignored while `pending`. Escape first closes a popup still open
  * inside it.
  */
@@ -673,7 +673,7 @@ export class CwAlertDialog implements CwAlertDialogContext {
       viewContainerRef: this.viewContainerRef,
       labelledBy: this.titleId,
       describedBy: this.description() ? this.descriptionId : null,
-      // The least risky choice first, never the action (sheet, Accessibilité); the field when the
+      // The least risky choice first, never the action (sheet, accessibility); the field when the
       // object's name has to be typed.
       autoFocus:
         this.confirmText() && this.initialFocus() !== 'cancel'

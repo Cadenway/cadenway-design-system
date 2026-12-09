@@ -31,11 +31,11 @@ import { CwEmpty } from './empty.component';
       <cw-empty size="sm">
         <cw-empty-header>
           <cw-empty-media tone="destructive">!</cw-empty-media>
-          <cw-empty-title>Impossible de charger les tâches</cw-empty-title>
-          <cw-empty-description>Le serveur n'a pas répondu à temps.</cw-empty-description>
+          <cw-empty-title>Could not load the tasks</cw-empty-title>
+          <cw-empty-description>The server did not respond in time.</cw-empty-description>
         </cw-empty-header>
         <cw-empty-content>
-          <button cwButton variant="outline" (click)="retries.set(retries() + 1)">Réessayer</button>
+          <button cwButton variant="outline" (click)="retries.set(retries() + 1)">Retry</button>
         </cw-empty-content>
       </cw-empty>
     </div>
@@ -67,7 +67,7 @@ describe('CwEmpty', () => {
     const media: Element | null | undefined = alert?.querySelector('[aria-hidden="true"]');
 
     expect(media?.getAttribute('data-tone')).toBe('destructive');
-    expect(alert?.textContent).toContain('Impossible de charger les tâches');
+    expect(alert?.textContent).toContain('Could not load the tasks');
   });
 
   it('leaves the focus to its projected actions', () => {

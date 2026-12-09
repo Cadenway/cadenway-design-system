@@ -178,7 +178,7 @@ export class CwCommentComposer implements FormValueControl<string>, ControlValue
    * Property mode
    *
    * @description
-   * Envoyer, or Annuler and Enregistrer.
+   * Send, or Cancel and Save.
    *
    * @type {InputSignal<CwCommentComposerMode>}
    * @readonly
@@ -275,7 +275,7 @@ export class CwCommentComposer implements FormValueControl<string>, ControlValue
    * Property sending
    *
    * @description
-   * The comment is being sent: Envoyer shows its spinner.
+   * The comment is being sent: Send shows its spinner.
    *
    * @type {InputSignalWithTransform<boolean, unknown>}
    * @readonly
@@ -874,7 +874,7 @@ export class CwCommentComposer implements FormValueControl<string>, ControlValue
    * @param {FocusEvent} event - Browser event associated with the interaction.
    */
   protected onFocusIn(event: FocusEvent): void {
-    // Only the text grows the compact line: Joindre and Envoyer of the line keep their click.
+    // Only the text grows the compact line: Attach and Send of the line keep their click.
     const editor: HTMLElement | undefined = this.editorElement()?.nativeElement;
     if (this.expanded() || (event.target instanceof Node && editor?.contains(event.target)))
       this.focusedWithin.set(true);

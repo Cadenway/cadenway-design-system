@@ -119,40 +119,40 @@ export const InlineAddons: Story = {
       <div class="grid w-80 gap-3">
         <cw-input-group>
           <cw-input-group-addon><ng-icon name="phosphorMagnifyingGlassBold" aria-hidden="true" /></cw-input-group-addon>
-          <input cwInputGroupInput placeholder="Rechercher des tâches" aria-label="Rechercher des tâches" />
+          <input cwInputGroupInput placeholder="Search tasks" aria-label="Search tasks" />
           <cw-input-group-addon align="inline-end"><kbd class="${KEY}">Ctrl K</kbd></cw-input-group-addon>
         </cw-input-group>
         <cw-input-group>
           <cw-input-group-addon><cw-input-group-text>https://</cw-input-group-text></cw-input-group-addon>
-          <input cwInputGroupInput value="hooks.exemple.fr/cadenway" aria-label="URL du webhook" />
+          <input cwInputGroupInput value="hooks.example.com/cadenway" aria-label="Webhook URL" />
           <cw-input-group-addon align="inline-end">
-            <button cwInputGroupButton size="icon-xs" aria-label="Copier l'URL"><ng-icon name="phosphorCopyBold" /></button>
+            <button cwInputGroupButton size="icon-xs" aria-label="Copy the URL"><ng-icon name="phosphorCopyBold" /></button>
           </cw-input-group-addon>
         </cw-input-group>
         <cw-input-group>
           <cw-input-group-addon><ng-icon name="phosphorMagnifyingGlassBold" aria-hidden="true" /></cw-input-group-addon>
-          <input cwInputGroupInput value="export" aria-label="Rechercher des tâches (résultats)" />
+          <input cwInputGroupInput value="export" aria-label="Search tasks (results)" />
           <cw-input-group-addon align="inline-end">
-            <span class="text-xs" aria-live="polite">12 résultats</span>
-            <button cwInputGroupButton size="icon-xs" aria-label="Effacer la recherche"><ng-icon name="phosphorXBold" /></button>
+            <span class="text-xs" aria-live="polite">12 results</span>
+            <button cwInputGroupButton size="icon-xs" aria-label="Clear the search"><ng-icon name="phosphorXBold" /></button>
           </cw-input-group-addon>
         </cw-input-group>
         <cw-input-group>
-          <input cwInputGroupInput type="password" value="cn_test_8f2k1q" aria-label="Clé d'API" />
+          <input cwInputGroupInput type="password" value="cn_test_8f2k1q" aria-label='API key' />
           <cw-input-group-addon align="inline-end">
-            <button cwInputGroupButton size="icon-xs" aria-label="Afficher la clé" aria-pressed="false"><ng-icon name="phosphorEyeBold" /></button>
+            <button cwInputGroupButton size="icon-xs" aria-label="Show the key" aria-pressed="false"><ng-icon name="phosphorEyeBold" /></button>
           </cw-input-group-addon>
         </cw-input-group>
         <cw-input-group>
           <cw-input-group-addon><ng-icon name="phosphorMagnifyingGlassBold" aria-hidden="true" /></cw-input-group-addon>
-          <input cwInputGroupInput value="sprint" aria-label="Rechercher des tâches (chargement)" />
+          <input cwInputGroupInput value="sprint" aria-label="Search tasks (loading)" />
           <cw-input-group-addon align="inline-end">
-            <svg cwSpinner size="sm"></svg><span class="text-xs" aria-live="polite">Recherche…</span>
+            <svg cwSpinner size="sm"></svg><span class="text-xs" aria-live="polite">Searching…</span>
           </cw-input-group-addon>
         </cw-input-group>
         <cw-input-group>
-          <input cwInputGroupInput type="number" value="4" aria-label="Durée estimée" />
-          <cw-input-group-addon align="inline-end"><cw-input-group-text>heures</cw-input-group-text></cw-input-group-addon>
+          <input cwInputGroupInput type="number" value="4" aria-label="Estimated duration" />
+          <cw-input-group-addon align="inline-end"><cw-input-group-text>hours</cw-input-group-text></cw-input-group-addon>
         </cw-input-group>
       </div>`,
   }),
@@ -164,15 +164,15 @@ export const BlockAddons: Story = {
     template: `
       <cw-input-group class="w-[28rem]">
         <cw-input-group-addon align="block-start">
-          <span class="flex items-center gap-1.5"><ng-icon name="phosphorArrowBendUpLeftBold" size="0.875rem" aria-hidden="true" />En réponse à Karim Benali</span>
-          <button cwInputGroupButton size="icon-xs" aria-label="Annuler la réponse"><ng-icon name="phosphorXBold" /></button>
+          <span class="flex items-center gap-1.5"><ng-icon name="phosphorArrowBendUpLeftBold" size="0.875rem" aria-hidden="true" />Replying to Karim Benali</span>
+          <button cwInputGroupButton size="icon-xs" aria-label="Cancel the reply"><ng-icon name="phosphorXBold" /></button>
         </cw-input-group-addon>
-        <textarea cwInputGroupTextarea aria-label="Commentaire">Je reprends l'export après la revue. Karim, tu peux relire le correctif ?</textarea>
+        <textarea cwInputGroupTextarea aria-label="Comment">I will pick up the export after the review. Karim, can you review the fix?</textarea>
         <cw-input-group-addon align="block-end">
-          <button cwInputGroupButton size="icon-xs" aria-label="Joindre un fichier"><ng-icon name="phosphorPaperclipBold" /></button>
+          <button cwInputGroupButton size="icon-xs" aria-label="Attach a file"><ng-icon name="phosphorPaperclipBold" /></button>
           <button cwInputGroupButton size="icon-xs" aria-label="Mentionner"><ng-icon name="phosphorAtBold" /></button>
           <span class="ml-auto pr-1.5 text-xs tabular-nums">72 / 2 000</span>
-          <button cwInputGroupButton variant="default"><ng-icon name="phosphorPaperPlaneRightBold" />Envoyer</button>
+          <button cwInputGroupButton variant="default"><ng-icon name="phosphorPaperPlaneRightBold" />Send</button>
         </cw-input-group-addon>
       </cw-input-group>`,
   }),
@@ -185,26 +185,26 @@ export const States: Story = {
       <div class="grid w-80 gap-5">
         <cw-input-group>
           <cw-input-group-addon><cw-input-group-text>https://</cw-input-group-text></cw-input-group-addon>
-          <input cwInputGroupInput value="hooks.exemple.fr/cadenway" aria-label="URL du webhook (désactivée)" disabled />
+          <input cwInputGroupInput value="hooks.example.com/cadenway" aria-label="Webhook URL (disabled)" disabled />
           <cw-input-group-addon align="inline-end">
-            <button cwInputGroupButton size="icon-xs" aria-label="Copier l'URL" disabled><ng-icon name="phosphorCopyBold" /></button>
+            <button cwInputGroupButton size="icon-xs" aria-label="Copy the URL" disabled><ng-icon name="phosphorCopyBold" /></button>
           </cw-input-group-addon>
         </cw-input-group>
         <cw-field invalid>
-          <label cwFieldLabel>URL du webhook</label>
+          <label cwFieldLabel>Webhook URL</label>
           <cw-input-group>
             <cw-input-group-addon><cw-input-group-text>https://</cw-input-group-text></cw-input-group-addon>
             <input cwInputGroupInput value="hooks exemple" />
           </cw-input-group>
-          <cw-field-error>L'URL ne doit pas contenir d'espace.</cw-field-error>
+          <cw-field-error>The URL must not contain spaces.</cw-field-error>
         </cw-field>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-    const url: HTMLElement = within(light(canvasElement)).getByLabelText('URL du webhook');
+    const url: HTMLElement = within(light(canvasElement)).getByLabelText('Webhook URL');
 
     await expect(url).toHaveAttribute('aria-invalid', 'true');
-    await expect(url).toHaveAccessibleDescription("L'URL ne doit pas contenir d'espace.");
+    await expect(url).toHaveAccessibleDescription('The URL must not contain spaces.');
   },
 };
 
@@ -215,17 +215,17 @@ export const Sizes: Story = {
       <div class="grid w-80 gap-3">
         <cw-input-group size="sm">
           <cw-input-group-addon><ng-icon name="phosphorMagnifyingGlassBold" aria-hidden="true" /></cw-input-group-addon>
-          <input cwInputGroupInput placeholder="Rechercher" aria-label="Rechercher (petit)" />
+          <input cwInputGroupInput placeholder="Search" aria-label="Search (small)" />
           <cw-input-group-addon align="inline-end"><kbd class="${KEY}">/</kbd></cw-input-group-addon>
         </cw-input-group>
         <cw-input-group>
           <cw-input-group-addon><ng-icon name="phosphorMagnifyingGlassBold" aria-hidden="true" /></cw-input-group-addon>
-          <input cwInputGroupInput placeholder="Rechercher" aria-label="Rechercher" />
+          <input cwInputGroupInput placeholder="Search" aria-label="Search" />
           <cw-input-group-addon align="inline-end"><kbd class="${KEY}">/</kbd></cw-input-group-addon>
         </cw-input-group>
         <cw-input-group size="lg">
           <cw-input-group-addon><ng-icon name="phosphorMagnifyingGlassBold" aria-hidden="true" /></cw-input-group-addon>
-          <input cwInputGroupInput placeholder="Rechercher" aria-label="Rechercher (grand)" />
+          <input cwInputGroupInput placeholder="Search" aria-label="Search (large)" />
           <cw-input-group-addon align="inline-end"><kbd class="${KEY}">/</kbd></cw-input-group-addon>
         </cw-input-group>
       </div>`,
@@ -238,9 +238,9 @@ export const Keyboard: Story = {
     template: `
       <cw-input-group class="w-80">
         <cw-input-group-addon><ng-icon name="phosphorMagnifyingGlassBold" aria-hidden="true" /></cw-input-group-addon>
-        <input cwInputGroupInput value="export" aria-label="Rechercher des tâches" />
+        <input cwInputGroupInput value="export" aria-label="Search tasks" />
         <cw-input-group-addon align="inline-end">
-          <button cwInputGroupButton size="icon-xs" aria-label="Effacer la recherche"><ng-icon name="phosphorXBold" /></button>
+          <button cwInputGroupButton size="icon-xs" aria-label="Clear the search"><ng-icon name="phosphorXBold" /></button>
         </cw-input-group-addon>
       </cw-input-group>`,
   }),
@@ -248,13 +248,13 @@ export const Keyboard: Story = {
     const scope: { getByRole(role: string, options?: { name?: string }): HTMLElement } = within(
       light(canvasElement),
     );
-    const search: HTMLElement = scope.getByRole('textbox', { name: 'Rechercher des tâches' });
+    const search: HTMLElement = scope.getByRole('textbox', { name: 'Search tasks' });
     const addon: Element | null = search.previousElementSibling;
     if (!(addon instanceof HTMLElement)) throw new Error('Start addon missing');
 
     await userEvent.click(addon);
     await expect(search).toHaveFocus();
     await userEvent.tab();
-    await expect(scope.getByRole('button', { name: 'Effacer la recherche' })).toHaveFocus();
+    await expect(scope.getByRole('button', { name: 'Clear the search' })).toHaveFocus();
   },
 };

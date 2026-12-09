@@ -36,19 +36,19 @@ import { CwCommandSeparator } from './command-separator/command-separator.compon
   ],
   template: `
     <cw-command [(search)]="search" [loading]="loading()" [loop]="loop()" [filter]="filter()">
-      <input cwCommandInput aria-label="Commande" />
+      <input cwCommandInput aria-label="Command" />
       <cw-command-list>
         <cw-command-group heading="Suggestions">
-          <cw-command-item (selected)="ran.set($event)">Créer une tâche</cw-command-item>
-          <cw-command-item disabled (selected)="ran.set($event)">Assigner à moi</cw-command-item>
-          <cw-command-item [keywords]="['effacer']" (selected)="ran.set($event)">
-            Supprimer la tâche
+          <cw-command-item (selected)="ran.set($event)">Create a task</cw-command-item>
+          <cw-command-item disabled (selected)="ran.set($event)">Assign to Inès</cw-command-item>
+          <cw-command-item [keywords]="['erase']" (selected)="ran.set($event)">
+            Delete the task
           </cw-command-item>
         </cw-command-group>
         <cw-command-separator />
         <cw-command-group heading="Actions">
           <cw-command-item value="export-csv" (selected)="ran.set($event)">
-            <cw-command-highlight text="Exporter la liste en CSV" />
+            <cw-command-highlight text="Export the list as CSV" />
           </cw-command-item>
         </cw-command-group>
         <cw-command-loading />
@@ -232,7 +232,7 @@ describe('CwCommand', () => {
     const list: Element | null = host.querySelector('[role="listbox"]');
     expect(list?.getAttribute('aria-label')).toBe('Results');
     expect(input.getAttribute('aria-controls')).toBe(list?.id);
-    expect(highlighted(host)).toBe('Créer une tâche');
+    expect(highlighted(host)).toBe('Create a task');
     expect(shownGroups(host)).toEqual(['Suggestions', 'Actions']);
   });
 
@@ -240,42 +240,42 @@ describe('CwCommand', () => {
     await type('export');
 
     expect(component.search()).toBe('export');
-    expect(shownOptions(host)).toEqual(['Exporter la liste en CSV']);
+    expect(shownOptions(host)).toEqual(['Export the list as CSV']);
     expect(shownGroups(host)).toEqual(['Actions']);
     expect(host.querySelector<HTMLElement>('cw-command-separator')?.hidden).toBe(true);
     expect(host.querySelector('mark')?.textContent).toBe('Export');
-    expect(highlighted(host)).toBe('Exporter la liste en CSV');
+    expect(highlighted(host)).toBe('Export the list as CSV');
   });
 
   it('matches the keywords and ignores accents', async () => {
-    await type('effacer');
-    expect(shownOptions(host)).toEqual(['Supprimer la tâche']);
+    await type('erase');
+    expect(shownOptions(host)).toEqual(['Delete the task']);
 
-    await type('creer');
-    expect(shownOptions(host)).toEqual(['Créer une tâche']);
+    await type('ines');
+    expect(shownOptions(host)).toEqual(['Assign to Inès']);
   });
 
   it('moves the highlight with the arrows, skips disabled items and loops', async () => {
     await press('ArrowDown');
-    expect(highlighted(host)).toBe('Supprimer la tâche');
+    expect(highlighted(host)).toBe('Delete the task');
 
     await press('End');
-    expect(highlighted(host)).toBe('Exporter la liste en CSV');
+    expect(highlighted(host)).toBe('Export the list as CSV');
 
     await press('ArrowDown');
-    expect(highlighted(host)).toBe('Créer une tâche');
+    expect(highlighted(host)).toBe('Create a task');
 
     component.loop.set(false);
     await fixture.whenStable();
     await press('ArrowUp');
-    expect(highlighted(host)).toBe('Créer une tâche');
+    expect(highlighted(host)).toBe('Create a task');
   });
 
   it('runs the highlighted item on Enter and an item on click', async () => {
     await press('ArrowDown');
     const enter: KeyboardEvent = await press('Enter');
     expect(enter.defaultPrevented).toBe(true);
-    expect(component.ran()).toBe('Supprimer la tâche');
+    expect(component.ran()).toBe('Delete the task');
 
     const options: HTMLElement[] = Array.from(
       host.querySelectorAll<HTMLElement>('[role="option"]'),
@@ -283,7 +283,7 @@ describe('CwCommand', () => {
     options.at(3)?.click();
     expect(component.ran()).toBe('export-csv');
 
-    // The disabled « Assigner à moi » does nothing.
+    // The disabled “Assign to Inès” does nothing.
     options.at(1)?.click();
     expect(component.ran()).toBe('export-csv');
   });
@@ -298,18 +298,18 @@ describe('CwCommand', () => {
   });
 
   it('shows the empty state with the search', async () => {
-    await type('facturation');
+    await type('billing');
 
     expect(shownOptions(host)).toEqual([]);
     const empty: HTMLElement | null = host.querySelector<HTMLElement>('cw-command-empty');
     expect(empty?.hidden).toBe(false);
-    expect(empty?.textContent.trim()).toBe('No results for “facturation”');
+    expect(empty?.textContent.trim()).toBe('No results for “billing”');
   });
 
   it('keeps every item for a server-side filter and shows the loading row', async () => {
     component.filter.set(null);
     component.loading.set(true);
-    await type('sauvegarde');
+    await type('backup');
 
     expect(shownOptions(host)).toHaveLength(4);
     expect(host.querySelector('cw-command')?.getAttribute('aria-busy')).toBe('true');

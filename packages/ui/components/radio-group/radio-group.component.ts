@@ -191,7 +191,7 @@ export class CwRadioGroup implements FormValueControl<string | null>, ControlVal
    * @readonly
    *
    * @description
-   * Accessible name when no legend or label names the group (« Visibilité »).
+   * Accessible name when no legend or label names the group (“Visibility”).
    *
    * @type {InputSignal<string>}
    */

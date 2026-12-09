@@ -222,7 +222,7 @@ const NUMBER_FORMAT: (locale: string) => (value: number) => string = ɵperLocale
  *
  * @description
  * Default value text of a locale: the share of the range as a whole percentage (“64%” in `en-US`,
- * “64 %” in `fr-FR`), built once per locale so that every meter of the page shares it.
+ * “64 %” in `de-DE`), built once per locale so that every meter of the page shares it.
  *
  * @type {(locale: string) => (share: number) => string}
  */

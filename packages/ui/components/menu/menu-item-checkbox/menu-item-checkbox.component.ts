@@ -9,7 +9,7 @@ import { CW_MENU_ITEM } from '../menu.token';
  * Component CwMenuItemCheckbox
  *
  * @description
- * A display option ticked in a `cw-menu`: Sous-tâches, Étiquettes, Tâches terminées (DropdownMenu sheet of the Design System artifact). Put it on a native `<button>` inside the menu. `[(checked)]` is a model; a click, Enter or Space toggles it and the menu stays open. Renders `role="menuitemcheckbox"` with `aria-checked` and, while ticked, the check on the right after its label (mockup `App.dc.html`, the assignees menu: `ml-auto`), like a radio item and a selected item, so a leading avatar or icon stays aligned. Trailing content pushed right with `ml-auto` stays before the check, and an unticked item keeps the check's slot empty so trailing texts line up. `disabled` keeps it listed, skipped by the arrows.
+ * A display option ticked in a `cw-menu`: Subtasks, Labels, Completed tasks (DropdownMenu sheet of the Design System artifact). Put it on a native `<button>` inside the menu. `[(checked)]` is a model; a click, Enter or Space toggles it and the menu stays open. Renders `role="menuitemcheckbox"` with `aria-checked` and, while ticked, the check on the right after its label (mockup `App.dc.html`, the assignees menu: `ml-auto`), like a radio item and a selected item, so a leading avatar or icon stays aligned. Trailing content pushed right with `ml-auto` stays before the check, and an unticked item keeps the check's slot empty so trailing texts line up. `disabled` keeps it listed, skipped by the arrows.
  */
 @Component({
   selector: 'button[cwMenuItemCheckbox]',

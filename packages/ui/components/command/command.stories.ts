@@ -115,7 +115,7 @@ function light(canvasElement: HTMLElement): HTMLElement {
  *
  * @type {string}
  */
-const PLACEHOLDER: string = 'Rechercher une tâche, un espace ou une action…';
+const PLACEHOLDER: string = 'Search for a task, a space or an action…';
 
 /**
  * Constant SUGGESTIONS
@@ -127,19 +127,19 @@ const PLACEHOLDER: string = 'Rechercher une tâche, un espace ou une action…';
  */
 const SUGGESTIONS: string = `
   <cw-command-group heading="Suggestions">
-    <cw-command-item><ng-icon name="phosphorPlusBold" class="[--ng-icon__color:var(--muted-foreground)]" aria-hidden="true" />Créer une tâche<kbd cwKbd>C</kbd></cw-command-item>
-    <cw-command-item><ng-icon name="phosphorSquaresFourBold" class="[--ng-icon__color:var(--muted-foreground)]" aria-hidden="true" />Afficher le tableau<kbd cwKbd>V</kbd></cw-command-item>
-    <cw-command-item disabled><ng-icon name="phosphorUserBold" class="[--ng-icon__color:var(--muted-foreground)]" aria-hidden="true" />Assigner à moi<span class="ml-auto text-xs text-muted-foreground">aucune tâche ouverte</span></cw-command-item>
+    <cw-command-item><ng-icon name="phosphorPlusBold" class="[--ng-icon__color:var(--muted-foreground)]" aria-hidden="true" />Create a task<kbd cwKbd>C</kbd></cw-command-item>
+    <cw-command-item><ng-icon name="phosphorSquaresFourBold" class="[--ng-icon__color:var(--muted-foreground)]" aria-hidden="true" />Show the board<kbd cwKbd>V</kbd></cw-command-item>
+    <cw-command-item disabled><ng-icon name="phosphorUserBold" class="[--ng-icon__color:var(--muted-foreground)]" aria-hidden="true" />Assign to me<span class="ml-auto text-xs text-muted-foreground">no open task</span></cw-command-item>
   </cw-command-group>
   <cw-command-separator />
-  <cw-command-group heading="Tâches récentes">
-    <cw-command-item value="CAD-482"><cw-status-icon status="progress" /><span class="shrink-0 font-mono text-xs text-muted-foreground">CAD-482</span><cw-command-highlight text="Parcours SSO pour les organisations" /></cw-command-item>
-    <cw-command-item value="CAD-488"><cw-status-icon status="todo" /><span class="shrink-0 font-mono text-xs text-muted-foreground">CAD-488</span><cw-command-highlight text="Importer les espaces depuis un export JSON" /></cw-command-item>
+  <cw-command-group heading="Recent tasks">
+    <cw-command-item value="CAD-482"><cw-status-icon status="progress" /><span class="shrink-0 font-mono text-xs text-muted-foreground">CAD-482</span><cw-command-highlight text="SSO flow for organizations" /></cw-command-item>
+    <cw-command-item value="CAD-488"><cw-status-icon status="todo" /><span class="shrink-0 font-mono text-xs text-muted-foreground">CAD-488</span><cw-command-highlight text="Import spaces from a JSON export" /></cw-command-item>
   </cw-command-group>
   <cw-command-separator />
   <cw-command-group heading="Actions">
-    <cw-command-item [keywords]="['csv', 'télécharger']"><ng-icon name="phosphorDownloadSimpleBold" class="[--ng-icon__color:var(--muted-foreground)]" aria-hidden="true" /><cw-command-highlight text="Exporter la liste en CSV" /></cw-command-item>
-    <cw-command-item><ng-icon name="phosphorArrowsLeftRightBold" class="[--ng-icon__color:var(--muted-foreground)]" aria-hidden="true" /><cw-command-highlight text="Changer d’organisation" /></cw-command-item>
+    <cw-command-item [keywords]="['csv', 'download']"><ng-icon name="phosphorDownloadSimpleBold" class="[--ng-icon__color:var(--muted-foreground)]" aria-hidden="true" /><cw-command-highlight text="Export the list as CSV" /></cw-command-item>
+    <cw-command-item><ng-icon name="phosphorArrowsLeftRightBold" class="[--ng-icon__color:var(--muted-foreground)]" aria-hidden="true" /><cw-command-highlight text="Switch organization" /></cw-command-item>
   </cw-command-group>`;
 
 /** The suggestions of an empty search: groups, separators, shortcuts, a disabled item, the help. */
@@ -147,7 +147,7 @@ export const Suggestions: Story = {
   render: () => ({
     template: `
       <cw-command class="w-full max-w-xl">
-        <input cwCommandInput aria-label="Commande" placeholder="${PLACEHOLDER}" />
+        <input cwCommandInput aria-label="Command" placeholder="${PLACEHOLDER}" />
         <cw-command-list>${SUGGESTIONS}</cw-command-list>
         <cw-command-footer />
       </cw-command>`,
@@ -159,7 +159,7 @@ export const Filtered: Story = {
   render: () => ({
     template: `
       <cw-command class="w-full max-w-sm" search="export">
-        <input cwCommandInput aria-label="Commande" placeholder="${PLACEHOLDER}" />
+        <input cwCommandInput aria-label="Command" placeholder="${PLACEHOLDER}" />
         <cw-command-list>${SUGGESTIONS}</cw-command-list>
       </cw-command>`,
   }),
@@ -170,10 +170,10 @@ export const Loading: Story = {
   render: () => ({
     props: { filter: null },
     template: `
-      <cw-command class="w-full max-w-sm" search="sauvegarde" [filter]="filter" loading>
-        <input cwCommandInput aria-label="Commande" placeholder="${PLACEHOLDER}" />
+      <cw-command class="w-full max-w-sm" search="backup" [filter]="filter" loading>
+        <input cwCommandInput aria-label="Command" placeholder="${PLACEHOLDER}" />
         <cw-command-list>
-          <cw-command-loading>Recherche dans 1 284 tâches…</cw-command-loading>
+          <cw-command-loading>Searching 1,284 tasks…</cw-command-loading>
         </cw-command-list>
       </cw-command>`,
   }),
@@ -183,27 +183,27 @@ export const Loading: Story = {
 export const Empty: Story = {
   render: () => ({
     template: `
-      <cw-command class="w-full max-w-sm" search="facturation">
-        <input cwCommandInput aria-label="Commande" placeholder="${PLACEHOLDER}" />
+      <cw-command class="w-full max-w-sm" search="billing">
+        <input cwCommandInput aria-label="Command" placeholder="${PLACEHOLDER}" />
         <cw-command-list>
           ${SUGGESTIONS}
           <cw-command-empty>
-            <button cwButton variant="outline" size="sm"><ng-icon name="phosphorPlusBold" aria-hidden="true" />Créer la tâche « facturation »</button>
+            <button cwButton variant="outline" size="sm"><ng-icon name="phosphorPlusBold" aria-hidden="true" />Create the task “billing”</button>
           </cw-command-empty>
         </cw-command-list>
       </cw-command>`,
   }),
 };
 
-/** The inline variant, without footer: « Déplacer vers… » in a panel. */
+/** The inline variant, without footer: “Move to…” in a panel. */
 export const Inline: Story = {
   render: () => ({
     template: `
       <cw-command class="w-72">
-        <input cwCommandInput aria-label="Déplacer vers" placeholder="Déplacer vers…" />
+        <input cwCommandInput aria-label="Move to" placeholder="Move to…" />
         <cw-command-list>
-          <cw-command-group heading="Listes">
-            <cw-command-item><ng-icon name="phosphorHouseBold" class="[--ng-icon__color:var(--muted-foreground)]" aria-hidden="true" />Produit<span class="ml-auto text-xs text-muted-foreground">Atelier Nord</span></cw-command-item>
+          <cw-command-group heading="Lists">
+            <cw-command-item><ng-icon name="phosphorHouseBold" class="[--ng-icon__color:var(--muted-foreground)]" aria-hidden="true" />Product<span class="ml-auto text-xs text-muted-foreground">Atelier Nord</span></cw-command-item>
             <cw-command-item><ng-icon name="phosphorHouseBold" class="[--ng-icon__color:var(--muted-foreground)]" aria-hidden="true" />Design<span class="ml-auto text-xs text-muted-foreground">Atelier Nord</span></cw-command-item>
           </cw-command-group>
         </cw-command-list>
@@ -216,21 +216,21 @@ export const Keyboard: Story = {
   render: () => ({
     template: `
       <cw-command class="w-full max-w-sm">
-        <input cwCommandInput aria-label="Commande" placeholder="${PLACEHOLDER}" />
+        <input cwCommandInput aria-label="Command" placeholder="${PLACEHOLDER}" />
         <cw-command-list>${SUGGESTIONS}</cw-command-list>
       </cw-command>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: { getByRole: (role: string, options: { name: string | RegExp }) => HTMLElement } =
       within(light(canvasElement));
-    const field: HTMLElement = scope.getByRole('combobox', { name: 'Commande' });
+    const field: HTMLElement = scope.getByRole('combobox', { name: 'Command' });
     await userEvent.click(field);
     await userEvent.keyboard('{ArrowDown}{ArrowDown}');
     const active: string = field.getAttribute('aria-activedescendant') ?? '';
     await expect(light(canvasElement).querySelector(`#${active}`)).toHaveTextContent('CAD-482');
 
     await userEvent.type(field, 'csv');
-    await expect(scope.getByRole('option', { name: /Exporter la liste en CSV/ })).toHaveAttribute(
+    await expect(scope.getByRole('option', { name: /Export the list as CSV/ })).toHaveAttribute(
       'aria-selected',
       'true',
     );
@@ -244,11 +244,11 @@ export const Palette: Story = {
   render: () => ({
     template: `
       <cw-command-dialog [shortcut]="cwTheme === 'light'">
-        <input cwCommandInput aria-label="Rechercher une commande, une tâche, un espace" placeholder="Rechercher une commande, une tâche, un espace…" />
+        <input cwCommandInput aria-label="Search for a command, a task or a space" placeholder="Search for a command, a task or a space…" />
         <cw-command-list>${SUGGESTIONS}</cw-command-list>
         <cw-command-footer />
       </cw-command-dialog>
-      <p class="text-sm text-muted-foreground">Appuyez sur <kbd cwKbd>Ctrl</kbd> <kbd cwKbd>K</kbd>.</p>`,
+      <p class="text-sm text-muted-foreground">Press <kbd cwKbd>Ctrl</kbd> <kbd cwKbd>K</kbd>.</p>`,
   }),
   play: async () => {
     const body: {
@@ -260,7 +260,7 @@ export const Palette: Story = {
     const field: HTMLElement = within(palette).getByRole('combobox');
     await waitFor(() => expect(field).toHaveFocus());
 
-    await userEvent.type(field, 'tableau');
+    await userEvent.type(field, 'board');
     await expect(
       within(palette)
         .getAllByRole('option')
@@ -274,7 +274,7 @@ export const Palette: Story = {
 };
 
 /**
- * The palette as the mockup draws it (`App.dc.html`): the « Échap » hint at the end of the field
+ * The palette as the mockup draws it (`App.dc.html`): the “Esc” hint at the end of the field
  * row (`fieldEnd`), and Escape closes at once even with a typed search
  * (`clearOnEscape="false"`). Opened from its button, so it does not compete with `Palette` for
  * Ctrl K.
@@ -284,13 +284,13 @@ export const PaletteEscapeCloses: Story = {
     props: { open: false },
     template: `
       @if (cwTheme === 'light') {
-        <button cwButton variant="outline" (click)="open = true">Ouvrir la palette</button>
+        <button cwButton variant="outline" (click)="open = true">Open the palette</button>
         <cw-command-dialog [shortcut]="false" clearOnEscape="false" [fieldEnd]="escapeHint" [(open)]="open">
-          <input cwCommandInput aria-label="Rechercher une commande, une tâche, un espace" placeholder="Rechercher une commande, une tâche, un espace…" />
+          <input cwCommandInput aria-label="Search for a command, a task or a space" placeholder="Search for a command, a task or a space…" />
           <cw-command-list>${SUGGESTIONS}</cw-command-list>
           <cw-command-footer />
         </cw-command-dialog>
-        <ng-template #escapeHint><kbd cwKbd data-field-end>Échap</kbd></ng-template>
+        <ng-template #escapeHint><kbd cwKbd data-field-end>Esc</kbd></ng-template>
       }`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -298,14 +298,14 @@ export const PaletteEscapeCloses: Story = {
       findByRole: (role: string, options: { name: string }) => Promise<HTMLElement>;
       queryByRole: (role: string) => HTMLElement | null;
     } = within(document.body);
-    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Ouvrir la palette' }));
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Open the palette' }));
     const palette: HTMLElement = await body.findByRole('dialog', { name: 'Command palette' });
     const field: HTMLElement = within(palette).getByRole('combobox');
     await waitFor(() => expect(field).toHaveFocus());
     // The hint sits in the field row, next to the footer's own key hints.
     await waitFor(() => expect(palette.querySelector('[data-field-end]')).toBeVisible());
 
-    await userEvent.type(field, 'tableau');
+    await userEvent.type(field, 'board');
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(body.queryByRole('dialog')).toBeNull());
   },

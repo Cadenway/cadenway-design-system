@@ -759,7 +759,7 @@ const DEFAULT_MIN_WIDTH: 64 = 64;
  * @type {480}
  */
 const DEFAULT_MAX_WIDTH: 480 = 480;
-/* Sheet DataTableComplete, "Colonnes": ← → by 8 px, Shift + arrow by 32 px. */
+/* Sheet DataTableComplete, "Columns": ← → by 8 px, Shift + arrow by 32 px. */
 /**
  * Constant RESIZE_STEP
  *
@@ -788,7 +788,7 @@ const RESIZE_STEP_LARGE: 32 = 32;
  * @type {10}
  */
 const PAGE_STEP: 10 = 10;
-/* Sheet DataTableComplete, "Chargement": eight rows. */
+/* Sheet DataTableComplete, "Loading": eight rows. */
 /**
  * Constant SKELETON_ROWS
  *
@@ -5120,7 +5120,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
   protected toggleSort(column: ResolvedColumn<T>, additive: boolean): void {
     if (!column.sortable) return;
     const current: CwSortDirection | null = this.sortDir(column.key);
-    // Click: ascending, then descending, then no sort (sheet DataTableComplete, "Tri").
+    // Click: ascending, then descending, then no sort (sheet DataTableComplete, "Sorting").
     const next: CwSortDirection | null =
       current === null ? 'asc' : current === 'asc' ? 'desc' : null;
     let sort: CwSort[];
@@ -5780,7 +5780,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
       !isEditableTarget(target)
     ) {
       event.preventDefault();
-      // ContextMenu sheet, "Clavier": the menu opens on the focused element's top-left corner.
+      // ContextMenu sheet, "Keyboard": the menu opens on the focused element's top-left corner.
       const { left, top }: DOMRect = target.getBoundingClientRect();
       this.swallowUntil = performance.now() + SWALLOW_AFTER_OPEN;
       this.openRowMenu({ x: left, y: top }, target, 'first', entry);

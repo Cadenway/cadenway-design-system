@@ -1654,7 +1654,7 @@ export class CwCombobox<T = unknown>
       },
       phoneSheet: true,
     });
-    // The search field takes the focus once the panel is in the page (sheet, "Anatomie"), also
+    // The search field takes the focus once the panel is in the page (sheet, "Anatomy"), also
     // when the panel reopens during its closing animation and was never removed.
     afterNextRender(
       () => {

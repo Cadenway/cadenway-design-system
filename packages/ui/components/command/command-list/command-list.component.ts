@@ -4,7 +4,7 @@ import { COMMAND_LABELS } from '../command-labels.token';
 import { CommandState } from '../command-state/command-state.service';
 
 // The rows enter one by one, 60 ms then 30 ms more each, twelve at most (cw-motion-tokens), at
-// opening only: a group shown again by the filter must not replay it (Command sheet, "Mouvement").
+// opening only: a group shown again by the filter must not replay it (Command sheet, "Motion").
 /**
  * Constant ENTRANCE
  *

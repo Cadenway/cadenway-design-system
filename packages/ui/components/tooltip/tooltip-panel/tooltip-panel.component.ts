@@ -39,7 +39,7 @@ const BUBBLE: string =
   'relative block w-max max-w-64 rounded-md bg-foreground px-2.5 py-1.5 text-xs text-balance text-background shadow-sm dark:border dark:bg-popover dark:text-popover-foreground dark:[&_kbd]:bg-secondary dark:[&_kbd]:text-muted-foreground';
 
 // Opening: `pop-in`, except when the bubble replaces another one during `skipDelay` (sheet,
-// "Mouvement"). Closing: a fade.
+// "Motion"). Closing: a fade.
 /**
  * Constant MOTION
  *

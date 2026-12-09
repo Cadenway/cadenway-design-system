@@ -91,7 +91,7 @@ function light(canvasElement: HTMLElement): HTMLElement {
  *
  * @type {CwFilterOperator}
  */
-const IS: CwFilterOperator = { value: 'is', label: 'est' };
+const IS: CwFilterOperator = { value: 'is', label: 'is' };
 /**
  * Constant IS_NOT
  *
@@ -100,7 +100,7 @@ const IS: CwFilterOperator = { value: 'is', label: 'est' };
  *
  * @type {CwFilterOperator}
  */
-const IS_NOT: CwFilterOperator = { value: 'not', label: 'n’est pas' };
+const IS_NOT: CwFilterOperator = { value: 'not', label: 'is not' };
 
 /**
  * Constant FIELDS
@@ -113,62 +113,62 @@ const IS_NOT: CwFilterOperator = { value: 'not', label: 'n’est pas' };
 const FIELDS: CwFilterField[] = [
   {
     key: 'status',
-    label: 'Statut',
+    label: 'Status',
     icon: 'phosphorCircleHalfBold',
     type: 'status',
     operators: [IS, IS_NOT],
     options: [
-      { value: 'todo', label: 'À faire' },
-      { value: 'progress', label: 'En cours' },
-      { value: 'review', label: 'En revue' },
-      { value: 'waiting', label: 'En attente' },
-      { value: 'blocked', label: 'Bloqué' },
-      { value: 'done', label: 'Terminé' },
+      { value: 'todo', label: 'To do' },
+      { value: 'progress', label: 'In progress' },
+      { value: 'review', label: 'In review' },
+      { value: 'waiting', label: 'Waiting' },
+      { value: 'blocked', label: 'Blocked' },
+      { value: 'done', label: 'Done' },
     ],
   },
   {
     key: 'priority',
-    label: 'Priorité',
+    label: 'Priority',
     icon: 'phosphorCellSignalHighBold',
     type: 'select',
     operators: [IS, IS_NOT],
     options: [
-      { value: 'urgente', label: 'Urgente' },
-      { value: 'haute', label: 'Haute' },
-      { value: 'moyenne', label: 'Moyenne' },
-      { value: 'basse', label: 'Basse' },
+      { value: 'urgent', label: 'Urgent' },
+      { value: 'high', label: 'High' },
+      { value: 'medium', label: 'Medium' },
+      { value: 'low', label: 'Low' },
     ],
   },
   {
     key: 'people',
-    label: 'Assigné',
+    label: 'Assignee',
     icon: 'phosphorUserBold',
     type: 'person',
     operators: [IS, IS_NOT],
     options: [
-      { value: 'CM', label: 'Moi' },
+      { value: 'CM', label: 'Me' },
       { value: 'IR', label: 'Inès Robert' },
       { value: 'HD', label: 'Hugo Dubois' },
       { value: 'LP', label: 'Léa Petit' },
     ],
-    manyLabel: (count) => `${String(count)} personnes`,
+    manyLabel: (count) => `${String(count)} people`,
   },
   {
     key: 'due',
-    label: 'Échéance',
+    label: 'Due date',
     icon: 'phosphorCalendarBold',
     type: 'date',
     operators: [
-      { value: 'before', label: 'avant le' },
-      { value: 'after', label: 'après le' },
+      { value: 'before', label: 'before' },
+      { value: 'after', label: 'after' },
     ],
   },
   {
     key: 'labels',
-    label: 'Étiquette',
+    label: 'Label',
     icon: 'phosphorTagBold',
     type: 'select',
-    operators: [IS, { value: 'empty', label: 'est vide', valueless: true }],
+    operators: [IS, { value: 'empty', label: 'is empty', valueless: true }],
     options: [
       { value: 'bug', label: 'bug' },
       { value: 'design', label: 'design' },
@@ -201,21 +201,21 @@ const SPRINT: CwFilter[] = [
 const SAVED: CwSavedFilter[] = [
   {
     id: 'late',
-    label: 'Mes tâches en retard',
+    label: 'My overdue tasks',
     filters: [{ field: 'people', operator: 'is', value: ['CM'] }],
   },
-  { id: 'review', label: 'Revue du sprint', filters: SPRINT },
+  { id: 'review', label: 'Sprint review', filters: SPRINT },
   {
     id: 'bugs',
-    label: 'Bugs urgents',
+    label: 'Urgent bugs',
     filters: [
       { field: 'labels', operator: 'is', value: ['bug'] },
-      { field: 'priority', operator: 'is', value: ['urgente'] },
+      { field: 'priority', operator: 'is', value: ['urgent'] },
     ],
   },
 ];
 
-/* The mockup counts tasks (« Aucun filtre · 64 tâches »); the region names differ per theme so
+/* The mockup counts tasks (“No filters · 64 tasks”); the region names differ per theme so
    the two copies of each story keep unique landmarks. */
 /**
  * Function total
@@ -227,7 +227,7 @@ const SAVED: CwSavedFilter[] = [
  * @returns {string} Localized count label.
  */
 const total: (count: number) => string = (count: number): string =>
-  `${String(count)} ${count > 1 ? 'tâches' : 'tâche'}`;
+  `${String(count)} ${count > 1 ? 'tasks' : 'task'}`;
 /**
  * Constant LABELS
  *
@@ -238,7 +238,7 @@ const total: (count: number) => string = (count: number): string =>
  */
 const LABELS: Record<'light' | 'dark', Partial<CwFilterBarLabels>> = {
   light: { total },
-  dark: { total, region: 'Filtres actifs, thème sombre' },
+  dark: { total, region: 'Active filters, dark theme' },
 };
 
 /* Status icons and avatars: the consumer's media for its own fields. */
@@ -328,19 +328,19 @@ export const AddFilter: Story = {
     } = within(light(canvasElement));
     await userEvent.click(scope.getByRole('button', { name: 'Filter' }));
     const fields: HTMLElement = await within(document.body).findByRole('menu', { name: 'Fields' });
-    await userEvent.click(within(fields).getByRole('menuitem', { name: 'Priorité' }));
+    await userEvent.click(within(fields).getByRole('menuitem', { name: 'Priority' }));
 
-    const chip: HTMLElement = await scope.findByRole('group', { name: 'Priorité filter' });
+    const chip: HTMLElement = await scope.findByRole('group', { name: 'Priority filter' });
     const values: HTMLElement = await within(document.body).findByRole('menu', {
-      name: 'Priorité filter values',
+      name: 'Priority filter values',
     });
     await waitFor(() =>
-      expect(within(values).getByRole('menuitemcheckbox', { name: 'Urgente' })).toHaveFocus(),
+      expect(within(values).getByRole('menuitemcheckbox', { name: 'Urgent' })).toHaveFocus(),
     );
     await userEvent.keyboard(' ');
-    await expect(within(chip).getByRole('button', { name: 'Urgente' })).toBeInTheDocument();
+    await expect(within(chip).getByRole('button', { name: 'Urgent' })).toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
-    await expect(within(chip).getByRole('button', { name: 'Urgente' })).toHaveFocus();
+    await expect(within(chip).getByRole('button', { name: 'Urgent' })).toHaveFocus();
   },
 };
 
@@ -352,18 +352,18 @@ export const Values: Story = {
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const chip: HTMLElement = within(light(canvasElement)).getByRole('group', {
-      name: 'Statut filter',
+      name: 'Status filter',
     });
-    const value: HTMLElement = within(chip).getByRole('button', { name: 'En cours, Bloqué' });
+    const value: HTMLElement = within(chip).getByRole('button', { name: 'In progress, Blocked' });
     await userEvent.click(value);
     await expect(value).toHaveAttribute('aria-expanded', 'true');
 
     const menu: HTMLElement = await within(document.body).findByRole('menu', {
-      name: 'Statut filter values',
+      name: 'Status filter values',
     });
-    await userEvent.click(within(menu).getByRole('menuitemcheckbox', { name: 'À faire' }));
+    await userEvent.click(within(menu).getByRole('menuitemcheckbox', { name: 'To do' }));
     await expect(value).toHaveAttribute('aria-expanded', 'true');
-    await expect(value).toHaveTextContent('À faire, En cours, Bloqué');
+    await expect(value).toHaveTextContent('To do, In progress, Blocked');
   },
 };
 
@@ -379,17 +379,18 @@ export const SavedFilters: Story = {
       findByRole: (role: string, options?: { name?: string | RegExp }) => Promise<HTMLElement>;
       queryByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement | null;
     } = within(light(canvasElement));
-    await userEvent.click(scope.getByRole('button', { name: 'Mes tâches en retard' }));
+    await userEvent.click(scope.getByRole('button', { name: 'My overdue tasks' }));
     const menu: HTMLElement = await within(document.body).findByRole('menu', {
       name: 'Saved filters',
     });
-    await expect(
-      within(menu).getByRole('menuitem', { name: 'Mes tâches en retard' }),
-    ).toHaveAttribute('aria-current', 'true');
-    await userEvent.click(within(menu).getByRole('menuitem', { name: 'Revue du sprint' }));
+    await expect(within(menu).getByRole('menuitem', { name: 'My overdue tasks' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+    await userEvent.click(within(menu).getByRole('menuitem', { name: 'Sprint review' }));
     // The new chips enter with `animate-item-in`: present at once, visible once it ends.
-    await expect(await scope.findByRole('group', { name: 'Échéance filter' })).toBeInTheDocument();
-    await expect(scope.getByRole('button', { name: 'Revue du sprint' })).toBeInTheDocument();
+    await expect(await scope.findByRole('group', { name: 'Due date filter' })).toBeInTheDocument();
+    await expect(scope.getByRole('button', { name: 'Sprint review' })).toBeInTheDocument();
   },
 };
 
@@ -405,19 +406,19 @@ export const Keyboard: Story = {
       findByRole: (role: string, options?: { name?: string | RegExp }) => Promise<HTMLElement>;
       queryByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement | null;
     } = within(light(canvasElement));
-    scope.getByRole('button', { name: 'Remove Statut filter' }).focus();
+    scope.getByRole('button', { name: 'Remove Status filter' }).focus();
     await userEvent.keyboard('{Backspace}');
 
-    await waitFor(() => expect(scope.queryByRole('group', { name: 'Statut filter' })).toBeNull());
-    const people: HTMLElement = scope.getByRole('group', { name: 'Assigné filter' });
-    await expect(within(people).getByRole('button', { name: 'Operator: est' })).toHaveFocus();
+    await waitFor(() => expect(scope.queryByRole('group', { name: 'Status filter' })).toBeNull());
+    const people: HTMLElement = scope.getByRole('group', { name: 'Assignee filter' });
+    await expect(within(people).getByRole('button', { name: 'Operator: is' })).toHaveFocus();
 
     await userEvent.keyboard('{Enter}');
     const operators: HTMLElement = await within(document.body).findByRole('menu');
     await waitFor(() =>
-      expect(within(operators).getByRole('menuitem', { name: 'est' })).toHaveFocus(),
+      expect(within(operators).getByRole('menuitem', { name: 'is' })).toHaveFocus(),
     );
     await userEvent.keyboard('{Escape}');
-    await expect(within(people).getByRole('button', { name: 'Operator: est' })).toHaveFocus();
+    await expect(within(people).getByRole('button', { name: 'Operator: is' })).toHaveFocus();
   },
 };

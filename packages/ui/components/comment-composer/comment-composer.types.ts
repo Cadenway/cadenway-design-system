@@ -15,7 +15,7 @@ export type CwCommentComposerVariant = 'full' | 'compact';
  * Type CwCommentComposerMode
  *
  * @description
- * `create` sends a new comment (Envoyer); `edit` saves an existing one (Annuler, Enregistrer).
+ * `create` sends a new comment (Send); `edit` saves an existing one (Cancel, Save).
  *
  * @type {'create' | 'edit'}
  */
@@ -348,7 +348,7 @@ export interface CwCommentComposerLabels {
    * Property sendKeys
    *
    * @description
-   * The keys drawn inside Envoyer in the full variant when the frame is at least 420 px wide.
+   * The keys drawn inside Send in the full variant when the frame is at least 420 px wide.
    *
    * @type {readonly string[]}
    * @readonly

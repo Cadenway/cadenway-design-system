@@ -43,14 +43,14 @@ interface Task {
       (opened)="events.set([...events(), 'opened'])"
       (closed)="events.set([...events(), 'closed'])"
     >
-      Page quotas organisation
-      <input aria-label="Titre" />
+      Organization quotas page
+      <input aria-label="Title" />
     </article>
 
-    <cw-menu #taskMenu ariaLabel="Actions de CAD-482">
-      <button cwMenuItem (triggered)="opened.set(taskMenu.data())">Ouvrir</button>
+    <cw-menu #taskMenu ariaLabel="Actions for CAD-482">
+      <button cwMenuItem (triggered)="opened.set(taskMenu.data())">Open</button>
       <cw-menu-separator />
-      <button cwMenuItem variant="destructive">Supprimer</button>
+      <button cwMenuItem variant="destructive">Delete</button>
     </cw-menu>
   `,
 })
@@ -134,7 +134,7 @@ function contextMenu(target: Element, x: number = 120, y: number = 80): MouseEve
  * @returns {HTMLElement | null} Open task menu, or null when absent.
  */
 function panel(): HTMLElement | null {
-  return document.querySelector<HTMLElement>('[role="menu"][aria-label="Actions de CAD-482"]');
+  return document.querySelector<HTMLElement>('[role="menu"][aria-label="Actions for CAD-482"]');
 }
 
 /**
@@ -190,7 +190,7 @@ describe('CwContextMenuTriggerFor', () => {
     contextMenu(card);
     await fixture.whenStable();
 
-    item('Ouvrir').click();
+    item('Open').click();
     await fixture.whenStable();
 
     expect(component.opened()).toEqual({ key: 'CAD-482' });
@@ -206,7 +206,7 @@ describe('CwContextMenuTriggerFor', () => {
     );
     await fixture.whenStable();
 
-    expect(document.activeElement).toBe(item('Ouvrir'));
+    expect(document.activeElement).toBe(item('Open'));
 
     document.activeElement?.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
@@ -244,7 +244,7 @@ describe('CwContextMenuTriggerFor', () => {
       false,
     );
     expect(component.opened()).toBeNull();
-    item('Ouvrir').click();
+    item('Open').click();
     expect(component.opened()).toEqual({ key: 'CAD-482' });
     card.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }));
     card.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch' }));

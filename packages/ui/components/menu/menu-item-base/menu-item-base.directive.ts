@@ -21,7 +21,7 @@ import type { MenuItemHandle } from '../menu.token';
 
 /* Item of the DropdownMenu sheet (anatomy 2), 32 px: the pointer and the arrows share one highlight
    (`data-highlighted`), a submenu item whose panel is open stays selected (`aria-expanded`). Leading
-   icons are `ng-icon`, 16 px. Integration guide, "Placement des menus": options one line each. */
+   icons are `ng-icon`, 16 px. Integration guide, menu placement section: options one line each. */
 /**
  * Constant ITEM
  *

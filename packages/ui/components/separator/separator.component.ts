@@ -33,8 +33,8 @@ const ORIENTATIONS: Record<CwSeparatorOrientation, string> = {
  *
  * Decorative by default (`role="none"`): most lines separate content that headings or lists already
  * separate. With `decorative` false it is a `role="separator"` (and `aria-orientation` when
- * vertical). Text projected into a horizontal separator becomes its centered label (« Aujourd'hui »,
- * « ou »). The vertical line stretches to its flex container; give it a fixed height with the
+ * vertical). Text projected into a horizontal separator becomes its centered label (“Today”,
+ * “or”). The vertical line stretches to its flex container; give it a fixed height with the
  * native `class` (`h-4` in a toolbar). Spacing is layout: `my-3` in a panel, `-mx-1 my-1` in a menu.
  */
 @Component({

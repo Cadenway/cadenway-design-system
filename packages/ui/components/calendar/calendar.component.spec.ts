@@ -168,7 +168,7 @@ class Host {
   public readonly caption: WritableSignal<'label' | 'dropdown'> = signal<'label' | 'dropdown'>(
     'label',
   );
-  // Mockup "Réglages de l'instance": 1 and 11 November are public holidays.
+  // Mockup "Instance settings": 1 and 11 November are public holidays.
   /**
    * Property holidays
    *

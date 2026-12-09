@@ -89,7 +89,7 @@ const ENTRIES: CwTimeEntry[] = [
     person: { name: 'Léa Martin' },
     date: NOW,
     duration: 42 * MINUTE + 10_000,
-    note: "Correctif de l'export",
+    note: 'Export fix',
     billable: true,
     running: true,
   },
@@ -98,7 +98,7 @@ const ENTRIES: CwTimeEntry[] = [
     person: { name: 'Karim Benali' },
     date: YESTERDAY,
     duration: 90 * MINUTE,
-    note: 'Revue du correctif',
+    note: 'Fix review',
     billable: true,
   },
   {
@@ -106,7 +106,7 @@ const ENTRIES: CwTimeEntry[] = [
     person: { name: 'Léa Martin' },
     date: new Date(2026, 10, 10),
     duration: 33 * MINUTE,
-    note: 'Reproduction avec 2 000 lignes',
+    note: 'Reproduction with 2,000 rows',
   },
   { id: '4', person: { name: 'Inès Duval' }, date: new Date(2026, 10, 9), duration: 48 * MINUTE },
 ];
@@ -132,7 +132,7 @@ export const WithinEstimate: Story = {
   }),
 };
 
-/** Over the estimate: the mark at the estimate, the excess in grenat, « +33 min »; billable line. */
+/** Over the estimate: the mark at the estimate, the excess in grenat, “+33 min”; billable line. */
 export const OverEstimate: Story = {
   render: () => ({
     props: { total: 213 * MINUTE, estimate: 180 * MINUTE, billable: 180 * MINUTE },

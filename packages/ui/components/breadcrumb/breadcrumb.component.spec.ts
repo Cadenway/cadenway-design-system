@@ -19,13 +19,13 @@ import { CwBreadcrumb } from './breadcrumb.component';
   imports: [CwBreadcrumb, CwBreadcrumbLink, CwBreadcrumbPage, CwMenu, CwMenuItem, CwMenuTriggerFor],
   template: `
     <nav cwBreadcrumb [separator]="separator()">
-      <a cwBreadcrumbLink href="/espaces/produit">Produit</a>
+      <a cwBreadcrumbLink href="/spaces/product">Product</a>
       <a cwBreadcrumbLink href="/l/sprint-14">Sprint 14</a>
       <span cwBreadcrumbPage>CAD-482</span>
     </nav>
 
     <nav cwBreadcrumb ariaLabel="Subtask breadcrumb">
-      <a cwBreadcrumbLink href="/espaces/produit">Produit</a>
+      <a cwBreadcrumbLink href="/spaces/product">Product</a>
       <a cwBreadcrumbLink href="/l/sprint-14">Sprint 14</a>
       <a cwBreadcrumbLink href="/t/CAD-480" (click)="$event.preventDefault(); opened.set('CAD-480')"
         >Import JSON</a
@@ -33,11 +33,11 @@ import { CwBreadcrumb } from './breadcrumb.component';
       @if (deep()) {
         <a cwBreadcrumbLink href="/t/CAD-488">CAD-488</a>
       }
-      <span cwBreadcrumbPage>Mapper les champs</span>
+      <span cwBreadcrumbPage>Map the fields</span>
     </nav>
 
     <nav cwBreadcrumb ariaLabel="Breadcrumb with a menu level">
-      <a cwBreadcrumbLink href="/espaces/produit">Produit</a>
+      <a cwBreadcrumbLink href="/spaces/product">Product</a>
       <button cwBreadcrumbLink [cwMenuTriggerFor]="siblings">Sprint 14</button>
       <span cwBreadcrumbPage>CAD-482</span>
     </nav>
@@ -148,7 +148,7 @@ describe('CwBreadcrumb', () => {
   it('lays the levels out as an ordered list in a named navigation', () => {
     const nav: HTMLElement = trail(host, 'Breadcrumb');
 
-    expect(levels(nav)).toEqual(['Produit', 'Sprint 14', 'CAD-482']);
+    expect(levels(nav)).toEqual(['Product', 'Sprint 14', 'CAD-482']);
     expect(nav.querySelectorAll('ol > li[aria-hidden="true"]')).toHaveLength(2);
     expect(nav.dataset['size']).toBe('default');
   });
@@ -179,10 +179,10 @@ describe('CwBreadcrumb', () => {
     ).toEqual(['/', '/']);
   });
 
-  it('folds the middle levels past four into « … »', () => {
+  it('folds the middle levels past four into “…”', () => {
     const nav: HTMLElement = trail(host, 'Subtask breadcrumb');
 
-    expect(levels(nav)).toEqual(['Produit', 'Hidden levels', 'CAD-488', 'Mapper les champs']);
+    expect(levels(nav)).toEqual(['Product', 'Hidden levels', 'CAD-488', 'Map the fields']);
     const ellipsis: HTMLButtonElement | null = nav.querySelector<HTMLButtonElement>(
       'button[aria-label="Hidden levels"]',
     );
@@ -195,10 +195,10 @@ describe('CwBreadcrumb', () => {
     await fixture.whenStable();
 
     expect(levels(trail(host, 'Subtask breadcrumb'))).toEqual([
-      'Produit',
+      'Product',
       'Sprint 14',
       'Import JSON',
-      'Mapper les champs',
+      'Map the fields',
     ]);
   });
 

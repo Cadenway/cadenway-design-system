@@ -6,7 +6,7 @@ description: "The animation timings and easings of the Design System artifact, t
 # Motion tokens
 
 Source: the [Design System artifact](https://claude.ai/artifact/Xrfx4ccwixnRpFgVYvrCcZ), README
-section "Mouvement" and `project/tailwind/cadenway.css`; the mockup (`docs/maquette/source/styles/app.css`)
+section "Motion" and `project/tailwind/cadenway.css`; the mockup (`docs/maquette/source/styles/app.css`)
 for the animations that carry behavior. Easing `--ease-snap` = `cubic-bezier(0.16, 1, 0.3, 1)`: no
 bounce, reveal by mask and blur.
 

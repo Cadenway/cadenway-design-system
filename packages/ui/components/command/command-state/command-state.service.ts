@@ -533,7 +533,7 @@ export class CommandState {
       return;
     }
     if (event.key === 'Escape' && this.search() && (this.host()?.clearOnEscape?.() ?? true)) {
-      // Command sheet, "Clavier": Escape clears the search, then closes the palette.
+      // Command sheet, "Keyboard": Escape clears the search, then closes the palette.
       event.preventDefault();
       event.stopPropagation();
       this.setSearch('');

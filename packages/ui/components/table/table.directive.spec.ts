@@ -36,32 +36,32 @@ import { CwTable } from './table.directive';
     <cw-table-container>
       <table cwTable size="sm">
         <caption cwTableCaption>
-          Stockage par espace, au 12 nov.
+          Storage by space, as of Nov 12
         </caption>
         <thead cwTableHeader>
           <tr cwTableRow>
-            <th cwTableHead>Espace</th>
-            <th cwTableHead align="end">Pièces jointes</th>
+            <th cwTableHead>Space</th>
+            <th cwTableHead align="end">Attachments</th>
           </tr>
         </thead>
         <tbody cwTableBody>
           <tr cwTableRow>
-            <th cwTableHead scope="row">Produit</th>
-            <td cwTableCell align="end">1,2 Go</td>
+            <th cwTableHead scope="row">Product</th>
+            <td cwTableCell align="end">1.2 GB</td>
           </tr>
         </tbody>
         <tfoot cwTableFooter>
           <tr cwTableRow>
             <td cwTableCell>Total</td>
-            <td cwTableCell align="end">1,2 Go</td>
+            <td cwTableCell align="end">1.2 GB</td>
           </tr>
         </tfoot>
       </table>
     </cw-table-container>
-    <table cwTable aria-label="Temps passé, semaine 47">
+    <table cwTable aria-label="Time spent, week 47">
       <tbody cwTableBody>
         <tr cwTableRow>
-          <td cwTableEmpty colspan="3">Aucune saisie de temps cette semaine.</td>
+          <td cwTableEmpty colspan="3">No time logged this week.</td>
         </tr>
       </tbody>
     </table>
@@ -101,16 +101,16 @@ describe('CwTable', () => {
   it('keeps the native table semantics and exposes its size', () => {
     const table: HTMLTableElement | null = host.querySelector('table');
 
-    expect(table?.caption?.textContent.trim()).toBe('Stockage par espace, au 12 nov.');
+    expect(table?.caption?.textContent.trim()).toBe('Storage by space, as of Nov 12');
     expect(table?.tHead?.rows).toHaveLength(1);
     expect(table?.tFoot?.rows).toHaveLength(1);
     expect(table?.dataset['size']).toBe('sm');
   });
 
   it('scopes headers to their column unless another scope is given', () => {
-    expect(headerNamed('Espace').getAttribute('scope')).toBe('col');
-    expect(headerNamed('Pièces jointes').getAttribute('scope')).toBe('col');
-    expect(headerNamed('Produit').getAttribute('scope')).toBe('row');
+    expect(headerNamed('Space').getAttribute('scope')).toBe('col');
+    expect(headerNamed('Attachments').getAttribute('scope')).toBe('col');
+    expect(headerNamed('Product').getAttribute('scope')).toBe('row');
   });
 
   it('keeps the container out of the tab order while the table fits', () => {
@@ -119,7 +119,7 @@ describe('CwTable', () => {
 
   it('spans the empty state over the columns', () => {
     const empty: HTMLTableCellElement | undefined = Array.from(host.querySelectorAll('td')).find(
-      (cell) => cell.textContent.trim() === 'Aucune saisie de temps cette semaine.',
+      (cell) => cell.textContent.trim() === 'No time logged this week.',
     );
     expect(empty?.colSpan).toBe(3);
   });

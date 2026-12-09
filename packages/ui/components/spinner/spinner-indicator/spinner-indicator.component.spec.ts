@@ -13,7 +13,7 @@ import { CwSpinnerIndicator } from './spinner-indicator.component';
  */
 @Component({
   imports: [CwSpinnerIndicator],
-  template: `<cw-spinner [active]="waiting()" label="Analyse des tâches" showLabel />`,
+  template: `<cw-spinner [active]="waiting()" label="Analyzing tasks" showLabel />`,
 })
 class Host {
   // #region Properties
@@ -50,13 +50,13 @@ describe('CwSpinnerIndicator', () => {
     expect(indicator()).toBeNull();
     vi.advanceTimersByTime(300);
     fixture.detectChanges();
-    expect(indicator()).toBe('Analyse des tâches');
+    expect(indicator()).toBe('Analyzing tasks');
 
     fixture.componentInstance.waiting.set(false);
     fixture.detectChanges();
     vi.advanceTimersByTime(200);
     fixture.detectChanges();
-    expect(indicator()).toBe('Analyse des tâches');
+    expect(indicator()).toBe('Analyzing tasks');
     vi.advanceTimersByTime(300);
     fixture.detectChanges();
     expect(indicator()).toBeNull();

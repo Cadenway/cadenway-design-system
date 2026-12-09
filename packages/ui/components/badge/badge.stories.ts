@@ -55,12 +55,12 @@ export const Variants: Story = {
   render: () => ({
     template: `
       <div class="flex flex-wrap items-center gap-2">
-        <span cwBadge>Nouveau</span>
-        <span cwBadge variant="secondary">Brouillon</span>
-        <span cwBadge variant="destructive">Échec</span>
+        <span cwBadge>New</span>
+        <span cwBadge variant="secondary">Draft</span>
+        <span cwBadge variant="destructive">Failed</span>
         <span cwBadge variant="outline">Front</span>
-        <span cwBadge variant="ghost">Filtre</span>
-        <a cwBadge variant="link" href="#liste">Voir la liste</a>
+        <span cwBadge variant="ghost">Filter</span>
+        <a cwBadge variant="link" href="#list">View list</a>
       </div>`,
   }),
 };
@@ -74,14 +74,14 @@ export const Sizes: Story = {
         <span cwBadge variant="outline" size="sm">API</span>
       </div>
       <div class="mt-3 flex flex-wrap items-center gap-5 text-sm">
-        <span class="flex items-center gap-1.5 font-medium">Commentaires
+        <span class="flex items-center gap-1.5 font-medium">Comments
           <span cwBadge variant="secondary" size="sm" class="min-w-[18px] rounded-full tabular-nums">
-            <span aria-hidden="true">12</span><span class="sr-only">commentaires</span>
+            <span aria-hidden="true">12</span><span class="sr-only">comments</span>
           </span>
         </span>
-        <span class="flex items-center gap-1.5">Tâches
+        <span class="flex items-center gap-1.5">Tasks
           <span cwBadge variant="secondary" size="sm" class="min-w-[18px] rounded-full tabular-nums">
-            <span aria-hidden="true">99+</span><span class="sr-only">plus de 99 tâches</span>
+            <span aria-hidden="true">99+</span><span class="sr-only">more than 99 tasks</span>
           </span>
         </span>
       </div>`,
@@ -122,7 +122,7 @@ export const Priorities: Story = {
         <cw-priority-badge priority="basse" />
       </div>
       <div class="mt-3 flex items-center gap-3">
-        <span class="text-xs text-muted-foreground">Sans libellé</span>
+        <span class="text-xs text-muted-foreground">Without label</span>
         <cw-priority-badge priority="urgente" [showLabel]="false" />
         <cw-priority-badge priority="haute" [showLabel]="false" />
         <cw-priority-badge priority="moyenne" [showLabel]="false" />
@@ -146,10 +146,10 @@ export const Clickable: Story = {
     template: `
       <div class="flex flex-wrap items-center gap-3">
         <a cwBadge variant="outline" href="#design">Design</a>
-        <button cwBadge variant="ghost" (click)="count = count + 1">Filtre</button>
-        <a cwBadge variant="secondary" href="#brouillon">Brouillon</a>
-        <a cwBadge variant="outline" href="#archive" disabled>Archivée</a>
-        <span class="text-sm text-muted-foreground" role="status">{{ count }} filtre(s)</span>
+        <button cwBadge variant="ghost" (click)="count = count + 1">Filter</button>
+        <a cwBadge variant="secondary" href="#draft">Draft</a>
+        <a cwBadge variant="outline" href="#archive" disabled>Archived</a>
+        <span class="text-sm text-muted-foreground" role="status">{{ count }} filter(s)</span>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -159,10 +159,10 @@ export const Clickable: Story = {
     await userEvent.tab();
     await expect(scope.getByRole('link', { name: 'Design' })).toHaveFocus();
     await userEvent.tab();
-    await expect(scope.getByRole('button', { name: 'Filtre' })).toHaveFocus();
+    await expect(scope.getByRole('button', { name: 'Filter' })).toHaveFocus();
     await userEvent.keyboard('{Enter}');
-    await expect(scope.getByRole('status')).toHaveTextContent('1 filtre(s)');
-    await expect(scope.getByRole('link', { name: 'Archivée' })).toHaveAttribute(
+    await expect(scope.getByRole('status')).toHaveTextContent('1 filter(s)');
+    await expect(scope.getByRole('link', { name: 'Archived' })).toHaveAttribute(
       'aria-disabled',
       'true',
     );

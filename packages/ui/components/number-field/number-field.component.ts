@@ -88,7 +88,7 @@ const BUTTON_SIZES: Record<CwNumberFieldSize, CwButtonSize> = {
  * Constant decimalSeparator
  *
  * @description
- * Returns the decimal separator of a locale (`,` in `fr-FR`, `.` in `en-US`), computed once per
+ * Returns the decimal separator of a locale (`,` in `de-DE`, `.` in `en-US`), computed once per
  * locale.
  *
  * @type {(locale: string) => string}

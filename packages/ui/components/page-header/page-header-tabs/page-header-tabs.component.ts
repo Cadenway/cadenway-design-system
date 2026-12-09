@@ -38,7 +38,7 @@ const ENDS: Readonly<Record<CwPageHeaderSize, string>> = {
  * @class CwPageHeaderTabs
  *
  * @description
- * The view tabs of a `cw-page-header` (Liste · Tableau · Calendrier · Gantt · + Vue), always in the
+ * The view tabs of a `cw-page-header` (List · Board · Calendar · Gantt · + View), always in the
  * Tabs `bar` variant (Page Header sheet, tabs in the `bar` variant).
  *
  * Project one `cw-tabs` with its `cw-tabs-list`: this part provides `provideCwTabs({ variant: 'bar'

@@ -13,7 +13,7 @@ the skills relevant to the task.
   `project/tailwind/cadenway.css` and `docs/maquette/source/styles/app.css` as relevant.
 - For status or priority display, consult `docs/maquette/source/StatutTache.dc.html` or
   `docs/maquette/source/PrioriteTache.dc.html` and the integration guide sections
-  “Composants métier” and “Comportements transverses”.
+  on business components and cross-cutting behaviors.
 - For brick behavior, apply the brick, public API and story rules. Verify the accessibility checks.
 - Get versions and scripts from `package.json`. Keep version declarations there.
 

@@ -14,8 +14,8 @@ import { CwStatGroup } from './stat-group.component';
   imports: [CwStat, CwStatGroup],
   template: `
     <cw-stat-group ariaLabel="Sprint 14">
-      <cw-stat label="Ouvertes" value="18" />
-      <cw-stat label="Terminées" value="12" />
+      <cw-stat label="Open" value="18" />
+      <cw-stat label="Done" value="12" />
     </cw-stat-group>
   `,
 })

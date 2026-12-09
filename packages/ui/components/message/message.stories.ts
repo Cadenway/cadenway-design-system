@@ -187,8 +187,8 @@ export const Grouped: Story = {
           <cw-bubble>
             <a href="#karim">@Karim Benali</a> can you check drag and drop?
             <cw-bubble-reactions>
-              <button cwBubbleReaction icon="thumbs-up" label="D'accord" [count]="2" [(pressed)]="liked"></button>
-              <button cwBubbleReaction icon="eyes" label="Je regarde" [count]="1"></button>
+              <button cwBubbleReaction icon="thumbs-up" label="Agreed" [count]="2" [(pressed)]="liked"></button>
+              <button cwBubbleReaction icon="eyes" label="Looking" [count]="1"></button>
             </cw-bubble-reactions>
           </cw-bubble>
         </cw-message>
@@ -243,7 +243,7 @@ export const StateNotes: Story = {
         </cw-message>
         <cw-message author="Léa Martin" [time]="time">
           <cw-message-avatar><cw-avatar name="Léa Martin" /></cw-message-avatar>
-          <cw-bubble>Maquettes ici : drive-partage.example/cal</cw-bubble>
+          <cw-bubble>Mockups here: shared-drive.example/cal</cw-bubble>
           <cw-message-note tone="warning">External link flagged: domain not approved by the instance.</cw-message-note>
         </cw-message>
       </div>`,
@@ -271,7 +271,7 @@ export const SendingAndFailed: Story = {
           <cw-bubble>Tested on Excel 2019: accents come through.</cw-bubble>
         </cw-message>
         <cw-message variant="outgoing" [time]="time" status="failed">
-          <cw-bubble>Je fusionne ce soir.</cw-bubble>
+          <cw-bubble>Merging tonight.</cw-bubble>
         </cw-message>
       </div>`,
   }),

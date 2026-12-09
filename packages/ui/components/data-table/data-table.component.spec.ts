@@ -90,10 +90,10 @@ interface Task {
  * @type {readonly Task[]}
  */
 const TASKS: readonly Task[] = [
-  { id: 'CAD-482', name: "Corriger l'export CSV", status: 'progress', estimate: 3 },
-  { id: 'CAD-479', name: 'Maquetter la vue Calendrier', status: 'progress', estimate: 5 },
-  { id: 'CAD-471', name: 'Migrer les pièces jointes', status: 'blocked', estimate: 8 },
-  { id: 'CAD-488', name: 'Importer les espaces', status: 'todo', estimate: 2 },
+  { id: 'CAD-482', name: 'Fix the CSV export', status: 'progress', estimate: 3 },
+  { id: 'CAD-479', name: 'Lay out the Calendar view', status: 'progress', estimate: 5 },
+  { id: 'CAD-471', name: 'Migrate the attachments', status: 'blocked', estimate: 8 },
+  { id: 'CAD-488', name: 'Import the spaces', status: 'todo', estimate: 2 },
 ];
 
 /**
@@ -105,8 +105,8 @@ const TASKS: readonly Task[] = [
  * @type {readonly CwBulkAction[]}
  */
 const ACTIONS: readonly CwBulkAction[] = [
-  { id: 'status', label: 'Statut', shortcut: 'S' },
-  { id: 'delete', label: 'Supprimer', shortcut: 'Delete', variant: 'destructive' },
+  { id: 'status', label: 'Status', shortcut: 'S' },
+  { id: 'delete', label: 'Delete', shortcut: 'Delete', variant: 'destructive' },
 ];
 
 /**
@@ -275,7 +275,7 @@ describe('CwDataTable group selection template', () => {
   imports: [CwDataTable, CwDataTableColumn, CwCellDef, CwCellEditorDef, CwDataTableEmpty],
   template: `
     <cw-data-table
-      ariaLabel="Tâches de Produit"
+      ariaLabel="Product tasks"
       [data]="data()"
       [virtual]="virtual()"
       [groupBy]="groupBy()"
@@ -297,29 +297,23 @@ describe('CwDataTable group selection template', () => {
       (bulkAction)="bulk.push($event)"
       (columnResize)="resizes.push($event)"
     >
-      <cw-data-table-column key="name" header="Nom" sortable>
+      <cw-data-table-column key="name" header="Name" sortable>
         <ng-template cwCell let-task>
           <span>{{ task.name }}</span>
         </ng-template>
         <ng-template cwCellEditor let-task let-commit="commit">
           <input
-            aria-label="Nom de la tâche"
+            aria-label="Task name"
             [value]="task.name"
             (keydown.enter)="commit($any($event.target).value)"
             (blur)="commitOnBlur() && commit($any($event.target).value)"
           />
         </ng-template>
       </cw-data-table-column>
-      <cw-data-table-column key="status" header="Statut" sortable />
-      <cw-data-table-column
-        key="estimate"
-        header="Estimation"
-        align="end"
-        sortable
-        [minWidth]="72"
-      />
+      <cw-data-table-column key="status" header="Status" sortable />
+      <cw-data-table-column key="estimate" header="Estimate" align="end" sortable [minWidth]="72" />
       @if (projectEmpty()) {
-        <p cwDataTableEmpty>Aucun résultat pour « export pdf »</p>
+        <p cwDataTableEmpty>No results for “export pdf”</p>
       }
     </cw-data-table>
   `,
@@ -575,7 +569,7 @@ class Host {
    * @readonly
    */
   public readonly groupLabel: (key: string) => string = (key: string): string =>
-    ({ progress: 'En cours', blocked: 'Bloqué', todo: 'À faire' })[key] ?? key;
+    ({ progress: 'In progress', blocked: 'Blocked', todo: 'To do' })[key] ?? key;
   // #endregion
 }
 
@@ -724,15 +718,15 @@ describe('CwDataTable', () => {
 
   describe('rows and columns', () => {
     it('renders a named grid with a header and one row per item', () => {
-      const grid: HTMLElement = one(host, 'grid', 'Tâches de Produit');
+      const grid: HTMLElement = one(host, 'grid', 'Product tasks');
       expect(grid.getAttribute('aria-multiselectable')).toBe('true');
       expect(grid.getAttribute('aria-rowcount')).toBe('5');
       expect(grid.getAttribute('aria-colcount')).toBe('4');
       expect(byRole(host, 'columnheader').map((th) => th.textContent.trim())).toEqual([
         '',
-        'Nom',
-        'Statut',
-        'Estimation',
+        'Name',
+        'Status',
+        'Estimate',
       ]);
       expect(names(host)).toEqual(TASKS.map((task) => task.name));
     });
@@ -747,8 +741,8 @@ describe('CwDataTable', () => {
       await stable();
       expect(byRole(host, 'columnheader').map((th) => th.textContent.trim())).toEqual([
         '',
-        'Nom',
-        'Estimation',
+        'Name',
+        'Estimate',
       ]);
     });
 
@@ -757,9 +751,9 @@ describe('CwDataTable', () => {
       await stable();
       expect(byRole(host, 'columnheader').map((th) => th.textContent.trim())).toEqual([
         '',
-        'Nom',
-        'Estimation',
-        'Statut',
+        'Name',
+        'Estimate',
+        'Status',
       ]);
     });
   });
@@ -778,7 +772,7 @@ describe('CwDataTable', () => {
       await stable();
       expect(dataRows(host).length).toBeLessThan(50);
       expect(dataRows(host)[0].getAttribute('aria-rowindex')).toBe('2');
-      const grid: HTMLElement = one(host, 'grid', 'Tâches de Produit');
+      const grid: HTMLElement = one(host, 'grid', 'Product tasks');
       const scroller: HTMLElement = required(grid.parentElement);
       Object.defineProperty(scroller, 'clientHeight', { configurable: true, value: 360 });
       Object.defineProperty(scroller, 'scrollTop', {
@@ -818,7 +812,7 @@ describe('CwDataTable', () => {
       );
       component.virtual.set(true);
       await stable();
-      const grid: HTMLElement = one(host, 'grid', 'Tâches de Produit');
+      const grid: HTMLElement = one(host, 'grid', 'Product tasks');
       const scroller: HTMLElement = required(grid.parentElement);
       Object.defineProperty(scroller, 'clientHeight', { configurable: true, value: 360 });
       Object.defineProperty(scroller, 'scrollTop', {
@@ -853,7 +847,7 @@ describe('CwDataTable', () => {
       );
       component.virtual.set(true);
       await stable();
-      const scroller: HTMLElement = required(one(host, 'grid', 'Tâches de Produit').parentElement);
+      const scroller: HTMLElement = required(one(host, 'grid', 'Product tasks').parentElement);
       Object.defineProperty(scroller, 'clientHeight', { configurable: true, value: 360 });
       Object.defineProperty(scroller, 'scrollTop', {
         configurable: true,
@@ -911,7 +905,7 @@ describe('CwDataTable', () => {
       );
       component.virtual.set(true);
       await stable();
-      const scroller: HTMLElement = required(one(host, 'grid', 'Tâches de Produit').parentElement);
+      const scroller: HTMLElement = required(one(host, 'grid', 'Product tasks').parentElement);
       Object.defineProperty(scroller, 'clientHeight', { configurable: true, value: 360 });
       Object.defineProperty(scroller, 'scrollTop', {
         configurable: true,
@@ -978,7 +972,7 @@ describe('CwDataTable', () => {
       key(last, { key: 'ArrowDown' });
       await stable();
       const group: HTMLElement = required(
-        button(host, 'Bloqué').closest<HTMLElement>('[role="gridcell"]'),
+        button(host, 'Blocked').closest<HTMLElement>('[role="gridcell"]'),
       );
       expect(document.activeElement).toBe(group);
       key(group, { key: 'ArrowDown' });
@@ -1003,7 +997,7 @@ describe('CwDataTable', () => {
       );
       component.virtual.set(true);
       await stable();
-      const scroller: HTMLElement = required(one(host, 'grid', 'Tâches de Produit').parentElement);
+      const scroller: HTMLElement = required(one(host, 'grid', 'Product tasks').parentElement);
       Object.defineProperty(scroller, 'clientHeight', { configurable: true, value: 360 });
       Object.defineProperty(scroller, 'scrollTop', {
         configurable: true,
@@ -1039,7 +1033,7 @@ describe('CwDataTable', () => {
       component.virtual.set(true);
       component.commitOnBlur.set(true);
       await stable();
-      const scroller: HTMLElement = required(one(host, 'grid', 'Tâches de Produit').parentElement);
+      const scroller: HTMLElement = required(one(host, 'grid', 'Product tasks').parentElement);
       Object.defineProperty(scroller, 'clientHeight', { configurable: true, value: 360 });
       Object.defineProperty(scroller, 'scrollTop', {
         configurable: true,
@@ -1051,7 +1045,7 @@ describe('CwDataTable', () => {
       key(cell, { key: 'F2' });
       await stable();
       const editor: HTMLInputElement = required(
-        host.querySelector<HTMLInputElement>('input[aria-label="Nom de la tâche"]'),
+        host.querySelector<HTMLInputElement>('input[aria-label="Task name"]'),
       );
       editor.value = 'Updated draft';
       scroller.scrollTop = 18000;
@@ -1071,7 +1065,7 @@ describe('CwDataTable', () => {
       expect(document.activeElement?.closest('[role="row"]')?.getAttribute('aria-rowindex')).toBe(
         '3',
       );
-      expect(document.activeElement?.getAttribute('aria-label')).toBe('Nom de la tâche');
+      expect(document.activeElement?.getAttribute('aria-label')).toBe('Task name');
       expect(scroller.scrollTop).toBeLessThan(100);
     });
 
@@ -1086,7 +1080,7 @@ describe('CwDataTable', () => {
       );
       component.virtual.set(true);
       await stable();
-      const scroller: HTMLElement = required(one(host, 'grid', 'Tâches de Produit').parentElement);
+      const scroller: HTMLElement = required(one(host, 'grid', 'Product tasks').parentElement);
       Object.defineProperty(scroller, 'clientHeight', { configurable: true, value: 360 });
       Object.defineProperty(scroller, 'scrollTop', {
         configurable: true,
@@ -1098,7 +1092,7 @@ describe('CwDataTable', () => {
       key(edited, { key: 'F2' });
       await stable();
       const editor: HTMLInputElement = required(
-        host.querySelector<HTMLInputElement>('input[aria-label="Nom de la tâche"]'),
+        host.querySelector<HTMLInputElement>('input[aria-label="Task name"]'),
       );
       const active: HTMLElement = byRole(dataRows(host)[10], 'gridcell')[1];
       active.focus();
@@ -1133,7 +1127,7 @@ describe('CwDataTable', () => {
       await stable();
       component.virtual.set(false);
       await stable();
-      const scroller: HTMLElement = required(one(host, 'grid', 'Tâches de Produit').parentElement);
+      const scroller: HTMLElement = required(one(host, 'grid', 'Product tasks').parentElement);
       const frame: { mockRestore: () => void } = vi.spyOn(globalThis, 'requestAnimationFrame');
       scroller.dispatchEvent(new Event('scroll'));
       expect(frame).not.toHaveBeenCalled();
@@ -1141,7 +1135,7 @@ describe('CwDataTable', () => {
     });
 
     it('does not schedule scroll measurements while virtual mode is disabled', () => {
-      const scroller: HTMLElement = required(one(host, 'grid', 'Tâches de Produit').parentElement);
+      const scroller: HTMLElement = required(one(host, 'grid', 'Product tasks').parentElement);
       const frame: { mockRestore: () => void } = vi.spyOn(globalThis, 'requestAnimationFrame');
       scroller.dispatchEvent(new Event('scroll'));
       expect(frame).not.toHaveBeenCalled();
@@ -1162,7 +1156,7 @@ describe('CwDataTable', () => {
       component.pageSize.set(100);
       component.virtual.set(true);
       await stable();
-      const scroller: HTMLElement = required(one(host, 'grid', 'Tâches de Produit').parentElement);
+      const scroller: HTMLElement = required(one(host, 'grid', 'Product tasks').parentElement);
       Object.defineProperty(scroller, 'clientHeight', { configurable: true, value: 360 });
       Object.defineProperty(scroller, 'scrollTop', {
         configurable: true,
@@ -1211,7 +1205,7 @@ describe('CwDataTable', () => {
       );
       component.virtual.set(true);
       await stable();
-      const scroller: HTMLElement = required(one(host, 'grid', 'Tâches de Produit').parentElement);
+      const scroller: HTMLElement = required(one(host, 'grid', 'Product tasks').parentElement);
       Object.defineProperty(scroller, 'clientHeight', { configurable: true, value: 360 });
       Object.defineProperty(scroller, 'scrollTop', {
         configurable: true,
@@ -1273,7 +1267,7 @@ describe('CwDataTable', () => {
             estimate: index,
           })),
         );
-        const grid: HTMLElement = one(host, 'grid', 'Tâches de Produit');
+        const grid: HTMLElement = one(host, 'grid', 'Product tasks');
         const scroller: HTMLElement = required(grid.parentElement);
         Object.defineProperty(scroller, 'clientHeight', { configurable: true, value: 360 });
         component.virtual.set(true);
@@ -1440,7 +1434,7 @@ describe('CwDataTable', () => {
             estimate: index,
           })),
         );
-        const grid: HTMLElement = one(host, 'grid', 'Tâches de Produit');
+        const grid: HTMLElement = one(host, 'grid', 'Product tasks');
         const scroller: HTMLElement = required(grid.parentElement);
         Object.defineProperty(scroller, 'clientHeight', { configurable: true, value: 360 });
         Object.defineProperty(scroller, 'scrollTop', {
@@ -1587,19 +1581,19 @@ describe('CwDataTable', () => {
 
   describe('sorting', () => {
     it('cycles ascending, descending, then no sort on click', async () => {
-      const sortButton: () => HTMLButtonElement = (): HTMLButtonElement => button(host, 'Nom');
+      const sortButton: () => HTMLButtonElement = (): HTMLButtonElement => button(host, 'Name');
       sortButton().click();
       await stable();
       expect(component.sort()).toEqual([{ key: 'name', dir: 'asc' }]);
       expect(
-        one(host, 'columnheader', 'Nom, primary sort ascending').getAttribute('aria-sort'),
+        one(host, 'columnheader', 'Name, primary sort ascending').getAttribute('aria-sort'),
       ).toBe('ascending');
-      expect(names(host)[0]).toBe("Corriger l'export CSV");
+      expect(names(host)[0]).toBe('Fix the CSV export');
 
       sortButton().click();
       await stable();
       expect(component.sort()).toEqual([{ key: 'name', dir: 'desc' }]);
-      expect(names(host)[0]).toBe('Migrer les pièces jointes');
+      expect(names(host)[0]).toBe('Migrate the attachments');
 
       sortButton().click();
       await stable();
@@ -1608,9 +1602,9 @@ describe('CwDataTable', () => {
     });
 
     it('adds a secondary criterion with Shift + click', async () => {
-      button(host, 'Statut').click();
+      button(host, 'Status').click();
       await stable();
-      button(host, 'Estimation').dispatchEvent(
+      button(host, 'Estimate').dispatchEvent(
         new MouseEvent('click', { bubbles: true, shiftKey: true }),
       );
       await stable();
@@ -1620,10 +1614,10 @@ describe('CwDataTable', () => {
       ]);
       // blocked, progress (3 then 5), todo
       expect(names(host)).toEqual([
-        'Migrer les pièces jointes',
-        "Corriger l'export CSV",
-        'Maquetter la vue Calendrier',
-        'Importer les espaces',
+        'Migrate the attachments',
+        'Fix the CSV export',
+        'Lay out the Calendar view',
+        'Import the spaces',
       ]);
       const estimate: HTMLElement | undefined = byRole(host, 'columnheader').find(
         (th) => th.dataset['cwCol'] === 'estimate',
@@ -1673,21 +1667,21 @@ describe('CwDataTable', () => {
     });
 
     it('renders one group row per value with its count', () => {
-      expect(button(host, 'En cours').getAttribute('aria-expanded')).toBe('true');
-      expect(button(host, 'En cours').textContent).toContain('2');
-      expect(button(host, 'Bloqué').textContent).toContain('1');
-      expect(one(host, 'grid', 'Tâches de Produit').getAttribute('aria-rowcount')).toBe('8');
+      expect(button(host, 'In progress').getAttribute('aria-expanded')).toBe('true');
+      expect(button(host, 'In progress').textContent).toContain('2');
+      expect(button(host, 'Blocked').textContent).toContain('1');
+      expect(one(host, 'grid', 'Product tasks').getAttribute('aria-rowcount')).toBe('8');
     });
 
     it('folds a group on click and with ArrowLeft', async () => {
-      button(host, 'En cours').click();
+      button(host, 'In progress').click();
       await stable();
       expect(component.collapsed()).toEqual(['progress']);
-      expect(button(host, 'En cours').getAttribute('aria-expanded')).toBe('false');
-      expect(names(host)).toEqual(['Migrer les pièces jointes', 'Importer les espaces']);
+      expect(button(host, 'In progress').getAttribute('aria-expanded')).toBe('false');
+      expect(names(host)).toEqual(['Migrate the attachments', 'Import the spaces']);
 
       const blockedCell: HTMLElement = required(
-        button(host, 'Bloqué').closest<HTMLElement>('[role="gridcell"]'),
+        button(host, 'Blocked').closest<HTMLElement>('[role="gridcell"]'),
       );
       key(blockedCell, { key: 'ArrowLeft' });
       await stable();
@@ -1807,7 +1801,7 @@ describe('CwDataTable', () => {
       component.data.set(
         Array.from({ length: 200 }, (_, index): Task => ({
           id: String(index),
-          name: `Tâche ${String(index)}`,
+          name: `Task ${String(index)}`,
           status: index < 100 ? 'progress' : 'todo',
           estimate: index,
         })),
@@ -1815,7 +1809,7 @@ describe('CwDataTable', () => {
       component.groupBy.set('status');
       component.virtual.set(true);
       await stable();
-      scroller = required(one(host, 'grid', 'Tâches de Produit').parentElement);
+      scroller = required(one(host, 'grid', 'Product tasks').parentElement);
       // jsdom has no layout: give the viewport a box so fold measurements reach the rows.
       Object.defineProperty(scroller, 'clientHeight', { configurable: true, value: 360 });
       Object.defineProperty(scroller, 'scrollTop', {
@@ -1848,10 +1842,10 @@ describe('CwDataTable', () => {
       for (const top of [540, 1080, 0]) await scrollTo(top);
       boxes.mockClear();
       const before: number = mountedRows();
-      button(host, 'En cours').click();
+      button(host, 'In progress').click();
       await stable();
       expect(component.collapsed()).toEqual(['progress']);
-      expect(button(host, 'À faire').getAttribute('aria-expanded')).toBe('true');
+      expect(button(host, 'To do').getAttribute('aria-expanded')).toBe('true');
       expect(rowReads()).toBeGreaterThan(0);
       expect(rowReads()).toBeLessThanOrEqual(before + mountedRows());
 
@@ -1863,7 +1857,7 @@ describe('CwDataTable', () => {
     it('does not measure a data change that folds nothing', async () => {
       component.data.update((tasks: readonly Task[]) => [
         ...tasks,
-        { id: 'new', name: 'Nouvelle tâche', status: 'todo', estimate: 1 },
+        { id: 'new', name: 'New task', status: 'todo', estimate: 1 },
       ]);
       await stable();
       expect(rowReads()).toBe(0);
@@ -1891,7 +1885,7 @@ describe('CwDataTable', () => {
 
     it('skips measurements when the application or the system asks for reduced motion', async () => {
       document.documentElement.setAttribute('data-reduced-motion', '');
-      button(host, 'En cours').click();
+      button(host, 'In progress').click();
       await stable();
       expect(component.collapsed()).toEqual(['progress']);
       expect(rowReads()).toBe(0);
@@ -1908,7 +1902,7 @@ describe('CwDataTable', () => {
         }),
       });
       try {
-        button(host, 'En cours').click();
+        button(host, 'In progress').click();
         await stable();
         expect(component.collapsed()).toEqual([]);
         expect(rowReads()).toBe(0);
@@ -1942,14 +1936,14 @@ describe('CwDataTable', () => {
           document.documentElement.removeAttribute('data-reduced-motion');
           if (media) Object.defineProperty(window, 'matchMedia', media);
           else Reflect.deleteProperty(window, 'matchMedia');
-          button(host, 'En cours').click();
+          button(host, 'In progress').click();
           await stable();
           expect(running()).toBeGreaterThan(0);
           expect(host.querySelector('[data-cw-fold-exit]')).not.toBeNull();
 
           prefer();
           boxes.mockClear();
-          button(host, 'En cours').click();
+          button(host, 'In progress').click();
           await stable();
           expect(component.collapsed()).toEqual([]);
           expect(running()).toBe(0);
@@ -1977,7 +1971,7 @@ describe('CwDataTable', () => {
           component.loading.set(false);
           component.collapsed.set([]);
           await stable();
-          button(host, 'En cours').click();
+          button(host, 'In progress').click();
           await stable();
           expect(running()).toBeGreaterThan(0);
           end();
@@ -1992,7 +1986,7 @@ describe('CwDataTable', () => {
 
     it('ends a running fold when the table is destroyed', async () => {
       const running: () => number = animateFolds();
-      button(host, 'En cours').click();
+      button(host, 'In progress').click();
       await stable();
       expect(running()).toBeGreaterThan(0);
       fixture.destroy();
@@ -2004,7 +1998,7 @@ describe('CwDataTable', () => {
       component.foldMotion.set(false);
       await stable();
       boxes.mockClear();
-      button(host, 'En cours').click();
+      button(host, 'In progress').click();
       await stable();
       expect(component.collapsed()).toEqual(['progress']);
       expect(rowReads()).toBe(0);
@@ -2015,7 +2009,7 @@ describe('CwDataTable', () => {
     it('shows skeleton rows and aria-busy while loading', async () => {
       component.loading.set(true);
       await stable();
-      expect(one(host, 'grid', 'Tâches de Produit').getAttribute('aria-busy')).toBe('true');
+      expect(one(host, 'grid', 'Product tasks').getAttribute('aria-busy')).toBe('true');
       expect(dataRows(host)).toHaveLength(0);
     });
 
@@ -2026,7 +2020,7 @@ describe('CwDataTable', () => {
 
       component.projectEmpty.set(true);
       await stable();
-      expect(host.textContent).toContain('Aucun résultat pour « export pdf »');
+      expect(host.textContent).toContain('No results for “export pdf”');
       expect(byRole(host, 'status', 'No matching tasks')).toHaveLength(0);
     });
   });
@@ -2069,7 +2063,7 @@ describe('CwDataTable', () => {
         '[role="gridcell"][tabindex="0"], [role="columnheader"][tabindex="0"]',
       );
       expect(cells).toHaveLength(1);
-      expect(one(host, 'separator', 'Width of the Estimation column').tabIndex).toBe(0);
+      expect(one(host, 'separator', 'Width of the Estimate column').tabIndex).toBe(0);
     });
 
     it('ticks the active row with Space and empties the selection with Escape', async () => {
@@ -2112,30 +2106,30 @@ describe('CwDataTable', () => {
       key(nameCell(0), { key: 'F2' });
       await stable();
       const field: HTMLInputElement | null = host.querySelector<HTMLInputElement>(
-        'input[aria-label="Nom de la tâche"]',
+        'input[aria-label="Task name"]',
       );
       expect(field).toBeTruthy();
       expect(nameCell(0).hasAttribute('data-editing')).toBe(true);
       expect(document.activeElement).toBe(field);
 
-      required(field).value = 'Exporter en CSV';
+      required(field).value = 'Export to CSV';
       key(required(field), { key: 'Enter' });
       await stable();
       expect(component.edits).toEqual([
-        { row: TASKS[0], key: 'name', value: 'Exporter en CSV', previous: TASKS[0].name },
+        { row: TASKS[0], key: 'name', value: 'Export to CSV', previous: TASKS[0].name },
       ]);
-      expect(host.querySelector('input[aria-label="Nom de la tâche"]')).toBeNull();
+      expect(host.querySelector('input[aria-label="Task name"]')).toBeNull();
     });
 
     it('cancels with Escape', async () => {
       nameCell(1).dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
       await stable();
       const field: HTMLInputElement | null = host.querySelector<HTMLInputElement>(
-        'input[aria-label="Nom de la tâche"]',
+        'input[aria-label="Task name"]',
       );
       key(required(field), { key: 'Escape' });
       await stable();
-      expect(host.querySelector('input[aria-label="Nom de la tâche"]')).toBeNull();
+      expect(host.querySelector('input[aria-label="Task name"]')).toBeNull();
       expect(component.edits).toEqual([]);
     });
 
@@ -2145,7 +2139,7 @@ describe('CwDataTable', () => {
       nameCell(1).dispatchEvent(new MouseEvent('click', { bubbles: true }));
       await stable();
 
-      expect(host.querySelector('input[aria-label="Nom de la tâche"]')).toBeTruthy();
+      expect(host.querySelector('input[aria-label="Task name"]')).toBeTruthy();
       expect(component.opened()).toBeNull();
     });
 
@@ -2155,7 +2149,7 @@ describe('CwDataTable', () => {
       key(nameCell(0), { key: 'Enter' });
       await stable();
 
-      expect(host.querySelector('input[aria-label="Nom de la tâche"]')).toBeTruthy();
+      expect(host.querySelector('input[aria-label="Task name"]')).toBeTruthy();
       expect(component.opened()).toBeNull();
     });
 
@@ -2163,7 +2157,7 @@ describe('CwDataTable', () => {
       key(nameCell(0), { key: 'Enter' });
       await stable();
 
-      expect(host.querySelector('input[aria-label="Nom de la tâche"]')).toBeNull();
+      expect(host.querySelector('input[aria-label="Task name"]')).toBeNull();
       expect(component.opened()).toBe(TASKS[0]);
     });
 
@@ -2171,7 +2165,7 @@ describe('CwDataTable', () => {
       nameCell(1).dispatchEvent(new MouseEvent('click', { bubbles: true }));
       await stable();
 
-      expect(host.querySelector('input[aria-label="Nom de la tâche"]')).toBeNull();
+      expect(host.querySelector('input[aria-label="Task name"]')).toBeNull();
       expect(component.opened()).toBe(TASKS[1]);
     });
   });
@@ -2185,7 +2179,7 @@ describe('CwDataTable', () => {
       const bar: HTMLElement = one(host, 'toolbar', 'Selection actions');
       expect(bar.textContent).toContain('2 tasks selected');
 
-      const status: HTMLButtonElement = button(bar, 'Statut');
+      const status: HTMLButtonElement = button(bar, 'Status');
       expect(status.getAttribute('aria-keyshortcuts')).toBe('S');
       status.click();
       expect(component.bulk).toEqual([
@@ -2205,7 +2199,7 @@ describe('CwDataTable', () => {
 
   describe('columns', () => {
     it('resizes a column from its handle with the arrows', async () => {
-      const handle: HTMLElement = one(host, 'separator', 'Width of the Estimation column');
+      const handle: HTMLElement = one(host, 'separator', 'Width of the Estimate column');
       expect(handle.getAttribute('aria-valuemin')).toBe('72');
       component.widths.set({ estimate: 100 });
       await stable();
@@ -2250,7 +2244,7 @@ describe('CwDataTable', () => {
       button(nav, 'Next page').click();
       await stable();
       expect(component.page()).toBe(2);
-      expect(names(host)).toEqual(['Importer les espaces']);
+      expect(names(host)).toEqual(['Import the spaces']);
       expect(host.textContent).toContain('4–4 of 4 tasks');
       expect(button(nav, 'Next page').disabled).toBe(true);
       expect(dataRows(host)[0].getAttribute('aria-rowindex')).toBe('5');
@@ -2276,8 +2270,8 @@ describe('provideCwLocale', () => {
    */
   @Component({
     imports: [CwDataTable, CwDataTableColumn],
-    template: `<cw-data-table ariaLabel="Échéances" [data]="rows">
-      <cw-data-table-column key="due" header="Échéance" />
+    template: `<cw-data-table ariaLabel="Due dates" [data]="rows">
+      <cw-data-table-column key="due" header="Due date" />
     </cw-data-table>`,
   })
   class DateTableHost {
@@ -2348,7 +2342,7 @@ describe('keyboard labels in the bulk bar', () => {
   providers: [provideCwDataTableTexts({ emptyText: 'Nothing in this list' })],
   template: `
     <cw-data-table
-      ariaLabel="Liste Produit"
+      ariaLabel="Product list"
       [page]="null"
       [data]="data()"
       [virtual]="virtual()"
@@ -2368,20 +2362,14 @@ describe('keyboard labels in the bulk bar', () => {
       (rowAdd)="added.push($event)"
       (nearEnd)="nearEnds.set(nearEnds() + 1)"
     >
-      <cw-data-table-column key="name" header="Nom">
-        <ng-template cwCellEditor
-          ><input role="textbox" aria-label="Modifier le nom"
-        /></ng-template>
+      <cw-data-table-column key="name" header="Name">
+        <ng-template cwCellEditor><input role="textbox" aria-label="Edit name" /></ng-template>
       </cw-data-table-column>
-      <cw-data-table-column key="status" header="Statut">
-        <ng-template cwCellEditor
-          ><input role="textbox" aria-label="Modifier le statut"
-        /></ng-template>
+      <cw-data-table-column key="status" header="Status">
+        <ng-template cwCellEditor><input role="textbox" aria-label="Edit status" /></ng-template>
       </cw-data-table-column>
-      <cw-data-table-column key="estimate" header="Estimation" align="end">
-        <ng-template cwCellEditor
-          ><input role="textbox" aria-label="Modifier l’estimation"
-        /></ng-template>
+      <cw-data-table-column key="estimate" header="Estimate" align="end">
+        <ng-template cwCellEditor><input role="textbox" aria-label="Edit estimate" /></ng-template>
       </cw-data-table-column>
     </cw-data-table>
   `,
@@ -2464,9 +2452,9 @@ class ListHost {
    * @readonly
    */
   public readonly groups: WritableSignal<readonly CwGroupDef[]> = signal<readonly CwGroupDef[]>([
-    { value: 'todo', label: 'À faire', count: 12 },
+    { value: 'todo', label: 'To do', count: 12 },
     { value: 'progress', count: 30 },
-    { value: 'review', label: 'En revue' },
+    { value: 'review', label: 'In review' },
   ]);
 
   /**
@@ -2559,7 +2547,7 @@ class ListHost {
    * @readonly
    */
   public readonly groupLabel: (key: string) => string = (key: string): string =>
-    ({ progress: 'En cours', blocked: 'Bloqué' })[key] ?? key;
+    ({ progress: 'In progress', blocked: 'Blocked' })[key] ?? key;
 
   /**
    * Property rowMotion
@@ -2661,12 +2649,12 @@ describe('CwDataTable list view', () => {
         [undefined, ''],
         [date, date.toLocaleDateString('en-US')],
       ] as const) {
-        component.groups.set([{ value, label: 'Groupe' }]);
+        component.groups.set([{ value, label: 'Group' }]);
         component.data.set([
-          { id: '1', name: 'Valeur', status: value, estimate: 1 } as unknown as Task,
+          { id: '1', name: 'Value', status: value, estimate: 1 } as unknown as Task,
         ]);
         await fixture.whenStable();
-        expect(groupNames(host)).toEqual(['Groupe 1']);
+        expect(groupNames(host)).toEqual(['Group 1']);
         addButtons(host)[0].click();
         expect(component.added.at(-1)).toBe(expected);
       }
@@ -2686,13 +2674,13 @@ describe('CwDataTable list view', () => {
     });
 
     it('renders the declared groups in order with their counts, empty ones included', () => {
-      expect(groupNames(host)).toEqual(['À faire 12', 'En cours 30', 'En revue 0', 'Bloqué 1']);
+      expect(groupNames(host)).toEqual(['To do 12', 'In progress 30', 'In review 0', 'Blocked 1']);
     });
 
     it('renders the declared groups instead of the empty state', async () => {
       component.data.set([]);
       await fixture.whenStable();
-      expect(groupNames(host)).toEqual(['À faire 12', 'En cours 30', 'En revue 0']);
+      expect(groupNames(host)).toEqual(['To do 12', 'In progress 30', 'In review 0']);
       expect(host.textContent).not.toContain('Nothing in this list');
     });
 
@@ -2718,7 +2706,7 @@ describe('CwDataTable list view', () => {
     it('ends each open group with an add row, counted in the grid', async () => {
       expect(addButtons(host)).toHaveLength(4);
       // 4 rows, the header, 4 groups and 4 add rows.
-      expect(one(host, 'grid', 'Liste Produit').getAttribute('aria-rowcount')).toBe('13');
+      expect(one(host, 'grid', 'Product list').getAttribute('aria-rowcount')).toBe('13');
       component.collapsed.set(['review']);
       await fixture.whenStable();
       expect(addButtons(host)).toHaveLength(3);
@@ -2781,9 +2769,9 @@ describe('CwDataTable list view', () => {
       expectSegmentLine(required(end.querySelector<HTMLElement>('td')), '');
     });
     it('takes its label from the texts', async () => {
-      component.texts.set({ addRow: 'Ajouter un membre' });
+      component.texts.set({ addRow: 'Add a member' });
       await fixture.whenStable();
-      expect(addButtons(host, 'Ajouter un membre')).toHaveLength(4);
+      expect(addButtons(host, 'Add a member')).toHaveLength(4);
     });
 
     it('shows no add row unless asked', async () => {
@@ -2794,7 +2782,7 @@ describe('CwDataTable list view', () => {
 
     it('is reached with the arrows like a single-cell row', async () => {
       const review: HTMLElement = required(
-        button(host, 'En revue').closest<HTMLElement>('[role="gridcell"]'),
+        button(host, 'In review').closest<HTMLElement>('[role="gridcell"]'),
       );
       review.focus();
       key(review, { key: 'ArrowDown' });
@@ -2815,7 +2803,7 @@ describe('CwDataTable list view', () => {
      * @param {number} top - Scroll position, in pixels.
      */
     async function scrollTo(top: number): Promise<void> {
-      const scroller: HTMLElement = required(one(host, 'grid', 'Liste Produit').parentElement);
+      const scroller: HTMLElement = required(one(host, 'grid', 'Product list').parentElement);
       Object.defineProperty(scroller, 'clientHeight', { configurable: true, value: 360 });
       Object.defineProperty(scroller, 'scrollTop', {
         configurable: true,
@@ -2902,7 +2890,7 @@ describe('CwDataTable list view', () => {
 
   it('applies the requested row entrance motion', () => {
     const moved: HTMLElement | undefined = dataRows(host).find((row) =>
-      row.textContent.includes('Migrer les pièces jointes'),
+      row.textContent.includes('Migrate the attachments'),
     );
     expect(moved?.classList).toContain('animate-row-in');
     expect(dataRows(host).filter((row) => row.classList.contains('animate-row-in'))).toHaveLength(
@@ -2994,17 +2982,17 @@ describe('CwDataTable list view', () => {
           cells[1].focus();
           key(cells[1], { key: 'F2' });
           await fixture.whenStable();
-          const name: HTMLElement = one(host, 'textbox', 'Modifier le nom');
+          const name: HTMLElement = one(host, 'textbox', 'Edit name');
           expect(document.activeElement).toBe(name);
           key(name, { key: 'Tab' });
           await fixture.whenStable();
-          const estimate: HTMLElement = one(host, 'textbox', 'Modifier l’estimation');
+          const estimate: HTMLElement = one(host, 'textbox', 'Edit estimate');
           expect(document.activeElement).toBe(estimate);
-          expect(byRole(host, 'textbox', 'Modifier le statut')).toHaveLength(0);
+          expect(byRole(host, 'textbox', 'Edit status')).toHaveLength(0);
           key(estimate, { key: 'Tab', shiftKey: true });
           await fixture.whenStable();
-          expect(document.activeElement).toBe(one(host, 'textbox', 'Modifier le nom'));
-          expect(byRole(host, 'textbox', 'Modifier le statut')).toHaveLength(0);
+          expect(document.activeElement).toBe(one(host, 'textbox', 'Edit name'));
+          expect(byRole(host, 'textbox', 'Edit status')).toHaveLength(0);
         } finally {
           if (original) Object.defineProperty(window, 'matchMedia', original);
           else Reflect.deleteProperty(window, 'matchMedia');
@@ -3040,7 +3028,7 @@ describe('CwDataTable list view', () => {
      * @returns {Promise<void>} Promise resolved once the table settles.
      */
     async function scrollTo(top: number): Promise<void> {
-      const scroller: HTMLElement = required(one(host, 'grid', 'Liste Produit').parentElement);
+      const scroller: HTMLElement = required(one(host, 'grid', 'Product list').parentElement);
       Object.defineProperty(scroller, 'clientHeight', { configurable: true, value: 360 });
       Object.defineProperty(scroller, 'scrollTop', {
         configurable: true,
@@ -3068,14 +3056,14 @@ describe('CwDataTable list view', () => {
     function page(length: number): Task[] {
       return Array.from({ length }, (_, index): Task => ({
         id: String(index),
-        name: `Tâche ${String(index)}`,
+        name: `Task ${String(index)}`,
         status: 'todo',
         estimate: index,
       }));
     }
 
     beforeEach(async () => {
-      component.groups.set([{ value: 'todo', label: 'À faire', count: 400 }]);
+      component.groups.set([{ value: 'todo', label: 'To do', count: 400 }]);
       component.addRow.set(false);
       component.data.set(page(200));
       component.virtual.set(true);
@@ -3099,7 +3087,7 @@ describe('CwDataTable list view', () => {
     for (const state of ['loading', 'error'] as const) {
       it(`suppresses nearEnd while ${state} is active`, async () => {
         if (state === 'loading') component.loading.set(true);
-        else component.error.set('Erreur');
+        else component.error.set('Error');
         await fixture.whenStable();
         await scrollTo(200 * 36 - 600);
         expect(component.nearEnds()).toBe(0);
@@ -3503,10 +3491,10 @@ describe('CwDataTable footer and row context menu', () => {
 @Component({
   imports: [CwDataTable, CwDataTableColumn, CwCellDef],
   template: `
-    <cw-data-table ariaLabel="Champs" virtual [data]="data" [page]="null">
-      <cw-data-table-column key="name" header="Nom" headerTitle="Trier par nom" />
+    <cw-data-table ariaLabel="Fields" virtual [data]="data" [page]="null">
+      <cw-data-table-column key="name" header="Name" headerTitle="Sort by name" />
       @for (field of fields(); track field) {
-        <cw-data-table-column [key]="field" [header]="field" [headerTitle]="'Champ · ' + field">
+        <cw-data-table-column [key]="field" [header]="field" [headerTitle]="'Field · ' + field">
           <ng-template cwCell let-task>{{ field }}-{{ task.id }}</ng-template>
         </cw-data-table-column>
       }
@@ -3556,7 +3544,7 @@ describe('CwDataTable columns declared later', () => {
 
     expect(byRole(host, 'columnheader').map((th) => th.textContent.trim())).toEqual([
       '',
-      'Nom',
+      'Name',
       'points',
       'budget',
     ]);
@@ -3572,8 +3560,8 @@ describe('CwDataTable columns declared later', () => {
 
     expect(byRole(host, 'columnheader').map((th) => th.getAttribute('title'))).toEqual([
       null,
-      'Trier par nom',
-      'Champ · points',
+      'Sort by name',
+      'Field · points',
     ]);
   });
 });

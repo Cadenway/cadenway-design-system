@@ -11,7 +11,7 @@ import { CwPageHeader } from '../page-header.component';
  * tasks · 68% done”).
  *
  * Rendered as a muted paragraph; hidden on a `compact` header, whose single row has no summary (Page
- * Header sheet, "Variantes").
+ * Header sheet, "Variants").
  */
 @Component({
   selector: 'cw-page-header-description',

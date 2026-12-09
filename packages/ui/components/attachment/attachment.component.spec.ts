@@ -19,7 +19,7 @@ import type { CwAttachmentSize, CwAttachmentState } from './attachment.types';
   template: `
     <cw-attachment
       name="specs-export.pdf"
-      href="/fichiers/specs-export.pdf"
+      href="/files/specs-export.pdf"
       [fileSize]="2516582"
       [state]="state()"
       [progress]="64"
@@ -122,7 +122,7 @@ describe('CwAttachment', () => {
   it('shows the size and type, a named download and a remove action', () => {
     expect(host.textContent).toContain('2.4 MB · PDF');
     const download: HTMLElement = named(host, 'a', 'Download specs-export.pdf');
-    expect(download.getAttribute('href')).toBe('/fichiers/specs-export.pdf');
+    expect(download.getAttribute('href')).toBe('/files/specs-export.pdf');
     expect(download.hasAttribute('download')).toBe(true);
 
     named(host, 'button', 'Remove specs-export.pdf').click();
@@ -195,7 +195,7 @@ describe('CwAttachment', () => {
   template: `
     <cw-attachment
       orientation="vertical"
-      name="maquette-connexion.png"
+      name="login-mockup.png"
       [fileSize]="319488"
       [uploadedBy]="uploadedBy()"
       [uploadedAt]="uploadedAt()"

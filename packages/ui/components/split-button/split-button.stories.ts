@@ -72,7 +72,7 @@ interface StatusOption {
    * Property label
    *
    * @description
-   * Status name, word for word from the mockup.
+   * Status name, the English equivalent of the mockup's.
    *
    * @type {string}
    * @readonly
@@ -91,28 +91,28 @@ interface StatusOption {
  */
 const STATUS_GROUPS: readonly { label: string; options: readonly StatusOption[] }[] = [
   {
-    label: 'Non commencé',
+    label: 'Not started',
     options: [
-      { key: 'triage', label: 'À trier' },
-      { key: 'backlog', label: 'À planifier' },
-      { key: 'todo', label: 'À faire' },
+      { key: 'triage', label: 'Triage' },
+      { key: 'backlog', label: 'Backlog' },
+      { key: 'todo', label: 'To do' },
     ],
   },
   {
-    label: 'Actif',
+    label: 'Active',
     options: [
-      { key: 'progress', label: 'En cours' },
-      { key: 'review', label: 'En revue' },
-      { key: 'testing', label: 'En validation' },
-      { key: 'waiting', label: 'En attente' },
-      { key: 'blocked', label: 'Bloqué' },
+      { key: 'progress', label: 'In progress' },
+      { key: 'review', label: 'In review' },
+      { key: 'testing', label: 'In testing' },
+      { key: 'waiting', label: 'Waiting' },
+      { key: 'blocked', label: 'Blocked' },
     ],
   },
   {
-    label: 'Fermé',
+    label: 'Closed',
     options: [
-      { key: 'done', label: 'Terminé' },
-      { key: 'cancelled', label: 'Annulé' },
+      { key: 'done', label: 'Done' },
+      { key: 'cancelled', label: 'Canceled' },
     ],
   },
 ];
@@ -121,8 +121,8 @@ const STATUS_GROUPS: readonly { label: string; options: readonly StatusOption[] 
  * Constant NEXT_STATUS
  *
  * @description
- * The next logical status of the mockup (`App.dc.html`, `NEXT_STATUS`): « À planifier », « En
- * attente », « Bloqué » and « Annulé » are only chosen by hand.
+ * The next logical status of the mockup (`App.dc.html`, `NEXT_STATUS`): “Backlog”, “Waiting”,
+ * “Blocked” and “Canceled” are only chosen by hand.
  *
  * @type {Readonly<Partial<Record<CwStatusKey, CwStatusKey>>>}
  */
@@ -162,12 +162,12 @@ function labelOf(key: CwStatusKey): string {
  *
  * @param {CwStatusKey} key - Current status.
  *
- * @returns {string} « Statut : En cours. Passer à « En revue » », or « … Choisir un statut » without
- * a next status.
+ * @returns {string} “Status: In progress. Move to “In review””, or “… Choose a status” without a
+ * next status.
  */
 function statusLabel(key: CwStatusKey): string {
   const next: CwStatusKey | undefined = NEXT_STATUS[key];
-  return `Statut : ${labelOf(key)}. ${next ? `Passer à « ${labelOf(next)} »` : 'Choisir un statut'}`;
+  return `Status: ${labelOf(key)}. ${next ? `Move to “${labelOf(next)}”` : 'Choose a status'}`;
 }
 
 /**
@@ -178,11 +178,11 @@ function statusLabel(key: CwStatusKey): string {
  *
  * @param {CwStatusKey} key - Current status.
  *
- * @returns {string} « Passer à « En revue » », or « Choisir un statut » without a next status.
+ * @returns {string} “Move to “In review””, or “Choose a status” without a next status.
  */
 function statusTooltip(key: CwStatusKey): string {
   const next: CwStatusKey | undefined = NEXT_STATUS[key];
-  return next ? `Passer à « ${labelOf(next)} »` : 'Choisir un statut';
+  return next ? `Move to “${labelOf(next)}”` : 'Choose a status';
 }
 
 /**
@@ -219,7 +219,7 @@ function statusProps(status: CwStatusKey, disabled: boolean): Record<string, unk
  */
 const STATUS_TEMPLATE: string = `
   <cw-split-button
-    menuLabel="Choisir un statut"
+    menuLabel="Choose a status"
     [label]="statusLabel(status)"
     [tooltip]="statusTooltip(status)"
     [arrow]="!!next[status]"
@@ -262,7 +262,7 @@ function light(canvasElement: HTMLElement): HTMLElement {
   return scope;
 }
 
-/** The task status: a click moves « En cours » to « En revue »; the caret lists every status. */
+/** The task status: a click moves “In progress” to “In review”; the caret lists every status. */
 export const TaskStatus: Story = {
   render: () => ({ props: statusProps('progress', false), template: STATUS_TEMPLATE }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -270,13 +270,13 @@ export const TaskStatus: Story = {
       light(canvasElement),
     );
     const main: HTMLElement = scope.getByRole('button', {
-      name: 'Statut : En cours. Passer à « En revue »',
+      name: 'Status: In progress. Move to “In review”',
     });
 
-    await expect(main).toHaveAttribute('title', 'Passer à « En revue »');
+    await expect(main).toHaveAttribute('title', 'Move to “In review”');
     await userEvent.click(main);
     await expect(
-      scope.getByRole('button', { name: 'Statut : En revue. Passer à « En validation »' }),
+      scope.getByRole('button', { name: 'Status: In review. Move to “In testing”' }),
     ).toBeInTheDocument();
   },
 };
@@ -292,21 +292,21 @@ export const Keyboard: Story = {
       light(canvasElement),
     );
     const main: HTMLElement = scope.getByRole('button', {
-      name: 'Statut : En cours. Passer à « En revue »',
+      name: 'Status: In progress. Move to “In review”',
     });
 
     main.focus();
     await userEvent.keyboard('{Enter}');
     await expect(
-      scope.getByRole('button', { name: 'Statut : En revue. Passer à « En validation »' }),
+      scope.getByRole('button', { name: 'Status: In review. Move to “In testing”' }),
     ).toHaveFocus();
     await userEvent.tab();
-    const caret: HTMLElement = scope.getByRole('button', { name: 'Choisir un statut' });
+    const caret: HTMLElement = scope.getByRole('button', { name: 'Choose a status' });
     await expect(caret).toHaveFocus();
     await userEvent.keyboard('{ArrowDown}');
     const menu: HTMLElement = await within(document.body).findByRole('menu');
     await expect(caret).toHaveAttribute('aria-expanded', 'true');
-    await expect(within(menu).getByRole('menuitemradio', { name: 'En revue' })).toBeChecked();
+    await expect(within(menu).getByRole('menuitemradio', { name: 'In review' })).toBeChecked();
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(caret).toHaveFocus());
     await expect(caret).toHaveAttribute('aria-expanded', 'false');
@@ -321,7 +321,7 @@ export const WithoutNext: Story = {
       light(canvasElement),
     );
     const main: HTMLElement = scope.getByRole('button', {
-      name: 'Statut : Terminé. Choisir un statut',
+      name: 'Status: Done. Choose a status',
     });
 
     await userEvent.click(main);

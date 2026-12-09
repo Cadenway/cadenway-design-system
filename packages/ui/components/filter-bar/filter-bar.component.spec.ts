@@ -19,65 +19,65 @@ import { CwFilterValueDef } from './filter-value/filter-value.directive';
 const FIELDS: CwFilterField[] = [
   {
     key: 'status',
-    label: 'Statut',
+    label: 'Status',
     type: 'status',
     operators: [
-      { value: 'is', label: 'est' },
-      { value: 'not', label: 'n’est pas' },
+      { value: 'is', label: 'is' },
+      { value: 'not', label: 'is not' },
     ],
     options: [
-      { value: 'todo', label: 'À faire' },
-      { value: 'progress', label: 'En cours' },
-      { value: 'blocked', label: 'Bloqué' },
-      { value: 'done', label: 'Terminé' },
+      { value: 'todo', label: 'To do' },
+      { value: 'progress', label: 'In progress' },
+      { value: 'blocked', label: 'Blocked' },
+      { value: 'done', label: 'Done' },
     ],
   },
   {
     key: 'priority',
-    label: 'Priorité',
+    label: 'Priority',
     type: 'select',
-    operators: [{ value: 'is', label: 'est' }],
+    operators: [{ value: 'is', label: 'is' }],
     options: [
-      { value: 'urgente', label: 'Urgente' },
-      { value: 'haute', label: 'Haute' },
+      { value: 'urgent', label: 'Urgent' },
+      { value: 'high', label: 'High' },
     ],
   },
   {
     key: 'people',
-    label: 'Assigné',
+    label: 'Assignee',
     type: 'person',
-    operators: [{ value: 'is', label: 'est' }],
+    operators: [{ value: 'is', label: 'is' }],
     options: [
-      { value: 'CM', label: 'Moi' },
+      { value: 'CM', label: 'Me' },
       { value: 'LM', label: 'Léa Martin' },
       { value: 'KB', label: 'Karim Benali' },
     ],
-    manyLabel: (count) => `${String(count)} personnes`,
+    manyLabel: (count) => `${String(count)} people`,
   },
   {
     key: 'due',
-    label: 'Échéance',
+    label: 'Due date',
     type: 'date',
     operators: [
-      { value: 'before', label: 'avant le' },
-      { value: 'after', label: 'après le' },
+      { value: 'before', label: 'before' },
+      { value: 'after', label: 'after' },
     ],
   },
   {
     key: 'labels',
-    label: 'Étiquette',
+    label: 'Label',
     type: 'select',
     operators: [
-      { value: 'is', label: 'est' },
-      { value: 'empty', label: 'est vide', valueless: true },
+      { value: 'is', label: 'is' },
+      { value: 'empty', label: 'is empty', valueless: true },
     ],
     options: [{ value: 'bug', label: 'bug' }],
   },
   {
     key: 'title',
-    label: 'Titre',
+    label: 'Title',
     type: 'text',
-    operators: [{ value: 'contains', label: 'contient' }],
+    operators: [{ value: 'contains', label: 'contains' }],
   },
 ];
 
@@ -92,10 +92,10 @@ const FIELDS: CwFilterField[] = [
 const SAVED: CwSavedFilter[] = [
   {
     id: 'late',
-    label: 'Mes tâches en retard',
+    label: 'My overdue tasks',
     filters: [{ field: 'people', operator: 'is', value: ['CM'] }],
   },
-  { id: 'review', label: 'Revue du sprint', filters: [] },
+  { id: 'review', label: 'Sprint review', filters: [] },
 ];
 
 /**
@@ -120,7 +120,7 @@ const SAVED: CwSavedFilter[] = [
       (manageSaved)="events.push('manageSaved')"
     >
       <ng-template cwFilterValue="title" let-filter>{{
-        filter.value ? '« ' + filter.value + ' »' : '…'
+        filter.value ? '“' + filter.value + '”' : '…'
       }}</ng-template>
     </cw-filter-bar>
   `,
@@ -330,21 +330,21 @@ describe('CwFilterBar', () => {
       { field: 'title', operator: 'contains', value: 'export' },
     ]);
 
-    const status: HTMLElement = named(host, '[role="group"]', 'Statut filter');
-    expect(status.textContent).toContain('Statut');
-    expect(named(status, 'button', 'Operator: est').getAttribute('aria-haspopup')).toBe('menu');
-    expect(named(status, 'button', 'En cours, Bloqué')).toBeTruthy();
-    expect(named(status, 'button', 'Remove Statut filter')).toBeTruthy();
+    const status: HTMLElement = named(host, '[role="group"]', 'Status filter');
+    expect(status.textContent).toContain('Status');
+    expect(named(status, 'button', 'Operator: is').getAttribute('aria-haspopup')).toBe('menu');
+    expect(named(status, 'button', 'In progress, Blocked')).toBeTruthy();
+    expect(named(status, 'button', 'Remove Status filter')).toBeTruthy();
 
-    const people: HTMLElement = named(host, '[role="group"]', 'Assigné filter');
-    expect(named(people, 'button', '3 personnes')).toBeTruthy();
-    const due: HTMLElement = named(host, '[role="group"]', 'Échéance filter');
+    const people: HTMLElement = named(host, '[role="group"]', 'Assignee filter');
+    expect(named(people, 'button', '3 people')).toBeTruthy();
+    const due: HTMLElement = named(host, '[role="group"]', 'Due date filter');
     expect(named(due, 'button', 'Nov 30').getAttribute('aria-haspopup')).toBe('dialog');
-    // « est vide » needs no value: operator and remove only.
-    const labels: HTMLElement = named(host, '[role="group"]', 'Étiquette filter');
+    // “is empty” needs no value: operator and remove only.
+    const labels: HTMLElement = named(host, '[role="group"]', 'Label filter');
     expect(labels.querySelectorAll('button')).toHaveLength(2);
-    const title: HTMLElement = named(host, '[role="group"]', 'Titre filter');
-    expect(named(title, 'button', '« export »')).toBeTruthy();
+    const title: HTMLElement = named(host, '[role="group"]', 'Title filter');
+    expect(named(title, 'button', '“export”')).toBeTruthy();
 
     expect(region().hasAttribute('data-empty')).toBe(false);
     expect(named(host, 'button', 'Filter')).toBeTruthy();
@@ -352,13 +352,13 @@ describe('CwFilterBar', () => {
 
   it('changes the operator from its menu, dropping the value for a valueless one', async () => {
     await withFilters([{ field: 'labels', operator: 'is', value: ['bug'] }]);
-    const chip: HTMLElement = named(host, '[role="group"]', 'Étiquette filter');
-    named(chip, 'button', 'Operator: est').click();
+    const chip: HTMLElement = named(host, '[role="group"]', 'Label filter');
+    named(chip, 'button', 'Operator: is').click();
     await fixture.whenStable();
 
     const menu: Element | null = document.querySelector('[role="menu"]');
-    const empty: HTMLElement = named(menu ?? document, '[role="menuitem"]', 'est vide');
-    expect(named(menu ?? document, '[role="menuitem"]', 'est').getAttribute('aria-current')).toBe(
+    const empty: HTMLElement = named(menu ?? document, '[role="menuitem"]', 'is empty');
+    expect(named(menu ?? document, '[role="menuitem"]', 'is').getAttribute('aria-current')).toBe(
       'true',
     );
     empty.click();
@@ -366,20 +366,20 @@ describe('CwFilterBar', () => {
 
     expect(component.filters()).toEqual([{ field: 'labels', operator: 'empty', value: null }]);
     expect(component.changes).toHaveLength(1);
-    expect(named(chip, 'button', 'Operator: est vide')).toBeTruthy();
+    expect(named(chip, 'button', 'Operator: is empty')).toBeTruthy();
     expect(chip.querySelectorAll('button')).toHaveLength(2);
   });
 
   it('ticks values in a menu that stays open, in the order of the field', async () => {
     await withFilters([{ field: 'status', operator: 'is', value: ['blocked'] }]);
-    const chip: HTMLElement = named(host, '[role="group"]', 'Statut filter');
-    const value: HTMLElement = named(chip, 'button', 'Bloqué');
+    const chip: HTMLElement = named(host, '[role="group"]', 'Status filter');
+    const value: HTMLElement = named(chip, 'button', 'Blocked');
     value.click();
     await fixture.whenStable();
 
-    const menu: HTMLElement = menuNamed('Statut filter values');
-    const progress: HTMLElement = named(menu, '[role="menuitemcheckbox"]', 'En cours');
-    expect(named(menu, '[role="menuitemcheckbox"]', 'Bloqué').getAttribute('aria-checked')).toBe(
+    const menu: HTMLElement = menuNamed('Status filter values');
+    const progress: HTMLElement = named(menu, '[role="menuitemcheckbox"]', 'In progress');
+    expect(named(menu, '[role="menuitemcheckbox"]', 'Blocked').getAttribute('aria-checked')).toBe(
       'true',
     );
     progress.click();
@@ -388,18 +388,18 @@ describe('CwFilterBar', () => {
     expect(component.filters()[0].value).toEqual(['progress', 'blocked']);
     expect(progress.getAttribute('aria-checked')).toBe('true');
     expect(value.getAttribute('aria-expanded')).toBe('true');
-    expect(value.textContent.trim()).toBe('En cours, Bloqué');
+    expect(value.textContent.trim()).toBe('In progress, Blocked');
   });
 
   it('applies a typed text on Enter', async () => {
     await withFilters([{ field: 'title', operator: 'contains', value: null }]);
-    const chip: HTMLElement = named(host, '[role="group"]', 'Titre filter');
+    const chip: HTMLElement = named(host, '[role="group"]', 'Title filter');
     const value: HTMLElement = named(chip, 'button', '…');
     value.click();
     await fixture.whenStable();
 
     const field: HTMLInputElement | null = document.querySelector<HTMLInputElement>(
-      'input[aria-label="Titre filter values"]',
+      'input[aria-label="Title filter values"]',
     );
     if (!field) throw new Error('No text field');
     field.value = '  export ';
@@ -415,17 +415,17 @@ describe('CwFilterBar', () => {
       { field: 'status', operator: 'is', value: ['progress'] },
       { field: 'people', operator: 'is', value: ['CM'] },
     ]);
-    const remove: HTMLElement = named(host, 'button', 'Remove Statut filter');
+    const remove: HTMLElement = named(host, 'button', 'Remove Status filter');
     remove.focus();
     expect(key(remove, 'Backspace').defaultPrevented).toBe(true);
     await fixture.whenStable();
 
     expect(component.filters()).toEqual([{ field: 'people', operator: 'is', value: ['CM'] }]);
-    expect(announced).toContain('Statut filter removed');
-    const people: HTMLElement = named(host, '[role="group"]', 'Assigné filter');
-    expect(document.activeElement).toBe(named(people, 'button', 'Operator: est'));
+    expect(announced).toContain('Status filter removed');
+    const people: HTMLElement = named(host, '[role="group"]', 'Assignee filter');
+    expect(document.activeElement).toBe(named(people, 'button', 'Operator: is'));
 
-    named(host, 'button', 'Remove Assigné filter').click();
+    named(host, 'button', 'Remove Assignee filter').click();
     await fixture.whenStable();
     expect(component.filters()).toEqual([]);
     expect(document.activeElement).toBe(named(host, 'button', 'Add a filter'));
@@ -436,14 +436,14 @@ describe('CwFilterBar', () => {
     await fixture.whenStable();
 
     const fields: HTMLElement = menuNamed('Fields');
-    named(fields, '[role="menuitem"]', 'Priorité').click();
+    named(fields, '[role="menuitem"]', 'Priority').click();
     await fixture.whenStable();
 
     expect(component.filters()).toEqual([{ field: 'priority', operator: 'is', value: null }]);
-    expect(announced).toContain('Priorité filter added');
-    const chip: HTMLElement = named(host, '[role="group"]', 'Priorité filter');
+    expect(announced).toContain('Priority filter added');
+    const chip: HTMLElement = named(host, '[role="group"]', 'Priority filter');
     expect(named(chip, 'button', 'Choose…').getAttribute('aria-expanded')).toBe('true');
-    expect(menuNamed('Priorité filter values')).toBeTruthy();
+    expect(menuNamed('Priority filter values')).toBeTruthy();
   });
 
   it('clears every filter and saves the modified view', async () => {
@@ -466,24 +466,24 @@ describe('CwFilterBar', () => {
     component.saved.set(SAVED);
     await withFilters([{ field: 'people', operator: 'is', value: ['CM'] }]);
 
-    const button: HTMLElement = named(host, 'button', 'Mes tâches en retard');
+    const button: HTMLElement = named(host, 'button', 'My overdue tasks');
     expect(button.getAttribute('aria-haspopup')).toBe('menu');
     button.click();
     await fixture.whenStable();
 
     const menu: HTMLElement = menuNamed('Saved filters');
     expect(menu.textContent).toContain('My filters');
-    expect(
-      named(menu, '[role="menuitem"]', 'Mes tâches en retard').getAttribute('aria-current'),
-    ).toBe('true');
-    named(menu, '[role="menuitem"]', 'Revue du sprint').click();
+    expect(named(menu, '[role="menuitem"]', 'My overdue tasks').getAttribute('aria-current')).toBe(
+      'true',
+    );
+    named(menu, '[role="menuitem"]', 'Sprint review').click();
     await fixture.whenStable();
 
     expect(component.filters()).toEqual([]);
     expect(component.events).toEqual(['applySaved:review']);
-    expect(named(host, 'button', 'Revue du sprint')).toBeTruthy();
+    expect(named(host, 'button', 'Sprint review')).toBeTruthy();
 
-    named(host, 'button', 'Revue du sprint').click();
+    named(host, 'button', 'Sprint review').click();
     await fixture.whenStable();
     named(menuNamed('Saved filters'), '[role="menuitem"]', 'Manage filters').click();
     expect(component.events).toEqual(['applySaved:review', 'manageSaved']);

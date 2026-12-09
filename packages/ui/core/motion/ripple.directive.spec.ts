@@ -13,8 +13,8 @@ import { CwRipple } from './ripple.directive';
 @Component({
   imports: [CwRipple],
   template: `
-    <button type="button" cwRipple class="relative isolate overflow-hidden">Créer une tâche</button>
-    <button type="button" cwRipple disabled>Enregistrer</button>
+    <button type="button" cwRipple class="relative isolate overflow-hidden">Create a task</button>
+    <button type="button" cwRipple disabled>Save</button>
   `,
 })
 class Host {}

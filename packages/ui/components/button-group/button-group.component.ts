@@ -42,8 +42,8 @@ const NESTED: Record<CwButtonGroupOrientation, string> = {
  * @class CwButtonGroup
  *
  * @description
- * Welds two to four related buttons into one block: the split « Créer une tâche ▾ » button, Filtrer
- * / Trier / Grouper, the sprint navigation (Button Group sheet of the Design System artifact).
+ * Welds two to four related buttons into one block: the split “Create task ▾” button, Filter
+ * / Sort / Group, the sprint navigation (Button Group sheet of the Design System artifact).
  *
  * Project `button[cwButton]` of one variant and one size (an `input[cwInput]`, a
  * `cw-button-group-text` or a `cw-button-group-separator` may join them). The host is a

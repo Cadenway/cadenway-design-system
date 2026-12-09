@@ -847,7 +847,7 @@ export class CwChecklistItem implements ChecklistItemNode {
         return;
       case 'Tab': {
         // Tab nests under the previous item, Shift + Tab goes back to the first level (sheet,
-        // "Clavier"); where neither applies, Tab leaves the field as usual.
+        // "Keyboard"); where neither applies, Tab leaves the field as usual.
         const moved: boolean = event.shiftKey
           ? this.checklist.unnest(this)
           : this.checklist.nest(this);

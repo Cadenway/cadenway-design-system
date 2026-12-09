@@ -135,7 +135,7 @@ const FOCUSABLE: string =
  * Compose it with `cw-alert-title`, `cw-alert-description` and `cw-alert-actions` (`outline` or
  * `ghost` `sm` buttons). `info` and `success` are `role="status"`, `warning` and `destructive`
  * `role="alert"`; the icon is decorative, the title says the meaning. `icon` replaces the tone's
- * outline icon (register it with `provideIcons`), `null` removes it. `dismissible` adds the « Close »
+ * outline icon (register it with `provideIcons`), `null` removes it. `dismissible` adds the “Close”
  * button; it and Escape inside the alert hide it for the life of the component, emit `dismissed`,
  * and move a focus that was inside it to the next focusable element.
  */

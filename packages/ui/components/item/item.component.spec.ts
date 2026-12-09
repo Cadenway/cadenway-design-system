@@ -26,11 +26,11 @@ import { CwItem } from './item.component';
     CwItemSeparator,
   ],
   template: `
-    <cw-item-group aria-label="Membres">
+    <cw-item-group aria-label="Members">
       <cw-item size="sm">
         <cw-item-content><cw-item-title>Léa Martin</cw-item-title></cw-item-content>
         <cw-item-actions>
-          <button type="button" aria-label="Actions du membre">…</button>
+          <button type="button" aria-label="Member actions">…</button>
         </cw-item-actions>
       </cw-item>
       <cw-item size="sm" disabled>
@@ -52,24 +52,24 @@ import { CwItem } from './item.component';
         (click)="$event.preventDefault(); opened.set(opened() + 1)"
       >
         <cw-item-content>
-          <cw-item-title>Karim Benali vous a mentionné</cw-item-title>
-          <cw-item-description>Tu peux relire l'export ? CAD-482</cw-item-description>
+          <cw-item-title>Karim Benali mentioned you</cw-item-title>
+          <cw-item-description>Can you review the export? CAD-482</cw-item-description>
         </cw-item-content>
       </a>
       <cw-item-separator />
       <a cwItem href="/t/CAD-479">
         <cw-item-content>
-          <cw-item-title>Inès Duval vous a assigné CAD-479</cw-item-title>
+          <cw-item-title>Inès Duval assigned you CAD-479</cw-item-title>
         </cw-item-content>
       </a>
     </cw-item-group>
 
-    <cw-item-group aria-label="Fichiers" selectable>
+    <cw-item-group aria-label="Files" selectable>
       <cw-item size="xs" [(selected)]="exportSelected">
-        <cw-item-content><cw-item-title>export-taches.csv</cw-item-title></cw-item-content>
+        <cw-item-content><cw-item-title>tasks-export.csv</cw-item-title></cw-item-content>
       </cw-item>
       <button cwItem size="xs">
-        <cw-item-content><cw-item-title>maquette.png</cw-item-title></cw-item-content>
+        <cw-item-content><cw-item-title>mockup.png</cw-item-title></cw-item-content>
       </button>
     </cw-item-group>
   `,
@@ -190,7 +190,7 @@ describe('CwItemGroup', () => {
   });
 
   it('is a list of list items with a single tab stop', () => {
-    const members: HTMLElement = group(host, 'Membres');
+    const members: HTMLElement = group(host, 'Members');
     const rows: Element[] = Array.from(members.querySelectorAll('cw-item'));
 
     expect(members.getAttribute('role')).toBe('list');
@@ -204,7 +204,7 @@ describe('CwItemGroup', () => {
   });
 
   it('moves the focus with the arrows, skipping disabled rows, and Home and End', async () => {
-    const members: HTMLElement = group(host, 'Membres');
+    const members: HTMLElement = group(host, 'Members');
     const lea: HTMLElement = row(members, 'Léa Martin');
     const karim: HTMLElement = row(members, 'Karim Benali');
     const ines: HTMLElement = row(members, 'Inès Duval');
@@ -226,20 +226,20 @@ describe('CwItemGroup', () => {
 
   it('keeps the native role of links and becomes a plain group around them', () => {
     const notifications: HTMLElement = group(host, 'Notifications');
-    const link: HTMLElement = row(notifications, 'mentionné');
+    const link: HTMLElement = row(notifications, 'mentioned');
 
     link.click();
 
     expect(notifications.getAttribute('role')).toBe('group');
     expect(link.getAttribute('role')).toBeNull();
-    expect(link.textContent).toContain('(non lu)');
+    expect(link.textContent).toContain('(unread)');
     expect(fixture.componentInstance.opened()).toBe(1);
   });
 
   it('is a multi-selection listbox whose options toggle on click and Space', async () => {
-    const files: HTMLElement = group(host, 'Fichiers');
-    const csv: HTMLElement = row(files, 'export-taches.csv');
-    const image: HTMLElement = row(files, 'maquette.png');
+    const files: HTMLElement = group(host, 'Files');
+    const csv: HTMLElement = row(files, 'tasks-export.csv');
+    const image: HTMLElement = row(files, 'mockup.png');
 
     expect(files.getAttribute('role')).toBe('listbox');
     expect(files.getAttribute('aria-multiselectable')).toBe('true');

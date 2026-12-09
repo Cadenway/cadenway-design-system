@@ -1,6 +1,6 @@
 /*
  * Pure geometry of `cw-chart`: scales and SVG paths, kept apart from the component so the drawing
- * rules of the Chart sheet (Design System artifact, "Anatomie") read in one place. Internal: not
+ * rules of the Chart sheet (Design System artifact, "Anatomy") read in one place. Internal: not
  * exported by the entry point.
  */
 

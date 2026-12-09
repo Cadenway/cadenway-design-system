@@ -17,7 +17,7 @@ import { CwToaster } from './toaster.component';
 @Component({
   imports: [CwToaster],
   template: `
-    <button type="button">Déplacer</button>
+    <button type="button">Move</button>
     <cw-toaster [duration]="duration()" [closeButton]="closeButton()" [expand]="expand()" />
   `,
 })
@@ -121,18 +121,18 @@ describe('CwToaster', () => {
   });
 
   it('announces a toast with role status, and an error with role alert', async () => {
-    toasts.success('Tâche archivée', { description: "CAD-466 · Doc d'installation Docker" });
-    toasts.error("Impossible d'enregistrer");
+    toasts.success('Task archived', { description: 'CAD-466 · Docker installation guide' });
+    toasts.error('Could not save');
     await fixture.whenStable();
 
     expect(live().map((toast) => toast.getAttribute('role'))).toEqual(['status', 'alert']);
-    expect(live()[0]?.textContent).toContain("CAD-466 · Doc d'installation Docker");
+    expect(live()[0]?.textContent).toContain('CAD-466 · Docker installation guide');
   });
 
   it('draws the neutral tone icon, the icon a toast names, and a spinner while loading', async () => {
-    toasts.show('Lien copié');
-    toasts.error('Tâche supprimée', { icon: 'phosphorTrashBold' });
-    toasts.loading('Export de 120 tâches…', { icon: 'phosphorTrashBold' });
+    toasts.show('Link copied');
+    toasts.error('Task deleted', { icon: 'phosphorTrashBold' });
+    toasts.loading('Exporting 120 tasks…', { icon: 'phosphorTrashBold' });
     host.expand.set(true);
     await fixture.whenStable();
 
@@ -144,7 +144,7 @@ describe('CwToaster', () => {
   });
 
   it('removes the previous icon when an update names an unregistered one', async () => {
-    const id: string = toasts.show('Tâche supprimée', { icon: 'phosphorTrashBold' });
+    const id: string = toasts.show('Task deleted', { icon: 'phosphorTrashBold' });
     await fixture.whenStable();
     expect(live()[0]?.querySelector('ng-icon')?.innerHTML).toBe(phosphorTrashBold);
 
@@ -158,8 +158,8 @@ describe('CwToaster', () => {
 
   it('runs the action, then closes the toast', async () => {
     const undo: () => void = vi.fn();
-    toasts.success('Tâche déplacée vers Terminé', { undo });
-    toasts.show('CAD-482 restaurée', { action: { label: 'Ouvrir', run: vi.fn() } });
+    toasts.success('Task moved to Done', { undo });
+    toasts.show('CAD-482 restored', { action: { label: 'Open', run: vi.fn() } });
     await fixture.whenStable();
 
     named(region(), 'Undo').click();
@@ -167,13 +167,13 @@ describe('CwToaster', () => {
 
     expect(undo).toHaveBeenCalledOnce();
     expect(live().map((toast) => toast.textContent)).toEqual([
-      expect.stringContaining('CAD-482 restaurée'),
+      expect.stringContaining('CAD-482 restored'),
     ]);
   });
 
   it('adds the close button to every toast with closeButton', async () => {
     host.closeButton.set(true);
-    toasts.show('Lien copié');
+    toasts.show('Link copied');
     await fixture.whenStable();
 
     named(region(), 'Close notification').click();
@@ -183,10 +183,10 @@ describe('CwToaster', () => {
   });
 
   it('shows the three newest toasts and counts the others', async () => {
-    for (const title of ['Un', 'Deux', 'Trois', 'Quatre', 'Cinq']) toasts.error(title);
+    for (const title of ['One', 'Two', 'Three', 'Four', 'Five']) toasts.error(title);
     await fixture.whenStable();
 
-    expect(live().map((toast) => toast.textContent.trim())).toEqual(['Trois', 'Quatre', 'Cinq']);
+    expect(live().map((toast) => toast.textContent.trim())).toEqual(['Three', 'Four', 'Five']);
     expect(region().textContent).toContain('+2');
 
     host.expand.set(true);
@@ -200,7 +200,7 @@ describe('CwToaster', () => {
     try {
       host.duration.set({ default: 40 });
       fixture.detectChanges();
-      toasts.show('Lien copié');
+      toasts.show('Link copied');
       fixture.detectChanges();
 
       region().dispatchEvent(new PointerEvent('pointerenter'));
@@ -221,9 +221,9 @@ describe('CwToaster', () => {
   });
 
   it('moves the focus into the region on F8, and back where it was on Escape', async () => {
-    toasts.error("Impossible d'enregistrer", { action: { label: 'Réessayer', run: vi.fn() } });
+    toasts.error('Could not save', { action: { label: 'Retry', run: vi.fn() } });
     await fixture.whenStable();
-    const before: HTMLButtonElement = named(element, 'Déplacer');
+    const before: HTMLButtonElement = named(element, 'Move');
     before.focus();
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'F8', bubbles: true }));
@@ -231,7 +231,7 @@ describe('CwToaster', () => {
     expect(document.activeElement).toBe(region());
     expect(region().hasAttribute('data-expanded')).toBe(true);
 
-    const retry: HTMLButtonElement = named(region(), 'Réessayer');
+    const retry: HTMLButtonElement = named(region(), 'Retry');
     retry.focus();
     retry.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await fixture.whenStable();
@@ -241,7 +241,7 @@ describe('CwToaster', () => {
   });
 
   it('closes a toast swiped towards the edge of the screen', async () => {
-    toasts.error('Étiquette supprimée');
+    toasts.error('Tag deleted');
     await fixture.whenStable();
     const item: HTMLElement | null | undefined = live()[0]?.parentElement;
     if (!item) throw new Error('No toast');

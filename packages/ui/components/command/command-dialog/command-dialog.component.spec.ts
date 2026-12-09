@@ -26,25 +26,25 @@ import { CwCommandDialog } from './command-dialog.component';
     CwCommandFooter,
   ],
   template: `
-    <button type="button">Rechercher</button>
+    <button type="button">Search</button>
     <cw-command-dialog
       [(open)]="open"
       [(search)]="search"
       [clearOnEscape]="clearOnEscape()"
       [fieldEnd]="escape"
     >
-      <input cwCommandInput aria-label="Rechercher une commande, une tâche, un espace" />
+      <input cwCommandInput aria-label="Search for a command, a task or a space" />
       <cw-command-list>
         <cw-command-group heading="Suggestions">
           <cw-command-item (selected)="ran.set($event); open.set(false)">
-            Créer une tâche
+            Create a task
           </cw-command-item>
-          <cw-command-item>Afficher le tableau</cw-command-item>
+          <cw-command-item>Show the board</cw-command-item>
         </cw-command-group>
       </cw-command-list>
       <cw-command-footer />
     </cw-command-dialog>
-    <ng-template #escape><kbd>Échap</kbd></ng-template>
+    <ng-template #escape><kbd>Esc</kbd></ng-template>
   `,
 })
 class Host {
@@ -202,19 +202,19 @@ describe('CwCommandDialog', () => {
     const hint: Element | null | undefined = field().parentElement?.lastElementChild;
 
     expect(hint?.tagName).toBe('KBD');
-    expect(hint?.textContent).toBe('Échap');
+    expect(hint?.textContent).toBe('Esc');
   });
 
   it('runs an item with Enter, empties the search when reopened and toggles with Ctrl K', async () => {
     component.open.set(true);
     await fixture.whenStable();
     const input: HTMLInputElement = field();
-    input.value = 'créer';
+    input.value = 'create';
     input.dispatchEvent(new Event('input'));
     await fixture.whenStable();
 
     await keydown(input, { key: 'Enter' });
-    expect(component.ran()).toBe('Créer une tâche');
+    expect(component.ran()).toBe('Create a task');
     expect(palette()).toBeNull();
 
     await keydown(document.body, { key: 'k', ctrlKey: true });

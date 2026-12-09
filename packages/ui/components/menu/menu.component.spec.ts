@@ -36,39 +36,39 @@ import { CwMenu } from './menu.component';
     CwMenuShortcut,
   ],
   template: `
-    <button type="button" aria-label="Actions de la tâche" [cwMenuTriggerFor]="actions">…</button>
-    <button type="button" [cwMenuTriggerFor]="display">Affichage</button>
-    <button type="button" [cwMenuTriggerFor]="organization">Organisation</button>
+    <button type="button" aria-label="Task actions" [cwMenuTriggerFor]="actions">…</button>
+    <button type="button" [cwMenuTriggerFor]="display">View</button>
+    <button type="button" [cwMenuTriggerFor]="organization">Organization</button>
     <button
       #row
       type="button"
       (click)="rowMenu.open({ origin: row, trigger: row, data: 'CAD-482', focus: 'first' })"
     >
-      Tâche
+      Task
     </button>
     <cw-menu #rowMenu>
       @if (rowMenu.data()) {
-        <button cwMenuItem>Ouvrir</button>
+        <button cwMenuItem>Open</button>
       }
-      <button cwMenuItem>Statut</button>
-      <button cwMenuItem>Priorité</button>
+      <button cwMenuItem>Status</button>
+      <button cwMenuItem>Priority</button>
     </cw-menu>
 
     <cw-menu #organization side="right" sideOffset="12" minWidth="72">
-      <button cwMenuItem>Paramètres de l’organisation</button>
+      <button cwMenuItem>Organization settings</button>
     </cw-menu>
 
     <cw-menu #actions align="end" (closed)="closedCount.set(closedCount() + 1)">
       <cw-menu-label>CAD-482</cw-menu-label>
-      <button cwMenuItem (triggered)="log.set([...log(), 'renommer'])">
-        Renommer <cw-menu-shortcut>F2</cw-menu-shortcut>
+      <button cwMenuItem (triggered)="log.set([...log(), 'rename'])">
+        Rename <cw-menu-shortcut>F2</cw-menu-shortcut>
       </button>
-      <button cwMenuItem (triggered)="log.set([...log(), 'dupliquer'])">Dupliquer</button>
-      <button cwMenuItem [cwMenuTriggerFor]="move">Déplacer vers…</button>
-      <button cwMenuItem disabled (triggered)="log.set([...log(), 'archiver'])">Archiver</button>
+      <button cwMenuItem (triggered)="log.set([...log(), 'duplicate'])">Duplicate</button>
+      <button cwMenuItem [cwMenuTriggerFor]="move">Move to…</button>
+      <button cwMenuItem disabled (triggered)="log.set([...log(), 'archive'])">Archive</button>
       <cw-menu-separator />
-      <button cwMenuItem variant="destructive" (triggered)="log.set([...log(), 'supprimer'])">
-        Supprimer
+      <button cwMenuItem variant="destructive" (triggered)="log.set([...log(), 'delete'])">
+        Delete
       </button>
     </cw-menu>
 
@@ -80,14 +80,14 @@ import { CwMenu } from './menu.component';
 
     <cw-menu #display>
       <cw-menu-group>
-        <cw-menu-label inset>Afficher</cw-menu-label>
-        <button cwMenuItemCheckbox [(checked)]="subtasks">Sous-tâches</button>
+        <cw-menu-label inset>Show</cw-menu-label>
+        <button cwMenuItemCheckbox [(checked)]="subtasks">Subtasks</button>
       </cw-menu-group>
       <cw-menu-separator />
       <cw-menu-radio-group [(value)]="groupBy">
-        <cw-menu-label inset>Grouper par</cw-menu-label>
-        <button cwMenuItemRadio value="statut">Statut</button>
-        <button cwMenuItemRadio value="assigne">Assigné</button>
+        <cw-menu-label inset>Group by</cw-menu-label>
+        <button cwMenuItemRadio value="status">Status</button>
+        <button cwMenuItemRadio value="assignee">Assignee</button>
       </cw-menu-radio-group>
     </cw-menu>
   `,
@@ -136,7 +136,7 @@ class Host {
    * @type {WritableSignal<string>}
    * @readonly
    */
-  public readonly groupBy: WritableSignal<string> = signal('statut');
+  public readonly groupBy: WritableSignal<string> = signal('status');
   // #endregion
 }
 
@@ -149,9 +149,10 @@ class Host {
 @Component({
   imports: [CwMenu, CwMenuItem],
   template: `
-    <cw-menu inline ariaLabel="Actions de la tâche">
-      <button cwMenuItem (triggered)="count.set(count() + 1)">Ouvrir</button>
-      <button cwMenuItem>Renommer</button>
+    <cw-menu inline ariaLabel="Candidate actions">
+      <button cwMenuItem (triggered)="count.set(count() + 1)">Open</button>
+      <button cwMenuItem>Rename</button>
+      <button cwMenuItem>Résumé</button>
     </cw-menu>
   `,
 })
@@ -179,14 +180,14 @@ class InlineHost {
 @Component({
   imports: [CwMenu, CwMenuItem, CwMenuItemValue, CwMenuTriggerFor],
   template: `
-    <cw-menu inline ariaLabel="Compte">
+    <cw-menu inline ariaLabel="Account">
       <button cwMenuItem [cwMenuTriggerFor]="theme">
-        Thème <cw-menu-item-value>Sombre</cw-menu-item-value>
+        Theme <cw-menu-item-value>Dark</cw-menu-item-value>
       </button>
     </cw-menu>
     <cw-menu #theme>
-      <button cwMenuItem>Clair</button>
-      <button cwMenuItem selected>Sombre</button>
+      <button cwMenuItem>Light</button>
+      <button cwMenuItem selected>Dark</button>
     </cw-menu>
   `,
 })
@@ -201,9 +202,9 @@ class ValueHost {}
 @Component({
   imports: [CwMenu, CwMenuItem],
   template: `
-    <cw-menu inline ariaLabel="Liste">
-      <button cwMenuItem>Backlog <span class="ml-auto">Produit</span></button>
-      <button cwMenuItem selected>Sprint 14 <span class="ml-auto">Produit</span></button>
+    <cw-menu inline ariaLabel="List">
+      <button cwMenuItem>Backlog <span class="ml-auto">Product</span></button>
+      <button cwMenuItem selected>Sprint 14 <span class="ml-auto">Product</span></button>
     </cw-menu>
   `,
 })
@@ -218,12 +219,10 @@ class TrailingHost {}
 @Component({
   imports: [CwMenu, CwMenuItem, CwMenuItemRadio, CwMenuRadioGroup, CwMenuShortcut],
   template: `
-    <cw-menu inline ariaLabel="Statut">
-      <button cwMenuItem>Renommer <cw-menu-shortcut>F2</cw-menu-shortcut></button>
+    <cw-menu inline ariaLabel="Status">
+      <button cwMenuItem>Rename <cw-menu-shortcut>F2</cw-menu-shortcut></button>
       <cw-menu-radio-group value="away">
-        <button cwMenuItemRadio value="away" description="Les notifications restent silencieuses.">
-          Absent
-        </button>
+        <button cwMenuItemRadio value="away" description="Notifications stay silent.">Away</button>
       </cw-menu-radio-group>
     </cw-menu>
   `,
@@ -240,21 +239,17 @@ class LayoutHost {}
 @Component({
   imports: [CwMenu, CwMenuItem],
   template: `
-    <span id="external-name">Nom externe</span>
-    <span id="external-hint">Aide externe</span>
+    <span id="external-name">External name</span>
+    <span id="external-hint">External help</span>
     <cw-menu inline ariaLabel="Actions">
-      <button cwMenuItem aria-label="Renommer la tâche">Renommer</button>
-      <button cwMenuItem aria-label="Dupliquer la tâche" description="Copie les sous-tâches.">
-        Dupliquer
+      <button cwMenuItem aria-label="Rename task">Rename</button>
+      <button cwMenuItem aria-label="Duplicate task" description="Copies the subtasks.">
+        Duplicate
       </button>
-      <button cwMenuItem aria-labelledby="external-name">Archiver</button>
-      <button cwMenuItem aria-labelledby="external-name" description="Masque la tâche.">
-        Déplacer
-      </button>
-      <button cwMenuItem aria-describedby="external-hint">Copier le lien</button>
-      <button cwMenuItem aria-describedby="external-hint" description="Lien direct.">
-        Partager
-      </button>
+      <button cwMenuItem aria-labelledby="external-name">Archive</button>
+      <button cwMenuItem aria-labelledby="external-name" description="Hides the task.">Move</button>
+      <button cwMenuItem aria-describedby="external-hint">Copy link</button>
+      <button cwMenuItem aria-describedby="external-hint" description="Direct link.">Share</button>
       <button
         cwMenuItem
         [attr.aria-label]="label()"
@@ -262,7 +257,7 @@ class LayoutHost {}
         [attr.aria-describedby]="describedBy()"
         [description]="description()"
       >
-        Supprimer
+        Delete
       </button>
     </cw-menu>
   `,
@@ -324,7 +319,7 @@ class AriaHost {
 @Component({
   imports: [CwMenu, CwMenuTriggerFor, CwMenuItem],
   template: `
-    <button type="button" [cwMenuTriggerFor]="lists">Listes</button>
+    <button type="button" [cwMenuTriggerFor]="lists">Lists</button>
     <cw-menu #lists>
       <button cwMenuItem [hidden]="byFirst()">Backlog</button>
       <button cwMenuItem [hidden]="byAttribute()">Sprint 13</button>
@@ -392,9 +387,9 @@ class RefitHost {
   template: `
     <button type="button" [cwMenuTriggerFor]="parent">Parent</button>
     <cw-menu #parent>
-      <button cwMenuItem [cwMenuTriggerFor]="child" [hidden]="hideTrigger()">Déplacer vers…</button>
-      <button cwMenuItem [hidden]="hideArchive()">Archiver</button>
-      <button cwMenuItem>Renommer</button>
+      <button cwMenuItem [cwMenuTriggerFor]="child" [hidden]="hideTrigger()">Move to…</button>
+      <button cwMenuItem [hidden]="hideArchive()">Archive</button>
+      <button cwMenuItem>Rename</button>
     </cw-menu>
     <cw-menu #child>
       <button cwMenuItem>Backlog</button>
@@ -437,10 +432,10 @@ class SubmenuRefitHost {
 @Component({
   imports: [CwMenu, CwMenuTriggerFor, CwMenuItem],
   template: `
-    <cw-menu inline ariaLabel="En ligne">
-      <button cwMenuItem [cwMenuTriggerFor]="child" [hidden]="hideTrigger()">Déplacer vers…</button>
-      <button cwMenuItem [hidden]="hideArchive()">Archiver</button>
-      <button cwMenuItem>Renommer</button>
+    <cw-menu inline ariaLabel="Online">
+      <button cwMenuItem [cwMenuTriggerFor]="child" [hidden]="hideTrigger()">Move to…</button>
+      <button cwMenuItem [hidden]="hideArchive()">Archive</button>
+      <button cwMenuItem>Rename</button>
     </cw-menu>
     <cw-menu #child>
       <button cwMenuItem>Backlog</button>
@@ -485,9 +480,9 @@ class InlineSubmenuHost {
   imports: [CwMenu, CwMenuTriggerFor, CwMenuItem],
   template: `
     <div [class.hide-trigger]="byAncestor()">
-      <cw-menu inline ariaLabel="En ligne" [class.hide-trigger]="byHost()">
-        <button cwMenuItem data-trigger [cwMenuTriggerFor]="child">Déplacer vers…</button>
-        <button cwMenuItem>Archiver</button>
+      <cw-menu inline ariaLabel="Online" [class.hide-trigger]="byHost()">
+        <button cwMenuItem data-trigger [cwMenuTriggerFor]="child">Move to…</button>
+        <button cwMenuItem>Archive</button>
       </cw-menu>
     </div>
     <cw-menu #child>
@@ -533,9 +528,9 @@ class InlineAncestorHost {
   template: `
     <details [open]="opened()">
       <summary>Menu</summary>
-      <cw-menu inline ariaLabel="En ligne">
-        <button cwMenuItem [cwMenuTriggerFor]="child">Déplacer vers…</button>
-        <button cwMenuItem>Archiver</button>
+      <cw-menu inline ariaLabel="Online">
+        <button cwMenuItem [cwMenuTriggerFor]="child">Move to…</button>
+        <button cwMenuItem>Archive</button>
       </cw-menu>
     </details>
     <cw-menu #child>
@@ -569,7 +564,7 @@ class InlineDetailsHost {
 @Component({
   imports: [CwMenu, CwMenuTriggerFor, CwMenuItem, CwMenuGroup],
   template: `
-    <button type="button" [cwMenuTriggerFor]="lists">Listes</button>
+    <button type="button" [cwMenuTriggerFor]="lists">Lists</button>
     <cw-menu #lists>
       <button cwMenuItem>Backlog</button>
       <button cwMenuItem style="visibility: hidden">Sprint 13</button>
@@ -710,14 +705,14 @@ describe('CwMenu', () => {
   });
 
   it('opens from its trigger, named by it, and toggles closed on a second click', async () => {
-    const trigger: HTMLElement = button(host, 'Actions de la tâche');
+    const trigger: HTMLElement = button(host, 'Task actions');
     expect(trigger.getAttribute('aria-haspopup')).toBe('menu');
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
 
     trigger.click();
     await fixture.whenStable();
 
-    const panel: HTMLElement = menuNamed('Actions de la tâche');
+    const panel: HTMLElement = menuNamed('Task actions');
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
     expect(trigger.dataset['state']).toBe('open');
     expect(trigger.getAttribute('aria-controls')).toBe(panel.id);
@@ -730,89 +725,79 @@ describe('CwMenu', () => {
   });
 
   it('moves through the items with the arrows in a loop, skipping disabled ones', async () => {
-    const trigger: HTMLElement = button(host, 'Actions de la tâche');
+    const trigger: HTMLElement = button(host, 'Task actions');
     key(trigger, 'ArrowDown');
     await fixture.whenStable();
-    const panel: HTMLElement = menuNamed('Actions de la tâche');
+    const panel: HTMLElement = menuNamed('Task actions');
 
-    expect(document.activeElement).toBe(item(panel, 'Renommer'));
-    expect(item(panel, 'Renommer').hasAttribute('data-highlighted')).toBe(true);
+    expect(document.activeElement).toBe(item(panel, 'Rename'));
+    expect(item(panel, 'Rename').hasAttribute('data-highlighted')).toBe(true);
 
     key(document.activeElement ?? panel, 'ArrowDown');
     key(document.activeElement ?? panel, 'ArrowDown');
     key(document.activeElement ?? panel, 'ArrowDown');
     await fixture.whenStable();
-    expect(item(panel, 'Archiver').getAttribute('aria-disabled')).toBe('true');
-    expect(document.activeElement).toBe(item(panel, 'Supprimer'));
+    expect(item(panel, 'Archive').getAttribute('aria-disabled')).toBe('true');
+    expect(document.activeElement).toBe(item(panel, 'Delete'));
 
     key(document.activeElement ?? panel, 'ArrowDown');
-    expect(document.activeElement).toBe(item(panel, 'Renommer'));
+    expect(document.activeElement).toBe(item(panel, 'Rename'));
     key(document.activeElement ?? panel, 'End');
-    expect(document.activeElement).toBe(item(panel, 'Supprimer'));
+    expect(document.activeElement).toBe(item(panel, 'Delete'));
     key(document.activeElement ?? panel, 'Home');
-    expect(document.activeElement).toBe(item(panel, 'Renommer'));
+    expect(document.activeElement).toBe(item(panel, 'Rename'));
   });
 
   it('opens on the last item with ArrowUp', async () => {
-    key(button(host, 'Actions de la tâche'), 'ArrowUp');
+    key(button(host, 'Task actions'), 'ArrowUp');
     await fixture.whenStable();
-    expect(document.activeElement).toBe(item(menuNamed('Actions de la tâche'), 'Supprimer'));
+    expect(document.activeElement).toBe(item(menuNamed('Task actions'), 'Delete'));
   });
 
   it('focuses the first projected item when opening data adds a command', async () => {
-    button(host, 'Tâche').click();
+    button(host, 'Task').click();
     await fixture.whenStable();
-    expect(document.activeElement).toBe(item(menuNamed('Tâche'), 'Ouvrir'));
+    expect(document.activeElement).toBe(item(menuNamed('Task'), 'Open'));
   });
 
   it('preserves keyboard navigation performed before the projected items settle', async () => {
-    button(host, 'Tâche').click();
-    const panel: HTMLElement = menuNamed('Tâche');
+    button(host, 'Task').click();
+    const panel: HTMLElement = menuNamed('Task');
     key(document.activeElement ?? panel, 'End');
     await fixture.whenStable();
-    expect(document.activeElement).toBe(item(panel, 'Priorité'));
+    expect(document.activeElement).toBe(item(panel, 'Priority'));
   });
 
   it('highlights the next item starting with the typed letter', async () => {
-    key(button(host, 'Actions de la tâche'), 'ArrowDown');
+    key(button(host, 'Task actions'), 'ArrowDown');
     await fixture.whenStable();
-    const panel: HTMLElement = menuNamed('Actions de la tâche');
+    const panel: HTMLElement = menuNamed('Task actions');
 
     key(document.activeElement ?? panel, 'd');
-    expect(document.activeElement).toBe(item(panel, 'Dupliquer'));
+    expect(document.activeElement).toBe(item(panel, 'Duplicate'));
     key(document.activeElement ?? panel, 'a');
-    // « Archiver » is disabled: the typeahead skips it.
-    expect(document.activeElement).toBe(item(panel, 'Dupliquer'));
-  });
-
-  it('finds accented item labels using unaccented typeahead', async () => {
-    key(button(host, 'Actions de la tâche'), 'ArrowDown');
-    await fixture.whenStable();
-    const panel: HTMLElement = menuNamed('Actions de la tâche');
-
-    key(document.activeElement ?? panel, 'd');
-    key(document.activeElement ?? panel, 'e');
-    expect(document.activeElement).toBe(item(panel, 'Déplacer vers…'));
+    // “Archive” is disabled: the typeahead skips it.
+    expect(document.activeElement).toBe(item(panel, 'Duplicate'));
   });
 
   it('emits triggered and closes every menu on activation, focus back on the trigger', async () => {
-    const trigger: HTMLElement = button(host, 'Actions de la tâche');
+    const trigger: HTMLElement = button(host, 'Task actions');
     trigger.click();
     await fixture.whenStable();
 
-    item(menuNamed('Actions de la tâche'), 'Renommer').click();
+    item(menuNamed('Task actions'), 'Rename').click();
     await fixture.whenStable();
 
-    expect(component.log()).toEqual(['renommer']);
+    expect(component.log()).toEqual(['rename']);
     expect(menus()).toHaveLength(0);
     expect(document.activeElement).toBe(trigger);
   });
 
   it('ignores a disabled item', async () => {
-    button(host, 'Actions de la tâche').click();
+    button(host, 'Task actions').click();
     await fixture.whenStable();
 
-    item(menuNamed('Actions de la tâche'), 'Archiver').click();
+    item(menuNamed('Task actions'), 'Archive').click();
     await fixture.whenStable();
 
     expect(component.log()).toEqual([]);
@@ -820,7 +805,7 @@ describe('CwMenu', () => {
   });
 
   it('closes on Escape and gives the focus back to the trigger', async () => {
-    const trigger: HTMLElement = button(host, 'Actions de la tâche');
+    const trigger: HTMLElement = button(host, 'Task actions');
     key(trigger, 'ArrowDown');
     await fixture.whenStable();
 
@@ -833,10 +818,10 @@ describe('CwMenu', () => {
   });
 
   it('closes every menu on Tab', async () => {
-    const trigger: HTMLElement = button(host, 'Actions de la tâche');
+    const trigger: HTMLElement = button(host, 'Task actions');
     key(trigger, 'ArrowDown');
     await fixture.whenStable();
-    const moveItem: HTMLElement = item(menuNamed('Actions de la tâche'), 'Déplacer');
+    const moveItem: HTMLElement = item(menuNamed('Task actions'), 'Move');
     moveItem.focus();
     key(moveItem, 'ArrowRight');
     await fixture.whenStable();
@@ -850,7 +835,7 @@ describe('CwMenu', () => {
   });
 
   it('closes on a click outside', async () => {
-    button(host, 'Actions de la tâche').click();
+    button(host, 'Task actions').click();
     await fixture.whenStable();
 
     document.body.click();
@@ -860,30 +845,30 @@ describe('CwMenu', () => {
   });
 
   it('keeps one menu open at a time', async () => {
-    button(host, 'Actions de la tâche').click();
+    button(host, 'Task actions').click();
     await fixture.whenStable();
-    button(host, 'Affichage').click();
+    button(host, 'View').click();
     await fixture.whenStable();
 
     expect(menus()).toHaveLength(1);
-    expect(menuNamed('Affichage')).toBeTruthy();
-    expect(button(host, 'Actions de la tâche').getAttribute('aria-expanded')).toBe('false');
+    expect(menuNamed('View')).toBeTruthy();
+    expect(button(host, 'Task actions').getAttribute('aria-expanded')).toBe('false');
   });
 
   it('opens a submenu with ArrowRight and closes it with ArrowLeft', async () => {
-    key(button(host, 'Actions de la tâche'), 'ArrowDown');
+    key(button(host, 'Task actions'), 'ArrowDown');
     await fixture.whenStable();
-    const panel: HTMLElement = menuNamed('Actions de la tâche');
-    const moveItem: HTMLElement = item(panel, 'Déplacer');
+    const panel: HTMLElement = menuNamed('Task actions');
+    const moveItem: HTMLElement = item(panel, 'Move');
     expect(moveItem.getAttribute('aria-haspopup')).toBe('menu');
 
     moveItem.focus();
     key(moveItem, 'ArrowRight');
     await fixture.whenStable();
 
-    const submenu: HTMLElement = menuNamed('Déplacer vers…');
+    const submenu: HTMLElement = menuNamed('Move to…');
     expect(moveItem.getAttribute('aria-expanded')).toBe('true');
-    // « Sprint 14 » is disabled: the first enabled item takes the focus.
+    // “Sprint 14” is disabled: the first enabled item takes the focus.
     expect(document.activeElement).toBe(item(submenu, 'Backlog'));
     expect(item(submenu, 'Sprint 14').getAttribute('aria-current')).toBe('true');
 
@@ -895,13 +880,13 @@ describe('CwMenu', () => {
   });
 
   it('activates a submenu item and closes the whole chain', async () => {
-    const trigger: HTMLElement = button(host, 'Actions de la tâche');
+    const trigger: HTMLElement = button(host, 'Task actions');
     trigger.click();
     await fixture.whenStable();
-    item(menuNamed('Actions de la tâche'), 'Déplacer').click();
+    item(menuNamed('Task actions'), 'Move').click();
     await fixture.whenStable();
 
-    item(menuNamed('Déplacer vers…'), 'Backlog').click();
+    item(menuNamed('Move to…'), 'Backlog').click();
     await fixture.whenStable();
 
     expect(component.log()).toEqual(['backlog']);
@@ -910,9 +895,9 @@ describe('CwMenu', () => {
   });
 
   it('toggles a checkbox item and keeps the menu open', async () => {
-    button(host, 'Affichage').click();
+    button(host, 'View').click();
     await fixture.whenStable();
-    const subtasks: HTMLElement = item(menuNamed('Affichage'), 'Sous-tâches');
+    const subtasks: HTMLElement = item(menuNamed('View'), 'Subtasks');
     expect(subtasks.getAttribute('aria-checked')).toBe('true');
 
     subtasks.click();
@@ -924,12 +909,12 @@ describe('CwMenu', () => {
   });
 
   it('draws the check of a ticked checkbox item after its label', async () => {
-    button(host, 'Affichage').click();
+    button(host, 'View').click();
     await fixture.whenStable();
-    const subtasks: HTMLElement = item(menuNamed('Affichage'), 'Sous-tâches');
+    const subtasks: HTMLElement = item(menuNamed('View'), 'Subtasks');
 
     expect(subtasks.lastElementChild?.getAttribute('name')).toBe('phosphorCheckBold');
-    expect(subtasks.firstChild?.textContent?.trim()).toBe('Sous-tâches');
+    expect(subtasks.firstChild?.textContent?.trim()).toBe('Subtasks');
 
     subtasks.click();
     await fixture.whenStable();
@@ -938,9 +923,9 @@ describe('CwMenu', () => {
   });
 
   it('animates and staggers its items only without a reduced-motion preference', async () => {
-    button(host, 'Affichage').click();
+    button(host, 'View').click();
     await fixture.whenStable();
-    const tokens: string[] = menuNamed('Affichage').className.split(/\s+/);
+    const tokens: string[] = menuNamed('View').className.split(/\s+/);
     const motion: string[] = tokens.filter(
       (token) => token.includes('animate-menu-item') || token.includes('animation-delay'),
     );
@@ -954,9 +939,9 @@ describe('CwMenu', () => {
   });
 
   it('opens at its side offset with its minimum width', async () => {
-    button(host, 'Organisation').click();
+    button(host, 'Organization').click();
     await fixture.whenStable();
-    const panel: HTMLElement = menuNamed('Organisation');
+    const panel: HTMLElement = menuNamed('Organization');
     const pane: HTMLElement | null = panel.closest<HTMLElement>('.cdk-overlay-pane');
 
     // The largest minimum, 288 px, never exceeds the viewport less its margins.
@@ -967,43 +952,40 @@ describe('CwMenu', () => {
   });
 
   it('chooses a radio item through its group and keeps the menu open', async () => {
-    button(host, 'Affichage').click();
+    button(host, 'View').click();
     await fixture.whenStable();
-    const panel: HTMLElement = menuNamed('Affichage');
+    const panel: HTMLElement = menuNamed('View');
 
-    item(panel, 'Assigné').click();
+    item(panel, 'Assignee').click();
     await fixture.whenStable();
 
-    expect(component.groupBy()).toBe('assigne');
-    expect(item(panel, 'Assigné').getAttribute('aria-checked')).toBe('true');
-    expect(item(panel, 'Statut').getAttribute('aria-checked')).toBe('false');
+    expect(component.groupBy()).toBe('assignee');
+    expect(item(panel, 'Assignee').getAttribute('aria-checked')).toBe('true');
+    expect(item(panel, 'Status').getAttribute('aria-checked')).toBe('false');
     expect(menus()).toHaveLength(1);
   });
 
   it('draws the check of the chosen radio item after its label, like a selected item', async () => {
-    button(host, 'Affichage').click();
+    button(host, 'View').click();
     await fixture.whenStable();
-    const panel: HTMLElement = menuNamed('Affichage');
-    const chosen: HTMLElement = item(panel, 'Statut');
+    const panel: HTMLElement = menuNamed('View');
+    const chosen: HTMLElement = item(panel, 'Status');
 
     expect(chosen.lastElementChild?.getAttribute('name')).toBe('phosphorCheckBold');
-    expect(chosen.firstChild?.textContent?.trim()).toBe('Statut');
-    expect(item(panel, 'Assigné').querySelector('ng-icon')).toBeNull();
+    expect(chosen.firstChild?.textContent?.trim()).toBe('Status');
+    expect(item(panel, 'Assignee').querySelector('ng-icon')).toBeNull();
   });
 
   it('names its groups by their labels', async () => {
-    button(host, 'Affichage').click();
+    button(host, 'View').click();
     await fixture.whenStable();
-    const groups: Element[] = Array.from(menuNamed('Affichage').querySelectorAll('[role="group"]'));
+    const groups: Element[] = Array.from(menuNamed('View').querySelectorAll('[role="group"]'));
 
     const names: (string | undefined)[] = groups.map(
       (group: Element) =>
         document.getElementById(group.getAttribute('aria-labelledby') ?? '')?.textContent,
     );
-    expect(names.map((name: string | undefined) => name?.trim())).toEqual([
-      'Afficher',
-      'Grouper par',
-    ]);
+    expect(names.map((name: string | undefined) => name?.trim())).toEqual(['Show', 'Group by']);
   });
 });
 
@@ -1060,9 +1042,9 @@ describe('CwMenu refit on item visibility', () => {
     fixture = TestBed.createComponent(RefitHost);
     fixture.autoDetectChanges();
     component = fixture.componentInstance;
-    button(fixture.nativeElement as HTMLElement, 'Listes').click();
+    button(fixture.nativeElement as HTMLElement, 'Lists').click();
     await fixture.whenStable();
-    panel = menuNamed('Listes');
+    panel = menuNamed('Lists');
     measures = 0;
     narrow = false;
     Object.defineProperty(panel, 'scrollHeight', {
@@ -1144,7 +1126,7 @@ describe('CwMenu refit on item visibility', () => {
   });
 
   it('stops refitting on a resize once the menu closes', async () => {
-    button(fixture.nativeElement as HTMLElement, 'Listes').click();
+    button(fixture.nativeElement as HTMLElement, 'Lists').click();
     await fixture.whenStable();
     narrow = true;
     window.dispatchEvent(new Event('resize'));
@@ -1156,7 +1138,7 @@ describe('CwMenu refit on item visibility', () => {
   });
 
   it('stops refitting once the menu closes', async () => {
-    button(fixture.nativeElement as HTMLElement, 'Listes').click();
+    button(fixture.nativeElement as HTMLElement, 'Lists').click();
     await fixture.whenStable();
     component.byAttribute.set(true);
     await fixture.whenStable();
@@ -1198,9 +1180,9 @@ describe('CwMenu with hidden items', () => {
     fixture = TestBed.createComponent(RefitHost);
     fixture.autoDetectChanges();
     component = fixture.componentInstance;
-    key(button(fixture.nativeElement as HTMLElement, 'Listes'), 'ArrowDown');
+    key(button(fixture.nativeElement as HTMLElement, 'Lists'), 'ArrowDown');
     await fixture.whenStable();
-    panel = menuNamed('Listes');
+    panel = menuNamed('Lists');
   });
 
   afterEach(() => {
@@ -1289,16 +1271,16 @@ describe('CwMenu submenu whose trigger is hidden', () => {
 
   it('closes the open submenu and puts the focus on a visible item of the parent', async () => {
     const parent: HTMLElement = menuNamed('Parent');
-    key(item(parent, 'Déplacer'), 'ArrowRight');
+    key(item(parent, 'Move'), 'ArrowRight');
     await fixture.whenStable();
-    expect(document.activeElement).toBe(item(menuNamed('Déplacer vers…'), 'Backlog'));
+    expect(document.activeElement).toBe(item(menuNamed('Move to…'), 'Backlog'));
 
     fixture.componentInstance.hideTrigger.set(true);
     await fixture.whenStable();
     await vi.waitFor(() => {
       expect(menus()).toHaveLength(1);
     });
-    expect(document.activeElement).toBe(item(parent, 'Archiver'));
+    expect(document.activeElement).toBe(item(parent, 'Archive'));
   });
 });
 
@@ -1306,7 +1288,7 @@ describe('CwMenu detached from outside', () => {
   it('stops watching the viewport and its content once the overlay is disposed', async () => {
     const fixture: ComponentFixture<RefitHost> = TestBed.createComponent(RefitHost);
     fixture.autoDetectChanges();
-    button(fixture.nativeElement as HTMLElement, 'Listes').click();
+    button(fixture.nativeElement as HTMLElement, 'Lists').click();
     await fixture.whenStable();
     expect(menus()).toHaveLength(1);
 
@@ -1365,9 +1347,9 @@ describe('CwMenu hidden items beyond the overlay', () => {
     it('moves the focus off a hidden focused item', async () => {
       const fixture: ComponentFixture<RefitHost> = TestBed.createComponent(RefitHost);
       fixture.autoDetectChanges();
-      key(button(fixture.nativeElement as HTMLElement, 'Listes'), 'ArrowDown');
+      key(button(fixture.nativeElement as HTMLElement, 'Lists'), 'ArrowDown');
       await fixture.whenStable();
-      const panel: HTMLElement = menuNamed('Listes');
+      const panel: HTMLElement = menuNamed('Lists');
       expect(panel.closest('[data-presentation]')?.getAttribute('data-presentation')).toBe('sheet');
       key(document.activeElement ?? panel, 'ArrowDown');
       expect(document.activeElement).toBe(item(panel, 'Sprint 13'));
@@ -1385,7 +1367,7 @@ describe('CwMenu hidden items beyond the overlay', () => {
       key(button(fixture.nativeElement as HTMLElement, 'Parent'), 'ArrowDown');
       await fixture.whenStable();
       const parent: HTMLElement = menuNamed('Parent');
-      key(item(parent, 'Déplacer'), 'ArrowRight');
+      key(item(parent, 'Move'), 'ArrowRight');
       await fixture.whenStable();
       expect(menus()).toHaveLength(2);
 
@@ -1394,7 +1376,7 @@ describe('CwMenu hidden items beyond the overlay', () => {
       await vi.waitFor(() => {
         expect(menus()).toHaveLength(1);
       });
-      expect(document.activeElement).toBe(item(parent, 'Archiver'));
+      expect(document.activeElement).toBe(item(parent, 'Archive'));
       fixture.destroy();
     });
   });
@@ -1407,7 +1389,7 @@ describe('CwMenu hidden items beyond the overlay', () => {
       fixture = TestBed.createComponent(InlineSubmenuHost);
       fixture.autoDetectChanges();
       await fixture.whenStable();
-      panel = menuNamed('En ligne');
+      panel = menuNamed('Online');
     });
 
     afterEach(() => {
@@ -1417,17 +1399,17 @@ describe('CwMenu hidden items beyond the overlay', () => {
     it('moves the focus off a hidden focused item', async () => {
       key(panel, 'ArrowDown');
       key(document.activeElement ?? panel, 'ArrowDown');
-      expect(document.activeElement).toBe(item(panel, 'Archiver'));
+      expect(document.activeElement).toBe(item(panel, 'Archive'));
 
       fixture.componentInstance.hideArchive.set(true);
       await frames(fixture);
 
-      expect(document.activeElement).toBe(item(panel, 'Renommer'));
+      expect(document.activeElement).toBe(item(panel, 'Rename'));
     });
 
     it('closes an open submenu whose trigger is hidden', async () => {
       key(panel, 'ArrowDown');
-      key(item(panel, 'Déplacer'), 'ArrowRight');
+      key(item(panel, 'Move'), 'ArrowRight');
       await fixture.whenStable();
       expect(menus()).toHaveLength(2);
 
@@ -1436,7 +1418,7 @@ describe('CwMenu hidden items beyond the overlay', () => {
       await vi.waitFor(() => {
         expect(menus()).toHaveLength(1);
       });
-      expect(document.activeElement).toBe(item(panel, 'Archiver'));
+      expect(document.activeElement).toBe(item(panel, 'Archive'));
     });
 
     it('stops watching once destroyed', async () => {
@@ -1469,7 +1451,7 @@ describe('CwMenu inline whose submenu trigger is hidden from outside the panel',
     fixture = TestBed.createComponent(InlineAncestorHost);
     fixture.autoDetectChanges();
     await fixture.whenStable();
-    panel = menuNamed('En ligne');
+    panel = menuNamed('Online');
   });
 
   afterEach(() => {
@@ -1487,7 +1469,7 @@ describe('CwMenu inline whose submenu trigger is hidden from outside the panel',
    */
   async function openSubmenu(): Promise<void> {
     key(panel, 'ArrowDown');
-    key(item(panel, 'Déplacer'), 'ArrowRight');
+    key(item(panel, 'Move'), 'ArrowRight');
     await fixture.whenStable();
     expect(menus()).toHaveLength(2);
   }
@@ -1500,7 +1482,7 @@ describe('CwMenu inline whose submenu trigger is hidden from outside the panel',
     await vi.waitFor(() => {
       expect(menus()).toHaveLength(1);
     });
-    expect(document.activeElement).toBe(item(panel, 'Archiver'));
+    expect(document.activeElement).toBe(item(panel, 'Archive'));
   });
 
   it('closes the submenu when a class on an ancestor hides its trigger', async () => {
@@ -1511,7 +1493,7 @@ describe('CwMenu inline whose submenu trigger is hidden from outside the panel',
     await vi.waitFor(() => {
       expect(menus()).toHaveLength(1);
     });
-    expect(document.activeElement).toBe(item(panel, 'Archiver'));
+    expect(document.activeElement).toBe(item(panel, 'Archive'));
   });
 
   it('watches the ancestors only while a submenu is open', async () => {
@@ -1538,12 +1520,12 @@ describe('CwMenu inline inside a details element', () => {
     const fixture: ComponentFixture<InlineDetailsHost> = TestBed.createComponent(InlineDetailsHost);
     fixture.autoDetectChanges();
     await fixture.whenStable();
-    const panel: HTMLElement = menuNamed('En ligne');
+    const panel: HTMLElement = menuNamed('Online');
     key(panel, 'ArrowDown');
-    key(item(panel, 'Déplacer'), 'ArrowRight');
+    key(item(panel, 'Move'), 'ArrowRight');
     await fixture.whenStable();
     expect(menus()).toHaveLength(2);
-    const submenu: HTMLElement = menuNamed('Déplacer vers…');
+    const submenu: HTMLElement = menuNamed('Move to…');
     expect(submenu.contains(document.activeElement)).toBe(true);
 
     fixture.componentInstance.opened.set(false);
@@ -1567,9 +1549,9 @@ describe('CwMenu with a hidden visibility', () => {
   beforeEach(async () => {
     fixture = TestBed.createComponent(VisibilityHost);
     fixture.autoDetectChanges();
-    key(button(fixture.nativeElement as HTMLElement, 'Listes'), 'ArrowDown');
+    key(button(fixture.nativeElement as HTMLElement, 'Lists'), 'ArrowDown');
     await fixture.whenStable();
-    panel = menuNamed('Listes');
+    panel = menuNamed('Lists');
   });
 
   afterEach(() => {
@@ -1618,10 +1600,10 @@ describe('CwMenu opened with every item hidden', () => {
     style.textContent = '.hidden { display: none; }';
     document.head.append(style);
 
-    key(button(fixture.nativeElement as HTMLElement, 'Listes'), 'ArrowDown');
+    key(button(fixture.nativeElement as HTMLElement, 'Lists'), 'ArrowDown');
     await fixture.whenStable();
 
-    expect(document.activeElement).toBe(menuNamed('Listes'));
+    expect(document.activeElement).toBe(menuNamed('Lists'));
     style.remove();
     fixture.destroy();
   });
@@ -1630,13 +1612,13 @@ describe('CwMenu opened with every item hidden', () => {
 describe('CwMenu when the focus left the menu', () => {
   it('keeps the focus on the outside control when the active item is hidden', async () => {
     const outside: HTMLButtonElement = document.createElement('button');
-    outside.textContent = 'Dehors';
+    outside.textContent = 'Outside';
     document.body.append(outside);
     const fixture: ComponentFixture<RefitHost> = TestBed.createComponent(RefitHost);
     fixture.autoDetectChanges();
-    key(button(fixture.nativeElement as HTMLElement, 'Listes'), 'ArrowDown');
+    key(button(fixture.nativeElement as HTMLElement, 'Lists'), 'ArrowDown');
     await fixture.whenStable();
-    const panel: HTMLElement = menuNamed('Listes');
+    const panel: HTMLElement = menuNamed('Lists');
     key(document.activeElement ?? panel, 'ArrowDown');
     expect(document.activeElement).toBe(item(panel, 'Sprint 13'));
     outside.focus();
@@ -1667,10 +1649,10 @@ describe('CwMenuItemValue', () => {
       '[role="menu"]',
     );
     if (!panel) throw new Error('Inline panel missing');
-    const trigger: HTMLElement = item(panel, 'Thème');
+    const trigger: HTMLElement = item(panel, 'Theme');
     const value: Element | null = trigger.querySelector('cw-menu-item-value');
 
-    expect(trigger.textContent.replace(/\s+/g, ' ').trim()).toBe('Thème Sombre');
+    expect(trigger.textContent.replace(/\s+/g, ' ').trim()).toBe('Theme Dark');
     // The value ends the item's one-line row, and the chevron directly follows that row.
     expect(value?.nextElementSibling).toBeNull();
     expect(trigger.lastElementChild?.getAttribute('name')).toBe('phosphorCaretRightBold');
@@ -1695,14 +1677,14 @@ describe('CwMenuItem trailing text', () => {
     expect(current.lastElementChild?.getAttribute('name')).toBe('phosphorCheckBold');
     const trailing: HTMLElement | undefined = Array.from(
       current.querySelectorAll<HTMLElement>('span'),
-    ).find((part: HTMLElement) => part.textContent.trim() === 'Produit');
+    ).find((part: HTMLElement) => part.textContent.trim() === 'Product');
     expect(trailing?.nextElementSibling).toBeNull();
     expect(current.lastElementChild?.previousElementSibling?.contains(trailing ?? null)).toBe(true);
     // The slot reserves the check's width so the trailing texts line up; it stays out of the name.
     expect(other.querySelector('ng-icon')).toBeNull();
     expect(other.lastElementChild?.getAttribute('aria-hidden')).toBe('true');
     expect(other.lastElementChild?.textContent).toBe('');
-    expect(other.textContent.replace(/\s+/g, ' ').trim()).toBe('Backlog Produit');
+    expect(other.textContent.replace(/\s+/g, ' ').trim()).toBe('Backlog Product');
     fixture.destroy();
   });
 });
@@ -1714,7 +1696,7 @@ describe('CwMenuItem layout', () => {
   beforeEach(async () => {
     fixture = TestBed.createComponent(LayoutHost);
     await fixture.whenStable();
-    panel = menuNamed('Statut');
+    panel = menuNamed('Status');
   });
 
   afterEach(() => {
@@ -1722,34 +1704,34 @@ describe('CwMenuItem layout', () => {
   });
 
   it('keeps every item on one line', () => {
-    const rename: HTMLElement = item(panel, 'Renommer');
+    const rename: HTMLElement = item(panel, 'Rename');
 
     expect(rename.classList).toContain('whitespace-nowrap');
     expect(rename.classList).not.toContain('whitespace-normal');
   });
 
   it('keeps the label and a trailing shortcut on one clipped line inside the item', () => {
-    const rename: HTMLElement = item(panel, 'Renommer');
+    const rename: HTMLElement = item(panel, 'Rename');
     const line: HTMLElement | null | undefined =
       rename.querySelector('cw-menu-shortcut')?.parentElement;
 
     expect(line).not.toBe(rename);
     expect(rename.contains(line ?? null)).toBe(true);
-    expect(line?.textContent.replace(/\s+/gu, ' ').trim()).toBe('Renommer F2');
+    expect(line?.textContent.replace(/\s+/gu, ' ').trim()).toBe('Rename F2');
     expect(line?.classList).toContain('not-pointer-coarse:h-5');
     expect(line?.classList).toContain('not-pointer-coarse:overflow-hidden');
   });
 
   it('describes an item with its description and names it with its label alone', () => {
-    const away: HTMLElement = item(panel, 'Absent');
+    const away: HTMLElement = item(panel, 'Away');
     const describedBy: string | null = away.getAttribute('aria-describedby');
     const labelledBy: string | null = away.getAttribute('aria-labelledby');
 
     expect(describedBy && document.getElementById(describedBy)?.textContent.trim()).toBe(
-      'Les notifications restent silencieuses.',
+      'Notifications stay silent.',
     );
-    expect(labelledBy && document.getElementById(labelledBy)?.textContent.trim()).toBe('Absent');
-    expect(item(panel, 'Renommer').hasAttribute('aria-describedby')).toBe(false);
+    expect(labelledBy && document.getElementById(labelledBy)?.textContent.trim()).toBe('Away');
+    expect(item(panel, 'Rename').hasAttribute('aria-describedby')).toBe(false);
   });
 });
 
@@ -1785,62 +1767,62 @@ describe('CwMenuItem caller names and descriptions', () => {
   });
 
   it('keeps a static aria-label, with or without a description', () => {
-    const rename: HTMLElement = item(panel, 'Renommer');
-    const duplicate: HTMLElement = item(panel, 'Dupliquer');
+    const rename: HTMLElement = item(panel, 'Rename');
+    const duplicate: HTMLElement = item(panel, 'Duplicate');
 
-    expect(rename.getAttribute('aria-label')).toBe('Renommer la tâche');
+    expect(rename.getAttribute('aria-label')).toBe('Rename task');
     expect(rename.hasAttribute('aria-labelledby')).toBe(false);
     expect(rename.hasAttribute('aria-describedby')).toBe(false);
-    expect(duplicate.getAttribute('aria-label')).toBe('Dupliquer la tâche');
+    expect(duplicate.getAttribute('aria-label')).toBe('Duplicate task');
     expect(duplicate.hasAttribute('aria-labelledby')).toBe(false);
-    expect(descriptionOf(duplicate)).toEqual(['Copie les sous-tâches.']);
+    expect(descriptionOf(duplicate)).toEqual(['Copies the subtasks.']);
   });
 
   it('keeps a static aria-labelledby, with or without a description', () => {
-    expect(item(panel, 'Archiver').getAttribute('aria-labelledby')).toBe('external-name');
-    expect(item(panel, 'Déplacer').getAttribute('aria-labelledby')).toBe('external-name');
-    expect(descriptionOf(item(panel, 'Déplacer'))).toEqual(['Masque la tâche.']);
+    expect(item(panel, 'Archive').getAttribute('aria-labelledby')).toBe('external-name');
+    expect(item(panel, 'Move').getAttribute('aria-labelledby')).toBe('external-name');
+    expect(descriptionOf(item(panel, 'Move'))).toEqual(['Hides the task.']);
   });
 
   it('keeps a static aria-describedby and appends the description to it', () => {
-    expect(descriptionOf(item(panel, 'Copier le lien'))).toEqual(['Aide externe']);
-    expect(descriptionOf(item(panel, 'Partager'))).toEqual(['Aide externe', 'Lien direct.']);
+    expect(descriptionOf(item(panel, 'Copy link'))).toEqual(['External help']);
+    expect(descriptionOf(item(panel, 'Share'))).toEqual(['External help', 'Direct link.']);
   });
 
   it('follows bound names and descriptions, with or without a description', async () => {
-    const remove: HTMLElement = item(panel, 'Supprimer');
-    fixture.componentInstance.label.set('Supprimer la tâche');
+    const remove: HTMLElement = item(panel, 'Delete');
+    fixture.componentInstance.label.set('Delete task');
     fixture.componentInstance.describedBy.set('external-hint');
     await fixture.whenStable();
 
-    expect(remove.getAttribute('aria-label')).toBe('Supprimer la tâche');
+    expect(remove.getAttribute('aria-label')).toBe('Delete task');
     expect(remove.hasAttribute('aria-labelledby')).toBe(false);
-    expect(descriptionOf(remove)).toEqual(['Aide externe']);
+    expect(descriptionOf(remove)).toEqual(['External help']);
 
-    fixture.componentInstance.description.set('Action définitive.');
+    fixture.componentInstance.description.set('Cannot be undone.');
     await fixture.whenStable();
-    expect(remove.getAttribute('aria-label')).toBe('Supprimer la tâche');
+    expect(remove.getAttribute('aria-label')).toBe('Delete task');
     expect(remove.hasAttribute('aria-labelledby')).toBe(false);
-    expect(descriptionOf(remove)).toEqual(['Aide externe', 'Action définitive.']);
+    expect(descriptionOf(remove)).toEqual(['External help', 'Cannot be undone.']);
 
     fixture.componentInstance.label.set(null);
     fixture.componentInstance.labelledBy.set('external-name');
     fixture.componentInstance.describedBy.set(null);
     await fixture.whenStable();
     expect(remove.getAttribute('aria-labelledby')).toBe('external-name');
-    expect(descriptionOf(remove)).toEqual(['Action définitive.']);
+    expect(descriptionOf(remove)).toEqual(['Cannot be undone.']);
 
     fixture.componentInstance.labelledBy.set(null);
     await fixture.whenStable();
     expect(
       document.getElementById(remove.getAttribute('aria-labelledby') ?? '')?.textContent.trim(),
-    ).toBe('Supprimer');
+    ).toBe('Delete');
 
     fixture.componentInstance.description.set('');
     fixture.componentInstance.describedBy.set('external-hint');
     await fixture.whenStable();
     expect(remove.hasAttribute('aria-labelledby')).toBe(false);
-    expect(descriptionOf(remove)).toEqual(['Aide externe']);
+    expect(descriptionOf(remove)).toEqual(['External help']);
   });
 });
 
@@ -1857,16 +1839,16 @@ describe('CwMenuItem in server rendering', () => {
     fixture.autoDetectChanges();
     await fixture.whenStable();
     const panel: HTMLElement = menuNamed('Actions');
-    const duplicate: HTMLElement = item(panel, 'Dupliquer');
-    const share: HTMLElement = item(panel, 'Partager');
+    const duplicate: HTMLElement = item(panel, 'Duplicate');
+    const share: HTMLElement = item(panel, 'Share');
     const describedBy: (target: HTMLElement) => string[] = (target: HTMLElement): string[] =>
       (target.getAttribute('aria-describedby') ?? '')
         .split(' ')
         .map((id: string) => document.getElementById(id)?.textContent.trim() ?? `missing ${id}`);
 
-    expect(duplicate.getAttribute('aria-label')).toBe('Dupliquer la tâche');
-    expect(describedBy(duplicate)).toEqual(['Copie les sous-tâches.']);
-    expect(describedBy(share)).toEqual(['Aide externe', 'Lien direct.']);
+    expect(duplicate.getAttribute('aria-label')).toBe('Duplicate task');
+    expect(describedBy(duplicate)).toEqual(['Copies the subtasks.']);
+    expect(describedBy(share)).toEqual(['External help', 'Direct link.']);
     fixture.destroy();
   });
 });
@@ -1879,15 +1861,31 @@ describe('CwMenu inline', () => {
     const panel: HTMLElement | null = host.querySelector<HTMLElement>('[role="menu"]');
     if (!panel) throw new Error('Inline panel missing');
 
-    expect(panel.getAttribute('aria-label')).toBe('Actions de la tâche');
+    expect(panel.getAttribute('aria-label')).toBe('Candidate actions');
     expect(panel.tabIndex).toBe(0);
     key(panel, 'ArrowDown');
-    expect(document.activeElement).toBe(item(panel, 'Ouvrir'));
+    expect(document.activeElement).toBe(item(panel, 'Open'));
 
-    item(panel, 'Ouvrir').click();
+    item(panel, 'Open').click();
     await fixture.whenStable();
     expect(fixture.componentInstance.count()).toBe(1);
     expect(host.querySelector('[role="menu"]')).toBe(panel);
+    fixture.destroy();
+  });
+
+  it('finds accented item labels using unaccented typeahead', () => {
+    const fixture: ComponentFixture<InlineHost> = TestBed.createComponent(InlineHost);
+    fixture.autoDetectChanges();
+    const panel: HTMLElement | null = (fixture.nativeElement as HTMLElement).querySelector(
+      '[role="menu"]',
+    );
+    if (!panel) throw new Error('Inline panel missing');
+
+    key(panel, 'ArrowDown');
+    key(document.activeElement ?? panel, 'r');
+    key(document.activeElement ?? panel, 'e');
+    key(document.activeElement ?? panel, 's');
+    expect(document.activeElement).toBe(item(panel, 'Résumé'));
     fixture.destroy();
   });
 });
@@ -1917,10 +1915,10 @@ describe('CwMenu on a phone', () => {
     emulatePhone();
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.autoDetectChanges();
-    button(fixture.nativeElement as HTMLElement, 'Actions de la tâche').click();
+    button(fixture.nativeElement as HTMLElement, 'Task actions').click();
     await fixture.whenStable();
 
-    expect(menuNamed('Actions de la tâche').closest('[data-presentation]')).toBeNull();
+    expect(menuNamed('Task actions').closest('[data-presentation]')).toBeNull();
     fixture.destroy();
   });
 
@@ -1929,10 +1927,10 @@ describe('CwMenu on a phone', () => {
     TestBed.configureTestingModule({ providers: [provideCwPhoneSheets()] });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.autoDetectChanges();
-    button(fixture.nativeElement as HTMLElement, 'Actions de la tâche').click();
+    button(fixture.nativeElement as HTMLElement, 'Task actions').click();
     await fixture.whenStable();
     const pane: HTMLElement | null =
-      menuNamed('Actions de la tâche').closest<HTMLElement>('[data-presentation]');
+      menuNamed('Task actions').closest<HTMLElement>('[data-presentation]');
 
     expect(pane?.getAttribute('data-presentation')).toBe('sheet');
     expect(pane?.style.width).toBe('calc(100% - 16px)');
@@ -1945,9 +1943,9 @@ describe('CwMenu on a phone', () => {
     TestBed.configureTestingModule({ providers: [provideCwPhoneSheets()] });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.autoDetectChanges();
-    button(fixture.nativeElement as HTMLElement, 'Organisation').click();
+    button(fixture.nativeElement as HTMLElement, 'Organization').click();
     await fixture.whenStable();
-    const panel: HTMLElement = menuNamed('Organisation');
+    const panel: HTMLElement = menuNamed('Organization');
 
     expect(panel.closest('[data-presentation]')?.getAttribute('data-presentation')).toBe('sheet');
     // The sheet's reset is a variant, so it wins over the clamped minimum inside the sheet.

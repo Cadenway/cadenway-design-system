@@ -222,7 +222,7 @@ const TEMPLATES: string = `
     </button>
   </ng-template>`;
 
-/** The list's Activity view: entries grouped by day under « Today », « Yesterday » and the long day, with their counts. */
+/** The list's Activity view: entries grouped by day under “Today”, “Yesterday” and the long day, with their counts. */
 export const ListActivity: Story = {
   render: () => ({
     props: { entries: ENTRIES, now: NOW },
@@ -261,7 +261,7 @@ export const Loading: Story = {
   }),
 };
 
-/** Empty, filtered: the title and « Clear filters ». */
+/** Empty, filtered: the title and “Clear filters”. */
 export const Empty: Story = {
   render: () => ({
     props: {},

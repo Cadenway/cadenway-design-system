@@ -98,7 +98,7 @@ export const Group: Story = {
 export const WithLine: Story = {
   render: () => ({
     template: `
-      <cw-stat class="w-64" label="Tâches créées" value="42" delta="+12 %" trend="up" comparison="sur 7 jours">
+      <cw-stat class="w-64" label="Tasks created" value="42" delta="+12%" trend="up" comparison="over 7 days">
         <cw-stat-sparkline [data]="[8, 11, 9, 16, 14, 20, 22]" />
       </cw-stat>`,
   }),
@@ -108,20 +108,20 @@ export const WithLine: Story = {
 export const WithBars: Story = {
   render: () => ({
     template: `
-      <cw-stat class="w-64" label="Terminées par jour" value="9" delta="+3" trend="up" sentiment="positive" comparison="aujourd'hui">
+      <cw-stat class="w-64" label="Done per day" value="9" delta="+3" trend="up" sentiment="positive" comparison="today">
         <cw-stat-sparkline type="bar" [data]="[4, 6, 3, 7, 5, 6, 9]" />
       </cw-stat>`,
   }),
 };
 
-/** With a goal: a `track` and `jade` progress bar, “34 of 50 engagés · 68%”. */
+/** With a goal: a `track` and `jade` progress bar, “34 of 50 committed · 68%”. */
 export const WithGoal: Story = {
   render: () => ({
-    template: `<cw-stat class="w-64" label="Points livrés" value="34" [goal]="{ value: 34, max: 50, unit: 'engagés' }" />`,
+    template: `<cw-stat class="w-64" label="Points delivered" value="34" [goal]="{ value: 34, max: 50, unit: 'committed' }" />`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const bar: HTMLElement = within(light(canvasElement)).getByRole('progressbar', {
-      name: 'Points livrés',
+      name: 'Points delivered',
     });
     await expect(bar).toHaveAttribute('aria-valuenow', '34');
   },
@@ -132,8 +132,8 @@ export const PeriodComparison: Story = {
   render: () => ({
     template: `
       <div class="flex flex-wrap gap-4">
-        <cw-stat class="w-64" label="Terminées — Sprint 14" value="21" delta="+50 %" trend="up" sentiment="positive" deltaVariant="pill" comparison="contre 14 au Sprint 13" />
-        <cw-stat class="w-64" label="En retard — Sprint 14" value="5" delta="+25 %" trend="up" sentiment="negative" deltaVariant="pill" comparison="contre 4 au Sprint 13" />
+        <cw-stat class="w-64" label="Done — Sprint 14" value="21" delta="+50%" trend="up" sentiment="positive" deltaVariant="pill" comparison="against 14 in Sprint 13" />
+        <cw-stat class="w-64" label="Overdue — Sprint 14" value="5" delta="+25%" trend="up" sentiment="negative" deltaVariant="pill" comparison="against 4 in Sprint 13" />
       </div>`,
   }),
 };
@@ -141,7 +141,7 @@ export const PeriodComparison: Story = {
 /** First load: shimmer blocks, the real label, `aria-busy`. */
 export const Loading: Story = {
   render: () => ({
-    template: `<cw-stat class="w-64" label="En retard" value="3" loading />`,
+    template: `<cw-stat class="w-64" label="Overdue" value="3" loading />`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: HTMLElement = light(canvasElement);
@@ -152,7 +152,7 @@ export const Loading: Story = {
 /** Refresh: the old value stays, a spinner follows the label. */
 export const Refreshing: Story = {
   render: () => ({
-    template: `<cw-stat class="w-64" label="Tâches ouvertes" value="18" delta="Stable" comparison="depuis lundi" refreshing />`,
+    template: `<cw-stat class="w-64" label="Open tasks" value="18" delta="Stable" comparison="since Monday" refreshing />`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     await expect(
@@ -166,10 +166,10 @@ export const Small: Story = {
   render: () => ({
     template: `
       <cw-stat-group ariaLabel="Sprint 14" class="w-full">
-        <cw-stat size="sm" label="Ouvertes" value="18" delta="Stable" />
-        <cw-stat size="sm" label="Terminées" value="12" delta="+3" trend="up" sentiment="positive" />
-        <cw-stat size="sm" label="En retard" value="2" delta="−1" trend="down" sentiment="positive" />
-        <cw-stat size="sm" label="Membres" value="4" />
+        <cw-stat size="sm" label="Open" value="18" delta="Stable" />
+        <cw-stat size="sm" label="Done" value="12" delta="+3" trend="up" sentiment="positive" />
+        <cw-stat size="sm" label="Overdue" value="2" delta="−1" trend="down" sentiment="positive" />
+        <cw-stat size="sm" label="Members" value="4" />
       </cw-stat-group>`,
   }),
 };
@@ -181,16 +181,16 @@ export const WithIcons: Story = {
   render: () => ({
     template: `
       <div class="grid w-full grid-cols-2 gap-3 lg:grid-cols-4">
-        <cw-stat label="Total de la semaine" value="31 h 30" comparison="42 saisies">
+        <cw-stat label="Week total" value="31h 30m" comparison="42 entries">
           <ng-template cwStatIcon><ng-icon name="phosphorClockCountdownBold" aria-hidden="true" /></ng-template>
         </cw-stat>
-        <cw-stat label="Moyenne par jour ouvré" value="6 h 18" comparison="5 jours avec du temps">
+        <cw-stat label="Average per working day" value="6h 18m" comparison="5 days with time">
           <ng-template cwStatIcon><ng-icon name="phosphorChartLineBold" aria-hidden="true" /></ng-template>
         </cw-stat>
-        <cw-stat label="Tâche la plus longue" value="7 h 45" comparison="CAD-482 · Corriger l’export CSV">
+        <cw-stat label="Longest task" value="7h 45m" comparison="CAD-482 · Fix the CSV export">
           <ng-template cwStatIcon><ng-icon name="phosphorTrophyBold" aria-hidden="true" /></ng-template>
         </cw-stat>
-        <cw-stat label="Estimé sur ces tâches" value="40 h" comparison="79 % consommé">
+        <cw-stat label="Estimated for these tasks" value="40h" comparison="79% used">
           <ng-template cwStatIcon><ng-icon name="phosphorTargetBold" aria-hidden="true" /></ng-template>
         </cw-stat>
       </div>`,
@@ -204,16 +204,16 @@ export const WithIcons: Story = {
 export const ResponsiveGroupAndValueTone: Story = {
   render: () => ({
     template: `
-      <cw-stat-group ariaLabel="Mes tâches" layout="responsive" class="w-full">
-        <cw-stat label="Assignées à moi" value="12" comparison="tâches ouvertes" />
-        <cw-stat label="En retard" value="3" valueTone="negative" comparison="à replanifier" />
-        <cw-stat label="Aujourd’hui" value="2" comparison="échéances du jour" />
-        <cw-stat label="Terminées" value="21" comparison="depuis le début du sprint" />
+      <cw-stat-group ariaLabel="My tasks" layout="responsive" class="w-full">
+        <cw-stat label="Assigned to me" value="12" comparison="open tasks" />
+        <cw-stat label="Overdue" value="3" valueTone="negative" comparison="to reschedule" />
+        <cw-stat label="Today" value="2" comparison="due today" />
+        <cw-stat label="Done" value="21" comparison="since the sprint started" />
       </cw-stat-group>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const group: HTMLElement = within(light(canvasElement)).getByRole('group', {
-      name: 'Mes tâches',
+      name: 'My tasks',
     });
     await expect(group).toHaveAttribute('data-layout', 'responsive');
     await expect(group.querySelector('[data-value-tone="negative"]')).toHaveTextContent('3');

@@ -51,7 +51,7 @@ export function ɵstartOfMonth(date: Date): Date {
  *
  * @description
  * The first day of the week of `date`, at midnight. `weekStartsOn` is a `Date.getDay()` index: 1
- * (Monday, the French week and the default) or 0 (Sunday).
+ * (Monday, the ISO 8601 week and the default) or 0 (Sunday).
  *
  * Shared across the entry points of `@cadenway/ui`; not public API (`ɵ` prefix).
  *

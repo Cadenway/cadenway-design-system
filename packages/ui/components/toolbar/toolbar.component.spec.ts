@@ -27,29 +27,24 @@ import { provideCwToolbarLabels } from './toolbar.providers';
   ],
   template: `
     <cw-toolbar
-      ariaLabel="Vue Liste"
+      ariaLabel="List view"
       [size]="size()"
       [wrap]="wrap()"
       (overflowChange)="counts.push($event)"
     >
-      <cw-toolbar-group ariaLabel="Affichage">
-        <button type="button" cwToolbarItem pinned>Filtrer</button>
-        <button type="button" cwToolbarItem>Trier</button>
-        <button
-          type="button"
-          cwToolbarItem
-          overflowLabel="Grouper par"
-          (click)="log.push('grouper')"
-        >
-          Grouper
+      <cw-toolbar-group ariaLabel="Display">
+        <button type="button" cwToolbarItem pinned>Filter</button>
+        <button type="button" cwToolbarItem>Sort</button>
+        <button type="button" cwToolbarItem overflowLabel="Group by" (click)="log.push('group')">
+          Group
         </button>
       </cw-toolbar-group>
       <cw-toolbar-separator />
-      <button type="button" cwToolbarItem disabled>Exporter</button>
+      <button type="button" cwToolbarItem disabled>Export</button>
       <cw-toolbar-spacer />
-      <input aria-label="Rechercher dans la liste" />
+      <input aria-label="Search the list" />
       <cw-toolbar-overflow />
-      <button type="button" cwToolbarItem pinned>Créer une tâche</button>
+      <button type="button" cwToolbarItem pinned>Create a task</button>
     </cw-toolbar>
   `,
 })
@@ -187,10 +182,10 @@ describe('CwToolbar', () => {
 
   it('renders a named horizontal toolbar with groups and a vertical separator', async () => {
     const toolbar: Element | null = host.querySelector('[role="toolbar"]');
-    expect(toolbar?.getAttribute('aria-label')).toBe('Vue Liste');
+    expect(toolbar?.getAttribute('aria-label')).toBe('List view');
     expect(toolbar?.getAttribute('aria-orientation')).toBe('horizontal');
     expect(toolbar?.getAttribute('data-size')).toBe('default');
-    expect(host.querySelector('[role="group"]')?.getAttribute('aria-label')).toBe('Affichage');
+    expect(host.querySelector('[role="group"]')?.getAttribute('aria-label')).toBe('Display');
     expect(host.querySelector('[role="separator"]')?.getAttribute('aria-orientation')).toBe(
       'vertical',
     );
@@ -204,39 +199,38 @@ describe('CwToolbar', () => {
     const stops: HTMLElement[] = Array.from(host.querySelectorAll<HTMLElement>('button')).filter(
       (element) => element.tabIndex === 0,
     );
-    expect(stops.map((element) => element.textContent.trim())).toEqual(['Filtrer']);
+    expect(stops.map((element) => element.textContent.trim())).toEqual(['Filter']);
     expect(
-      host.querySelector<HTMLInputElement>('input[aria-label="Rechercher dans la liste"]')
-        ?.tabIndex,
+      host.querySelector<HTMLInputElement>('input[aria-label="Search the list"]')?.tabIndex,
     ).toBe(0);
   });
 
   it('moves with the arrows in a loop, skipping disabled and hidden controls', () => {
-    const filter: HTMLButtonElement = button(host, 'Filtrer');
+    const filter: HTMLButtonElement = button(host, 'Filter');
     filter.focus();
 
     expect(key(filter, 'ArrowRight').defaultPrevented).toBe(true);
-    expect(document.activeElement).toBe(button(host, 'Trier'));
+    expect(document.activeElement).toBe(button(host, 'Sort'));
     key(active(), 'ArrowRight');
-    expect(document.activeElement).toBe(button(host, 'Grouper'));
-    // Exporter is disabled and the “More” button is not shown.
+    expect(document.activeElement).toBe(button(host, 'Group'));
+    // Export is disabled and the “More” button is not shown.
     key(active(), 'ArrowRight');
-    expect(document.activeElement).toBe(button(host, 'Créer une tâche'));
+    expect(document.activeElement).toBe(button(host, 'Create a task'));
     key(active(), 'ArrowRight');
     expect(document.activeElement).toBe(filter);
     key(filter, 'ArrowLeft');
-    expect(document.activeElement).toBe(button(host, 'Créer une tâche'));
+    expect(document.activeElement).toBe(button(host, 'Create a task'));
     key(active(), 'Home');
     expect(document.activeElement).toBe(filter);
     key(filter, 'End');
-    expect(document.activeElement).toBe(button(host, 'Créer une tâche'));
+    expect(document.activeElement).toBe(button(host, 'Create a task'));
   });
 
   it('keeps the last focused control as the Tab stop', async () => {
-    button(host, 'Grouper').focus();
+    button(host, 'Group').focus();
     await fixture.whenStable();
-    expect(button(host, 'Grouper').tabIndex).toBe(0);
-    expect(button(host, 'Filtrer').tabIndex).toBe(-1);
+    expect(button(host, 'Group').tabIndex).toBe(0);
+    expect(button(host, 'Filter').tabIndex).toBe(-1);
   });
 
   it('leaves the arrows of the search field to its caret', () => {
@@ -336,9 +330,9 @@ describe('CwToolbar overflow', () => {
 
     const toolbar: HTMLElement | null = host.querySelector<HTMLElement>('[role="toolbar"]');
     expect(toolbar?.hasAttribute('data-overflowing')).toBe(true);
-    expect(button(host, 'Exporter').style.display).toBe('none');
-    expect(button(host, 'Grouper').style.display).toBe('none');
-    expect(button(host, 'Trier').style.display).toBe('');
+    expect(button(host, 'Export').style.display).toBe('none');
+    expect(button(host, 'Group').style.display).toBe('none');
+    expect(button(host, 'Sort').style.display).toBe('');
     // The separator right before a hidden control hides with it.
     expect(host.querySelector<HTMLElement>('[role="separator"]')?.style.display).toBe('none');
     expect(fixture.componentInstance.counts).toEqual([2]);
@@ -351,16 +345,16 @@ describe('CwToolbar overflow', () => {
     const menu: Element | null = document.querySelector('[role="menu"]');
     expect(menu?.getAttribute('aria-label')).toBe('More options');
     const entries: Element[] = Array.from(menu?.querySelectorAll('[role="menuitem"]') ?? []);
-    expect(entries.map((entry) => entry.textContent.trim())).toEqual(['Grouper par', 'Exporter']);
+    expect(entries.map((entry) => entry.textContent.trim())).toEqual(['Group by', 'Export']);
 
     (entries[0] as HTMLElement).click();
     await fixture.whenStable();
-    expect(fixture.componentInstance.log).toEqual(['grouper']);
+    expect(fixture.componentInstance.log).toEqual(['group']);
 
     resize(1000);
     await fixture.whenStable();
     expect(toolbar?.hasAttribute('data-overflowing')).toBe(false);
-    expect(button(host, 'Grouper').style.display).toBe('');
+    expect(button(host, 'Group').style.display).toBe('');
     expect(fixture.componentInstance.counts).toEqual([2, 0]);
   });
 
@@ -376,22 +370,22 @@ describe('CwToolbar overflow', () => {
     // A group wider than the bar shrinks and wraps its own controls.
     expect(toolbar?.classList).toContain('[&_cw-toolbar-group]:shrink');
     expect(toolbar?.classList).toContain('[&_cw-toolbar-group]:flex-wrap');
-    expect(button(host, 'Grouper').style.display).toBe('');
-    expect(button(host, 'Exporter').style.display).toBe('');
+    expect(button(host, 'Group').style.display).toBe('');
+    expect(button(host, 'Export').style.display).toBe('');
   });
 
   it('shows the controls held in “More” when wrap turns on, without a resize', async () => {
     resize(250);
     await fixture.whenStable();
-    expect(button(host, 'Grouper').style.display).toBe('none');
+    expect(button(host, 'Group').style.display).toBe('none');
 
     fixture.componentInstance.wrap.set(true);
     await fixture.whenStable();
 
     const toolbar: HTMLElement | null = host.querySelector<HTMLElement>('[role="toolbar"]');
     expect(toolbar?.hasAttribute('data-overflowing')).toBe(false);
-    expect(button(host, 'Grouper').style.display).toBe('');
-    expect(button(host, 'Trier').style.display).toBe('');
+    expect(button(host, 'Group').style.display).toBe('');
+    expect(button(host, 'Sort').style.display).toBe('');
   });
 
   it('moves the controls that do not fit into “More” when wrap turns off, without a resize', async () => {
@@ -399,31 +393,31 @@ describe('CwToolbar overflow', () => {
     await fixture.whenStable();
     resize(250);
     await fixture.whenStable();
-    expect(button(host, 'Grouper').style.display).toBe('');
+    expect(button(host, 'Group').style.display).toBe('');
 
     fixture.componentInstance.wrap.set(false);
     await fixture.whenStable();
 
     const toolbar: HTMLElement | null = host.querySelector<HTMLElement>('[role="toolbar"]');
     expect(toolbar?.hasAttribute('data-overflowing')).toBe(true);
-    expect(button(host, 'Grouper').style.display).toBe('none');
+    expect(button(host, 'Group').style.display).toBe('none');
   });
 
   it('never moves pinned controls', async () => {
     resize(150);
     await fixture.whenStable();
-    expect(button(host, 'Filtrer').style.display).toBe('');
-    expect(button(host, 'Créer une tâche').style.display).toBe('');
-    expect(button(host, 'Trier').style.display).toBe('none');
+    expect(button(host, 'Filter').style.display).toBe('');
+    expect(button(host, 'Create a task').style.display).toBe('');
+    expect(button(host, 'Sort').style.display).toBe('none');
     expect(fixture.componentInstance.counts).toEqual([3]);
   });
 
   it('lets the arrows reach the “More” button once it shows', async () => {
     resize(450);
     await fixture.whenStable();
-    const trier: HTMLButtonElement = button(host, 'Trier');
-    trier.focus();
-    key(trier, 'ArrowRight');
+    const sort: HTMLButtonElement = button(host, 'Sort');
+    sort.focus();
+    key(sort, 'ArrowRight');
     expect(document.activeElement).toBe(button(host, 'More options'));
   });
 });

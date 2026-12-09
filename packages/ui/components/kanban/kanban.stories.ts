@@ -383,7 +383,7 @@ const props: typeof accessors & {
   priorityLabels: CW_PRIORITY_LABELS,
 };
 
-/* The card content, as the webapp's task card draws it (mockup `App.dc.html`, vue Tableau). */
+/* The card content, as the webapp's task card draws it (mockup `App.dc.html`, Board view). */
 /**
  * Constant CARD
  *
@@ -594,14 +594,14 @@ export const Swimlanes: Story = {
       findByRole: (role: string, options?: { name?: string | RegExp }) => Promise<HTMLElement>;
       queryByRole: (role: string) => HTMLElement | null;
     } = within(light(canvasElement));
-    const haute: HTMLElement = scope.getByRole('button', { name: /^High/ });
-    await expect(haute).toHaveAttribute('aria-expanded', 'false');
-    await userEvent.click(haute);
-    await expect(haute).toHaveAttribute('aria-expanded', 'true');
+    const high: HTMLElement = scope.getByRole('button', { name: /^High/ });
+    await expect(high).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(high);
+    await expect(high).toHaveAttribute('aria-expanded', 'true');
     await waitFor(() =>
       expect(scope.getByRole('list', { name: 'In progress, High' })).toBeVisible(),
     );
-    const chevron: HTMLElement | null = haute.querySelector('ng-icon');
+    const chevron: HTMLElement | null = high.querySelector('ng-icon');
     await expect(chevron).not.toBeNull();
     await expect(colorOf(chevron)).toBe(tokenColor(light(canvasElement), 'muted-foreground'));
   },

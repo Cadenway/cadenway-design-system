@@ -16,7 +16,7 @@ import { CwCodeBlock } from './code-block.component';
  * @type {string}
  */
 const COMPOSE: string = [
-  '# Cadenway — instance de production',
+  '# Cadenway — production instance',
   'services:',
   '  cadenway:',
   '-    image: ghcr.io/cadenway/cadenway:1.3.2',

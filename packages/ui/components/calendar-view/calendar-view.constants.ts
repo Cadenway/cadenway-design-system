@@ -10,7 +10,7 @@ import type { CwCalendarViewLabels, CwCalendarViewProvidedLabels } from './calen
  */
 export const CW_CALENDAR_VIEW_LABELS: Required<CwCalendarViewLabels> = {
   today: 'Today',
-  // Mockup App.dc.html: the group of « Today » and the arrows in the calendar header.
+  // Mockup App.dc.html: the group of “Today” and the arrows in the calendar header.
   navigation: 'Calendar navigation',
   previousMonth: 'Previous month',
   nextMonth: 'Next month',

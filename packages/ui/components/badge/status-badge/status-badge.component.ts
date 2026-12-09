@@ -28,10 +28,10 @@ const STATUS_ICON_SIZES: Record<CwBadgeSize, CwStatusIconSize> = { default: '3',
  *
  * @description
  * The status of a task as an `outline` badge: the animated status icon and its word, always
- * both (Badge sheet, "Compositions Cadenway", with the product keys of `@cadenway/ui/components/status-icon`).
+ * both (Badge sheet, "Cadenway compositions", with the product keys of `@cadenway/ui/components/status-icon`).
  *
  * `status` is one of the ten `CwStatusKey`; an unknown key reads `todo`. `from` forwards a previous
- * status so the icon morphs after mounting. `label` replaces the word (« In progress » by default, from
+ * status so the icon morphs after mounting. `label` replaces the word (“In progress” by default, from
  * `CW_STATUS_LABELS`, or the word given by `provideCwStatusLabels`). The icon is `aria-hidden`: the word is the accessible text.
  */
 @Component({

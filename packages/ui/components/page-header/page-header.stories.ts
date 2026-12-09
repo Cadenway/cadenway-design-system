@@ -137,7 +137,7 @@ function breadcrumb(size: 'xs' | 'sm'): string {
   return `
     <nav cwBreadcrumb [attr.aria-label]="cwTheme === 'light' ? 'Breadcrumb' : 'Breadcrumb, dark theme'">
       <ol class="flex items-center gap-1 ${text} text-muted-foreground">
-        <li class="flex items-center gap-1"><a href="#produit" class="rounded-sm transition-colors outline-hidden hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">Product</a></li>
+        <li class="flex items-center gap-1"><a href="#product" class="rounded-sm transition-colors outline-hidden hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">Product</a></li>
         <li class="flex items-center gap-1"><ng-icon name="phosphorCaretRightBold" aria-hidden="true" class="shrink-0 [--ng-icon__size:0.75rem]" /><a href="#sprints" class="rounded-sm transition-colors outline-hidden hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">Sprints</a></li>
       </ol>
     </nav>`;
@@ -171,12 +171,12 @@ const VIEW_TABS: string = `
   <cw-page-header-tabs>
     <cw-tabs [(value)]="view">
       <cw-tabs-list ariaLabel="Views">
-        <button cwTab value="liste" #liste="cwTab">
-          <ng-icon [name]="liste.isActive() ? 'phosphorListBulletsFill' : 'phosphorListBulletsBold'" />List</button>
-        <button cwTab value="tableau" #tableau="cwTab">
-          <ng-icon [name]="tableau.isActive() ? 'phosphorKanbanFill' : 'phosphorKanbanBold'" />Board</button>
-        <button cwTab value="calendrier" #calendrier="cwTab">
-          <ng-icon [name]="calendrier.isActive() ? 'phosphorCalendarBlankFill' : 'phosphorCalendarBlankBold'" />Calendar</button>
+        <button cwTab value="list" #list="cwTab">
+          <ng-icon [name]="list.isActive() ? 'phosphorListBulletsFill' : 'phosphorListBulletsBold'" />List</button>
+        <button cwTab value="board" #board="cwTab">
+          <ng-icon [name]="board.isActive() ? 'phosphorKanbanFill' : 'phosphorKanbanBold'" />Board</button>
+        <button cwTab value="calendar" #calendar="cwTab">
+          <ng-icon [name]="calendar.isActive() ? 'phosphorCalendarBlankFill' : 'phosphorCalendarBlankBold'" />Calendar</button>
         <button cwTab value="gantt" #gantt="cwTab">
           <ng-icon [name]="gantt.isActive() ? 'phosphorChartBarHorizontalFill' : 'phosphorChartBarHorizontalBold'" />Gantt</button>
       </cw-tabs-list>
@@ -187,7 +187,7 @@ const VIEW_TABS: string = `
 /** Default: breadcrumb, title, favorite on, summary, people, actions, then the view tabs. */
 export const Default: Story = {
   render: () => ({
-    props: { favorite: true, view: 'liste' },
+    props: { favorite: true, view: 'list' },
     template: `
       <cw-page-header class="w-full">
         ${breadcrumb('xs')}
@@ -208,7 +208,7 @@ export const Default: Story = {
 /** The mockup's view header: the list name, the view tabs and the create-task button. */
 export const ListView: Story = {
   render: () => ({
-    props: { favorite: false, view: 'tableau' },
+    props: { favorite: false, view: 'board' },
     template: `
       <cw-page-header class="w-full">
         <cw-page-header-title>Sprint 14</cw-page-header-title>
@@ -242,7 +242,7 @@ export const ListView: Story = {
 export const RoutedViews: Story = {
   render: () => ({
     props: {
-      route: 'liste',
+      route: 'list',
       go(event: Event, route: string) {
         // Stands for `routerLink` and `routerLinkActive`: the story has no router.
         event.preventDefault();
@@ -258,12 +258,12 @@ export const RoutedViews: Story = {
         <cw-page-header-tabs>
           <cw-tabs>
             <cw-tabs-list [ariaLabel]="cwTheme === 'light' ? 'Views' : 'Views, dark theme'">
-              <a cwTab value="liste" href="#liste" [active]="route === 'liste'" (click)="go($event, 'liste')">
-                <ng-icon [name]="route === 'liste' ? 'phosphorListBulletsFill' : 'phosphorListBulletsBold'" />List</a>
-              <a cwTab value="tableau" href="#tableau" [active]="route === 'tableau'" (click)="go($event, 'tableau')">
-                <ng-icon [name]="route === 'tableau' ? 'phosphorKanbanFill' : 'phosphorKanbanBold'" />Board</a>
-              <a cwTab value="activite" href="#activite" [active]="route === 'activite'" (click)="go($event, 'activite')">
-                <ng-icon [name]="route === 'activite' ? 'phosphorPulseFill' : 'phosphorPulseBold'" />Activity</a>
+              <a cwTab value="list" href="#list" [active]="route === 'list'" (click)="go($event, 'list')">
+                <ng-icon [name]="route === 'list' ? 'phosphorListBulletsFill' : 'phosphorListBulletsBold'" />List</a>
+              <a cwTab value="board" href="#board" [active]="route === 'board'" (click)="go($event, 'board')">
+                <ng-icon [name]="route === 'board' ? 'phosphorKanbanFill' : 'phosphorKanbanBold'" />Board</a>
+              <a cwTab value="activity" href="#activity" [active]="route === 'activity'" (click)="go($event, 'activity')">
+                <ng-icon [name]="route === 'activity' ? 'phosphorPulseFill' : 'phosphorPulseBold'" />Activity</a>
             </cw-tabs-list>
           </cw-tabs>
         </cw-page-header-tabs>
@@ -293,7 +293,7 @@ export const WithoutTabs: Story = {
       <cw-page-header class="w-full">
         <nav cwBreadcrumb [attr.aria-label]="cwTheme === 'light' ? 'Breadcrumb' : 'Breadcrumb, dark theme'">
           <ol class="flex items-center gap-1 text-xs text-muted-foreground">
-            <li class="flex items-center gap-1"><a href="#reglages" class="rounded-sm transition-colors outline-hidden hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">Settings</a></li>
+            <li class="flex items-center gap-1"><a href="#settings" class="rounded-sm transition-colors outline-hidden hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">Settings</a></li>
           </ol>
         </nav>
         <cw-page-header-title>Members</cw-page-header-title>
@@ -326,7 +326,7 @@ export const Compact: Story = {
 /** Compact with views: title, a vertical separator, the `bar` tabs over the row's full height. */
 export const CompactWithViews: Story = {
   render: () => ({
-    props: { favorite: true, view: 'tableau' },
+    props: { favorite: true, view: 'board' },
     template: `
       <cw-page-header size="compact" class="w-full">
         <cw-page-header-title>
@@ -339,12 +339,12 @@ export const CompactWithViews: Story = {
         <cw-page-header-tabs>
           <cw-tabs [(value)]="view">
             <cw-tabs-list ariaLabel="Views">
-              <button cwTab value="liste" #liste="cwTab">
-                <ng-icon [name]="liste.isActive() ? 'phosphorListBulletsFill' : 'phosphorListBulletsBold'" />List</button>
-              <button cwTab value="tableau" #tableau="cwTab">
-                <ng-icon [name]="tableau.isActive() ? 'phosphorKanbanFill' : 'phosphorKanbanBold'" />Board</button>
-              <button cwTab value="calendrier" #calendrier="cwTab">
-                <ng-icon [name]="calendrier.isActive() ? 'phosphorCalendarBlankFill' : 'phosphorCalendarBlankBold'" />Calendar</button>
+              <button cwTab value="list" #list="cwTab">
+                <ng-icon [name]="list.isActive() ? 'phosphorListBulletsFill' : 'phosphorListBulletsBold'" />List</button>
+              <button cwTab value="board" #board="cwTab">
+                <ng-icon [name]="board.isActive() ? 'phosphorKanbanFill' : 'phosphorKanbanBold'" />Board</button>
+              <button cwTab value="calendar" #calendar="cwTab">
+                <ng-icon [name]="calendar.isActive() ? 'phosphorCalendarBlankFill' : 'phosphorCalendarBlankBold'" />Calendar</button>
             </cw-tabs-list>
           </cw-tabs>
         </cw-page-header-tabs>

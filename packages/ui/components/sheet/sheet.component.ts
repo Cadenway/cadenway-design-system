@@ -51,7 +51,7 @@ const PANEL: string =
  * Constant SIDES
  *
  * @description
- * Sheet sheet, "Variantes" and "Mouvement": `right` slides in with `animate-sheet-in` and `bottom`
+ * Sheet sheet, "Variants" and "Motion": `right` slides in with `animate-sheet-in` and `bottom`
  * with `animate-drawer-in`; `left` and `top` move 24 px and fade in from `@starting-style`, over the
  * same 360 ms and `ease-snap` as those two tokens. `top` and `bottom` take 80 % of the screen at most.
  *
@@ -72,7 +72,7 @@ const SIDES: Record<CwSheetSide, string> = {
  * Constant WIDTHS
  *
  * @description
- * Sheet sheet, "Tailles": the width of a `left` or `right` sheet, which always leaves 48 px of the
+ * Sheet sheet, "Sizes": the width of a `left` or `right` sheet, which always leaves 48 px of the
  * page visible except in `full`.
  *
  * @type {Record<CwSheetSize, string>}

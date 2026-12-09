@@ -61,7 +61,7 @@ const ALONG: Record<'horizontal' | 'vertical', Record<CwPopoverAlign, string>> =
  * Component CwPopoverArrow
  *
  * @description
- * The diamond of a popover panel, pointing to its trigger (Popover sheet, "Anatomie" 5).
+ * The diamond of a popover panel, pointing to its trigger (Popover sheet, "Anatomy" 5).
  *
  * `cw-popover` draws it itself when its `arrow` input is set, on the side the panel actually took;
  * place one by hand only in a static rendering of a panel, inside a `relative` container. It is

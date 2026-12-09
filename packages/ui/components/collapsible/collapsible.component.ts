@@ -25,7 +25,7 @@ import type { CwCollapsibleState } from './collapsible.types';
  * `[(expanded)]` opens and closes it; the trigger toggles it on click, Enter and Space (it is a
  * native button). `disabled` keeps it as it is (an empty group). The root, the trigger and the
  * content carry `data-state="open|closed"`; the closed content is `inert`. Export it as
- * `#block="cwCollapsible"` to read `expanded()` in the template (« Afficher moins »).
+ * `#block="cwCollapsible"` to read `expanded()` in the template (“Show less”).
  */
 @Component({
   selector: 'cw-collapsible',

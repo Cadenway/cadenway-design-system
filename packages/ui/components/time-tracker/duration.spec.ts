@@ -21,7 +21,7 @@ describe('parseDuration', () => {
     ['1,5 h', 90],
     ['2 h', 120],
     ['45', 45],
-  ])('reads « %s » as %i minutes', (text, minutes) => {
+  ])('reads “%s” as %i minutes', (text, minutes) => {
     expect(parseDuration(text)).toBe(minutes * MINUTE);
   });
 

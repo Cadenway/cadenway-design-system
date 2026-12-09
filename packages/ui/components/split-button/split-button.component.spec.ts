@@ -17,7 +17,7 @@ import { provideCwSplitButtonLabels } from './split-button.providers';
   imports: [CwSplitButton, CwMenu, CwMenuItem],
   template: `
     <cw-split-button
-      menuLabel="Choisir un statut"
+      menuLabel="Choose a status"
       [label]="label()"
       [tooltip]="tooltip()"
       [arrow]="!last()"
@@ -25,15 +25,15 @@ import { provideCwSplitButtonLabels } from './split-button.providers';
       [disabled]="disabled()"
       (triggered)="log.set([...log(), 'triggered'])"
     >
-      <span>En cours</span>
+      <span>In progress</span>
       <cw-menu align="end">
-        <button cwMenuItem (triggered)="log.set([...log(), 'todo'])">À faire</button>
-        <button cwMenuItem (triggered)="log.set([...log(), 'review'])">En revue</button>
+        <button cwMenuItem (triggered)="log.set([...log(), 'todo'])">To do</button>
+        <button cwMenuItem (triggered)="log.set([...log(), 'review'])">In review</button>
       </cw-menu>
     </cw-split-button>
-    <cw-split-button label="Créer une tâche">
-      <span>Créer</span>
-      <cw-menu><button cwMenuItem>Depuis un modèle</button></cw-menu>
+    <cw-split-button label="Create a task">
+      <span>Create</span>
+      <cw-menu><button cwMenuItem>From a template</button></cw-menu>
     </cw-split-button>
   `,
 })
@@ -60,7 +60,7 @@ class Host {
    * @readonly
    */
   public readonly label: WritableSignal<string> = signal(
-    'Statut : En cours. Passer à « En revue »',
+    'Status: In progress. Move to “In review”',
   );
 
   /**
@@ -73,7 +73,7 @@ class Host {
    * @readonly
    */
   public readonly tooltip: WritableSignal<string | undefined> = signal<string | undefined>(
-    'Passer à « En revue »',
+    'Move to “In review”',
   );
 
   /**
@@ -190,7 +190,7 @@ function pointerClick(target: Element): void {
 }
 
 describe('CwSplitButton', () => {
-  const statusName: string = 'Statut : En cours. Passer à « En revue »';
+  const statusName: string = 'Status: In progress. Move to “In review”';
 
   afterEach(() => {
     menu()?.remove();
@@ -200,9 +200,9 @@ describe('CwSplitButton', () => {
     const fixture: ComponentFixture<Host> = await setup();
     const main: HTMLButtonElement = button(fixture, statusName);
 
-    expect(main.getAttribute('title')).toBe('Passer à « En revue »');
+    expect(main.getAttribute('title')).toBe('Move to “In review”');
     expect(main.getAttribute('aria-haspopup')).toBeNull();
-    expect(main.textContent).toContain('En cours');
+    expect(main.textContent).toContain('In progress');
     main.click();
 
     expect(fixture.componentInstance.log()).toEqual(['triggered']);
@@ -215,7 +215,7 @@ describe('CwSplitButton', () => {
 
   it('opens the projected menu from the caret as a menu button and runs an item', async () => {
     const fixture: ComponentFixture<Host> = await setup();
-    const caret: HTMLButtonElement = button(fixture, 'Choisir un statut');
+    const caret: HTMLButtonElement = button(fixture, 'Choose a status');
 
     expect(caret.getAttribute('aria-haspopup')).toBe('menu');
     expect(caret.getAttribute('aria-expanded')).toBe('false');
@@ -225,8 +225,8 @@ describe('CwSplitButton', () => {
     expect(caret.getAttribute('aria-expanded')).toBe('true');
     expect(caret.getAttribute('aria-controls')).toBe(menu()?.id);
     expect(items().map((item: HTMLElement) => item.textContent.trim())).toEqual([
-      'À faire',
-      'En revue',
+      'To do',
+      'In review',
     ]);
     items()[1]?.click();
     await fixture.whenStable();
@@ -239,7 +239,7 @@ describe('CwSplitButton', () => {
 
   it('closes the open menu before running the quick action', async () => {
     const fixture: ComponentFixture<Host> = await setup();
-    pointerClick(button(fixture, 'Choisir un statut'));
+    pointerClick(button(fixture, 'Choose a status'));
     await fixture.whenStable();
     pointerClick(button(fixture, statusName));
     await fixture.whenStable();
@@ -250,7 +250,7 @@ describe('CwSplitButton', () => {
 
   it('toggles the menu closed with a second click on the caret', async () => {
     const fixture: ComponentFixture<Host> = await setup();
-    const caret: HTMLButtonElement = button(fixture, 'Choisir un statut');
+    const caret: HTMLButtonElement = button(fixture, 'Choose a status');
     pointerClick(caret);
     await fixture.whenStable();
     pointerClick(caret);
@@ -261,12 +261,12 @@ describe('CwSplitButton', () => {
 
   it('opens on the first item with ArrowDown, on the last with ArrowUp, and closes on Escape', async () => {
     const fixture: ComponentFixture<Host> = await setup();
-    const caret: HTMLButtonElement = button(fixture, 'Choisir un statut');
+    const caret: HTMLButtonElement = button(fixture, 'Choose a status');
     caret.focus();
     key(caret, 'ArrowDown');
     await fixture.whenStable();
 
-    expect(document.activeElement?.textContent.trim()).toBe('À faire');
+    expect(document.activeElement?.textContent.trim()).toBe('To do');
     key(document.activeElement ?? caret, 'Escape');
     await fixture.whenStable();
     expect(menu()).toBeNull();
@@ -274,15 +274,15 @@ describe('CwSplitButton', () => {
 
     key(caret, 'ArrowUp');
     await fixture.whenStable();
-    expect(document.activeElement?.textContent.trim()).toBe('En revue');
+    expect(document.activeElement?.textContent.trim()).toBe('In review');
   });
 
   it('opens the menu from the main half with opensMenu, on its first item from the keyboard', async () => {
     const fixture: ComponentFixture<Host> = await setup();
     fixture.componentInstance.last.set(true);
-    fixture.componentInstance.label.set('Statut : Terminé. Choisir un statut');
+    fixture.componentInstance.label.set('Status: Done. Choose a status');
     await fixture.whenStable();
-    const main: HTMLButtonElement = button(fixture, 'Statut : Terminé. Choisir un statut');
+    const main: HTMLButtonElement = button(fixture, 'Status: Done. Choose a status');
 
     expect(main.getAttribute('aria-haspopup')).toBe('menu');
     expect(main.getAttribute('aria-expanded')).toBe('false');
@@ -292,7 +292,7 @@ describe('CwSplitButton', () => {
     expect(fixture.componentInstance.log()).toEqual([]);
     expect(main.getAttribute('aria-expanded')).toBe('true');
     expect(main.getAttribute('aria-controls')).toBe(menu()?.id);
-    expect(document.activeElement?.textContent.trim()).toBe('À faire');
+    expect(document.activeElement?.textContent.trim()).toBe('To do');
     key(document.activeElement ?? main, 'Escape');
     await fixture.whenStable();
 
@@ -301,7 +301,7 @@ describe('CwSplitButton', () => {
 
   it('disables both halves and closes the menu it opened', async () => {
     const fixture: ComponentFixture<Host> = await setup();
-    pointerClick(button(fixture, 'Choisir un statut'));
+    pointerClick(button(fixture, 'Choose a status'));
     await fixture.whenStable();
     expect(menu()).not.toBeNull();
 
@@ -310,7 +310,7 @@ describe('CwSplitButton', () => {
 
     expect(menu()).toBeNull();
     expect(button(fixture, statusName).disabled).toBe(true);
-    expect(button(fixture, 'Choisir un statut').disabled).toBe(true);
+    expect(button(fixture, 'Choose a status').disabled).toBe(true);
     expect(fixture.componentInstance.log()).toEqual([]);
   });
 
@@ -324,6 +324,6 @@ describe('CwSplitButton', () => {
       provideCwSplitButtonLabels({ menu: 'Other actions' }),
     ]);
     expect(button(provided, 'Other actions').getAttribute('title')).toBe('Other actions');
-    expect(button(provided, 'Choisir un statut')).toBeTruthy();
+    expect(button(provided, 'Choose a status')).toBeTruthy();
   });
 });

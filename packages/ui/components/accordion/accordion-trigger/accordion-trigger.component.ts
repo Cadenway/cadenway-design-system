@@ -46,7 +46,7 @@ const VARIANTS: Record<CwAccordionVariant, string> = {
  * Put it on a native `<button>` inside the section; the section wraps it in an `h3`. Click, Enter
  * and Space toggle the section; ↓ ↑ Home End move between the triggers (`cw-accordion`). It carries
  * `aria-expanded`, `aria-controls`, `data-state` and the press ripple; a disabled section disables
- * it. A count reads with the title (« Pièces jointes 3 »); the chevron is `aria-hidden`.
+ * it. A count reads with the title (“Attachments 3”); the chevron is `aria-hidden`.
  */
 @Component({
   selector: 'button[cwAccordionTrigger]',

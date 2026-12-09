@@ -38,14 +38,14 @@ interface StoredFile extends CwAttachmentViewerItem {
 const FILES: readonly StoredFile[] = [
   {
     id: 'a1',
-    name: 'maquette-connexion.png',
+    name: 'login-mockup.png',
     src: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=',
     fileSize: 319488,
     uploadedBy: 'Inès',
     uploadedAt: 'Nov 6',
   },
   { id: 'a2', name: 'parcours-sso.pdf', fileSize: 2516582, uploadedBy: 'Camille' },
-  { id: 'a3', name: 'vue-semaine.png', fileSize: 1258291 },
+  { id: 'a3', name: 'week-view.png', fileSize: 1258291 },
 ];
 
 /**
@@ -228,10 +228,10 @@ describe('CwAttachmentViewer', () => {
     const window: HTMLElement = await openViewer();
 
     expect(window.getAttribute('aria-modal')).toBe('true');
-    expect(nameOf()).toBe('Preview: maquette-connexion.png');
+    expect(nameOf()).toBe('Preview: login-mockup.png');
     expect(window.textContent).toContain('312 KB · Inès · Nov 6');
     expect(window.textContent).toContain('1 / 3');
-    expect(window.querySelector('img')?.getAttribute('alt')).toBe('maquette-connexion.png');
+    expect(window.querySelector('img')?.getAttribute('alt')).toBe('login-mockup.png');
     expect(window.contains(document.activeElement)).toBe(true);
   });
 
@@ -304,7 +304,7 @@ describe('CwAttachmentViewer', () => {
     ]);
     await fixture.whenStable();
     expect(window.querySelector('[aria-busy="true"]')).toBeNull();
-    expect(window.querySelector('img')?.getAttribute('alt')).toBe('vue-semaine.png');
+    expect(window.querySelector('img')?.getAttribute('alt')).toBe('week-view.png');
   });
 
   it('shows the unavailable panel for an image that fails to load', async () => {
@@ -390,7 +390,7 @@ describe('CwAttachmentViewer labels', () => {
     fixture.componentInstance.open.set(true);
     await fixture.whenStable();
 
-    expect(nameOf()).toBe('Viewing maquette-connexion.png');
+    expect(nameOf()).toBe('Viewing login-mockup.png');
     expect(control(viewer() ?? document, 'Back')).toBeTruthy();
     fixture.componentInstance.open.set(false);
     await fixture.whenStable();

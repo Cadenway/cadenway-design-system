@@ -30,7 +30,7 @@ import {
 } from '../kanban.token';
 import type { CwKanbanDensity } from '../kanban.types';
 
-/* Literal class strings (Kanban sheet, "Mouvement"): the neighbours make room in 300 ms while a
+/* Literal class strings (Kanban sheet, "Motion"): the neighbours make room in 300 ms while a
    card is dragged, and a dropped card glides to its place; nothing moves under reduced motion. */
 /**
  * Constant LIST

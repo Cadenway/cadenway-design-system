@@ -45,8 +45,8 @@ const ICON_ON: string = '[--ng-icon__color:var(--foreground)]';
  *
  * `[(favorite)]` is the state; a click (or Enter, Space) flips it. Its accessible name stays
  * “Favorite” (`ariaLabel`) whatever the state, which `aria-pressed` carries (Page Header sheet,
- * "Accessibilité"). `icon-sm` on a default header, `icon-xs` on a compact one. Style hook on the
- * button: `data-state="on|off"`.
+ * accessibility section). `icon-sm` on a default header, `icon-xs` on a compact one. Style hook on
+ * the button: `data-state="on|off"`.
  */
 @Component({
   selector: 'cw-page-header-favorite',

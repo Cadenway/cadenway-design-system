@@ -22,7 +22,7 @@ import type { CwAccordionState } from '../accordion.types';
  * Design System artifact).
  *
  * `value` (required) identifies it in the accordion's `[(value)]`. `disabled` dims the trigger,
- * which cannot be focused nor opened (« Automatisations » without the rights). It wraps the
+ * which cannot be focused nor opened (“Automations” without the rights). It wraps the
  * projected `button[cwAccordionTrigger]` in an `h3`. Carries `data-state="open|closed"` and
  * `data-disabled`.
  */

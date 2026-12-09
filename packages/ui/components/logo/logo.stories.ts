@@ -79,7 +79,7 @@ export const Tones: Story = {
 export const InSidebar: Story = {
   render: () => ({
     template: `
-      <a href="#accueil" class="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm font-semibold hover:bg-accent">
+      <a href="#home" class="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm font-semibold hover:bg-accent">
         <cw-logo [size]="20" decorative />
         Atelier Nord
       </a>`,
@@ -111,7 +111,7 @@ export const LockupInHeader: Story = {
   render: () => ({
     template: `
       <header class="flex h-14 w-full items-center px-4">
-        <a href="#connexion" aria-label="Cadenway, page de connexion"
+        <a href="#sign-in" aria-label="Cadenway, sign-in page"
            class="flex items-center rounded-md focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">
           <cw-logo variant="lockup" [size]="24" decorative />
         </a>
@@ -119,9 +119,7 @@ export const LockupInHeader: Story = {
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: HTMLElement = light(canvasElement);
-    await expect(
-      within(scope).getByRole('link', { name: 'Cadenway, page de connexion' }),
-    ).toBeVisible();
+    await expect(within(scope).getByRole('link', { name: 'Cadenway, sign-in page' })).toBeVisible();
     await expect(within(scope).queryByRole('img')).toBeNull();
   },
 };

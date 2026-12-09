@@ -190,15 +190,15 @@ const SPRINTS: readonly string[] = Array.from(
  */
 const ACTIONS: string = `
   <cw-menu-label><span class="font-mono">CAD-482</span></cw-menu-label>
-  <button cwMenuItem aria-keyshortcuts="Enter"><ng-icon name="phosphorArrowRightBold" /> Ouvrir <cw-menu-shortcut>Entrée</cw-menu-shortcut></button>
-  <button cwMenuItem aria-keyshortcuts="F2"><ng-icon name="phosphorPencilSimpleBold" /> Renommer <cw-menu-shortcut>F2</cw-menu-shortcut></button>
-  <button cwMenuItem aria-keyshortcuts="Control+D"><ng-icon name="phosphorCopyBold" /> Dupliquer <cw-menu-shortcut>Ctrl D</cw-menu-shortcut></button>
+  <button cwMenuItem aria-keyshortcuts="Enter"><ng-icon name="phosphorArrowRightBold" /> Open <cw-menu-shortcut>Enter</cw-menu-shortcut></button>
+  <button cwMenuItem aria-keyshortcuts="F2"><ng-icon name="phosphorPencilSimpleBold" /> Rename <cw-menu-shortcut>F2</cw-menu-shortcut></button>
+  <button cwMenuItem aria-keyshortcuts="Control+D"><ng-icon name="phosphorCopyBold" /> Duplicate <cw-menu-shortcut>Ctrl D</cw-menu-shortcut></button>
   <cw-menu-separator />
-  <button cwMenuItem [cwMenuTriggerFor]="move"><ng-icon name="phosphorFolderSimpleBold" /> Déplacer vers…</button>
-  <button cwMenuItem [cwMenuTriggerFor]="status"><ng-icon name="phosphorCircleHalfBold" /> Changer le statut</button>
-  <button cwMenuItem disabled><ng-icon name="phosphorArchiveBold" /> Archiver</button>
+  <button cwMenuItem [cwMenuTriggerFor]="move"><ng-icon name="phosphorFolderSimpleBold" /> Move to…</button>
+  <button cwMenuItem [cwMenuTriggerFor]="status"><ng-icon name="phosphorCircleHalfBold" /> Change status</button>
+  <button cwMenuItem disabled><ng-icon name="phosphorArchiveBold" /> Archive</button>
   <cw-menu-separator />
-  <button cwMenuItem variant="destructive" aria-keyshortcuts="Delete"><ng-icon name="phosphorTrashBold" /> Supprimer <cw-menu-shortcut>Suppr</cw-menu-shortcut></button>`;
+  <button cwMenuItem variant="destructive" aria-keyshortcuts="Delete"><ng-icon name="phosphorTrashBold" /> Delete <cw-menu-shortcut>Del</cw-menu-shortcut></button>`;
 
 /**
  * Constant MOVE
@@ -209,13 +209,13 @@ const ACTIONS: string = `
  * @type {string}
  */
 const MOVE: string = `
-  <cw-menu-label>Produit</cw-menu-label>
+  <cw-menu-label>Product</cw-menu-label>
   <button cwMenuItem selected disabled><ng-icon name="phosphorListBulletsBold" /> Sprint 14</button>
   <button cwMenuItem><ng-icon name="phosphorListBulletsBold" /> Backlog</button>
   <button cwMenuItem><ng-icon name="phosphorListBulletsBold" /> Bugs</button>
   <cw-menu-separator />
   <cw-menu-label>Marketing</cw-menu-label>
-  <button cwMenuItem><ng-icon name="phosphorListBulletsBold" /> Lancement v2</button>`;
+  <button cwMenuItem><ng-icon name="phosphorListBulletsBold" /> Launch v2</button>`;
 
 /**
  * Constant STATUS
@@ -226,18 +226,18 @@ const MOVE: string = `
  * @type {string}
  */
 const STATUS: string = `
-  <button cwMenuItem>À faire</button>
-  <button cwMenuItem>En cours</button>
-  <button cwMenuItem>Terminé</button>`;
+  <button cwMenuItem>To do</button>
+  <button cwMenuItem>In progress</button>
+  <button cwMenuItem>Done</button>`;
 
 /** Actions: object label, icons and shortcuts, submenus, disabled, destructive last; next to it
- *  the "Déplacer vers" submenu with the current list checked on the right. */
+ *  the "Move to" submenu with the current list checked on the right. */
 export const Actions: Story = {
   render: () => ({
     template: `
       <div class="flex flex-wrap items-start gap-1">
-        <cw-menu inline ariaLabel="Actions de la tâche">${ACTIONS}</cw-menu>
-        <cw-menu inline ariaLabel="Déplacer vers">${MOVE}</cw-menu>
+        <cw-menu inline ariaLabel="Task actions">${ACTIONS}</cw-menu>
+        <cw-menu inline ariaLabel="Move to">${MOVE}</cw-menu>
       </div>
       <cw-menu #move>${MOVE}</cw-menu>
       <cw-menu #status>${STATUS}</cw-menu>`,
@@ -248,36 +248,36 @@ export const Actions: Story = {
  *  its label; ticking keeps the menu open. */
 export const Options: Story = {
   render: () => ({
-    props: { subtasks: true, labels: true, done: false, groupBy: 'statut' },
+    props: { subtasks: true, labels: true, done: false, groupBy: 'status' },
     template: `
-      <cw-menu inline ariaLabel="Affichage">
+      <cw-menu inline ariaLabel="View">
         <cw-menu-group>
-          <cw-menu-label>Afficher</cw-menu-label>
-          <button cwMenuItemCheckbox [(checked)]="subtasks">Sous-tâches</button>
-          <button cwMenuItemCheckbox [(checked)]="labels">Étiquettes</button>
-          <button cwMenuItemCheckbox [(checked)]="done">Tâches terminées</button>
+          <cw-menu-label>Show</cw-menu-label>
+          <button cwMenuItemCheckbox [(checked)]="subtasks">Subtasks</button>
+          <button cwMenuItemCheckbox [(checked)]="labels">Labels</button>
+          <button cwMenuItemCheckbox [(checked)]="done">Completed tasks</button>
         </cw-menu-group>
         <cw-menu-separator />
         <cw-menu-radio-group [(value)]="groupBy">
-          <cw-menu-label>Grouper par</cw-menu-label>
-          <button cwMenuItemRadio value="statut">Statut</button>
-          <button cwMenuItemRadio value="assigne">Assigné</button>
-          <button cwMenuItemRadio value="priorite">Priorité</button>
+          <cw-menu-label>Group by</cw-menu-label>
+          <button cwMenuItemRadio value="status">Status</button>
+          <button cwMenuItemRadio value="assignee">Assignee</button>
+          <button cwMenuItemRadio value="priority">Priority</button>
           <button cwMenuItemRadio value="sprint" disabled>Sprint</button>
         </cw-menu-radio-group>
       </cw-menu>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-    const menu: HTMLElement = within(light(canvasElement)).getByRole('menu', { name: 'Affichage' });
+    const menu: HTMLElement = within(light(canvasElement)).getByRole('menu', { name: 'View' });
     const done: HTMLElement = within(menu).getByRole('menuitemcheckbox', {
-      name: 'Tâches terminées',
+      name: 'Completed tasks',
     });
     await userEvent.click(done);
     await expect(done).toHaveAttribute('aria-checked', 'true');
-    const assignee: HTMLElement = within(menu).getByRole('menuitemradio', { name: 'Assigné' });
+    const assignee: HTMLElement = within(menu).getByRole('menuitemradio', { name: 'Assignee' });
     await userEvent.click(assignee);
     await expect(assignee).toHaveAttribute('aria-checked', 'true');
-    await expect(within(menu).getByRole('menuitemradio', { name: 'Statut' })).toHaveAttribute(
+    await expect(within(menu).getByRole('menuitemradio', { name: 'Status' })).toHaveAttribute(
       'aria-checked',
       'false',
     );
@@ -289,25 +289,25 @@ export const Options: Story = {
 export const CurrentTrailing: Story = {
   render: () => ({
     template: `
-      <cw-menu inline ariaLabel="Liste" minWidth="56">
-        <button cwMenuItem><ng-icon name="phosphorListBulletsBold" /> <span class="truncate">Backlog</span> <span class="ml-auto pl-3 text-xs text-muted-foreground">Produit</span></button>
-        <button cwMenuItem selected><ng-icon name="phosphorListBulletsBold" /> <span class="truncate">Sprint 14</span> <span class="ml-auto pl-3 text-xs text-muted-foreground">Produit</span></button>
-        <button cwMenuItem><ng-icon name="phosphorListBulletsBold" /> <span class="truncate">Lancement v2</span> <span class="ml-auto pl-3 text-xs text-muted-foreground">Marketing</span></button>
-        <button cwMenuItem aria-keyshortcuts="F2"><ng-icon name="phosphorPencilSimpleBold" /> Renommer <cw-menu-shortcut>F2</cw-menu-shortcut></button>
-        <button cwMenuItem [cwMenuTriggerFor]="themes"><ng-icon name="phosphorMoonBold" /> Thème <cw-menu-item-value>Sombre</cw-menu-item-value></button>
+      <cw-menu inline ariaLabel="List" minWidth="56">
+        <button cwMenuItem><ng-icon name="phosphorListBulletsBold" /> <span class="truncate">Backlog</span> <span class="ml-auto pl-3 text-xs text-muted-foreground">Product</span></button>
+        <button cwMenuItem selected><ng-icon name="phosphorListBulletsBold" /> <span class="truncate">Sprint 14</span> <span class="ml-auto pl-3 text-xs text-muted-foreground">Product</span></button>
+        <button cwMenuItem><ng-icon name="phosphorListBulletsBold" /> <span class="truncate">Launch v2</span> <span class="ml-auto pl-3 text-xs text-muted-foreground">Marketing</span></button>
+        <button cwMenuItem aria-keyshortcuts="F2"><ng-icon name="phosphorPencilSimpleBold" /> Rename <cw-menu-shortcut>F2</cw-menu-shortcut></button>
+        <button cwMenuItem [cwMenuTriggerFor]="themes"><ng-icon name="phosphorMoonBold" /> Theme <cw-menu-item-value>Dark</cw-menu-item-value></button>
       </cw-menu>
       <cw-menu #themes>
-        <button cwMenuItem>Clair</button>
-        <button cwMenuItem selected>Sombre</button>
+        <button cwMenuItem>Light</button>
+        <button cwMenuItem selected>Dark</button>
       </cw-menu>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-    const menu: HTMLElement = within(light(canvasElement)).getByRole('menu', { name: 'Liste' });
+    const menu: HTMLElement = within(light(canvasElement)).getByRole('menu', { name: 'List' });
     const rows: HTMLElement[] = within(menu).getAllByRole('menuitem');
     const trailing: number[] = rows.map((row: HTMLElement) =>
       Math.round(
         within(row)
-          .getByText(/^(Produit|Marketing|F2|Sombre)$/)
+          .getByText(/^(Product|Marketing|F2|Dark)$/)
           .getBoundingClientRect().right,
       ),
     );
@@ -325,20 +325,20 @@ export const MinWidth: Story = {
   render: () => ({
     template: `
       <div class="flex flex-wrap items-start gap-2">
-        <cw-menu inline ariaLabel="Trier" minWidth="56">
-          <button cwMenuItem selected>Statut</button>
-          <button cwMenuItem>Priorité</button>
-          <button cwMenuItem>Échéance</button>
+        <cw-menu inline ariaLabel="Sort" minWidth="56">
+          <button cwMenuItem selected>Status</button>
+          <button cwMenuItem>Priority</button>
+          <button cwMenuItem>Due date</button>
         </cw-menu>
-        <cw-menu inline ariaLabel="Trier, sans largeur minimale">
-          <button cwMenuItem selected>Statut</button>
-          <button cwMenuItem>Priorité</button>
-          <button cwMenuItem>Échéance</button>
+        <cw-menu inline ariaLabel="Sort, without a minimum width">
+          <button cwMenuItem selected>Status</button>
+          <button cwMenuItem>Priority</button>
+          <button cwMenuItem>Due date</button>
         </cw-menu>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-    const menu: HTMLElement = within(light(canvasElement)).getByRole('menu', { name: 'Trier' });
+    const menu: HTMLElement = within(light(canvasElement)).getByRole('menu', { name: 'Sort' });
     await expect(Math.round(menu.getBoundingClientRect().width)).toBe(224);
   },
 };
@@ -346,42 +346,42 @@ export const MinWidth: Story = {
 /** Account: a grouped menu whose sign-out action enters at the capped stagger delay. */
 export const Account: Story = {
   render: () => ({
-    props: { theme: 'Clair' },
+    props: { theme: 'Light' },
     template: `
-      <cw-menu inline ariaLabel="Compte">
+      <cw-menu inline ariaLabel="Account">
         <div class="flex items-center gap-2 px-2 py-1.5">
           <cw-avatar name="Léa Martin" />
           <div class="grid min-w-0 leading-tight">
             <span class="truncate text-sm font-medium">Léa Martin</span>
-            <span class="truncate text-xs text-muted-foreground">lea.martin@atelier.fr</span>
+            <span class="truncate text-xs text-muted-foreground">lea.martin@example.com</span>
           </div>
         </div>
-        <button cwMenuItem>Définir un message de statut</button>
+        <button cwMenuItem>Set a status message</button>
         <cw-menu-separator />
-        <button cwMenuItem>Statut</button>
+        <button cwMenuItem>Status</button>
         <cw-menu-separator />
-        <button cwMenuItem><ng-icon name="phosphorUserBold" /> Profil</button>
-        <button cwMenuItem aria-keyshortcuts="Control+,"><ng-icon name="phosphorGearBold" /> Réglages <cw-menu-shortcut>Ctrl ,</cw-menu-shortcut></button>
+        <button cwMenuItem><ng-icon name="phosphorUserBold" /> Profile</button>
+        <button cwMenuItem aria-keyshortcuts="Control+,"><ng-icon name="phosphorGearBold" /> Settings <cw-menu-shortcut>Ctrl ,</cw-menu-shortcut></button>
         <button cwMenuItem>Notifications</button>
-        <button cwMenuItem aria-keyshortcuts="?"><ng-icon name="phosphorKeyboardBold" /> Raccourcis clavier <cw-menu-shortcut>?</cw-menu-shortcut></button>
+        <button cwMenuItem aria-keyshortcuts="?"><ng-icon name="phosphorKeyboardBold" /> Keyboard shortcuts <cw-menu-shortcut>?</cw-menu-shortcut></button>
         <cw-menu-separator />
         <button cwMenuItem [cwMenuTriggerFor]="themes">
-          <ng-icon name="phosphorMoonBold" /> Thème <cw-menu-item-value>{{ theme }}</cw-menu-item-value>
+          <ng-icon name="phosphorMoonBold" /> Theme <cw-menu-item-value>{{ theme }}</cw-menu-item-value>
         </button>
         <cw-menu-separator />
-        <button cwMenuItem><ng-icon name="phosphorSignOutBold" /> Se déconnecter</button>
+        <button cwMenuItem><ng-icon name="phosphorSignOutBold" /> Sign out</button>
       </cw-menu>
       <cw-menu #themes>
         <cw-menu-radio-group [(value)]="theme">
-          <button cwMenuItemRadio value="Clair"><ng-icon name="phosphorSunBold" /> Clair</button>
-          <button cwMenuItemRadio value="Sombre"><ng-icon name="phosphorMoonBold" /> Sombre</button>
-          <button cwMenuItemRadio value="Système"><ng-icon name="phosphorDesktopBold" /> Système</button>
+          <button cwMenuItemRadio value="Light"><ng-icon name="phosphorSunBold" /> Light</button>
+          <button cwMenuItemRadio value="Dark"><ng-icon name="phosphorMoonBold" /> Dark</button>
+          <button cwMenuItemRadio value="System"><ng-icon name="phosphorDesktopBold" /> System</button>
         </cw-menu-radio-group>
       </cw-menu>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-    const menu: HTMLElement = within(light(canvasElement)).getByRole('menu', { name: 'Compte' });
-    const signOut: HTMLElement = within(menu).getByRole('menuitem', { name: 'Se déconnecter' });
+    const menu: HTMLElement = within(light(canvasElement)).getByRole('menu', { name: 'Account' });
+    const signOut: HTMLElement = within(menu).getByRole('menuitem', { name: 'Sign out' });
     const motionReduced: boolean = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const style: CSSStyleDeclaration = getComputedStyle(signOut);
 
@@ -397,7 +397,7 @@ export const ReducedMotionAttribute: Story = {
   render: () => ({
     props: { sprints: Array.from({ length: 12 }, (_: unknown, index: number) => index + 1) },
     template: `
-      <button cwButton variant="outline" size="sm" [cwMenuTriggerFor]="sprintMenu">Déplacer vers</button>
+      <button cwButton variant="outline" size="sm" [cwMenuTriggerFor]="sprintMenu">Move to</button>
       <cw-menu #sprintMenu>
         @for (sprint of sprints; track sprint) {
           <button cwMenuItem>Sprint {{ sprint }}</button>
@@ -409,7 +409,7 @@ export const ReducedMotionAttribute: Story = {
     root.setAttribute('data-reduced-motion', '');
     try {
       const trigger: HTMLElement = within(light(canvasElement)).getByRole('button', {
-        name: 'Déplacer vers',
+        name: 'Move to',
       });
       await userEvent.click(trigger);
       const menu: HTMLElement = await within(document.body).findByRole('menu');
@@ -442,32 +442,32 @@ export const Dropdown: Story = {
     props: { last: '' },
     template: `
       <div class="flex w-72 items-center justify-between gap-2">
-        <span class="text-sm" role="status">{{ last || 'Aucune action' }}</span>
-        <button cwButton variant="ghost" size="icon-sm" aria-label="Actions de la tâche" [cwMenuTriggerFor]="actions">
+        <span class="text-sm" role="status">{{ last || 'No actions' }}</span>
+        <button cwButton variant="ghost" size="icon-sm" aria-label="Task actions" [cwMenuTriggerFor]="actions">
           <ng-icon name="phosphorDotsThreeBold" />
         </button>
       </div>
       <cw-menu #actions align="end">
-        <button cwMenuItem (triggered)="last = 'Renommer'"><ng-icon name="phosphorPencilSimpleBold" /> Renommer <cw-menu-shortcut>F2</cw-menu-shortcut></button>
-        <button cwMenuItem (triggered)="last = 'Dupliquer'"><ng-icon name="phosphorCopyBold" /> Dupliquer</button>
+        <button cwMenuItem (triggered)="last = 'Rename'"><ng-icon name="phosphorPencilSimpleBold" /> Rename <cw-menu-shortcut>F2</cw-menu-shortcut></button>
+        <button cwMenuItem (triggered)="last = 'Duplicate'"><ng-icon name="phosphorCopyBold" /> Duplicate</button>
         <cw-menu-separator />
-        <button cwMenuItem variant="destructive" (triggered)="last = 'Supprimer'"><ng-icon name="phosphorTrashBold" /> Supprimer</button>
+        <button cwMenuItem variant="destructive" (triggered)="last = 'Delete'"><ng-icon name="phosphorTrashBold" /> Delete</button>
       </cw-menu>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: { getByRole: (role: string, options?: { name: string }) => HTMLElement } = within(
       light(canvasElement),
     );
-    const trigger: HTMLElement = scope.getByRole('button', { name: 'Actions de la tâche' });
+    const trigger: HTMLElement = scope.getByRole('button', { name: 'Task actions' });
 
     await userEvent.click(trigger);
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
     const menu: HTMLElement = await within(document.body).findByRole('menu', {
-      name: 'Actions de la tâche',
+      name: 'Task actions',
     });
-    await userEvent.click(within(menu).getByRole('menuitem', { name: /Dupliquer/ }));
+    await userEvent.click(within(menu).getByRole('menuitem', { name: /Duplicate/ }));
 
-    await expect(scope.getByRole('status')).toHaveTextContent('Dupliquer');
+    await expect(scope.getByRole('status')).toHaveTextContent('Duplicate');
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
     await expect(trigger).toHaveFocus();
   },
@@ -480,33 +480,33 @@ export const Keyboard: Story = {
     props: { subtasks: false },
     template: `
       <button cwButton variant="outline" size="sm" [cwMenuTriggerFor]="display">
-        <ng-icon name="phosphorSlidersHorizontalBold" /> Affichage
+        <ng-icon name="phosphorSlidersHorizontalBold" /> View
       </button>
       <cw-menu #display>
         <cw-menu-group>
-          <cw-menu-label>Afficher</cw-menu-label>
-          <button cwMenuItemCheckbox [(checked)]="subtasks">Sous-tâches</button>
-          <button cwMenuItemCheckbox>Étiquettes</button>
+          <cw-menu-label>Show</cw-menu-label>
+          <button cwMenuItemCheckbox [(checked)]="subtasks">Subtasks</button>
+          <button cwMenuItemCheckbox>Labels</button>
         </cw-menu-group>
       </cw-menu>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const trigger: HTMLElement = within(light(canvasElement)).getByRole('button', {
-      name: 'Affichage',
+      name: 'View',
     });
     trigger.focus();
 
     await userEvent.keyboard('{Enter}');
-    const menu: HTMLElement = await within(document.body).findByRole('menu', { name: 'Affichage' });
+    const menu: HTMLElement = await within(document.body).findByRole('menu', { name: 'View' });
     const subtasks: HTMLElement = within(menu).getByRole('menuitemcheckbox', {
-      name: 'Sous-tâches',
+      name: 'Subtasks',
     });
     await waitFor(() => expect(subtasks).toHaveFocus());
 
     await userEvent.keyboard(' ');
     await expect(subtasks).toHaveAttribute('aria-checked', 'true');
     await userEvent.keyboard('{ArrowDown}');
-    await expect(within(menu).getByRole('menuitemcheckbox', { name: 'Étiquettes' })).toHaveFocus();
+    await expect(within(menu).getByRole('menuitemcheckbox', { name: 'Labels' })).toHaveFocus();
 
     await userEvent.keyboard('{Escape}');
     await expect(trigger).toHaveFocus();
@@ -519,10 +519,10 @@ export const LongMenus: Story = {
   render: () => ({
     props: { sprints: Array.from({ length: 20 }, (_, index) => `Sprint ${String(index + 1)}`) },
     template: `
-      <button cwButton variant="outline" size="sm" [cwMenuTriggerFor]="lists">Listes</button>
+      <button cwButton variant="outline" size="sm" [cwMenuTriggerFor]="lists">Lists</button>
       <cw-menu #lists scrollable>
         @for (sprint of sprints; track sprint) { <button cwMenuItem>{{ sprint }}</button> }
-        <button cwMenuItem [cwMenuTriggerFor]="move">Déplacer vers…</button>
+        <button cwMenuItem [cwMenuTriggerFor]="move">Move to…</button>
       </cw-menu>
       <cw-menu #move scrollable>
         @for (sprint of sprints; track sprint) { <button cwMenuItem>{{ sprint }}</button> }
@@ -530,12 +530,12 @@ export const LongMenus: Story = {
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const trigger: HTMLElement = within(light(canvasElement)).getByRole('button', {
-      name: 'Listes',
+      name: 'Lists',
     });
     trigger.focus();
     await userEvent.keyboard('{ArrowDown}');
 
-    for (const name of ['Listes', 'Déplacer vers…']) {
+    for (const name of ['Lists', 'Move to…']) {
       const menu: HTMLElement = await within(document.body).findByRole('menu', { name });
       await expect(menu.getBoundingClientRect().height).toBeLessThanOrEqual(320);
       await expect(menu.scrollHeight).toBeGreaterThan(menu.clientHeight);
@@ -546,7 +546,7 @@ export const LongMenus: Story = {
       await userEvent.keyboard('{Home}');
       await expect(items[0]).toHaveFocus();
       await expect(menu.scrollTop).toBe(0);
-      if (name === 'Listes') await userEvent.keyboard('{End}{ArrowRight}');
+      if (name === 'Lists') await userEvent.keyboard('{End}{ArrowRight}');
     }
 
     await userEvent.keyboard('{Escape}{Escape}');
@@ -559,29 +559,29 @@ export const ScrollingSubmenu: Story = {
   render: () => ({
     props: { lists: Array.from({ length: 20 }, (_, index) => `Sprint ${String(index + 1)}`) },
     template: `
-      <button cwButton variant="outline" [cwMenuTriggerFor]="listsMenu">Listes</button>
+      <button cwButton variant="outline" [cwMenuTriggerFor]="listsMenu">Lists</button>
       <cw-menu #listsMenu scrollable>
         <button cwMenuItem>Backlog</button>
-        <button cwMenuItem [cwMenuTriggerFor]="move">Déplacer vers…</button>
+        <button cwMenuItem [cwMenuTriggerFor]="move">Move to…</button>
         @for (list of lists; track list) { <button cwMenuItem>{{ list }}</button> }
       </cw-menu>
       <cw-menu #move>
         <button cwMenuItem>Documentation</button>
-        <button cwMenuItem>refonte-de-la-documentation-et-des-exemples-d-integration</button>
+        <button cwMenuItem>documentation-and-integration-examples-redesign</button>
         <button cwMenuItem>{{ 'Documentation'.repeat(12) }}</button>
       </cw-menu>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const trigger: HTMLElement = within(light(canvasElement)).getByRole('button', {
-      name: 'Listes',
+      name: 'Lists',
     });
     trigger.focus();
     await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowRight}');
-    const root: HTMLElement = await within(document.body).findByRole('menu', { name: 'Listes' });
+    const root: HTMLElement = await within(document.body).findByRole('menu', { name: 'Lists' });
     const submenu: HTMLElement = await within(document.body).findByRole('menu', {
-      name: 'Déplacer vers…',
+      name: 'Move to…',
     });
-    const anchor: HTMLElement = within(root).getByRole('menuitem', { name: 'Déplacer vers…' });
+    const anchor: HTMLElement = within(root).getByRole('menuitem', { name: 'Move to…' });
     await Promise.allSettled(
       [...root.getAnimations({ subtree: true }), ...submenu.getAnimations({ subtree: true })].map(
         (animation) => animation.finished,
@@ -613,7 +613,7 @@ export const LongNearTop: Story = {
     props: { sprints: SPRINTS },
     template: `
       <div class="fixed top-2 left-8 rounded-lg bg-background dark:left-[calc(50%+2rem)]">
-        <button cwButton variant="outline" size="sm" [cwMenuTriggerFor]="lists">Listes</button>
+        <button cwButton variant="outline" size="sm" [cwMenuTriggerFor]="lists">Lists</button>
       </div>
       <cw-menu #lists>
         @for (sprint of sprints; track sprint) { <button cwMenuItem>{{ sprint }}</button> }
@@ -621,9 +621,9 @@ export const LongNearTop: Story = {
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const trigger: HTMLElement = within(light(canvasElement)).getByRole('button', {
-      name: 'Listes',
+      name: 'Lists',
     });
-    const menu: HTMLElement = await openByKeyboard(trigger, 'Listes');
+    const menu: HTMLElement = await openByKeyboard(trigger, 'Lists');
     const anchor: DOMRect = trigger.getBoundingClientRect();
     const rect: DOMRect = menu.getBoundingClientRect();
 
@@ -649,7 +649,7 @@ export const LongNearBottom: Story = {
     props: { sprints: SPRINTS },
     template: `
       <div class="fixed bottom-2 left-8 rounded-lg bg-background dark:left-[calc(50%+2rem)]">
-        <button cwButton variant="outline" size="sm" [cwMenuTriggerFor]="lists">Listes</button>
+        <button cwButton variant="outline" size="sm" [cwMenuTriggerFor]="lists">Lists</button>
       </div>
       <cw-menu #lists>
         @for (sprint of sprints; track sprint) { <button cwMenuItem>{{ sprint }}</button> }
@@ -657,9 +657,9 @@ export const LongNearBottom: Story = {
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const trigger: HTMLElement = within(light(canvasElement)).getByRole('button', {
-      name: 'Listes',
+      name: 'Lists',
     });
-    const menu: HTMLElement = await openByKeyboard(trigger, 'Listes');
+    const menu: HTMLElement = await openByKeyboard(trigger, 'Lists');
     const anchor: DOMRect = trigger.getBoundingClientRect();
     const rect: DOMRect = menu.getBoundingClientRect();
 
@@ -679,7 +679,7 @@ export const ShortViewport: Story = {
   parameters: {
     viewport: {
       options: {
-        short: { name: 'Fenêtre basse', styles: { width: '1200px', height: '200px' } },
+        short: { name: 'Short window', styles: { width: '1200px', height: '200px' } },
       },
     },
   },
@@ -688,15 +688,15 @@ export const ShortViewport: Story = {
     props: { sprints: SPRINTS },
     template: `
       <div class="fixed top-[84px] left-8 flex gap-2 rounded-lg bg-background dark:left-[calc(50%+2rem)]">
-        <button cwButton variant="outline" [cwMenuTriggerFor]="lists">Listes</button>
-        <button cwButton variant="outline" [cwMenuTriggerFor]="sort">Trier</button>
+        <button cwButton variant="outline" [cwMenuTriggerFor]="lists">Lists</button>
+        <button cwButton variant="outline" [cwMenuTriggerFor]="sort">Sort</button>
       </div>
       <cw-menu #lists>
         @for (sprint of sprints; track sprint) { <button cwMenuItem>{{ sprint }}</button> }
       </cw-menu>
       <cw-menu #sort>
-        <button cwMenuItem>Statut</button>
-        <button cwMenuItem>Priorité</button>
+        <button cwMenuItem>Status</button>
+        <button cwMenuItem>Priority</button>
       </cw-menu>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -704,8 +704,8 @@ export const ShortViewport: Story = {
     const scope: { getByRole: (role: string, options: { name: string }) => HTMLElement } = within(
       light(canvasElement),
     );
-    const lists: HTMLElement = scope.getByRole('button', { name: 'Listes' });
-    const long: HTMLElement = await openByKeyboard(lists, 'Listes');
+    const lists: HTMLElement = scope.getByRole('button', { name: 'Lists' });
+    const long: HTMLElement = await openByKeyboard(lists, 'Lists');
     await expect(Math.round(long.getBoundingClientRect().height)).toBe(96);
     await expect(long.getBoundingClientRect().top).toBeGreaterThanOrEqual(8 - 0.5);
     await expect(long.getBoundingClientRect().bottom).toBeLessThanOrEqual(200 - 8 + 0.5);
@@ -717,8 +717,8 @@ export const ShortViewport: Story = {
     await userEvent.keyboard('{Escape}');
     await expect(lists).toHaveFocus();
 
-    const sort: HTMLElement = scope.getByRole('button', { name: 'Trier' });
-    const short: HTMLElement = await openByKeyboard(sort, 'Trier');
+    const sort: HTMLElement = scope.getByRole('button', { name: 'Sort' });
+    const short: HTMLElement = await openByKeyboard(sort, 'Sort');
     await expect(short.getBoundingClientRect().height).toBeLessThan(96);
     await expect(short.scrollHeight).toBe(short.clientHeight);
     await userEvent.keyboard('{Escape}');
@@ -733,7 +733,7 @@ export const ShortViewportMoved: Story = {
   parameters: {
     viewport: {
       options: {
-        short: { name: 'Fenêtre basse', styles: { width: '1200px', height: '200px' } },
+        short: { name: 'Short window', styles: { width: '1200px', height: '200px' } },
       },
     },
   },
@@ -742,7 +742,7 @@ export const ShortViewportMoved: Story = {
     props: { sprints: SPRINTS },
     template: `
       <div class="fixed top-[70px] left-8 rounded-lg bg-background dark:left-[calc(50%+2rem)]">
-        <button cwButton variant="outline" [cwMenuTriggerFor]="lists">Listes</button>
+        <button cwButton variant="outline" [cwMenuTriggerFor]="lists">Lists</button>
       </div>
       <cw-menu #lists>
         @for (sprint of sprints; track sprint) { <button cwMenuItem>{{ sprint }}</button> }
@@ -751,11 +751,11 @@ export const ShortViewportMoved: Story = {
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     await expect(window.innerHeight).toBe(200);
     const lists: HTMLElement = within(light(canvasElement)).getByRole('button', {
-      name: 'Listes',
+      name: 'Lists',
     });
     const wrapper: HTMLElement | null = lists.parentElement;
     if (!wrapper) throw new Error('Trigger wrapper missing');
-    const menu: HTMLElement = await openByKeyboard(lists, 'Listes');
+    const menu: HTMLElement = await openByKeyboard(lists, 'Lists');
     await expect(menu).toHaveAttribute('data-side', 'bottom');
     await expect(menu.getBoundingClientRect().bottom).toBeLessThanOrEqual(200 - 8 + 0.5);
     // Corrected: the 96 px panel overlaps its trigger to stay inside the window.
@@ -789,7 +789,7 @@ export const RoomGrowsAfterOpen: Story = {
   parameters: {
     viewport: {
       options: {
-        short: { name: 'Fenêtre basse', styles: { width: '1200px', height: '200px' } },
+        short: { name: 'Short window', styles: { width: '1200px', height: '200px' } },
       },
     },
   },
@@ -798,7 +798,7 @@ export const RoomGrowsAfterOpen: Story = {
     props: { sprints: SPRINTS },
     template: `
       <div class="fixed top-[110px] left-8 rounded-lg bg-background dark:left-[calc(50%+2rem)]">
-        <button cwButton variant="outline" [cwMenuTriggerFor]="lists">Listes</button>
+        <button cwButton variant="outline" [cwMenuTriggerFor]="lists">Lists</button>
       </div>
       <cw-menu #lists>
         @for (sprint of sprints; track sprint) { <button cwMenuItem>{{ sprint }}</button> }
@@ -807,11 +807,11 @@ export const RoomGrowsAfterOpen: Story = {
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     await expect(window.innerHeight).toBe(200);
     const lists: HTMLElement = within(light(canvasElement)).getByRole('button', {
-      name: 'Listes',
+      name: 'Lists',
     });
     const wrapper: HTMLElement | null = lists.parentElement;
     if (!wrapper) throw new Error('Trigger wrapper missing');
-    const menu: HTMLElement = await openByKeyboard(lists, 'Listes');
+    const menu: HTMLElement = await openByKeyboard(lists, 'Lists');
     await expect(menu).toHaveAttribute('data-side', 'top');
     const first: number = menu.getBoundingClientRect().height;
     await expect(first).toBeLessThan(110);
@@ -840,8 +840,8 @@ export const LongDark: Story = {
   render: () => ({
     props: { sprints: SPRINTS },
     template: `
-      <section data-theme="dark" aria-label="Thème sombre" class="rounded-xl bg-background p-6 text-foreground">
-        <button cwButton variant="outline" size="sm" [cwMenuTriggerFor]="lists">Listes</button>
+      <section data-theme="dark" aria-label="Dark theme" class="rounded-xl bg-background p-6 text-foreground">
+        <button cwButton variant="outline" size="sm" [cwMenuTriggerFor]="lists">Lists</button>
       </section>
       <cw-menu #lists>
         @for (sprint of sprints; track sprint) { <button cwMenuItem>{{ sprint }}</button> }
@@ -853,8 +853,8 @@ export const LongDark: Story = {
     // The panel renders at the body level: the document carries the theme, as in the webapp.
     root.setAttribute('data-theme', 'dark');
     try {
-      const trigger: HTMLElement = within(canvasElement).getByRole('button', { name: 'Listes' });
-      const menu: HTMLElement = await openByKeyboard(trigger, 'Listes');
+      const trigger: HTMLElement = within(canvasElement).getByRole('button', { name: 'Lists' });
+      const menu: HTMLElement = await openByKeyboard(trigger, 'Lists');
       // `surface-overlay` in the dark theme, #1e1e23 (cw-tokens-and-theme).
       await expect(getComputedStyle(menu).backgroundColor).toBe('rgb(30, 30, 35)');
       // Capped below its trigger, never pushed over it.
@@ -884,18 +884,18 @@ export const ActionMenuRoom: Story = {
         <button cwButton variant="outline" [cwMenuTriggerFor]="menu">Actions</button>
       </div>
       <div class="fixed right-2 bottom-2 rounded-lg bg-background dark:right-auto dark:left-2">
-        <button cwButton variant="outline" [cwContextMenuTriggerFor]="context">Actions de la tâche</button>
+        <button cwButton variant="outline" [cwContextMenuTriggerFor]="context">Task actions</button>
       </div>
       <cw-menu #menu>
         <button cwMenuItem>{{ 'Documentation'.repeat(12) }}</button>
         @for (action of actions; track action) { <button cwMenuItem>{{ action }}</button> }
         <cw-menu-separator />
-        <button cwMenuItem variant="destructive">Supprimer</button>
+        <button cwMenuItem variant="destructive">Delete</button>
       </cw-menu>
       <cw-menu #context>
         @for (action of actions.slice(0, 8); track action) { <button cwMenuItem>{{ action }}</button> }
         <cw-menu-separator />
-        <button cwMenuItem variant="destructive">Supprimer</button>
+        <button cwMenuItem variant="destructive">Delete</button>
       </cw-menu>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -913,18 +913,18 @@ export const ActionMenuRoom: Story = {
     await expect(rect.right).toBeLessThanOrEqual(window.innerWidth);
     await userEvent.keyboard('{End}');
     await waitFor(() =>
-      expect(within(menu).getByRole('menuitem', { name: 'Supprimer' })).toHaveFocus(),
+      expect(within(menu).getByRole('menuitem', { name: 'Delete' })).toHaveFocus(),
     );
     await userEvent.keyboard('{Escape}');
     await expect(trigger).toHaveFocus();
 
     const target: HTMLElement = within(light(canvasElement)).getByRole('button', {
-      name: 'Actions de la tâche',
+      name: 'Task actions',
     });
     const point: DOMRect = target.getBoundingClientRect();
     await fireEvent.contextMenu(target, { clientX: point.right - 1, clientY: point.bottom - 1 });
     const context: HTMLElement = await within(document.body).findByRole('menu', {
-      name: 'Actions de la tâche',
+      name: 'Task actions',
     });
     await settled(context);
     await waitFor(() => expect(context.scrollHeight).toBe(context.clientHeight));
@@ -934,7 +934,7 @@ export const ActionMenuRoom: Story = {
     await expect(context.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight);
     await expect(context.getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth);
     await userEvent.keyboard('{End}');
-    await expect(within(context).getByRole('menuitem', { name: 'Supprimer' })).toHaveFocus();
+    await expect(within(context).getByRole('menuitem', { name: 'Delete' })).toHaveFocus();
     await userEvent.keyboard('{Escape}');
     await expect(target).toHaveFocus();
   },
@@ -947,24 +947,24 @@ export const ActionMenuRoom: Story = {
 export const LongLabels: Story = {
   render: () => ({
     template: `
-      <cw-menu inline ariaLabel="Déplacer vers">
+      <cw-menu inline ariaLabel="Move to">
         <button cwMenuItem><ng-icon name="phosphorListBulletsBold" /> Backlog</button>
-        <button cwMenuItem><ng-icon name="phosphorListBulletsBold" /> refonte-de-la-documentation-et-des-exemples-d-integration-continue <cw-menu-shortcut>Produit</cw-menu-shortcut></button>
-        <button cwMenuItem><ng-icon name="phosphorArchiveBold" /> Archives de la refonte de la documentation et des exemples d’intégration</button>
+        <button cwMenuItem><ng-icon name="phosphorListBulletsBold" /> documentation-and-continuous-integration-examples-redesign <cw-menu-shortcut>Product</cw-menu-shortcut></button>
+        <button cwMenuItem><ng-icon name="phosphorArchiveBold" /> Archive of the documentation and integration examples redesign</button>
         <cw-menu-radio-group value="away">
-          <button cwMenuItemRadio value="away" description="Les notifications restent silencieuses jusqu’à votre retour, même pour les mentions.">Absent</button>
+          <button cwMenuItemRadio value="away" description="Notifications stay silent until you are back, even for mentions.">Away</button>
         </cw-menu-radio-group>
       </cw-menu>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const menu: HTMLElement = within(light(canvasElement)).getByRole('menu', {
-      name: 'Déplacer vers',
+      name: 'Move to',
     });
     const short: HTMLElement = within(menu).getByRole('menuitem', { name: 'Backlog' });
-    const long: HTMLElement = within(menu).getByRole('menuitem', { name: /^refonte/ });
+    const long: HTMLElement = within(menu).getByRole('menuitem', { name: /^documentation-and/ });
     await expect(long.getBoundingClientRect().height).toBe(short.getBoundingClientRect().height);
     await expect(long.scrollWidth).toBe(long.clientWidth);
-    const shortcut: HTMLElement = within(long).getByText('Produit'); // Leading icons stay muted (sheet, "États"), like the shortcut, while the label is foreground.
+    const shortcut: HTMLElement = within(long).getByText('Product'); // Leading icons stay muted (sheet, states section), like the shortcut, while the label is foreground.
     const icon: Element | null = short.querySelector('ng-icon');
     if (!icon) throw new Error('Leading icon missing');
     await expect(getComputedStyle(icon).color).toBe(getComputedStyle(shortcut).color);
@@ -976,25 +976,25 @@ export const LongLabels: Story = {
     await userEvent.hover(long);
     await expect(long).toHaveAttribute(
       'title',
-      'refonte-de-la-documentation-et-des-exemples-d-integration-continue',
+      'documentation-and-continuous-integration-examples-redesign',
     );
     await userEvent.hover(short);
     await expect(short).not.toHaveAttribute('title');
 
-    const archive: HTMLElement = within(menu).getByRole('menuitem', { name: /^Archives/ });
-    const archiveLine: HTMLElement = within(archive).getByText(/^Archives/);
+    const archive: HTMLElement = within(menu).getByRole('menuitem', { name: /^Archive of/ });
+    const archiveLine: HTMLElement = within(archive).getByText(/^Archive of/);
     await expect(archive.getBoundingClientRect().height).toBe(short.getBoundingClientRect().height);
     await expect(getComputedStyle(archiveLine).textOverflow).toBe('ellipsis');
     await expect(archiveLine.scrollWidth).toBeGreaterThan(archiveLine.clientWidth);
     await userEvent.hover(archive);
     await expect(archive).toHaveAttribute(
       'title',
-      'Archives de la refonte de la documentation et des exemples d’intégration',
+      'Archive of the documentation and integration examples redesign',
     );
 
-    const away: HTMLElement = within(menu).getByRole('menuitemradio', { name: 'Absent' });
+    const away: HTMLElement = within(menu).getByRole('menuitemradio', { name: 'Away' });
     await expect(away).toHaveAccessibleDescription(
-      'Les notifications restent silencieuses jusqu’à votre retour, même pour les mentions.',
+      'Notifications stay silent until you are back, even for mentions.',
     );
     await expect(away.getBoundingClientRect().height).toBeGreaterThan(
       short.getBoundingClientRect().height * 1.5,
@@ -1009,7 +1009,7 @@ export const ContentChangesWhileOpen: Story = {
   parameters: {
     viewport: {
       options: {
-        short: { name: 'Fenêtre basse', styles: { width: '1200px', height: '200px' } },
+        short: { name: 'Short window', styles: { width: '1200px', height: '200px' } },
       },
     },
   },
@@ -1019,7 +1019,7 @@ export const ContentChangesWhileOpen: Story = {
     template: `
       <div class="fixed top-[84px] left-8 rounded-lg bg-background dark:left-[calc(50%+2rem)]"
            (cwstorycount)="sprints = all.slice(0, $any($event).detail)">
-        <button cwButton variant="outline" [cwMenuTriggerFor]="lists">Listes</button>
+        <button cwButton variant="outline" [cwMenuTriggerFor]="lists">Lists</button>
       </div>
       <cw-menu #lists>
         @for (sprint of sprints; track sprint) { <button cwMenuItem>{{ sprint }}</button> }
@@ -1028,11 +1028,11 @@ export const ContentChangesWhileOpen: Story = {
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     await expect(window.innerHeight).toBe(200);
     const lists: HTMLElement = within(light(canvasElement)).getByRole('button', {
-      name: 'Listes',
+      name: 'Lists',
     });
     const wrapper: HTMLElement | null = lists.parentElement;
     if (!wrapper) throw new Error('Trigger wrapper missing');
-    const menu: HTMLElement = await openByKeyboard(lists, 'Listes');
+    const menu: HTMLElement = await openByKeyboard(lists, 'Lists');
     await expect(menu.getBoundingClientRect().height).toBeLessThan(96);
     await expect(menu.scrollHeight).toBe(menu.clientHeight);
 
@@ -1067,7 +1067,7 @@ export const ItemVisibilityWhileOpen: Story = {
   parameters: {
     viewport: {
       options: {
-        short: { name: 'Fenêtre basse', styles: { width: '1200px', height: '200px' } },
+        short: { name: 'Short window', styles: { width: '1200px', height: '200px' } },
       },
     },
   },
@@ -1078,7 +1078,7 @@ export const ItemVisibilityWhileOpen: Story = {
       <div class="fixed top-[84px] left-8 rounded-lg bg-background dark:left-[calc(50%+2rem)]"
            (cwstoryattribute)="byAttribute = $any($event).detail"
            (cwstoryclass)="byClass = $any($event).detail">
-        <button cwButton variant="outline" [cwMenuTriggerFor]="lists">Listes</button>
+        <button cwButton variant="outline" [cwMenuTriggerFor]="lists">Lists</button>
       </div>
       <cw-menu #lists>
         @for (sprint of sprints; track sprint; let first = $first) {
@@ -1089,11 +1089,11 @@ export const ItemVisibilityWhileOpen: Story = {
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     await expect(window.innerHeight).toBe(200);
     const lists: HTMLElement = within(light(canvasElement)).getByRole('button', {
-      name: 'Listes',
+      name: 'Lists',
     });
     const wrapper: HTMLElement | null = lists.parentElement;
     if (!wrapper) throw new Error('Trigger wrapper missing');
-    const menu: HTMLElement = await openByKeyboard(lists, 'Listes');
+    const menu: HTMLElement = await openByKeyboard(lists, 'Lists');
     await waitFor(() => expect(Math.round(menu.getBoundingClientRect().height)).toBe(96));
     await expect(menu.scrollHeight).toBeGreaterThan(menu.clientHeight);
 
@@ -1137,7 +1137,7 @@ export const BreakpointWhileOpen: Story = {
   parameters: {
     viewport: {
       options: {
-        short: { name: 'Fenêtre basse', styles: { width: '1200px', height: '200px' } },
+        short: { name: 'Short window', styles: { width: '1200px', height: '200px' } },
       },
     },
   },
@@ -1146,7 +1146,7 @@ export const BreakpointWhileOpen: Story = {
     props: { first: SPRINTS[0], others: SPRINTS.slice(1) },
     template: `
       <div class="fixed top-[84px] left-8 rounded-lg bg-background dark:left-[calc(50%+2rem)]">
-        <button cwButton variant="outline" [cwMenuTriggerFor]="lists">Listes</button>
+        <button cwButton variant="outline" [cwMenuTriggerFor]="lists">Lists</button>
       </div>
       <cw-menu #lists>
         <button cwMenuItem>{{ first }}</button>
@@ -1159,9 +1159,9 @@ export const BreakpointWhileOpen: Story = {
     ).cwSetViewport;
     await expect(window.innerHeight).toBe(200);
     const lists: HTMLElement = within(light(canvasElement)).getByRole('button', {
-      name: 'Listes',
+      name: 'Lists',
     });
-    const menu: HTMLElement = await openByKeyboard(lists, 'Listes');
+    const menu: HTMLElement = await openByKeyboard(lists, 'Lists');
     await waitFor(() => expect(Math.round(menu.getBoundingClientRect().height)).toBe(96));
     await expect(menu.scrollHeight).toBeGreaterThan(menu.clientHeight);
     if (!setViewport) return;
@@ -1201,7 +1201,7 @@ export const HiddenItemsWhileOpen: Story = {
   parameters: {
     viewport: {
       options: {
-        wide: { name: 'Bureau', styles: { width: '1200px', height: '500px' } },
+        wide: { name: 'Desktop', styles: { width: '1200px', height: '500px' } },
       },
     },
   },
@@ -1212,7 +1212,7 @@ export const HiddenItemsWhileOpen: Story = {
       <div class="fixed top-[84px] left-8 rounded-lg bg-background dark:left-[calc(50%+2rem)]"
            (cwstoryattribute)="byAttribute = $any($event).detail"
            (cwstoryclass)="byClass = $any($event).detail">
-        <button cwButton variant="outline" [cwMenuTriggerFor]="lists">Listes</button>
+        <button cwButton variant="outline" [cwMenuTriggerFor]="lists">Lists</button>
       </div>
       <cw-menu #lists>
         <button cwMenuItem>Backlog</button>
@@ -1227,11 +1227,11 @@ export const HiddenItemsWhileOpen: Story = {
       globalThis as { cwSetViewport?: (width: number, height: number) => Promise<void> }
     ).cwSetViewport;
     const lists: HTMLElement = within(light(canvasElement)).getByRole('button', {
-      name: 'Listes',
+      name: 'Lists',
     });
     const wrapper: HTMLElement | null = lists.parentElement;
     if (!wrapper) throw new Error('Trigger wrapper missing');
-    const menu: HTMLElement = await openByKeyboard(lists, 'Listes');
+    const menu: HTMLElement = await openByKeyboard(lists, 'Lists');
     const backlog: HTMLElement = within(menu).getByRole('menuitem', { name: 'Backlog' });
     const sprint13: HTMLElement = within(menu).getByRole('menuitem', { name: 'Sprint 13' });
     const sprint14: HTMLElement = within(menu).getByRole('menuitem', { name: 'Sprint 14' });
@@ -1286,32 +1286,32 @@ export const ConsumerTitle: Story = {
     props: { hint: null as string | null },
     template: `
       <div class="flex flex-col items-start gap-4">
-        <button cwButton variant="outline" size="sm" (click)="hint = 'Liste archivée le 12 mars'">Ajouter une infobulle</button>
+        <button cwButton variant="outline" size="sm" (click)="hint = 'List archived on March 12'">Add a tooltip</button>
         <cw-menu inline ariaLabel="Archives">
           <button cwMenuItem>Backlog</button>
-          <button cwMenuItem [attr.title]="hint">Archives de la refonte de la documentation et des exemples d’intégration</button>
+          <button cwMenuItem [attr.title]="hint">Archive of the documentation and integration examples redesign</button>
         </cw-menu>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: HTMLElement = light(canvasElement);
     const menu: HTMLElement = within(scope).getByRole('menu', { name: 'Archives' });
-    const archive: HTMLElement = within(menu).getByRole('menuitem', { name: /^Archives/ });
+    const archive: HTMLElement = within(menu).getByRole('menuitem', { name: /^Archive of/ });
     const backlog: HTMLElement = within(menu).getByRole('menuitem', { name: 'Backlog' });
     await userEvent.hover(archive);
     await expect(archive).toHaveAttribute(
       'title',
-      'Archives de la refonte de la documentation et des exemples d’intégration',
+      'Archive of the documentation and integration examples redesign',
     );
 
-    await userEvent.click(within(scope).getByRole('button', { name: 'Ajouter une infobulle' }));
-    await waitFor(() => expect(archive).toHaveAttribute('title', 'Liste archivée le 12 mars'));
+    await userEvent.click(within(scope).getByRole('button', { name: 'Add a tooltip' }));
+    await waitFor(() => expect(archive).toHaveAttribute('title', 'List archived on March 12'));
     await userEvent.hover(backlog);
     await userEvent.hover(archive);
-    await expect(archive).toHaveAttribute('title', 'Liste archivée le 12 mars');
+    await expect(archive).toHaveAttribute('title', 'List archived on March 12');
     archive.focus();
     await expect(archive).toHaveFocus();
-    await expect(archive).toHaveAttribute('title', 'Liste archivée le 12 mars');
+    await expect(archive).toHaveAttribute('title', 'List archived on March 12');
   },
 };
 
@@ -1323,18 +1323,18 @@ export const TouchLongLabels: Story = {
   parameters: {
     viewport: {
       options: {
-        phone: { name: 'Téléphone', styles: { width: '375px', height: '667px' } },
+        phone: { name: 'Phone', styles: { width: '375px', height: '667px' } },
       },
     },
   },
   globals: { viewport: { value: 'phone', isRotated: false } },
   render: () => ({
     template: `
-      <cw-menu inline ariaLabel="Déplacer vers">
+      <cw-menu inline ariaLabel="Move to">
         <button cwMenuItem><ng-icon name="phosphorListBulletsBold" /> Backlog</button>
-        <button cwMenuItem><ng-icon name="phosphorListBulletsBold" /> Refonte de la documentation des exemples d’intégration, équipe produit</button>
-        <button cwMenuItem><ng-icon name="phosphorListBulletsBold" /> Refonte de la documentation des exemples d’intégration, équipe marketing</button>
-        <button cwMenuItem><ng-icon name="phosphorListBulletsBold" /> <span class="truncate">Refonte de la documentation des exemples d’intégration, équipe support</span></button>
+        <button cwMenuItem><ng-icon name="phosphorListBulletsBold" /> Integration examples documentation redesign, product team</button>
+        <button cwMenuItem><ng-icon name="phosphorListBulletsBold" /> Integration examples documentation redesign, marketing team</button>
+        <button cwMenuItem><ng-icon name="phosphorListBulletsBold" /> <span class="truncate">Integration examples documentation redesign, support team</span></button>
       </cw-menu>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -1346,14 +1346,14 @@ export const TouchLongLabels: Story = {
     try {
       await waitFor(() => expect(window.matchMedia('(pointer: coarse)').matches).toBe(true));
       const menu: HTMLElement = within(light(canvasElement)).getByRole('menu', {
-        name: 'Déplacer vers',
+        name: 'Move to',
       });
       const short: HTMLElement = within(menu).getByRole('menuitem', { name: 'Backlog' });
-      for (const team of ['produit', 'marketing', 'support']) {
+      for (const team of ['product', 'marketing', 'support']) {
         const option: HTMLElement = within(menu).getByRole('menuitem', {
-          name: `Refonte de la documentation des exemples d’intégration, équipe ${team}`,
+          name: `Integration examples documentation redesign, ${team} team`,
         });
-        const label: HTMLElement = within(option).getByText(/^Refonte/);
+        const label: HTMLElement = within(option).getByText(/^Integration examples/);
         await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth + 1);
         await expect(label.scrollHeight).toBeLessThanOrEqual(label.clientHeight + 1);
         await expect(option.getBoundingClientRect().height).toBeGreaterThan(
@@ -1366,11 +1366,11 @@ export const TouchLongLabels: Story = {
     }
   },
 };
-/** Submenu: → opens "Déplacer vers…" on its first enabled item, ← closes it back to its item. */
+/** Submenu: → opens "Move to…" on its first enabled item, ← closes it back to its item. */
 export const Submenu: Story = {
   render: () => ({
     template: `
-      <button cwButton variant="ghost" size="icon-sm" aria-label="Actions de la tâche" [cwMenuTriggerFor]="actions">
+      <button cwButton variant="ghost" size="icon-sm" aria-label="Task actions" [cwMenuTriggerFor]="actions">
         <ng-icon name="phosphorDotsThreeBold" />
       </button>
       <cw-menu #actions>${ACTIONS}</cw-menu>
@@ -1379,21 +1379,21 @@ export const Submenu: Story = {
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const trigger: HTMLElement = within(light(canvasElement)).getByRole('button', {
-      name: 'Actions de la tâche',
+      name: 'Task actions',
     });
     trigger.focus();
 
     await userEvent.keyboard('{ArrowDown}');
     const menu: HTMLElement = await within(document.body).findByRole('menu', {
-      name: 'Actions de la tâche',
+      name: 'Task actions',
     });
-    const move: HTMLElement = within(menu).getByRole('menuitem', { name: 'Déplacer vers…' });
+    const move: HTMLElement = within(menu).getByRole('menuitem', { name: 'Move to…' });
     await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}');
     await expect(move).toHaveFocus();
 
     await userEvent.keyboard('{ArrowRight}');
     const submenu: HTMLElement = await within(document.body).findByRole('menu', {
-      name: 'Déplacer vers…',
+      name: 'Move to…',
     });
     await expect(move).toHaveAttribute('aria-expanded', 'true');
     await waitFor(() =>
@@ -1417,20 +1417,20 @@ export const PhoneSheet: Story = {
   globals: { viewport: { value: 'mobile1', isRotated: false } },
   render: () => ({
     template: `
-      <button cwButton variant="outline" [cwMenuTriggerFor]="account">Compte</button>
+      <button cwButton variant="outline" [cwMenuTriggerFor]="account">Account</button>
       <cw-menu #account>
-        <button cwMenuItem><ng-icon name="phosphorPencilSimpleBold" /> Renommer</button>
-        <button cwMenuItem><ng-icon name="phosphorCopyBold" /> Dupliquer</button>
+        <button cwMenuItem><ng-icon name="phosphorPencilSimpleBold" /> Rename</button>
+        <button cwMenuItem><ng-icon name="phosphorCopyBold" /> Duplicate</button>
         <cw-menu-separator />
-        <button cwMenuItem variant="destructive"><ng-icon name="phosphorTrashBold" /> Supprimer</button>
+        <button cwMenuItem variant="destructive"><ng-icon name="phosphorTrashBold" /> Delete</button>
       </cw-menu>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const trigger: HTMLElement = within(light(canvasElement)).getByRole('button', {
-      name: 'Compte',
+      name: 'Account',
     });
     await userEvent.click(trigger);
-    const menu: HTMLElement = await within(document.body).findByRole('menu', { name: 'Compte' });
+    const menu: HTMLElement = await within(document.body).findByRole('menu', { name: 'Account' });
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(menu).not.toBeInTheDocument());
     await expect(trigger).toHaveFocus();

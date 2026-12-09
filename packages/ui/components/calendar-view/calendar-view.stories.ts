@@ -184,44 +184,44 @@ function slot(date: number, from: [number, number], to: [number, number]): CwCal
  * @type {StoryTask[]}
  */
 const tasks: StoryTask[] = [
-  { id: 'CAD-450', name: 'Planifier le sprint 14', status: 'done', span: day(30, 30, 9) },
-  { id: 'CAD-455', name: 'Mettre à jour Docker Compose', status: 'done', span: day(2) },
-  { id: 'CAD-466', name: "Rédiger la doc d'installation Docker", status: 'done', span: day(6) },
+  { id: 'CAD-450', name: 'Plan sprint 14', status: 'done', span: day(30, 30, 9) },
+  { id: 'CAD-455', name: 'Update Docker Compose', status: 'done', span: day(2) },
+  { id: 'CAD-466', name: 'Write the Docker installation guide', status: 'done', span: day(6) },
   {
     id: 'CAD-471',
-    name: 'Migrer les pièces jointes vers S3',
+    name: 'Migrate attachments to S3',
     status: 'blocked',
     late: true,
     span: day(9),
   },
   {
     id: 'CAD-462',
-    name: 'Corriger le tri des sous-tâches',
+    name: 'Fix subtask sorting',
     status: 'done',
     span: slot(10, [9, 0], [10, 0]),
   },
-  { id: 'CAD-487', name: 'Relire les maquettes', status: 'todo', span: day(10) },
-  { id: 'CAD-482', name: "Corriger l'export CSV des tâches", status: 'progress', span: day(12) },
+  { id: 'CAD-487', name: 'Review the mockups', status: 'todo', span: day(10) },
+  { id: 'CAD-482', name: 'Fix the CSV export of tasks', status: 'progress', span: day(12) },
   {
     id: 'CAD-490',
-    name: 'Revue du correctif CSV',
+    name: 'CSV fix review',
     status: 'todo',
     span: slot(12, [11, 0], [12, 0]),
   },
   {
     id: 'CAD-491',
-    name: 'Préparer la démo du sprint',
+    name: 'Prepare the sprint demo',
     status: 'todo',
     span: slot(13, [10, 0], [11, 0]),
   },
-  { id: 'CAD-492', name: 'Mettre à jour le changelog', status: 'todo', span: day(12) },
-  { id: 'CAD-493', name: 'Trier les retours de la bêta', status: 'todo', span: day(12) },
-  { id: 'CAD-479', name: 'Maquetter la vue Calendrier', status: 'progress', span: day(16, 18) },
-  { id: 'CAD-494', name: 'Notifications de mention', status: 'todo', span: day(17) },
-  { id: 'CAD-495', name: 'Planifier le sprint 15', status: 'todo', span: day(23) },
-  { id: 'CAD-496', name: 'Publier la version 0.9', status: 'todo', span: day(30) },
-  { id: 'CAD-497', name: 'Rétrospective du sprint 15', status: 'todo', span: day(2, 2, 11) },
-  { id: 'CAD-485', name: 'Ajouter les notifications par e-mail', status: 'todo', span: null },
+  { id: 'CAD-492', name: 'Update the changelog', status: 'todo', span: day(12) },
+  { id: 'CAD-493', name: 'Sort the beta feedback', status: 'todo', span: day(12) },
+  { id: 'CAD-479', name: 'Design the calendar view', status: 'progress', span: day(16, 18) },
+  { id: 'CAD-494', name: 'Mention notifications', status: 'todo', span: day(17) },
+  { id: 'CAD-495', name: 'Plan sprint 15', status: 'todo', span: day(23) },
+  { id: 'CAD-496', name: 'Release version 0.9', status: 'todo', span: day(30) },
+  { id: 'CAD-497', name: 'Sprint 15 retrospective', status: 'todo', span: day(2, 2, 11) },
+  { id: 'CAD-485', name: 'Add email notifications', status: 'todo', span: null },
 ];
 
 /**
@@ -249,7 +249,7 @@ const props: {
 };
 
 /* The item content, as the webapp draws it: status icon, then the name (muted when done, grenat and
-   « (late) » when late). */
+   “(late)” when late). */
 /**
  * Constant ITEM
  *
@@ -277,7 +277,7 @@ const ITEM: string = `
 const VIEW: string = `[items]="tasks" [trackBy]="id" [itemLabel]="name" [itemSpan]="span" [today]="today"
   [unscheduledCount]="1" class="w-full"`;
 
-/** Month: Monday first, today, outside days, a bar over three days, « +3 more », a late item. */
+/** Month: Monday first, today, outside days, a bar over three days, “+3 more”, a late item. */
 export const Month: Story = {
   render: () => ({
     props,
@@ -291,8 +291,8 @@ export const Month: Story = {
 
 /**
  * The mockup's month (`App.dc.html`, the calendar view): `variant="outlined"` (96 px days, other
- * months on `bg-muted`, today's number filled, bordered chips, 24 px « + ») and
- * `toolbar="title"` (the month as a heading, « Today » and the 28 px arrows at the end),
+ * months on `bg-muted`, today's number filled, bordered chips, 24 px “+”) and
+ * `toolbar="title"` (the month as a heading, “Today” and the 28 px arrows at the end),
  * without the view toggle.
  */
 export const Outlined: Story = {
@@ -346,7 +346,7 @@ export const OutlinedRowsFitContent: Story = {
     // The bar from the 16th to the 18th lies on the first line of its week, over three days
     // (`offset*` ignores the entrance transform).
     const bar: HTMLElement | null = light(canvasElement).querySelector<HTMLElement>(
-      'button[title="Maquetter la vue Calendrier, Nov 16 to Nov 18"]',
+      'button[title="Design the calendar view, Nov 16 to Nov 18"]',
     );
     const sixteenth: HTMLElement | undefined = cells.find((cell) =>
       cell.textContent.includes('Monday, November 16, 2026'),
@@ -412,7 +412,7 @@ export const SundayFirstWeek: Story = {
   }),
 };
 
-/** Read-only: no « + », no dragging. */
+/** Read-only: no “+”, no dragging. */
 export const ReadOnly: Story = {
   render: () => ({
     props,
@@ -420,7 +420,7 @@ export const ReadOnly: Story = {
   }),
 };
 
-/** « +3 more » opens the day in a popover; Escape brings the focus back. */
+/** “+3 more” opens the day in a popover; Escape brings the focus back. */
 export const DayPopover: Story = {
   render: () => ({
     props,
@@ -471,7 +471,7 @@ export const Keyboard: Story = {
 };
 
 /**
- * Pointer drag onto a day under a bar: « Notifications de mention » dragged from the 17th to the
+ * Pointer drag onto a day under a bar: “Mention notifications” dragged from the 17th to the
  * 18th, both covered by the 16–18 bar, lands on the 18th, not on the bar's first day.
  */
 export const DragOverBar: Story = {
@@ -483,9 +483,9 @@ export const DragOverBar: Story = {
     const scope: {
       getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
     } = within(light(canvasElement));
-    const pill: HTMLElement = scope.getByRole('button', { name: 'Notifications de mention' });
+    const pill: HTMLElement = scope.getByRole('button', { name: 'Mention notifications' });
     const bar: HTMLElement = scope.getByRole('button', {
-      name: 'Maquetter la vue Calendrier, Nov 16 to Nov 18',
+      name: 'Design the calendar view, Nov 16 to Nov 18',
     });
     const day: () => HTMLElement = () =>
       scope.getByRole('gridcell', { name: /^Wednesday, November 18, 2026/ });
@@ -541,7 +541,7 @@ export const DragOverBar: Story = {
     }
     document.dispatchEvent(mouse('mouseup', end));
     await waitFor(() =>
-      expect(within(day()).getByRole('button', { name: 'Notifications de mention' })).toBeVisible(),
+      expect(within(day()).getByRole('button', { name: 'Mention notifications' })).toBeVisible(),
     );
   },
 };
@@ -558,7 +558,7 @@ export const KeyboardMove: Story = {
     const scope: {
       getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
     } = within(light(canvasElement));
-    const item: HTMLElement = scope.getByRole('button', { name: 'Planifier le sprint 15' });
+    const item: HTMLElement = scope.getByRole('button', { name: 'Plan sprint 15' });
     item.focus();
     await userEvent.keyboard(' ');
     await userEvent.keyboard('{ArrowRight}');
@@ -571,7 +571,7 @@ export const KeyboardMove: Story = {
       expect(
         within(
           scope.getByRole('gridcell', { name: /^Tuesday, November 24, 2026, 1 task/ }),
-        ).getByRole('button', { name: 'Planifier le sprint 15' }),
+        ).getByRole('button', { name: 'Plan sprint 15' }),
       ).toBeVisible(),
     );
   },
@@ -609,7 +609,7 @@ function undated(list: readonly StoryTask[]): StoryTask[] {
   return list.filter((task) => task.span === null);
 }
 
-/** Loading: the header stays, a skeleton grid named « Loading calendar » replaces the days. */
+/** Loading: the header stays, a skeleton grid named “Loading calendar” replaces the days. */
 export const Loading: Story = {
   render: () => ({
     props,
@@ -627,7 +627,7 @@ export const Loading: Story = {
 };
 
 /**
- * Undated tasks beside the month (mockup `App.dc.html`, « No due date »): drag one onto a day,
+ * Undated tasks beside the month (mockup `App.dc.html`, “No due date”): drag one onto a day,
  * or press Space on it, choose the day with the arrows and press Enter; `itemSchedule` dates it.
  */
 export const ScheduleFromOutside: Story = {
@@ -663,7 +663,7 @@ export const ScheduleFromOutside: Story = {
       getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
       getByText: (text: string | RegExp) => HTMLElement;
     } = within(light(canvasElement));
-    scope.getByRole('button', { name: 'Ajouter les notifications par e-mail' }).focus();
+    scope.getByRole('button', { name: 'Add email notifications' }).focus();
     await userEvent.keyboard(' ');
     await waitFor(() =>
       expect(scope.getByRole('gridcell', { name: /^Thursday, November 12, 2026/ })).toHaveFocus(),
@@ -674,7 +674,7 @@ export const ScheduleFromOutside: Story = {
       expect(
         within(scope.getByRole('gridcell', { name: /^Friday, November 13, 2026/ })).getByRole(
           'button',
-          { name: 'Ajouter les notifications par e-mail' },
+          { name: 'Add email notifications' },
         ),
       ).toBeVisible(),
     );

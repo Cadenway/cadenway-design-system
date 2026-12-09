@@ -196,9 +196,9 @@ export const UploadQueue: Story = {
   render: () => ({
     template: `
       <ul class="grid max-w-md gap-2">
-        <cw-dropzone-file name="maquette-accueil.fig" [size]="2516582" state="done" />
-        <cw-dropzone-file name="export-taches.csv" [size]="499712" state="uploading" [progress]="64" />
-        <cw-dropzone-file name="captures-sprint-14.zip" [size]="7340032" state="queued" />
+        <cw-dropzone-file name="home-mockup.fig" [size]="2516582" state="done" />
+        <cw-dropzone-file name="tasks-export.csv" [size]="499712" state="uploading" [progress]="64" />
+        <cw-dropzone-file name="sprint-14-screenshots.zip" [size]="7340032" state="queued" />
       </ul>`,
   }),
 };
@@ -209,8 +209,8 @@ export const Errors: Story = {
     template: `
       <ul class="grid max-w-md gap-2">
         <cw-dropzone-file name="demo-import.mp4" [size]="85983232" state="error" error="Trop volumineux : 50 Mo maximum." />
-        <cw-dropzone-file name="installateur.exe" [size]="4194304" state="error" error="Type non accepté." />
-        <cw-dropzone-file name="rapport-sprint.pdf" [size]="1153434" state="error" error="Envoi interrompu : connexion perdue." retryable />
+        <cw-dropzone-file name="installer.exe" [size]="4194304" state="error" error="File type not accepted." />
+        <cw-dropzone-file name="sprint-report.pdf" [size]="1153434" state="error" error="Upload interrupted: connection lost." retryable />
       </ul>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -218,7 +218,7 @@ export const Errors: Story = {
       light(canvasElement),
     );
     await expect(
-      scope.getByRole('button', { name: 'Retry upload of rapport-sprint.pdf' }),
+      scope.getByRole('button', { name: 'Retry upload of sprint-report.pdf' }),
     ).toBeInTheDocument();
   },
 };

@@ -16,7 +16,7 @@ import { CwPopoverClose } from './popover-close.directive';
   template: `
     <button type="button" [cwPopoverTrigger]="estimate">5 points</button>
     <cw-popover #estimate size="sm" ariaLabel="Estimation" [(open)]="open">
-      <button type="button" cwPopoverClose (click)="saves.set(saves() + 1)">Enregistrer</button>
+      <button type="button" cwPopoverClose (click)="saves.set(saves() + 1)">Save</button>
     </cw-popover>
   `,
 })
@@ -53,8 +53,8 @@ describe('CwPopoverClose', () => {
 
     const save: Element | undefined = Array.from(
       document.querySelectorAll('[role="dialog"] button'),
-    ).find((element) => element.textContent.trim() === 'Enregistrer');
-    if (!(save instanceof HTMLButtonElement)) throw new Error('No Enregistrer button');
+    ).find((element) => element.textContent.trim() === 'Save');
+    if (!(save instanceof HTMLButtonElement)) throw new Error('No Save button');
     save.click();
     await fixture.whenStable();
 

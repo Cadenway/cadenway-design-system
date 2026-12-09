@@ -55,7 +55,7 @@ function light(canvasElement: HTMLElement): HTMLElement {
  *
  * @type {CwPerson}
  */
-const LEA: CwPerson = { id: 'lea', name: 'Léa Martin', role: 'Produit' };
+const LEA: CwPerson = { id: 'lea', name: 'Léa Martin', role: 'Product' };
 
 /**
  * Constant PEOPLE
@@ -68,7 +68,7 @@ const LEA: CwPerson = { id: 'lea', name: 'Léa Martin', role: 'Produit' };
 const PEOPLE: CwPerson[] = [
   { id: 'ines', name: 'Inès Duval', role: 'Design' },
   LEA,
-  { id: 'karim', name: 'Karim Benali', role: 'Développement' },
+  { id: 'karim', name: 'Karim Benali', role: 'Engineering' },
   { id: 'hugo', name: 'Hugo Dubois', role: 'Support' },
 ];
 
@@ -105,7 +105,7 @@ export const Full: Story = {
       searchPeople,
       files: FILES,
       value:
-        'Correctif prêt sur `fix/csv-utf8` : l’export force désormais l’UTF-8 avec BOM. @[Karim Benali](karim), peux-tu **relire avant vendredi** ?',
+        'Fix ready on `fix/csv-utf8`: the export now forces UTF-8 with a BOM. @[Karim Benali](karim), can you **review it before Friday**?',
     },
     template: `<cw-comment-composer class="max-w-xl" [author]="author" [mentionSearch]="searchPeople" [(attachments)]="files" [(value)]="value" />`,
   }),
@@ -133,14 +133,14 @@ export const Empty: Story = {
 /** Send failure: the text is kept, the message offers Retry. */
 export const SendError: Story = {
   render: () => ({
-    props: { value: 'Peux-tu relire avant vendredi ?' },
-    template: `<cw-comment-composer class="max-w-xl" error="Envoi impossible : connexion perdue. Votre texte est conservé." [(value)]="value" />`,
+    props: { value: 'Can you review it before Friday?' },
+    template: `<cw-comment-composer class="max-w-xl" error="Could not send: connection lost. Your text is kept." [(value)]="value" />`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: { getByRole: (role: string, options?: { name: string }) => HTMLElement } = within(
       light(canvasElement),
     );
-    await expect(scope.getByRole('alert')).toHaveTextContent('Envoi impossible');
+    await expect(scope.getByRole('alert')).toHaveTextContent('Could not send');
     await waitFor(() =>
       expect(scope.getByRole('textbox', { name: 'Comment' })).toHaveAttribute(
         'aria-invalid',
@@ -153,15 +153,15 @@ export const SendError: Story = {
 /** Sending: Send shows its spinner. */
 export const Sending: Story = {
   render: () => ({
-    props: { value: 'L’export garde maintenant les accents.' },
+    props: { value: 'The export now keeps accents.' },
     template: `<cw-comment-composer class="max-w-xl" sending [(value)]="value" />`,
   }),
 };
 
-/** Editing a comment: Annuler and Enregistrer. */
+/** Editing a comment: Cancel and Save. */
 export const Edit: Story = {
   render: () => ({
-    props: { value: 'L’export garde maintenant les accents dans Excel et LibreOffice.' },
+    props: { value: 'The export now keeps accents in Excel and LibreOffice.' },
     template: `<cw-comment-composer class="max-w-xl" mode="edit" [(value)]="value" />`,
   }),
 };
@@ -191,7 +191,7 @@ export const CompactFocus: Story = {
   },
 };
 
-/** Compact and read-only: « Commentaires désactivés ». */
+/** Compact and read-only: “Comments disabled”. */
 export const Disabled: Story = {
   render: () => ({
     props: { author: LEA },
@@ -210,7 +210,7 @@ export const Mentions: Story = {
       within(light(canvasElement));
     const surface: HTMLElement = await scope.findByRole('textbox', { name: 'Comment' });
     await userEvent.click(surface);
-    await userEvent.keyboard('Correctif prêt, @in');
+    await userEvent.keyboard('Fix ready, @in');
     const listbox: HTMLElement = await scope.findByRole('listbox', { name: 'People' });
     await waitFor(() => expect(within(listbox).getAllByRole('option')).toHaveLength(2));
     await userEvent.keyboard('{Enter}');
@@ -220,7 +220,7 @@ export const Mentions: Story = {
   },
 };
 
-/** « / » at the start of a line: the block menu of the composer. */
+/** “/” at the start of a line: the block menu of the composer. */
 export const Commands: Story = {
   render: () => ({
     props: { value: '' },

@@ -10,7 +10,7 @@ import { CwSpinner } from '@cadenway/ui/components/spinner';
  * @description
  * A button inside an addon: the Button brick, `ghost` and `xs` by default (`icon-xs` for an icon,
  * `default` only for the send action). Same contract as `button[cwButton]`: `type="button"`,
- * `loading`, `disabled`, ripple; an icon-only button needs an `aria-label` (« Copier l'URL »), a
+ * `loading`, `disabled`, ripple; an icon-only button needs an `aria-label` (“Copy the URL”), a
  * show / hide button toggles `aria-pressed`.
  */
 @Component({

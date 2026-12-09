@@ -375,7 +375,7 @@ describe('CwTimeEntryList', () => {
         person: { name: 'Karim Benali' },
         date: new Date(2026, 10, 10),
         duration: 90 * MINUTE,
-        note: 'Revue du correctif',
+        note: 'Fix review',
         billable: true,
       },
       {

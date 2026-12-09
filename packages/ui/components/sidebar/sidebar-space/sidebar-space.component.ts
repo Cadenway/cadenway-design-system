@@ -60,7 +60,7 @@ const RAIL: string =
   'relative isolate flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md transition-colors hover:bg-accent data-[active=true]:bg-primary/5 data-[active=true]:hover:bg-primary/10 ' +
   ɵFOCUS;
 
-/* Sidebar sheet, "Mouvement": grid rows from 0fr to 1fr with a fade, 300 ms `ease-snap`. */
+/* Sidebar sheet, "Motion": grid rows from 0fr to 1fr with a fade, 300 ms `ease-snap`. */
 /**
  * Constant CONTENT
  *
@@ -384,7 +384,7 @@ export class CwSidebarSpace {
    */
   protected onKeydown(event: KeyboardEvent): void {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    // Sidebar sheet, "Clavier": → opens, ← closes the space.
+    // Sidebar sheet, "Keyboard": → opens, ← closes the space.
     if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
       event.preventDefault();
       this.expanded.set(event.key === 'ArrowRight');

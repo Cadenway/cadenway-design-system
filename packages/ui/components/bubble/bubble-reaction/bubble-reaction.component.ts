@@ -33,13 +33,13 @@ import { BUBBLE_LABELS } from '../bubble-labels.token';
  *
  * @description
  * One reaction under a bubble: a Phosphor icon and its count, pressed when it includes you (Bubble
- * sheet of the Design System artifact, « Réactions »).
+ * sheet of the Design System artifact, “Reactions”).
  *
  * Put it on a native `<button>` inside `cw-bubble-reactions`; it sets `type="button"`. `icon` is a
  * Phosphor name in kebab case (`thumbs-up`, `eyes`, `hands-clapping` and `heart` are provided; give
  * any other one with `provideIcons`, in Bold and Fill); the icon fills when `pressed`. Click, Enter
  * or Space toggles `[(pressed)]`; the consumer updates `count`. The accessible name says the label,
- * the count and whether you reacted (« Agree: 2, including you »). Every press draws the ripple.
+ * the count and whether you reacted (“Agree: 2, including you”). Every press draws the ripple.
  */
 @Component({
   selector: 'button[cwBubbleReaction]',

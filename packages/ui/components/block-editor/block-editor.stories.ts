@@ -92,9 +92,9 @@ function colorOf(element: Element | null): string {
  * @type {CwMentionPerson[]}
  */
 const PEOPLE: CwMentionPerson[] = [
-  { id: 'karim', name: 'Karim Benali', role: 'Développement' },
+  { id: 'karim', name: 'Karim Benali', role: 'Engineering' },
   { id: 'ines', name: 'Inès Duval', role: 'Design' },
-  { id: 'lea', name: 'Léa Martin', role: 'Produit' },
+  { id: 'lea', name: 'Léa Martin', role: 'Product' },
   { id: 'hugo', name: 'Hugo Dubois', role: 'Support' },
 ];
 
@@ -119,20 +119,20 @@ const searchPeople: CwMentionSearch = (query: string): Observable<readonly CwMen
  * @type {string}
  */
 const DOCUMENT: string = [
-  '# Export CSV des tâches',
+  '# CSV export of tasks',
   '',
-  'Les équipes exportent leurs tâches pour les **revues de sprint**. Le fichier garde les accents',
-  'dans *Excel* et __LibreOffice__.',
+  'Teams export their tasks for **sprint reviews**. The file keeps accented letters',
+  'in *Excel* and __LibreOffice__.',
   '',
-  '## Étapes',
+  '## Steps',
   '',
-  '1. Choisir les colonnes',
-  '2. Lancer l’export',
+  '1. Choose the columns',
+  '2. Run the export',
   '',
-  '- [x] Forcer l’UTF-8 avec BOM',
-  '- [ ] Tester sur LibreOffice',
+  '- [x] Force UTF-8 with a BOM',
+  '- [ ] Test in LibreOffice',
   '',
-  '> Le séparateur doit être un point-virgule pour Excel en français.',
+  '> The separator must be a semicolon for Excel in German.',
   '',
   '```',
   "const header = columns.join(';');",
@@ -153,7 +153,7 @@ export const Document: Story = {
     } = within(light(canvasElement));
     await waitFor(() =>
       expect(scope.getByRole('textbox', { name: 'Document content' })).toHaveTextContent(
-        'Export CSV des tâches',
+        'CSV export of tasks',
       ),
     );
     await expect(scope.getByRole('toolbar', { name: 'Formatting' })).toBeVisible();
@@ -176,21 +176,21 @@ export const Empty: Story = {
 /** The task description: no toolbar, framed like a field, with its own placeholder. */
 export const Field: Story = {
   render: () => ({
-    props: { value: 'Le séparateur doit être un **point-virgule** pour Excel en français.' },
+    props: { value: 'The separator must be a **semicolon** for Excel in German.' },
     template: `
       <div class="max-w-md rounded-lg border border-input bg-background transition-[color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/20">
         <cw-block-editor
           variant="field"
           [toolbar]="false"
           ariaLabel="Description"
-          placeholder="Ajoutez une description, ou tapez « / » pour insérer un bloc"
+          placeholder="Add a description, or type “/” to insert a block"
           [(value)]="value"
         />
       </div>`,
   }),
 };
 
-/** « / » at the start of a line opens the block menu; ↓ and Enter insert a heading. */
+/** “/” at the start of a line opens the block menu; ↓ and Enter insert a heading. */
 export const SlashMenu: Story = {
   render: () => ({
     props: { value: '' },
@@ -212,18 +212,18 @@ export const SlashMenu: Story = {
     );
     await userEvent.keyboard('{ArrowDown}{Enter}');
     await waitFor(() => expect(scope.queryByRole('listbox')).toBeNull());
-    await userEvent.keyboard('Objectif');
-    await waitFor(() => expect(surface.querySelector('h1')).toHaveTextContent('Objectif'));
+    await userEvent.keyboard('Goal');
+    await waitFor(() => expect(surface.querySelector('h1')).toHaveTextContent('Goal'));
   },
 };
 
-/** « @ » opens the people menu; the found part of the name is bold. */
+/** “@” opens the people menu; the found part of the name is bold. */
 export const Mentions: Story = {
   render: () => ({
     props: { value: '', searchPeople },
     template: `
       <div class="max-w-md rounded-lg border border-input bg-background">
-        <cw-block-editor variant="field" [toolbar]="false" ariaLabel="Commentaire" placeholder="Écrire un commentaire…" [mentionSearch]="searchPeople" [(value)]="value" />
+        <cw-block-editor variant="field" [toolbar]="false" ariaLabel="Comment" placeholder="Write a comment…" [mentionSearch]="searchPeople" [(value)]="value" />
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -232,9 +232,9 @@ export const Mentions: Story = {
       findByRole: (role: string, options?: { name?: string | RegExp }) => Promise<HTMLElement>;
       queryByRole: (role: string) => HTMLElement | null;
     } = within(light(canvasElement));
-    const surface: HTMLElement = await scope.findByRole('textbox', { name: 'Commentaire' });
+    const surface: HTMLElement = await scope.findByRole('textbox', { name: 'Comment' });
     await userEvent.click(surface);
-    await userEvent.keyboard('Merci @in');
+    await userEvent.keyboard('Thanks @in');
     const listbox: HTMLElement = await scope.findByRole('listbox', { name: 'People' });
     await waitFor(() => expect(within(listbox).getAllByRole('option')).toHaveLength(2));
     await userEvent.keyboard('{Enter}');
@@ -247,7 +247,7 @@ export const Mentions: Story = {
 /** Ctrl + B toggles bold on the selection; the Bold button reads pressed. */
 export const Keyboard: Story = {
   render: () => ({
-    props: { value: 'relire avant vendredi' },
+    props: { value: 'review before Friday' },
     template: `<cw-block-editor class="max-w-2xl" [(value)]="value" />`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -259,7 +259,7 @@ export const Keyboard: Story = {
     const surface: HTMLElement = await scope.findByRole('textbox', { name: 'Document content' });
     await userEvent.click(surface);
     await userEvent.keyboard('{Control>}a{/Control}{Control>}b{/Control}');
-    await waitFor(() => expect(surface.querySelector('strong')).toHaveTextContent('relire'));
+    await waitFor(() => expect(surface.querySelector('strong')).toHaveTextContent('review'));
     await expect(scope.getByRole('button', { name: 'Bold' })).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -270,7 +270,7 @@ export const Keyboard: Story = {
 /** Read-only: the text stays, nothing can change. */
 export const Disabled: Story = {
   render: () => ({
-    props: { value: 'Un espace en lecture seule : la description ne peut pas changer.' },
+    props: { value: 'A read-only space: the description cannot change.' },
     template: `<cw-block-editor class="max-w-2xl" disabled [value]="value" />`,
   }),
 };

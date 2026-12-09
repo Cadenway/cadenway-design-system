@@ -97,9 +97,9 @@ const NAME: Record<Layout, string> = {
  * Download (`href`, `download`) or Open for a link (new tab). The name is the card's only link
  * (a button without `href`), stretched over the whole card: it emits `open` with the click, call
  * `preventDefault()` on it to show a preview instead of following `href`. `state` drives the second
- * line: size and type (« 2.4 MB · PDF »; the domain for a link), or size, uploader and time when
- * `uploadedBy` or `uploadedAt` is given (« 2.4 MB · Inès · yesterday »), a named `role="progressbar"` with
- * the percentage while `uploading`, « Generating preview… » while `processing`, the `error`
+ * line: size and type (“2.4 MB · PDF”; the domain for a link), or size, uploader and time when
+ * `uploadedBy` or `uploadedAt` is given (“2.4 MB · Inès · yesterday”), a named `role="progressbar"` with
+ * the percentage while `uploading`, “Generating preview…” while `processing`, the `error`
  * message in text on `error`. Actions are icon buttons named with the file name: Remove
  * (`removable`, the `remove` output only detaches), Retry on `error`, Cancel uploading while
  * uploading; at rest they appear on hover or focus. `size="sm"` is a 28 px chip whose Delete and
@@ -230,8 +230,8 @@ export class CwAttachment {
    * @readonly
    *
    * @description
-   * When the file was uploaded: a `Date` is worded in the provided locale (« just now »,
-   * « 5 min. ago », « yesterday », « Nov 6 »), a string is shown as it is (already worded by the
+   * When the file was uploaded: a `Date` is worded in the provided locale (“just now”,
+   * “5 min. ago”, “yesterday”, “Nov 6”), a string is shown as it is (already worded by the
    * consumer); null when unknown.
    *
    * @type {InputSignal<Date | string | null>}
@@ -593,7 +593,7 @@ export class CwAttachment {
    * @param {KeyboardEvent} event - Key event received by the attachment name.
    */
   protected key(event: KeyboardEvent): void {
-    // Attachment sheet, "Clavier": Delete or Backspace removes a compact chip of the composer.
+    // Attachment sheet, "Keyboard": Delete or Backspace removes a compact chip of the composer.
     if (
       this.layout() === 'chip' &&
       this.removable() &&

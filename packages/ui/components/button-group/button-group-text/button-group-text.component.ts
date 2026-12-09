@@ -5,7 +5,7 @@ import { Component } from '@angular/core';
  * @class CwButtonGroupText
  *
  * @description
- * A non-interactive text or icon that names what follows in a `cw-button-group` (« Déplacer vers »
+ * A non-interactive text or icon that names what follows in a `cw-button-group` (“Move to”
  * before the sprint choice).
  */
 @Component({

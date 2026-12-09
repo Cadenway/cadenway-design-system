@@ -101,22 +101,22 @@ function allDay(date: number, to: number = date): CwCalendarSpan {
  * @type {Task[]}
  */
 const TASKS: Task[] = [
-  { id: 'CAD-482', name: "Corriger l'export CSV", span: allDay(12) },
+  { id: 'CAD-482', name: 'Fix the CSV export', span: allDay(12) },
   {
     id: 'CAD-490',
-    name: 'Revue du correctif CSV',
+    name: 'CSV fix review',
     span: { start: day(12, 11), end: day(12, 12), allDay: false },
   },
-  { id: 'CAD-491', name: 'Préparer la démo', span: allDay(12) },
-  { id: 'CAD-492', name: 'Relire les maquettes', span: allDay(12) },
-  { id: 'CAD-479', name: 'Maquetter la vue Calendrier', span: allDay(16, 18) },
-  { id: 'CAD-485', name: 'Notifications par e-mail', span: allDay(17) },
+  { id: 'CAD-491', name: 'Prepare the demo', span: allDay(12) },
+  { id: 'CAD-492', name: 'Review the mockups', span: allDay(12) },
+  { id: 'CAD-479', name: 'Design the calendar view', span: allDay(16, 18) },
+  { id: 'CAD-485', name: 'Email notifications', span: allDay(17) },
   {
     id: 'CAD-462',
-    name: 'Corriger le tri',
+    name: 'Fix the sorting',
     span: { start: day(10, 9), end: day(10, 10), allDay: false },
   },
-  { id: 'CAD-500', name: 'Sans échéance', span: null },
+  { id: 'CAD-500', name: 'Undated task', span: null },
 ];
 
 /**
@@ -435,26 +435,26 @@ describe('CwCalendarView', () => {
     expect(grid().querySelectorAll('[role="gridcell"][tabindex="0"]').length).toBe(1);
   });
 
-  it('shows maxPerDay lines, then « +n more »', () => {
+  it('shows maxPerDay lines, then “+n more”', () => {
     const today: HTMLElement = cell(host, 'Thursday, November 12, 2026, 4 tasks');
     const items: Element[] = Array.from(today.querySelectorAll('button[title]'));
-    expect(items.map((item) => item.getAttribute('title'))).toEqual(["Corriger l'export CSV"]);
+    expect(items.map((item) => item.getAttribute('title'))).toEqual(['Fix the CSV export']);
     expect(button(today, '+3 more').getAttribute('aria-haspopup')).toBe('dialog');
   });
 
   it('draws an item over several days as one bar', () => {
-    const bar: HTMLButtonElement = button(host, 'Maquetter la vue Calendrier, Nov 16 to Nov 18');
+    const bar: HTMLButtonElement = button(host, 'Design the calendar view, Nov 16 to Nov 18');
     expect(cell(host, 'Monday, November 16, 2026, 1 task').contains(bar)).toBe(true);
     expect(bar.textContent).toContain('Nov 16 – Nov 18');
     expect(cell(host, 'Tuesday, November 17, 2026, 2 tasks').textContent).toContain(
-      'Notifications par e-mail',
+      'Email notifications',
     );
   });
 
-  it('grows its days to maxPerDay lines, so every item is visible or behind « +n more »', async () => {
+  it('grows its days to maxPerDay lines, so every item is visible or behind “+n more”', async () => {
     component.maxPerDay.set(3);
     await fixture.whenStable();
-    // Thursday 12 November holds four one-day items: two pills and « +2 more » on three lines.
+    // Thursday 12 November holds four one-day items: two pills and “+2 more” on three lines.
     const today: HTMLElement | null = host.querySelector('[role="gridcell"][aria-current="date"]');
 
     expect(today?.style.height).toBe('94px');
@@ -484,7 +484,7 @@ describe('CwCalendarView', () => {
   });
 
   it('opens an item on click and creates on a day', () => {
-    button(host, 'Corriger le tri').click();
+    button(host, 'Fix the sorting').click();
     expect(component.opened.map((task) => task.id)).toEqual(['CAD-462']);
 
     button(host, 'Create a task on Tuesday, November 3').click();
@@ -521,12 +521,12 @@ describe('CwCalendarView', () => {
   });
 
   it('moves a grabbed item with Space and the arrows, keeping its times', async () => {
-    const item: HTMLButtonElement = button(host, 'Corriger le tri');
+    const item: HTMLButtonElement = button(host, 'Fix the sorting');
     item.focus();
     press(item, ' ');
     await fixture.whenStable();
     expect(announce).toHaveBeenLastCalledWith(
-      'Corriger le tri grabbed. Arrow keys to choose the day, Space to drop, Esc to cancel.',
+      'Fix the sorting grabbed. Arrow keys to choose the day, Space to drop, Esc to cancel.',
       'polite',
     );
     press(document.activeElement as HTMLElement, 'ArrowDown');
@@ -541,15 +541,15 @@ describe('CwCalendarView', () => {
       { item: TASKS[6], start: day(17, 9), end: day(17, 10), allDay: false },
     ]);
     expect(announce).toHaveBeenLastCalledWith(
-      'Corriger le tri moved to Tuesday, November 17',
+      'Fix the sorting moved to Tuesday, November 17',
       'polite',
     );
-    // Under the bar, one line is left: the two one-day items go behind « +2 more ».
+    // Under the bar, one line is left: the two one-day items go behind “+2 more”.
     expect(button(cell(host, 'Tuesday, November 17, 2026, 3 tasks'), '+2 more')).toBeTruthy();
   });
 
   it('cancels a keyboard move on Escape', async () => {
-    const item: HTMLButtonElement = button(host, 'Corriger le tri');
+    const item: HTMLButtonElement = button(host, 'Fix the sorting');
     press(item, ' ');
     press(document.activeElement as HTMLElement, 'ArrowRight');
     await fixture.whenStable();
@@ -587,7 +587,7 @@ describe('CwCalendarView', () => {
       { item: TASKS[5], start: day(24), end: day(24), allDay: true },
     ]);
     expect(cell(host, 'Tuesday, November 24, 2026, 1 task').textContent).toContain(
-      'Notifications par e-mail',
+      'Email notifications',
     );
   });
 
@@ -614,7 +614,7 @@ describe('CwCalendarView', () => {
    * @param {number} share - Share of the bar's width under the pointer, from 0 to 1.
    */
   function pressBar(share: number): void {
-    const bar: HTMLButtonElement = button(host, 'Maquetter la vue Calendrier, Nov 16 to Nov 18');
+    const bar: HTMLButtonElement = button(host, 'Design the calendar view, Nov 16 to Nov 18');
     vi.spyOn(bar, 'getBoundingClientRect').mockReturnValue(new DOMRect(100, 0, 300, 26));
     bar.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, clientX: 100 + 300 * share }));
   }
@@ -702,7 +702,7 @@ describe('CwCalendarView', () => {
     expect(today?.textContent.replace(/\s+/g, '')).toBe('Thu12');
     expect(grid().querySelector('[role="rowheader"]')?.textContent.trim()).toBe('All day');
 
-    const block: HTMLButtonElement = button(host, 'Corriger le tri');
+    const block: HTMLButtonElement = button(host, 'Fix the sorting');
     expect(block.textContent).toContain('9:00 – 10:00');
     expect(cell(host, 'Tuesday, November 10, 2026, 9:00').contains(block)).toBe(true);
     expect(cell(host, 'Thursday, November 12, 2026, 10:00').querySelector('svg')).not.toBeNull();
@@ -711,7 +711,7 @@ describe('CwCalendarView', () => {
   it('moves a block to another slot, keeping its duration', async () => {
     component.view.set('week');
     await fixture.whenStable();
-    const block: HTMLButtonElement = button(host, 'Corriger le tri');
+    const block: HTMLButtonElement = button(host, 'Fix the sorting');
     press(block, ' ');
     await fixture.whenStable();
     press(document.activeElement as HTMLElement, 'ArrowDown');
@@ -858,11 +858,11 @@ describe('CwCalendarView', () => {
     component.readonly.set(true);
     await fixture.whenStable();
     expect(host.querySelector('button[aria-label^="Create a task"]')).toBeNull();
-    press(button(host, 'Corriger le tri'), ' ');
+    press(button(host, 'Fix the sorting'), ' ');
     expect(announce).not.toHaveBeenCalled();
   });
 
-  it('navigates with the header and emits « Unscheduled »', async () => {
+  it('navigates with the header and emits “Unscheduled”', async () => {
     button(host, 'Next month').click();
     await fixture.whenStable();
     expect(grid().getAttribute('aria-label')).toBe('December 2026');
@@ -958,10 +958,8 @@ describe('provideCwCalendarViewLabels', () => {
       (itemSchedule)="schedules.push($event)"
       (itemMove)="moves.push($event)"
     />
-    <cw-menu #dayMenu ariaLabel="Actions du jour">
-      <button cwMenuItem (triggered)="picked.push(dayMenu.data())">
-        Nouvelle tâche ce jour-là
-      </button>
+    <cw-menu #dayMenu ariaLabel="Day actions">
+      <button cwMenuItem (triggered)="picked.push(dayMenu.data())">New task on this day</button>
     </cw-menu>
   `,
 })
@@ -1200,7 +1198,7 @@ describe('CwCalendarView planning hooks', () => {
 
     expect(component.schedules).toEqual([{ data: TASKS[7], date: day(13), allDay: true }]);
     expect(announce).toHaveBeenLastCalledWith(
-      'Sans échéance rescheduled. Due date: Friday, November 13.',
+      'Undated task rescheduled. Due date: Friday, November 13.',
       'polite',
     );
   });
@@ -1209,7 +1207,7 @@ describe('CwCalendarView planning hooks', () => {
     const target: HTMLElement = cell(host, 'Tuesday, November 24, 2026');
     target.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
     await fixture.whenStable();
-    menuItem('Nouvelle tâche ce jour-là').click();
+    menuItem('New task on this day').click();
     await fixture.whenStable();
 
     const today: HTMLElement = cell(host, 'Thursday, November 12, 2026, 1 task');
@@ -1218,8 +1216,8 @@ describe('CwCalendarView planning hooks', () => {
       new KeyboardEvent('keydown', { key: 'F10', shiftKey: true, bubbles: true, cancelable: true }),
     );
     await fixture.whenStable();
-    expect(document.activeElement).toBe(menuItem('Nouvelle tâche ce jour-là'));
-    menuItem('Nouvelle tâche ce jour-là').click();
+    expect(document.activeElement).toBe(menuItem('New task on this day'));
+    menuItem('New task on this day').click();
     await fixture.whenStable();
 
     expect(component.picked).toEqual([
@@ -1366,11 +1364,11 @@ describe('CwCalendarView outlined, with the title toolbar', () => {
     expect(circle?.nextElementSibling?.textContent.trim()).toBe('Nov');
   });
 
-  it('grows its days to maxPerDay lines, so every item is visible or behind « +n more »', async () => {
+  it('grows its days to maxPerDay lines, so every item is visible or behind “+n more”', async () => {
     fixture.componentInstance.maxPerDay.set(3);
     fixture.detectChanges();
     await fixture.whenStable();
-    // Thursday 12 November holds four one-day items: two chips and « +2 more » on three lines.
+    // Thursday 12 November holds four one-day items: two chips and “+2 more” on three lines.
     const today: HTMLElement | null = host.querySelector('[role="gridcell"][aria-current="date"]');
     const chips: HTMLElement[] = Array.from(
       today?.querySelectorAll<HTMLElement>('button[title]') ?? [],
@@ -1400,7 +1398,7 @@ describe('CwCalendarView outlined, with the title toolbar', () => {
       .filter((cells) => cells.length > 0);
     const heights: string[][] = rows.map((cells) => cells.map((cell) => cell.style.height));
 
-    // The week of the 12th uses three lines (two chips and « +2 more »); the week of the 16th
+    // The week of the 12th uses three lines (two chips and “+2 more”); the week of the 16th
     // two (the bar and the 17th's chip); the others none or one.
     expect(heights.map((week) => new Set(week).size)).toEqual([1, 1, 1, 1, 1, 1]);
     expect(heights.map((week) => week[0])).toEqual([
@@ -1412,7 +1410,7 @@ describe('CwCalendarView outlined, with the title toolbar', () => {
       '96px',
     ]);
     const seventeenth: HTMLElement | undefined = rows.at(3)?.at(1);
-    expect(seventeenth?.textContent).toContain('Notifications par e-mail');
+    expect(seventeenth?.textContent).toContain('Email notifications');
     expect(seventeenth?.querySelector('[data-more]')).toBeNull();
   });
 

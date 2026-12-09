@@ -15,8 +15,8 @@ import { CwBadge } from './badge.component';
   template: `
     <form (submit)="$event.preventDefault(); submitted.set(true)">
       <span cwBadge variant="outline" class="ml-2">API</span>
-      <button cwBadge variant="ghost" (click)="clicks.set(clicks() + 1)">Filtre</button>
-      <a cwBadge variant="outline" href="/liste" [disabled]="linkDisabled()">Design</a>
+      <button cwBadge variant="ghost" (click)="clicks.set(clicks() + 1)">Filter</button>
+      <a cwBadge variant="outline" href="/list" [disabled]="linkDisabled()">Design</a>
     </form>
   `,
 })
@@ -104,7 +104,7 @@ describe('CwBadge', () => {
   });
 
   it('makes a button badge a non-submitting button', () => {
-    const filter: HTMLElement = byText('button', 'Filtre');
+    const filter: HTMLElement = byText('button', 'Filter');
     filter.click();
 
     expect(filter.getAttribute('type')).toBe('button');

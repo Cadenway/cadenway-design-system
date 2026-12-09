@@ -118,11 +118,11 @@ export const Sides: Story = {
         @for (item of sides; track item.side) {
           <div class="relative flex h-[100px] justify-center rounded-lg border border-dashed" [class]="item.box">
             <div class="relative">
-              <button cwButton variant="outline" size="icon" aria-label="Copier le lien"
+              <button cwButton variant="outline" size="icon" aria-label="Copy link"
                       [attr.aria-describedby]="'tt-side-' + item.side + '-' + cwTheme">
                 <ng-icon name="phosphorLinkBold" />
               </button>
-              <cw-tooltip-panel [id]="'tt-side-' + item.side + '-' + cwTheme" [content]="'Copier le lien · ' + item.side"
+              <cw-tooltip-panel [id]="'tt-side-' + item.side + '-' + cwTheme" [content]="'Copy link · ' + item.side"
                                 [side]="item.side" [class]="item.at" />
             </div>
           </div>
@@ -139,32 +139,32 @@ export const Content: Story = {
       <div class="grid w-full grid-cols-2 gap-3 md:grid-cols-4">
         <div class="relative flex h-[100px] items-end justify-center rounded-lg border border-dashed pb-5">
           <div class="relative">
-            <button cwButton variant="ghost" size="icon" aria-label="Ajouter aux favoris" [attr.aria-describedby]="'tt-c1-' + cwTheme">
+            <button cwButton variant="ghost" size="icon" aria-label="Add to favorites" [attr.aria-describedby]="'tt-c1-' + cwTheme">
               <ng-icon name="phosphorStarBold" />
             </button>
-            <cw-tooltip-panel [id]="'tt-c1-' + cwTheme" content="Ajouter aux favoris" [arrow]="false" [class]="above" />
+            <cw-tooltip-panel [id]="'tt-c1-' + cwTheme" content="Add to favorites" [arrow]="false" [class]="above" />
           </div>
         </div>
         <div class="relative flex h-[100px] items-end justify-center rounded-lg border border-dashed pb-5">
           <div class="relative">
-            <button cwButton variant="ghost" size="icon" aria-label="Créer une tâche" [attr.aria-describedby]="'tt-c2-' + cwTheme">
+            <button cwButton variant="ghost" size="icon" aria-label="Create a task" [attr.aria-describedby]="'tt-c2-' + cwTheme">
               <ng-icon name="phosphorPlusBold" />
             </button>
-            <cw-tooltip-panel [id]="'tt-c2-' + cwTheme" content="Créer une tâche" [shortcut]="['C']" [class]="above" />
+            <cw-tooltip-panel [id]="'tt-c2-' + cwTheme" content="Create a task" [shortcut]="['C']" [class]="above" />
           </div>
         </div>
         <div class="relative flex h-[100px] items-end justify-center rounded-lg border border-dashed pb-5">
           <div class="relative">
-            <button cwButton variant="ghost" size="icon" aria-label="Rechercher" [attr.aria-describedby]="'tt-c3-' + cwTheme">
+            <button cwButton variant="ghost" size="icon" aria-label="Search" [attr.aria-describedby]="'tt-c3-' + cwTheme">
               <ng-icon name="phosphorMagnifyingGlassBold" />
             </button>
-            <cw-tooltip-panel [id]="'tt-c3-' + cwTheme" content="Rechercher" [shortcut]="['Ctrl', 'K']" [class]="above" />
+            <cw-tooltip-panel [id]="'tt-c3-' + cwTheme" content="Search" [shortcut]="['Ctrl', 'K']" [class]="above" />
           </div>
         </div>
         <div class="relative flex h-[100px] items-end justify-center rounded-lg border border-dashed pb-6">
           <div class="relative">
-            <span tabindex="0" class="rounded-sm text-xs font-medium text-primary" [attr.aria-describedby]="'tt-c4-' + cwTheme">Aujourd'hui</span>
-            <cw-tooltip-panel [id]="'tt-c4-' + cwTheme" content="Jeudi 12 novembre 2026, 18:00 — dans 6 heures" [class]="above" />
+            <span tabindex="0" class="rounded-sm text-xs font-medium text-primary" [attr.aria-describedby]="'tt-c4-' + cwTheme">Today</span>
+            <cw-tooltip-panel [id]="'tt-c4-' + cwTheme" content="Thursday, November 12, 2026, 6:00 PM — in 6 hours" [class]="above" />
           </div>
         </div>
       </div>`,
@@ -179,15 +179,15 @@ export const TruncatedAndDisabled: Story = {
       <div class="grid w-full grid-cols-2 gap-3">
         <div class="relative flex h-[110px] items-end justify-center rounded-lg border border-dashed pb-4">
           <div class="relative w-44 rounded-lg border bg-card p-2.5 text-sm">
-            <div tabindex="0" class="truncate font-medium" [attr.aria-describedby]="'tt-d2-' + cwTheme">Migrer les pièces jointes vers un stockage compatible S3</div>
-            <cw-tooltip-panel [id]="'tt-d2-' + cwTheme" content="Migrer les pièces jointes vers un stockage compatible S3" [class]="above" />
+            <div tabindex="0" class="truncate font-medium" [attr.aria-describedby]="'tt-d2-' + cwTheme">Migrate attachments to S3-compatible storage</div>
+            <cw-tooltip-panel [id]="'tt-d2-' + cwTheme" content="Migrate attachments to S3-compatible storage" [class]="above" />
           </div>
         </div>
         <div class="relative flex h-[110px] items-end justify-center rounded-lg border border-dashed pb-5">
           <span tabindex="0" class="relative inline-flex rounded-lg outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 [attr.aria-describedby]="'tt-d3-' + cwTheme">
-            <button cwButton variant="outline" size="sm" disabled><ng-icon name="phosphorTrashBold" />Supprimer</button>
-            <cw-tooltip-panel [id]="'tt-d3-' + cwTheme" content="Réservé aux administrateurs" [class]="above" />
+            <button cwButton variant="outline" size="sm" disabled><ng-icon name="phosphorTrashBold" />Delete</button>
+            <cw-tooltip-panel [id]="'tt-d3-' + cwTheme" content="Administrators only" [class]="above" />
           </span>
         </div>
       </div>`,
@@ -199,7 +199,7 @@ export const Hover: Story = {
   render: () => ({
     template: `
       <div class="flex h-20 items-end gap-1">
-        <button cwButton variant="ghost" size="icon" aria-label="Créer une tâche" cwTooltip="Créer une tâche" [cwTooltipShortcut]="['C']">
+        <button cwButton variant="ghost" size="icon" aria-label="Create a task" cwTooltip="Create a task" [cwTooltipShortcut]="['C']">
           <ng-icon name="phosphorPlusBold" />
         </button>
         <button cwButton variant="ghost" size="icon" aria-label="Notifications" cwTooltip="Notifications">
@@ -217,11 +217,11 @@ export const Hover: Story = {
         wait?: { timeout: number },
       ) => Promise<HTMLElement>;
     } = within(light(canvasElement));
-    const create: HTMLElement = scope.getByRole('button', { name: 'Créer une tâche' });
+    const create: HTMLElement = scope.getByRole('button', { name: 'Create a task' });
 
     await userEvent.hover(create);
     const bubble: HTMLElement = await scope.findByRole('tooltip', {}, { timeout: 2000 });
-    await expect(bubble).toHaveTextContent('Créer une tâche');
+    await expect(bubble).toHaveTextContent('Create a task');
     await expect(create).toHaveAttribute('aria-describedby', bubble.id);
 
     // Within the skip delay, the neighbour opens at once.
@@ -240,7 +240,7 @@ export const Keyboard: Story = {
   render: () => ({
     template: `
       <div class="flex h-20 items-end">
-        <button cwButton variant="outline" size="icon" aria-label="Copier le lien" cwTooltip="Copier le lien">
+        <button cwButton variant="outline" size="icon" aria-label="Copy link" cwTooltip="Copy link">
           <ng-icon name="phosphorLinkBold" />
         </button>
       </div>`,
@@ -255,7 +255,7 @@ export const Keyboard: Story = {
         wait?: { timeout: number },
       ) => Promise<HTMLElement>;
     } = within(light(canvasElement));
-    const copy: HTMLElement = scope.getByRole('button', { name: 'Copier le lien' });
+    const copy: HTMLElement = scope.getByRole('button', { name: 'Copy link' });
 
     await userEvent.tab();
     await expect(copy).toHaveFocus();
@@ -276,7 +276,7 @@ export const Closed: Story = {
         <button cwButton variant="ghost" size="icon" aria-label="Notifications" cwTooltip="Notifications">
           <ng-icon name="phosphorBellBold" />
         </button>
-        <button cwButton variant="outline" cwTooltip="Copier le lien" cwTooltipDisabled>Copier le lien</button>
+        <button cwButton variant="outline" cwTooltip="Copy link" cwTooltipDisabled>Copy link</button>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -291,7 +291,7 @@ export const Closed: Story = {
     } = within(light(canvasElement));
     await userEvent.tab();
     await userEvent.tab();
-    await expect(scope.getByRole('button', { name: 'Copier le lien' })).toHaveFocus();
+    await expect(scope.getByRole('button', { name: 'Copy link' })).toHaveFocus();
     await waitFor(() => expect(scope.queryByRole('tooltip')).toBeNull());
   },
 };

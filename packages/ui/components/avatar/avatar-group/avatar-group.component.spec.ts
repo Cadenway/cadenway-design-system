@@ -114,7 +114,7 @@ describe('CwAvatarGroup', () => {
     return found;
   }
 
-  it('shows three avatars, then « +N » named by the hidden people', () => {
+  it('shows three avatars, then “+N” named by the hidden people', () => {
     const stacked: HTMLElement[] = Array.from(group().querySelectorAll<HTMLElement>('cw-avatar'));
 
     expect(stacked.filter((avatar) => !avatar.hidden)).toHaveLength(3);
@@ -124,7 +124,7 @@ describe('CwAvatarGroup', () => {
     expect(group().textContent).toContain('and Samuel Roux');
   });
 
-  it('drops « +N » when everyone fits and offers « Assign » when nobody is assigned', async () => {
+  it('drops “+N” when everyone fits and offers “Assign” when nobody is assigned', async () => {
     component.team.set([{ id: 1, name: 'Inès Duval' }]);
     await fixture.whenStable();
     expect(group().textContent).not.toContain('+');

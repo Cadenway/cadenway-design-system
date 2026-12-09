@@ -260,7 +260,7 @@ const FIELD_LETTERS: Record<TypedField, string> = { day: 'd', month: 'm', year: 
  * @description
  * Derives the accepted typed date from the locale's numeric date, so that what the field shows
  * can be typed back: “mm/dd/yyyy” in American English (`/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/`),
- * “jj/mm/aaaa” in French, “tt.mm.jjjj” in German. Day and month take one or two
+ * “dd/mm/yyyy” in British English, “tt.mm.jjjj” in German. Day and month take one or two
  * digits, the year four; a space in a separator is optional.
  *
  * @param {Intl.DateTimeFormat} format - Two-digit day and month, numeric year, in the locale.
@@ -291,7 +291,7 @@ function typedPattern(format: Intl.DateTimeFormat): TypedPattern {
  * @description
  * The format hint of the `input` variant in a locale, written in the order and with the separators
  * the field parses: each field is the first letter of its name in the locale (`Intl.DisplayNames`),
- * so American English reads “mm/dd/yyyy”, French “jj/mm/aaaa” (the mockup’s), German
+ * so American English reads “mm/dd/yyyy”, British English “dd/mm/yyyy”, German
  * “tt.mm.jjjj”.
  *
  * @param {string} locale - BCP 47 language tag.
@@ -399,7 +399,7 @@ function pad(value: number): string {
  * Component CwDatePicker
  *
  * @description
- * A field that opens a Calendar in a floating panel, with shortcuts: the due date, the start date, the period of a sprint (Date Picker sheet of the Design System artifact). `[(value)]` holds a `Date` (`mode="single"`) or a complete `{ start, end }` period (`mode="range"`; the panel stays open until the end is picked). The picker is a Signal Forms value control (`[formField]`) and the value accessor of a Reactive or template-driven form control; `aria-invalid` follows the control once touched, and an unparsable typed date. `[(open)]` drives the panel, a CDK overlay placed under the trigger (flipped when needed) that opens from the trigger corner (`animate-menu-in`), traps the focus (`role="dialog"`) and closes on Escape or an outside click; the focus returns to the trigger after Escape or a pick. The `button` variant shows the short date (`format`, `Intl.DateTimeFormat` options in `locale`) or the placeholder, or what a projected `ng-template[cwDatePickerTrigger]` draws (`CwDatePickerTriggerContext`); Enter, Space and ↓ open it on the picked day (or today). The `input` variant lets the user type “mm/dd/yyyy” (the order and separators of the date in `locale`: “jj/mm/aaaa” in `fr-FR`) and opens the calendar from its button. `presets` (single mode) list shortcuts with their date and a check on the current one; `clearable` adds “Clear”, `withTime` (single mode) “Add a time”. Name the trigger with `<label for>` (its `id`) or `ariaLabel`; the name then goes on with the visible text (“Due date, Wed, Nov 18, 2026”).
+ * A field that opens a Calendar in a floating panel, with shortcuts: the due date, the start date, the period of a sprint (Date Picker sheet of the Design System artifact). `[(value)]` holds a `Date` (`mode="single"`) or a complete `{ start, end }` period (`mode="range"`; the panel stays open until the end is picked). The picker is a Signal Forms value control (`[formField]`) and the value accessor of a Reactive or template-driven form control; `aria-invalid` follows the control once touched, and an unparsable typed date. `[(open)]` drives the panel, a CDK overlay placed under the trigger (flipped when needed) that opens from the trigger corner (`animate-menu-in`), traps the focus (`role="dialog"`) and closes on Escape or an outside click; the focus returns to the trigger after Escape or a pick. The `button` variant shows the short date (`format`, `Intl.DateTimeFormat` options in `locale`) or the placeholder, or what a projected `ng-template[cwDatePickerTrigger]` draws (`CwDatePickerTriggerContext`); Enter, Space and ↓ open it on the picked day (or today). The `input` variant lets the user type “mm/dd/yyyy” (the order and separators of the date in `locale`: “tt.mm.jjjj” in `de-DE`) and opens the calendar from its button. `presets` (single mode) list shortcuts with their date and a check on the current one; `clearable` adds “Clear”, `withTime` (single mode) “Add a time”. Name the trigger with `<label for>` (its `id`) or `ariaLabel`; the name then goes on with the visible text (“Due date, Wed, Nov 18, 2026”).
  */
 @Component({
   selector: 'cw-date-picker',
@@ -795,7 +795,7 @@ export class CwDatePicker implements FormValueControl<CwDatePickerValue>, Contro
    * @description
    * Expected format of the `input` variant, its placeholder, also read after `ariaLabel` in the
    * field's name. Without this input or a hint given by `provideCwDatePickerLabels`, the hint
-   * follows the effective `locale` (“mm/dd/yyyy” in `en-US`, “jj/mm/aaaa” in `fr-FR`), the
+   * follows the effective `locale` (“mm/dd/yyyy” in `en-US`, “tt.mm.jjjj” in `de-DE`), the
    * order the field parses.
    *
    * @type {InputSignal<string>}
@@ -1790,7 +1790,7 @@ export class CwDatePicker implements FormValueControl<CwDatePickerValue>, Contro
     });
     if (reopened) return;
 
-    // Date Picker sheet, "Clavier": the focus goes to the picked day, else today.
+    // Date Picker sheet, "Keyboard": the focus goes to the picked day, else today.
     afterNextRender(
       {
         write: () => {

@@ -61,7 +61,7 @@ const LIFTED_CARD: string = 'bg-card border-input rotate-1 shadow-lg motion-redu
 export const CARD_TONES: Record<CardTone, string> = {
   rest: 'bg-card hover:bg-linear-to-b hover:from-hover hover:to-hover',
   selected: 'bg-card bg-linear-to-b from-selected to-selected border-foreground/40',
-  // Dimmed without opacity: the column shows through, the template mutes the name (sheet, "États").
+  // Dimmed without opacity: the column shows through, the template mutes the name (sheet, "States").
   dimmed: 'bg-transparent hover:bg-linear-to-b hover:from-hover hover:to-hover',
   grabbed: LIFTED_CARD,
 };

@@ -91,7 +91,7 @@ const OPPOSITE: Record<ɵSide, ɵSide> = {
  *
  * @description
  * The connected positions of a menu, popover or listbox: the requested side first, then the
- * opposite side, then the other alignments of both (integration guide, "Placement des menus": it
+ * opposite side, then the other alignments of both (integration guide, "Menu placement": it
  * opens where there is room, shifts sideways to stay visible).
  *
  * Shared across the entry points of `@cadenway/ui`; not public API (`ɵ` prefix).

@@ -667,7 +667,7 @@ export class CwCodeBlock {
     inject(DestroyRef).onDestroy(() => {
       clearTimeout(this.timer);
     });
-    // Code Block sheet, "Focus clavier": the area takes the focus only when it overflows, so the
+    // Code Block sheet, "Keyboard focus": the area takes the focus only when it overflows, so the
     // arrow keys can scroll it; otherwise it stays out of the tab order.
     afterRenderEffect((onCleanup) => {
       this.lines();

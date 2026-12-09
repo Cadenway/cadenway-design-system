@@ -153,7 +153,7 @@ const TOOLBAR_FRAME: string =
 const TOOL: string =
   'text-muted-foreground hover:text-foreground aria-pressed:bg-selected aria-pressed:text-foreground aria-pressed:hover:bg-selected aria-expanded:bg-selected aria-expanded:text-foreground';
 
-/* The panel of the « / » and « @ » menus (CommentComposer preview, anatomy 8 and 9): opened from
+/* The panel of the “/” and “@” menus (CommentComposer preview, anatomy 8 and 9): opened from
    the token corner, items entering one after the other, 60 ms then +30 ms, twelve at most. */
 /**
  * Constant LISTBOX
@@ -235,7 +235,7 @@ interface PanelPosition {
  * Interface NameParts
  *
  * @description
- * A name split around the typed query, for the bold match of the « @ » menu.
+ * A name split around the typed query, for the bold match of the “@” menu.
  */
 interface NameParts {
   // #region Properties
@@ -279,8 +279,8 @@ interface NameParts {
  *
  * @description
  * Normalizes text for case- and accent-insensitive matching, with the case mapping of the locale.
- * Each character is lowercased before its accents are dropped, so a Turkish « İ » stays an « i »
- * (dropping its dot first would leave an « I », which Turkish lowercases to « ı »). One character
+ * Each character is lowercased before its accents are dropped, so a Turkish “İ” stays an “i”
+ * (dropping its dot first would leave an “I”, which Turkish lowercases to “ı”). One character
  * in, one out: `splitName` maps the match back onto the original name.
  *
  * @param {string} text - Text to normalize.
@@ -338,7 +338,7 @@ function connected(above: boolean): ConnectedPosition {
  * Component CwBlockEditor
  *
  * @description
- * Rich text editing stored as Markdown: a document, a task description, the field of a comment (mockup App.dc.html, document editor and description; the CommentComposer sheet builds on it). `[(value)]` is the Markdown (the grammar `cw-markdown` reads: `**bold**`, `*italic*`, `__underline__`, `~~strike~~`, `` `code` ``, links, headings, lists, tasks, quotes, code blocks, separators, `@[Name](id)` mentions). The editor works with Signal Forms (`[formField]`, it is a `FormValueControl<string>`) and with Reactive or template-driven forms (it is the control's value accessor); `aria-invalid` is set when the control is invalid and touched. The surface is `role="textbox" aria-multiline="true"`, named by `ariaLabel`. Typing Markdown shorthands converts the block (`# `, `- `, `1. `, `[ ] `, `> `, ` ``` `, `---`). « / » at the start of a line opens the block menu (`blockTypes`, the ten types of the mockup by default); « @ » opens the people menu when `mentionSearch` is given. Both are listboxes the surface points to with `aria-activedescendant`: ↑ ↓ choose, Enter or Tab insert, Esc closes and keeps the text; the number of results is announced. Ctrl + B, I, U, E and Ctrl + Shift + X toggle the marks; Ctrl + K opens the link panel; Ctrl + Enter emits `ctrlEnter` (no line break). With `toolbar`, a formatting toolbar sits above the text (`role="toolbar"`, one Tab stop, ← →): block type menu, the five marks with `aria-pressed`, link, lists, task, quote, code, separator. Without it, a host drives the editor through `toggleMark`, `setBlock`, `openLink`, `startMention` and reads `activeMarks`, `activeBlock`, `linkActive`, `mentions`. The engine (Tiptap) is created after the first render in the browser and destroyed with the component; nothing outside this entry point loads it.
+ * Rich text editing stored as Markdown: a document, a task description, the field of a comment (mockup App.dc.html, document editor and description; the CommentComposer sheet builds on it). `[(value)]` is the Markdown (the grammar `cw-markdown` reads: `**bold**`, `*italic*`, `__underline__`, `~~strike~~`, `` `code` ``, links, headings, lists, tasks, quotes, code blocks, separators, `@[Name](id)` mentions). The editor works with Signal Forms (`[formField]`, it is a `FormValueControl<string>`) and with Reactive or template-driven forms (it is the control's value accessor); `aria-invalid` is set when the control is invalid and touched. The surface is `role="textbox" aria-multiline="true"`, named by `ariaLabel`. Typing Markdown shorthands converts the block (`# `, `- `, `1. `, `[ ] `, `> `, ` ``` `, `---`). “/” at the start of a line opens the block menu (`blockTypes`, the ten types of the mockup by default); “@” opens the people menu when `mentionSearch` is given. Both are listboxes the surface points to with `aria-activedescendant`: ↑ ↓ choose, Enter or Tab insert, Esc closes and keeps the text; the number of results is announced. Ctrl + B, I, U, E and Ctrl + Shift + X toggle the marks; Ctrl + K opens the link panel; Ctrl + Enter emits `ctrlEnter` (no line break). With `toolbar`, a formatting toolbar sits above the text (`role="toolbar"`, one Tab stop, ← →): block type menu, the five marks with `aria-pressed`, link, lists, task, quote, code, separator. Without it, a host drives the editor through `toggleMark`, `setBlock`, `openLink`, `startMention` and reads `activeMarks`, `activeBlock`, `linkActive`, `mentions`. The engine (Tiptap) is created after the first render in the browser and destroyed with the component; nothing outside this entry point loads it.
  */
 @Component({
   selector: 'cw-block-editor',
@@ -472,7 +472,7 @@ export class CwBlockEditor implements FormValueControl<string>, ControlValueAcce
    * Property blockTypes
    *
    * @description
-   * Entries of the « / » menu; empty turns the menu off.
+   * Entries of the “/” menu; empty turns the menu off.
    *
    * @type {InputSignal<readonly CwBlockType[]>}
    * @readonly
@@ -485,7 +485,7 @@ export class CwBlockEditor implements FormValueControl<string>, ControlValueAcce
    * Property mentionSearch
    *
    * @description
-   * Looks people up after « @ »; without it, « @ » is plain text.
+   * Looks people up after “@”; without it, “@” is plain text.
    *
    * @type {InputSignal<CwMentionSearch | null>}
    * @readonly
@@ -1252,7 +1252,7 @@ export class CwBlockEditor implements FormValueControl<string>, ControlValueAcce
    * Method startMention
    *
    * @description
-   * Inserts « @ » at the caret, which opens the people menu (the composer's Mention button).
+   * Inserts “@” at the caret, which opens the people menu (the composer's Mention button).
    */
   public startMention(): void {
     const editor: Editor | null = this.editor;

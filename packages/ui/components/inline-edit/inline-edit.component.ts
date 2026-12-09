@@ -677,7 +677,7 @@ export class CwInlineEdit implements FormValueControl<string>, ControlValueAcces
     // rather than through NG_VALUE_ACCESSOR, so it can read the control's validity.
     if (this.ngControl) this.ngControl.valueAccessor = this;
 
-    // A server refusal arrives after `save`: the field reopens with the typed text (sheet, "Règles":
+    // A server refusal arrives after `save`: the field reopens with the typed text (sheet, "Rules":
     // never lose the input on a server error) and the message is announced.
     effect(() => {
       const error: string | null = this.error();
@@ -688,7 +688,7 @@ export class CwInlineEdit implements FormValueControl<string>, ControlValueAcces
       });
     });
 
-    // The end of `saving` without an error is the confirmation of the save (sheet, "Accessibilité").
+    // The end of `saving` without an error is the confirmation of the save (sheet, "Accessibility").
     let wasSaving: boolean = false;
     effect(() => {
       const saving: boolean = this.saving();

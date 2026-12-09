@@ -23,7 +23,7 @@ export interface CoordinatedTooltip {
  *
  * @description
  * Keeps one tooltip open at a time and remembers when the last one closed, so the next one skips
- * its delay (Tooltip sheet, "Délais": sweeping a toolbar does not wait at every button). Shared by
+ * its delay (Tooltip sheet, "Delays": sweeping a toolbar does not wait at every button). Shared by
  * every `[cwTooltip]` of the application; not exported from the entry point.
  */
 @Service()

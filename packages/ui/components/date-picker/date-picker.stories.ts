@@ -98,11 +98,11 @@ function colorOf(element: Element | null): string {
  * @type {CwDatePreset[]}
  */
 const presets: CwDatePreset[] = [
-  { label: 'Aujourd’hui', date: new Date(2026, 10, 12) },
-  { label: 'Demain', date: new Date(2026, 10, 13) },
-  { label: 'Vendredi', date: new Date(2026, 10, 13) },
-  { label: 'Fin du sprint', date: new Date(2026, 10, 17) },
-  { label: 'Sans échéance', date: null },
+  { label: 'Today', date: new Date(2026, 10, 12) },
+  { label: 'Tomorrow', date: new Date(2026, 10, 13) },
+  { label: 'Friday', date: new Date(2026, 10, 13) },
+  { label: 'End of sprint', date: new Date(2026, 10, 17) },
+  { label: 'No due date', date: null },
 ];
 
 /**
@@ -121,15 +121,15 @@ export const States: Story = {
     props: { due, sprint: { start: new Date(2026, 10, 16), end: new Date(2026, 10, 27) } },
     template: `
       <div class="grid w-full max-w-lg grid-cols-2 gap-x-4 gap-y-3">
-        <cw-date-picker ariaLabel="Échéance" />
-        <cw-date-picker ariaLabel="Échéance" [value]="due" />
-        <cw-date-picker ariaLabel="Période du sprint" mode="range" [value]="sprint" />
-        <cw-date-picker ariaLabel="Échéance" [value]="due" disabled />
+        <cw-date-picker ariaLabel="Due date" />
+        <cw-date-picker ariaLabel="Due date" [value]="due" />
+        <cw-date-picker ariaLabel="Sprint period" mode="range" [value]="sprint" />
+        <cw-date-picker ariaLabel="Due date" [value]="due" disabled />
         <div class="flex flex-col gap-1.5">
-          <cw-date-picker ariaLabel="Échéance" [value]="due" invalid touched />
-          <p class="text-xs font-medium text-destructive">L'échéance précède le début.</p>
+          <cw-date-picker ariaLabel="Due date" [value]="due" invalid touched />
+          <p class="text-xs font-medium text-destructive">The due date is before the start date.</p>
         </div>
-        <cw-date-picker ariaLabel="Échéance" variant="input" [value]="due" />
+        <cw-date-picker ariaLabel="Due date" variant="input" [value]="due" />
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -148,9 +148,9 @@ export const Sizes: Story = {
     props: { due, format: { day: 'numeric', month: 'short' } },
     template: `
       <div class="flex items-end gap-3">
-        <cw-date-picker ariaLabel="Échéance (sm)" size="sm" [value]="due" [format]="format" />
-        <cw-date-picker ariaLabel="Échéance (default)" [value]="due" [format]="format" />
-        <cw-date-picker ariaLabel="Échéance (lg)" size="lg" [value]="due" [format]="format" />
+        <cw-date-picker ariaLabel="Due date (sm)" size="sm" [value]="due" [format]="format" />
+        <cw-date-picker ariaLabel="Due date (default)" [value]="due" [format]="format" />
+        <cw-date-picker ariaLabel="Due date (lg)" size="lg" [value]="due" [format]="format" />
       </div>`,
   }),
 };
@@ -166,16 +166,16 @@ export const OpenPanel: Story = {
       <div class="flex w-fit flex-col overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-md">
         <div class="flex">
           <div class="w-48 shrink-0 border-r p-1">
-            <button type="button" class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent">Aujourd’hui<span class="ml-auto pl-2 text-xs text-muted-foreground">jeu. 12 nov.</span></button>
-            <button type="button" class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent">Demain<span class="ml-auto pl-2 text-xs text-muted-foreground">ven. 13 nov.</span></button>
-            <button type="button" class="flex w-full items-center gap-2 rounded-md bg-selected px-2 py-1.5 text-left text-sm">Fin du sprint<span class="ml-auto pl-2 text-xs text-muted-foreground">mar. 17 nov.</span></button>
-            <button type="button" class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent">Sans échéance</button>
+            <button type="button" class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent">Today<span class="ml-auto pl-2 text-xs text-muted-foreground">Thu, Nov 12</span></button>
+            <button type="button" class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent">Tomorrow<span class="ml-auto pl-2 text-xs text-muted-foreground">Fri, Nov 13</span></button>
+            <button type="button" class="flex w-full items-center gap-2 rounded-md bg-selected px-2 py-1.5 text-left text-sm">End of sprint<span class="ml-auto pl-2 text-xs text-muted-foreground">Tue, Nov 17</span></button>
+            <button type="button" class="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent">No due date</button>
           </div>
           <cw-calendar [month]="november" [selected]="due" />
         </div>
         <div class="flex items-center justify-between gap-2 border-t p-2">
-          <button cwButton variant="ghost" size="sm">Effacer</button>
-          <button cwButton variant="ghost" size="sm">Ajouter une heure</button>
+          <button cwButton variant="ghost" size="sm">Clear</button>
+          <button cwButton variant="ghost" size="sm">Add a time</button>
         </div>
       </div>`,
   }),
@@ -185,11 +185,11 @@ export const OpenPanel: Story = {
 export const OpenAndClose: Story = {
   render: () => ({
     props: { due, presets },
-    template: `<cw-date-picker ariaLabel="Échéance" [value]="due" [presets]="presets" withTime />`,
+    template: `<cw-date-picker ariaLabel="Due date" [value]="due" [presets]="presets" withTime />`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const trigger: HTMLElement = within(light(canvasElement)).getByRole('button', {
-      name: 'Échéance, Wed, Nov 18, 2026',
+      name: 'Due date, Wed, Nov 18, 2026',
     });
     await userEvent.click(trigger);
     const panel: HTMLElement = await within(document.body).findByRole('dialog', {
@@ -211,13 +211,13 @@ export const WeekStart: Story = {
     props: { due },
     template: `
       <div class="flex gap-3">
-        <cw-date-picker ariaLabel="Échéance (samedi)" [value]="due" [weekStartsOn]="6" />
-        <cw-date-picker ariaLabel="Échéance (dimanche)" [value]="due" [weekStartsOn]="0" />
+        <cw-date-picker ariaLabel="Due date (Saturday)" [value]="due" [weekStartsOn]="6" />
+        <cw-date-picker ariaLabel="Due date (Sunday)" [value]="due" [weekStartsOn]="0" />
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const trigger: HTMLElement = within(light(canvasElement)).getByRole('button', {
-      name: 'Échéance (samedi), Wed, Nov 18, 2026',
+      name: 'Due date (Saturday), Wed, Nov 18, 2026',
     });
     await userEvent.click(trigger);
     const panel: HTMLElement = await within(document.body).findByRole('dialog');
@@ -238,11 +238,11 @@ export const WeekStart: Story = {
 export const KeyboardPick: Story = {
   render: () => ({
     props: { due },
-    template: `<cw-date-picker ariaLabel="Échéance" [value]="due" />`,
+    template: `<cw-date-picker ariaLabel="Due date" [value]="due" />`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const trigger: HTMLElement = within(light(canvasElement)).getByRole('button', {
-      name: 'Échéance, Wed, Nov 18, 2026',
+      name: 'Due date, Wed, Nov 18, 2026',
     });
     trigger.focus();
     await userEvent.keyboard('{ArrowDown}');
@@ -252,27 +252,27 @@ export const KeyboardPick: Story = {
     );
     await userEvent.keyboard('{ArrowRight}{Enter}');
     await waitFor(() => expect(within(document.body).queryByRole('dialog')).toBeNull());
-    await expect(trigger).toHaveAccessibleName('Échéance, Thu, Nov 19, 2026');
+    await expect(trigger).toHaveAccessibleName('Due date, Thu, Nov 19, 2026');
   },
 };
 
 /**
- * Trigger template (`cwDatePickerTrigger`): the trigger reads « Demain · 19 nov. » (mockup
+ * Trigger template (`cwDatePickerTrigger`): the trigger reads “Tomorrow · Nov 19” (mockup
  * `App.dc.html`, task creation); named by `ariaLabel`, a comma, then that text.
  */
 export const TriggerTemplate: Story = {
   render: () => ({
     props: { tomorrow: new Date(2026, 10, 19), format: { day: 'numeric', month: 'short' } },
     template: `
-      <cw-date-picker ariaLabel="Échéance" size="sm" [value]="tomorrow" [format]="format">
+      <cw-date-picker ariaLabel="Due date" size="sm" [value]="tomorrow" [format]="format">
         <ng-template cwDatePickerTrigger let-value let-text="text" let-placeholder="placeholder">
-          <span class="truncate">{{ value ? 'Demain · ' + text : placeholder }}</span>
+          <span class="truncate">{{ value ? 'Tomorrow · ' + text : placeholder }}</span>
         </ng-template>
       </cw-date-picker>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     await expect(
-      within(light(canvasElement)).getByRole('button', { name: /^Échéance, Demain · .*Nov 19/ }),
+      within(light(canvasElement)).getByRole('button', { name: /^Due date, Tomorrow · .*Nov 19/ }),
     ).toBeInTheDocument();
   },
 };

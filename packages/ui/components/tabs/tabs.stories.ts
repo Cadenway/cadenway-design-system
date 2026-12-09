@@ -123,7 +123,7 @@ function light(canvasElement: HTMLElement): HTMLElement {
   return scope;
 }
 
-/* The counter is read after the label (« Tableau, 4 »); the browser puts a space around the hidden
+/* The counter is read after the label (“Board, 4”); the browser puts a space around the hidden
    comma, since the tab's children are flex items. */
 /**
  * Constant COUNTED_BOARD
@@ -133,7 +133,7 @@ function light(canvasElement: HTMLElement): HTMLElement {
  *
  * @type {RegExp}
  */
-const COUNTED_BOARD: RegExp = /^Tableau\s*,\s*4$/;
+const COUNTED_BOARD: RegExp = /^Board\s*,\s*4$/;
 
 /**
  * Constant VIEW_TABS
@@ -144,13 +144,13 @@ const COUNTED_BOARD: RegExp = /^Tableau\s*,\s*4$/;
  * @type {string}
  */
 const VIEW_TABS: string = `
-  <cw-tabs-list ariaLabel="Vues de la liste">
-    <button cwTab value="liste" #liste="cwTab">
-      <ng-icon [name]="liste.isActive() ? 'phosphorListBulletsFill' : 'phosphorListBulletsBold'" />Liste</button>
-    <button cwTab value="tableau" [count]="4" #tableau="cwTab">
-      <ng-icon [name]="tableau.isActive() ? 'phosphorKanbanFill' : 'phosphorKanbanBold'" />Tableau</button>
-    <button cwTab value="calendrier" #calendrier="cwTab">
-      <ng-icon [name]="calendrier.isActive() ? 'phosphorCalendarBlankFill' : 'phosphorCalendarBlankBold'" />Calendrier</button>
+  <cw-tabs-list ariaLabel="List views">
+    <button cwTab value="list" #list="cwTab">
+      <ng-icon [name]="list.isActive() ? 'phosphorListBulletsFill' : 'phosphorListBulletsBold'" />List</button>
+    <button cwTab value="board" [count]="4" #board="cwTab">
+      <ng-icon [name]="board.isActive() ? 'phosphorKanbanFill' : 'phosphorKanbanBold'" />Board</button>
+    <button cwTab value="calendar" #calendar="cwTab">
+      <ng-icon [name]="calendar.isActive() ? 'phosphorCalendarBlankFill' : 'phosphorCalendarBlankBold'" />Calendar</button>
     <button cwTab value="gantt" disabled>
       <ng-icon name="phosphorChartBarHorizontalBold" />Gantt</button>
   </cw-tabs-list>`;
@@ -158,7 +158,7 @@ const VIEW_TABS: string = `
 /** `segmented`, the default, 32 px: icons, a counter, a disabled tab. */
 export const Segmented: Story = {
   render: () => ({
-    props: { view: 'liste' },
+    props: { view: 'list' },
     template: `<cw-tabs [(value)]="view">${VIEW_TABS}</cw-tabs>`,
   }),
 };
@@ -166,13 +166,13 @@ export const Segmented: Story = {
 /** `segmented` `sm`, 28 px: the calendar's period switch, words only. */
 export const SegmentedSmall: Story = {
   render: () => ({
-    props: { period: 'semaine' },
+    props: { period: 'week' },
     template: `
       <cw-tabs size="sm" [(value)]="period">
-        <cw-tabs-list ariaLabel="Période">
-          <button cwTab value="jour">Jour</button>
-          <button cwTab value="semaine">Semaine</button>
-          <button cwTab value="mois">Mois</button>
+        <cw-tabs-list ariaLabel="Period">
+          <button cwTab value="day">Day</button>
+          <button cwTab value="week">Week</button>
+          <button cwTab value="month">Month</button>
         </cw-tabs-list>
       </cw-tabs>`,
   }),
@@ -181,20 +181,20 @@ export const SegmentedSmall: Story = {
 /** In a toolbar: icon-only tabs, named by `aria-label`, aligned on the 32 px buttons. */
 export const InToolbar: Story = {
   render: () => ({
-    props: { view: 'liste' },
+    props: { view: 'list' },
     template: `
       <div class="flex items-center gap-2">
-        <button cwButton variant="outline"><ng-icon name="phosphorFunnelSimpleBold" />Filtrer</button>
+        <button cwButton variant="outline"><ng-icon name="phosphorFunnelSimpleBold" />Filter</button>
         <cw-tabs [(value)]="view">
-          <cw-tabs-list ariaLabel="Vue">
-            <button cwTab value="liste" aria-label="Liste" #liste="cwTab">
-              <ng-icon [name]="liste.isActive() ? 'phosphorListBulletsFill' : 'phosphorListBulletsBold'" />
+          <cw-tabs-list ariaLabel="View">
+            <button cwTab value="list" aria-label="List" #list="cwTab">
+              <ng-icon [name]="list.isActive() ? 'phosphorListBulletsFill' : 'phosphorListBulletsBold'" />
             </button>
-            <button cwTab value="tableau" aria-label="Tableau" #tableau="cwTab">
-              <ng-icon [name]="tableau.isActive() ? 'phosphorKanbanFill' : 'phosphorKanbanBold'" />
+            <button cwTab value="board" aria-label="Board" #board="cwTab">
+              <ng-icon [name]="board.isActive() ? 'phosphorKanbanFill' : 'phosphorKanbanBold'" />
             </button>
-            <button cwTab value="calendrier" aria-label="Calendrier" #calendrier="cwTab">
-              <ng-icon [name]="calendrier.isActive() ? 'phosphorCalendarBlankFill' : 'phosphorCalendarBlankBold'" />
+            <button cwTab value="calendar" aria-label="Calendar" #calendar="cwTab">
+              <ng-icon [name]="calendar.isActive() ? 'phosphorCalendarBlankFill' : 'phosphorCalendarBlankBold'" />
             </button>
           </cw-tabs-list>
         </cw-tabs>
@@ -202,30 +202,30 @@ export const InToolbar: Story = {
   }),
 };
 
-/** `bar`, 36 px: the sections of a task, counters (the comments one read as « 12 commentaires »
+/** `bar`, 36 px: the sections of a task, counters (the comments one read as “12 comments”
  *  through `countLabel`), a disabled tab and the panels. */
 export const Bar: Story = {
   render: () => ({
     props: { section: 'details' },
     template: `
       <cw-tabs variant="bar" class="w-full max-w-xl" [(value)]="section">
-        <cw-tabs-list ariaLabel="Sections de la tâche">
+        <cw-tabs-list ariaLabel="Task sections">
           <button cwTab value="details" #details="cwTab">
-            <ng-icon [name]="details.isActive() ? 'phosphorTextAlignLeftFill' : 'phosphorTextAlignLeftBold'" />Détails</button>
-          <button cwTab value="sous-taches" [count]="5" #subtasks="cwTab">
-            <ng-icon [name]="subtasks.isActive() ? 'phosphorListChecksFill' : 'phosphorListChecksBold'" />Sous-tâches</button>
-          <button cwTab value="commentaires" [count]="12" countLabel="12 commentaires" #comments="cwTab">
-            <ng-icon [name]="comments.isActive() ? 'phosphorChatCircleFill' : 'phosphorChatCircleBold'" />Commentaires</button>
-          <button cwTab value="activite" #activity="cwTab">
-            <ng-icon [name]="activity.isActive() ? 'phosphorPulseFill' : 'phosphorPulseBold'" />Activité</button>
-          <button cwTab value="temps" disabled>
-            <ng-icon name="phosphorTimerBold" />Temps passé</button>
+            <ng-icon [name]="details.isActive() ? 'phosphorTextAlignLeftFill' : 'phosphorTextAlignLeftBold'" />Details</button>
+          <button cwTab value="subtasks" [count]="5" #subtasks="cwTab">
+            <ng-icon [name]="subtasks.isActive() ? 'phosphorListChecksFill' : 'phosphorListChecksBold'" />Subtasks</button>
+          <button cwTab value="comments" [count]="12" countLabel="12 comments" #comments="cwTab">
+            <ng-icon [name]="comments.isActive() ? 'phosphorChatCircleFill' : 'phosphorChatCircleBold'" />Comments</button>
+          <button cwTab value="activity" #activity="cwTab">
+            <ng-icon [name]="activity.isActive() ? 'phosphorPulseFill' : 'phosphorPulseBold'" />Activity</button>
+          <button cwTab value="time" disabled>
+            <ng-icon name="phosphorTimerBold" />Time spent</button>
         </cw-tabs-list>
-        <cw-tab-panel value="details" class="text-sm text-muted-foreground">L'export CSV perd les accents dans les noms de colonnes.</cw-tab-panel>
-        <cw-tab-panel value="sous-taches" class="text-sm">5 sous-tâches</cw-tab-panel>
-        <cw-tab-panel value="commentaires" class="text-sm">12 commentaires</cw-tab-panel>
-        <cw-tab-panel value="activite" class="text-sm">Activité de la tâche</cw-tab-panel>
-        <cw-tab-panel value="temps" class="text-sm">Temps passé</cw-tab-panel>
+        <cw-tab-panel value="details" class="text-sm text-muted-foreground">The CSV export drops accents from column names.</cw-tab-panel>
+        <cw-tab-panel value="subtasks" class="text-sm">5 subtasks</cw-tab-panel>
+        <cw-tab-panel value="comments" class="text-sm">12 comments</cw-tab-panel>
+        <cw-tab-panel value="activity" class="text-sm">Task activity</cw-tab-panel>
+        <cw-tab-panel value="time" class="text-sm">Time spent</cw-tab-panel>
       </cw-tabs>`,
   }),
 };
@@ -233,14 +233,14 @@ export const Bar: Story = {
 /** `bar` `sm`, 28 px: words only. */
 export const BarSmall: Story = {
   render: () => ({
-    props: { view: 'liste' },
+    props: { view: 'list' },
     template: `
       <cw-tabs variant="bar" size="sm" class="w-full max-w-md" [(value)]="view">
-        <cw-tabs-list ariaLabel="Vues">
-          <button cwTab value="liste">Liste</button>
-          <button cwTab value="tableau">Tableau</button>
-          <button cwTab value="calendrier">Calendrier</button>
-          <button cwTab value="activite">Activité</button>
+        <cw-tabs-list ariaLabel="Views">
+          <button cwTab value="list">List</button>
+          <button cwTab value="board">Board</button>
+          <button cwTab value="calendar">Calendar</button>
+          <button cwTab value="activity">Activity</button>
         </cw-tabs-list>
       </cw-tabs>`,
   }),
@@ -252,20 +252,20 @@ export const Vertical: Story = {
     props: { page: 'notifications' },
     template: `
       <cw-tabs variant="bar" orientation="vertical" class="w-full" [(value)]="page">
-        <cw-tabs-list ariaLabel="Réglages">
-          <button cwTab value="profil" #profile="cwTab">
-            <ng-icon [name]="profile.isActive() ? 'phosphorUserCircleFill' : 'phosphorUserCircleBold'" />Profil</button>
+        <cw-tabs-list ariaLabel="Settings">
+          <button cwTab value="profile" #profile="cwTab">
+            <ng-icon [name]="profile.isActive() ? 'phosphorUserCircleFill' : 'phosphorUserCircleBold'" />Profile</button>
           <button cwTab value="notifications" [count]="3" #notifications="cwTab">
             <ng-icon [name]="notifications.isActive() ? 'phosphorBellFill' : 'phosphorBellBold'" />Notifications</button>
-          <button cwTab value="securite" #security="cwTab">
-            <ng-icon [name]="security.isActive() ? 'phosphorShieldCheckFill' : 'phosphorShieldCheckBold'" />Sécurité</button>
+          <button cwTab value="security" #security="cwTab">
+            <ng-icon [name]="security.isActive() ? 'phosphorShieldCheckFill' : 'phosphorShieldCheckBold'" />Security</button>
           <button cwTab value="integrations" disabled>
-            <ng-icon name="phosphorPlugsConnectedBold" />Intégrations</button>
+            <ng-icon name="phosphorPlugsConnectedBold" />Integrations</button>
         </cw-tabs-list>
-        <cw-tab-panel value="profil" class="text-sm">Profil</cw-tab-panel>
-        <cw-tab-panel value="notifications" class="text-sm">Tâche assignée à moi</cw-tab-panel>
-        <cw-tab-panel value="securite" class="text-sm">Sécurité</cw-tab-panel>
-        <cw-tab-panel value="integrations" class="text-sm">Intégrations</cw-tab-panel>
+        <cw-tab-panel value="profile" class="text-sm">Profile</cw-tab-panel>
+        <cw-tab-panel value="notifications" class="text-sm">Task assigned to me</cw-tab-panel>
+        <cw-tab-panel value="security" class="text-sm">Security</cw-tab-panel>
+        <cw-tab-panel value="integrations" class="text-sm">Integrations</cw-tab-panel>
       </cw-tabs>`,
   }),
 };
@@ -341,41 +341,41 @@ function centreOffset(visual: Element, tab: HTMLElement): number {
 }
 
 /**
- * The counter shares its label's baseline in a `segmented` list (organization members, « Tous 1 »),
+ * The counter shares its label's baseline in a `segmented` list (organization members, “All 1”),
  * with words only, a leading icon or a presence dot; the icon and the dot stay centred. A `bar`
  * pill stays centred on its tab.
  */
 export const CountBaseline: Story = {
   render: () => ({
-    props: { presence: 'tous', view: 'liste', state: 'tous', section: 'sous-taches' },
+    props: { presence: 'all', view: 'list', state: 'all', section: 'subtasks' },
     template: `
       <div class="flex flex-col items-start gap-3">
         <cw-tabs [(value)]="presence">
-          <cw-tabs-list ariaLabel="Présence">
-            <button cwTab value="tous" [count]="1">Tous</button>
-            <button cwTab value="en-ligne" [count]="1">En ligne</button>
-            <button cwTab value="hors-ligne" [count]="0">Hors ligne</button>
+          <cw-tabs-list ariaLabel="Presence">
+            <button cwTab value="all" [count]="1">All</button>
+            <button cwTab value="online" [count]="1">Online</button>
+            <button cwTab value="offline" [count]="0">Offline</button>
           </cw-tabs-list>
         </cw-tabs>
         <cw-tabs [(value)]="view">
-          <cw-tabs-list ariaLabel="Vues">
-            <button cwTab value="liste" [count]="12"><ng-icon name="phosphorListBulletsBold" />Liste</button>
-            <button cwTab value="tableau" [count]="4"><ng-icon name="phosphorKanbanBold" />Tableau</button>
+          <cw-tabs-list ariaLabel="Views">
+            <button cwTab value="list" [count]="12"><ng-icon name="phosphorListBulletsBold" />List</button>
+            <button cwTab value="board" [count]="4"><ng-icon name="phosphorKanbanBold" />Board</button>
           </cw-tabs-list>
         </cw-tabs>
         <cw-tabs size="sm" [(value)]="state">
-          <cw-tabs-list ariaLabel="État">
-            <button cwTab value="tous" [count]="18" countLabel="18 membres">Tous</button>
-            <button cwTab value="en-ligne" [count]="3" countLabel="3 membres">
-              <span aria-hidden="true" class="size-2 shrink-0 rounded-full bg-jade"></span>En ligne</button>
-            <button cwTab value="hors-ligne" [count]="15" countLabel="15 membres">
-              <span aria-hidden="true" class="size-2 shrink-0 rounded-full bg-muted-foreground"></span>Hors ligne</button>
+          <cw-tabs-list ariaLabel="Status">
+            <button cwTab value="all" [count]="18" countLabel="18 members">All</button>
+            <button cwTab value="online" [count]="3" countLabel="3 members">
+              <span aria-hidden="true" class="size-2 shrink-0 rounded-full bg-jade"></span>Online</button>
+            <button cwTab value="offline" [count]="15" countLabel="15 members">
+              <span aria-hidden="true" class="size-2 shrink-0 rounded-full bg-muted-foreground"></span>Offline</button>
           </cw-tabs-list>
         </cw-tabs>
         <cw-tabs variant="bar" [(value)]="section">
           <cw-tabs-list ariaLabel="Sections">
-            <button cwTab value="sous-taches" [count]="5"><ng-icon name="phosphorListChecksBold" />Sous-tâches</button>
-            <button cwTab value="commentaires" [count]="12">Commentaires</button>
+            <button cwTab value="subtasks" [count]="5"><ng-icon name="phosphorListChecksBold" />Subtasks</button>
+            <button cwTab value="comments" [count]="12">Comments</button>
           </cw-tabs-list>
         </cw-tabs>
       </div>`,
@@ -421,7 +421,7 @@ export const CountBaseline: Story = {
 export const Links: Story = {
   render: () => ({
     props: {
-      route: 'tableau',
+      route: 'board',
       go(event: Event, route: string) {
         // Stands for `routerLink`: the story has no router, so it only moves the active link.
         event.preventDefault();
@@ -430,10 +430,10 @@ export const Links: Story = {
     },
     template: `
       <cw-tabs variant="bar" class="w-full max-w-md">
-        <cw-tabs-list [ariaLabel]="cwTheme === 'light' ? 'Vues' : 'Vues, thème sombre'">
-          <a cwTab value="liste" href="#liste" [active]="route === 'liste'" (click)="go($event, 'liste')">Liste</a>
-          <a cwTab value="tableau" href="#tableau" [active]="route === 'tableau'" (click)="go($event, 'tableau')">Tableau</a>
-          <a cwTab value="calendrier" href="#calendrier" [active]="route === 'calendrier'" (click)="go($event, 'calendrier')">Calendrier</a>
+        <cw-tabs-list [ariaLabel]="cwTheme === 'light' ? 'Views' : 'Views, dark theme'">
+          <a cwTab value="list" href="#list" [active]="route === 'list'" (click)="go($event, 'list')">List</a>
+          <a cwTab value="board" href="#board" [active]="route === 'board'" (click)="go($event, 'board')">Board</a>
+          <a cwTab value="calendar" href="#calendar" [active]="route === 'calendar'" (click)="go($event, 'calendar')">Calendar</a>
           <a cwTab value="gantt" href="#gantt" disabled>Gantt</a>
         </cw-tabs-list>
       </cw-tabs>`,
@@ -441,12 +441,12 @@ export const Links: Story = {
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: { getByRole(role: string, options?: { name?: string | RegExp }): HTMLElement } =
       within(light(canvasElement));
-    const nav: HTMLElement = scope.getByRole('navigation', { name: 'Vues' });
-    const table: HTMLElement = within(nav).getByRole('link', { name: 'Tableau' });
+    const nav: HTMLElement = scope.getByRole('navigation', { name: 'Views' });
+    const table: HTMLElement = within(nav).getByRole('link', { name: 'Board' });
     await expect(table).toHaveAttribute('aria-current', 'page');
 
-    await userEvent.click(within(nav).getByRole('link', { name: 'Liste' }));
-    await expect(within(nav).getByRole('link', { name: 'Liste' })).toHaveAttribute(
+    await userEvent.click(within(nav).getByRole('link', { name: 'List' }));
+    await expect(within(nav).getByRole('link', { name: 'List' })).toHaveAttribute(
       'aria-current',
       'page',
     );
@@ -459,14 +459,14 @@ export const Links: Story = {
 /** Arrows move and activate, skip the disabled tab and wrap; Home and End reach the ends. */
 export const Keyboard: Story = {
   render: () => ({
-    props: { view: 'liste' },
+    props: { view: 'list' },
     template: `<cw-tabs [(value)]="view">${VIEW_TABS}</cw-tabs>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: { getByRole(role: string, options?: { name?: string | RegExp }): HTMLElement } =
       within(light(canvasElement));
-    const list: HTMLElement = scope.getByRole('tab', { name: 'Liste' });
-    const calendar: HTMLElement = scope.getByRole('tab', { name: 'Calendrier' });
+    const list: HTMLElement = scope.getByRole('tab', { name: 'List' });
+    const calendar: HTMLElement = scope.getByRole('tab', { name: 'Calendar' });
 
     await userEvent.tab();
     await expect(list).toHaveFocus();
@@ -485,13 +485,13 @@ export const Keyboard: Story = {
 /** `activation="manual"`: the arrows only move the focus, Enter activates. */
 export const ManualActivation: Story = {
   render: () => ({
-    props: { view: 'liste' },
+    props: { view: 'list' },
     template: `<cw-tabs activation="manual" [(value)]="view">${VIEW_TABS}</cw-tabs>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: { getByRole(role: string, options?: { name?: string | RegExp }): HTMLElement } =
       within(light(canvasElement));
-    const list: HTMLElement = scope.getByRole('tab', { name: 'Liste' });
+    const list: HTMLElement = scope.getByRole('tab', { name: 'List' });
     const board: HTMLElement = scope.getByRole('tab', { name: COUNTED_BOARD });
 
     await userEvent.click(list);
@@ -505,16 +505,16 @@ export const ManualActivation: Story = {
 
 /**
  * A saved view becomes a tab and the active one in the same change (mockup `App.dc.html`,
- * « Enregistrer la vue »): the new tab is selected and holds the Tab stop.
+ * “Save view”): the new tab is selected and holds the Tab stop.
  */
 export const CreatedActive: Story = {
   render: () => ({
     props: {
-      view: 'liste',
+      view: 'list',
       views: [] as string[],
       save() {
         const story: { views: string[]; view: string } = this as { views: string[]; view: string };
-        const name: string = `Vue ${String(story.views.length + 1)}`;
+        const name: string = `View ${String(story.views.length + 1)}`;
         story.views = [...story.views, name];
         story.view = name;
       },
@@ -522,29 +522,29 @@ export const CreatedActive: Story = {
     template: `
       <div class="flex w-full max-w-xl items-end gap-2">
         <cw-tabs variant="bar" class="min-w-0 flex-1" [(value)]="view">
-          <cw-tabs-list ariaLabel="Vues de la liste">
-            <button cwTab value="liste">Liste</button>
+          <cw-tabs-list ariaLabel="List views">
+            <button cwTab value="list">List</button>
             @for (saved of views; track saved) {
               <button cwTab [value]="saved">{{ saved }}</button>
             }
           </cw-tabs-list>
-          <cw-tab-panel value="liste">Liste</cw-tab-panel>
+          <cw-tab-panel value="list">List</cw-tab-panel>
           @for (saved of views; track saved) {
             <cw-tab-panel [value]="saved">{{ saved }}</cw-tab-panel>
           }
         </cw-tabs>
-        <button cwButton variant="ghost" size="sm" (click)="save()">Enregistrer la vue</button>
+        <button cwButton variant="ghost" size="sm" (click)="save()">Save view</button>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: { getByRole(role: string, options?: { name?: string | RegExp }): HTMLElement } =
       within(light(canvasElement));
-    await userEvent.click(scope.getByRole('button', { name: 'Enregistrer la vue' }));
-    const created: HTMLElement = scope.getByRole('tab', { name: 'Vue 1' });
+    await userEvent.click(scope.getByRole('button', { name: 'Save view' }));
+    const created: HTMLElement = scope.getByRole('tab', { name: 'View 1' });
     await expect(created).toHaveAttribute('aria-selected', 'true');
     await expect(created).toHaveAttribute('tabindex', '0');
-    await expect(scope.getByRole('tabpanel', { name: 'Vue 1' })).toBeVisible();
-    await expect(scope.getByRole('tab', { name: 'Liste' })).toHaveAttribute(
+    await expect(scope.getByRole('tabpanel', { name: 'View 1' })).toBeVisible();
+    await expect(scope.getByRole('tab', { name: 'List' })).toHaveAttribute(
       'aria-selected',
       'false',
     );

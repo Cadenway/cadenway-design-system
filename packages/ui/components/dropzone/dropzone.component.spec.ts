@@ -210,7 +210,7 @@ describe('CwDropzone', () => {
     const shot: File = file('capture.webp', 10, 'image/webp');
     const spec: File = file('specs.pdf', 10);
     const exe: File = file('installateur.exe', 10, 'application/x-msdownload');
-    const big: File = file('maquette.png', 2 * 1024 * 1024, 'image/png');
+    const big: File = file('mockup.png', 2 * 1024 * 1024, 'image/png');
 
     pick([shot, spec, exe, big]);
     await fixture.whenStable();

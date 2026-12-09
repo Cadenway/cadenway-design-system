@@ -60,7 +60,7 @@ export class CwTableContainer {
    */
   public constructor() {
     const element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-    // Table sheet, "Clavier": tabindex="0" only when the frame overflows, so a table that fits
+    // Table sheet, "Keyboard": tabindex="0" only when the frame overflows, so a table that fits
     // adds no stop to the tab order.
     afterRenderEffect((onCleanup) => {
       const measure: () => void = (): void => {

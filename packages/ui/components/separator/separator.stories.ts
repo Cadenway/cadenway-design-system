@@ -54,9 +54,9 @@ export const Horizontal: Story = {
     template: `
       <div class="w-80">
         <div class="text-sm font-medium">CAD-482</div>
-        <p class="text-sm text-muted-foreground">Corriger l'export CSV des tâches</p>
+        <p class="text-sm text-muted-foreground">Fix the task CSV export</p>
         <cw-separator class="my-3" />
-        <p class="text-xs text-muted-foreground">Créée par Léa Martin le 2 nov.</p>
+        <p class="text-xs text-muted-foreground">Created by Léa Martin on Nov 2</p>
       </div>`,
   }),
 };
@@ -67,29 +67,29 @@ export const Vertical: Story = {
     template: `
       <div class="grid gap-4">
         <div class="flex items-center gap-2 text-sm">
-          <span>Liste</span>
+          <span>List</span>
           <cw-separator orientation="vertical" class="h-4" />
-          <span>Filtrer</span>
-          <span>Trier</span>
+          <span>Filter</span>
+          <span>Sort</span>
         </div>
         <div class="flex h-5 items-center gap-3 text-sm">
-          <a href="#details" class="rounded-sm hover:underline">Détails</a>
+          <a href="#details" class="rounded-sm hover:underline">Details</a>
           <cw-separator orientation="vertical" />
-          <a href="#sous-taches" class="rounded-sm hover:underline">Sous-tâches</a>
+          <a href="#subtasks" class="rounded-sm hover:underline">Subtasks</a>
           <cw-separator orientation="vertical" />
-          <a href="#activite" class="rounded-sm hover:underline">Activité</a>
+          <a href="#activity" class="rounded-sm hover:underline">Activity</a>
         </div>
       </div>`,
   }),
 };
 
-/** With a label: a date in the activity feed, « ou » between two choices; semantic. */
+/** With a label: a date in the activity feed, “or” between two choices; semantic. */
 export const WithLabel: Story = {
   render: () => ({
     template: `
       <div class="grid w-80 gap-4">
-        <cw-separator [decorative]="false">Aujourd'hui</cw-separator>
-        <cw-separator [decorative]="false">ou</cw-separator>
+        <cw-separator [decorative]="false">Today</cw-separator>
+        <cw-separator [decorative]="false">or</cw-separator>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -103,10 +103,10 @@ export const InMenu: Story = {
   render: () => ({
     template: `
       <div class="w-56 rounded-lg border bg-popover p-1 text-sm text-popover-foreground shadow-md">
-        <div class="rounded-md px-2 py-1.5">Dupliquer</div>
-        <div class="rounded-md px-2 py-1.5">Copier le lien</div>
+        <div class="rounded-md px-2 py-1.5">Duplicate</div>
+        <div class="rounded-md px-2 py-1.5">Copy link</div>
         <cw-separator class="-mx-1 my-1" />
-        <div class="rounded-md px-2 py-1.5 text-destructive">Supprimer</div>
+        <div class="rounded-md px-2 py-1.5 text-destructive">Delete</div>
       </div>`,
   }),
 };

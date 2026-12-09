@@ -12,7 +12,9 @@ design system ships no French locale.
 
 A few separators that were written in code follow English typography too: `X: Y` instead of
 `X : Y` in the chart, bubble, block editor, dropzone, message, stat and stepper announcements, and
-percentages through the locale's number format (`64%` in `en-US`, `64 %` in `fr-FR`). The password
+percentages through the locale's number format (`64%` in `en-US`, `64 %` in `fr-FR`), including
+the default `aria-valuetext` of `cw-progress`. The `unreadLabel` input of `cw-item` defaults to
+“(unread)”; pass your own text to the input to keep another language. The password
 strength rules read “At least 12 characters (not met)”; `met` and `unmet` carry their own leading
 space.
 

@@ -19,7 +19,7 @@ import { CwAlert } from './alert.component';
  *
  * @description
  * Alert, every state of its sheet in the Design System artifact, in the light and the dark theme.
- * Copy from the sheet's "Dans Cadenway" section (settings and administration).
+ * Copy from the sheet's "In Cadenway" section (settings and administration).
  *
  * @type {Meta}
  */
@@ -70,26 +70,26 @@ export const Tones: Story = {
     template: `
       <div class="grid w-full max-w-xl gap-3">
         <cw-alert>
-          <cw-alert-title>Sauvegarde planifiée</cw-alert-title>
-          <cw-alert-description>La prochaine sauvegarde de l'instance a lieu cette nuit à 02:00.</cw-alert-description>
+          <cw-alert-title>Backup scheduled</cw-alert-title>
+          <cw-alert-description>The next instance backup runs tonight at 02:00.</cw-alert-description>
         </cw-alert>
         <cw-alert variant="success" dismissible>
-          <cw-alert-title>Sauvegarde terminée</cw-alert-title>
-          <cw-alert-description>2,4 Go copiés vers le stockage S3 en 3 min 12 s.</cw-alert-description>
+          <cw-alert-title>Backup complete</cw-alert-title>
+          <cw-alert-description>2.4 GB copied to S3 storage in 3 min 12 s.</cw-alert-description>
         </cw-alert>
         <cw-alert variant="warning">
-          <cw-alert-title>Stockage presque plein</cw-alert-title>
-          <cw-alert-description>46 Go utilisés sur 50 Go. Les envois de pièces jointes seront bloqués à 100 %.</cw-alert-description>
+          <cw-alert-title>Storage almost full</cw-alert-title>
+          <cw-alert-description>46 GB used of 50 GB. Attachment uploads will be blocked at 100%.</cw-alert-description>
           <cw-alert-actions>
-            <button cwButton variant="outline" size="sm">Gérer le stockage</button>
+            <button cwButton variant="outline" size="sm">Manage storage</button>
           </cw-alert-actions>
         </cw-alert>
         <cw-alert variant="destructive" dismissible>
-          <cw-alert-title>Envoi des e-mails interrompu</cw-alert-title>
-          <cw-alert-description>Le serveur SMTP refuse la connexion. Vérifiez l'hôte et le port.</cw-alert-description>
+          <cw-alert-title>Email delivery interrupted</cw-alert-title>
+          <cw-alert-description>The SMTP server refuses the connection. Check the host and port.</cw-alert-description>
           <cw-alert-actions>
-            <button cwButton variant="outline" size="sm">Ouvrir les réglages</button>
-            <button cwButton variant="ghost" size="sm">Réessayer</button>
+            <button cwButton variant="outline" size="sm">Open settings</button>
+            <button cwButton variant="ghost" size="sm">Retry</button>
           </cw-alert-actions>
         </cw-alert>
       </div>`,
@@ -108,7 +108,7 @@ export const Inset: Story = {
     template: `
       <div class="w-96 rounded-xl border bg-card py-4">
         <cw-alert variant="warning" class="mx-4 w-auto">
-          <cw-alert-title>La validation en deux étapes est désactivée</cw-alert-title>
+          <cw-alert-title>Two-step verification is off</cw-alert-title>
         </cw-alert>
       </div>`,
   }),
@@ -128,45 +128,45 @@ export const Compact: Story = {
     template: `
       <div class="grid w-full max-w-xl gap-3">
         <cw-alert size="compact">
-          <cw-alert-title>Cadenway 1.4.0 est disponible.</cw-alert-title>
+          <cw-alert-title>Cadenway 1.4.0 is available.</cw-alert-title>
           <cw-alert-actions>
-            <button cwButton variant="ghost" size="sm">Voir les nouveautés</button>
+            <button cwButton variant="ghost" size="sm">See what’s new</button>
           </cw-alert-actions>
         </cw-alert>
         <cw-alert variant="success" size="compact" dismissible>
-          <cw-alert-title>46 tâches importées, 2 ignorées.</cw-alert-title>
+          <cw-alert-title>46 tasks imported, 2 skipped.</cw-alert-title>
           <cw-alert-actions>
-            <button cwButton variant="outline" size="sm">Voir le détail</button>
+            <button cwButton variant="outline" size="sm">View details</button>
           </cw-alert-actions>
         </cw-alert>
         <cw-alert variant="warning" size="compact">
-          <cw-alert-title>Le certificat TLS expire dans 12 jours.</cw-alert-title>
+          <cw-alert-title>The TLS certificate expires in 12 days.</cw-alert-title>
         </cw-alert>
         <cw-alert variant="destructive" size="compact">
-          <cw-alert-title>La synchronisation a échoué.</cw-alert-title>
+          <cw-alert-title>Sync failed.</cw-alert-title>
           <cw-alert-actions>
-            <button cwButton variant="outline" size="sm"><ng-icon name="phosphorArrowClockwiseBold" /> Réessayer</button>
+            <button cwButton variant="outline" size="sm"><ng-icon name="phosphorArrowClockwiseBold" /> Retry</button>
           </cw-alert-actions>
         </cw-alert>
       </div>`,
   }),
 };
 
-/** Keyboard: Tab reaches the action then « Close »; Escape closes and moves the focus on. */
+/** Keyboard: Tab reaches the action then “Close”; Escape closes and moves the focus on. */
 export const Keyboard: Story = {
   render: () => ({
     props: { closed: 0 },
     template: `
       <div class="grid w-full max-w-xl gap-3">
         <cw-alert variant="destructive" dismissible (dismissed)="closed = closed + 1">
-          <cw-alert-title>Envoi des e-mails interrompu</cw-alert-title>
-          <cw-alert-description>Le serveur SMTP refuse la connexion. Vérifiez l'hôte et le port.</cw-alert-description>
+          <cw-alert-title>Email delivery interrupted</cw-alert-title>
+          <cw-alert-description>The SMTP server refuses the connection. Check the host and port.</cw-alert-description>
           <cw-alert-actions>
-            <button cwButton variant="outline" size="sm">Ouvrir les réglages</button>
+            <button cwButton variant="outline" size="sm">Open settings</button>
           </cw-alert-actions>
         </cw-alert>
-        <button cwButton variant="outline" class="justify-self-start">Tester la connexion</button>
-        <p class="text-sm text-muted-foreground">{{ closed }} fermeture(s)</p>
+        <button cwButton variant="outline" class="justify-self-start">Test connection</button>
+        <p class="text-sm text-muted-foreground">{{ closed }} dismissal(s)</p>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -176,12 +176,12 @@ export const Keyboard: Story = {
       getByText(text: string): HTMLElement;
     } = within(light(canvasElement));
     await userEvent.tab();
-    await expect(scope.getByRole('button', { name: 'Ouvrir les réglages' })).toHaveFocus();
+    await expect(scope.getByRole('button', { name: 'Open settings' })).toHaveFocus();
     await userEvent.tab();
     await expect(scope.getByRole('button', { name: 'Close' })).toHaveFocus();
     await userEvent.keyboard('{Escape}');
     await expect(scope.queryByRole('alert')).toBeNull();
-    await expect(scope.getByRole('button', { name: 'Tester la connexion' })).toHaveFocus();
-    await expect(scope.getByText('1 fermeture(s)')).toBeVisible();
+    await expect(scope.getByRole('button', { name: 'Test connection' })).toHaveFocus();
+    await expect(scope.getByText('1 dismissal(s)')).toBeVisible();
   },
 };

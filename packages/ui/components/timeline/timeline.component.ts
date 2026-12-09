@@ -303,7 +303,7 @@ const ZOOM_LADDER: readonly (readonly [CwTimelineScale, number])[] = [
  * @type {number}
  */
 const WHEEL_THROTTLE: number = 160;
-// Under these widths the name leaves the bar, then the percentage appears (sheet, "Barre").
+// Under these widths the name leaves the bar, then the percentage appears (sheet, "Bar").
 /**
  * Constant NAME_INSIDE
  *
@@ -2536,7 +2536,7 @@ export class CwTimeline {
       level: 1 | 2,
       visible: boolean,
     ): Row[] => {
-      // Undated items come last in their group (sheet, "Dans Cadenway").
+      // Undated items come last in their group (sheet, "In Cadenway" section).
       const dated: CwTimelineItem[] = members.filter((item) => datesOf(item));
       const undated: CwTimelineItem[] = members.filter((item) => !datesOf(item));
       return [
@@ -3720,7 +3720,7 @@ export class CwTimeline {
       top,
       milestone: mark,
       x: inside ? center : null,
-      // Near the right edge the label goes left of the diamond (sheet, "Jalon").
+      // Near the right edge the label goes left of the diamond (sheet, "Milestone").
       before: center > axis.width - Math.min(160, axis.width / 2),
       dateText: dayMonth(date, this.locale),
       ariaLabel: this.providedLabels.milestone(mark.label, dayMonth(date, this.locale)),

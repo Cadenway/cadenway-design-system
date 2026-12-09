@@ -18,23 +18,23 @@ import type { CwStatGoal } from './stat.types';
 @Component({
   imports: [CwStat, CwStatGroup, CwStatSparkline],
   template: `
-    <cw-stat-group ariaLabel="Semaine 46">
+    <cw-stat-group ariaLabel="Week 46">
       <cw-stat
-        label="Terminées cette semaine"
+        label="Done this week"
         value="21"
         delta="+7"
         trend="up"
         sentiment="positive"
-        comparison="par rapport à S45"
+        comparison="compared with W45"
       />
-      <cw-stat label="En retard" [value]="3" delta="+1" trend="up" sentiment="negative" />
-      <cw-stat label="Membres" [value]="1250" />
+      <cw-stat label="Overdue" [value]="3" delta="+1" trend="up" sentiment="negative" />
+      <cw-stat label="Members" [value]="1250" />
     </cw-stat-group>
-    <cw-stat label="Tâches créées" value="42" delta="+12 %" trend="up">
+    <cw-stat label="Tasks created" value="42" delta="+12%" trend="up">
       <cw-stat-sparkline [data]="[3, 4, 2, 6, 5, 8, 9]" />
     </cw-stat>
-    <cw-stat label="Points livrés" value="34" [goal]="goal()" />
-    <cw-stat label="Tâches ouvertes" value="18" [loading]="loading()" [refreshing]="refreshing()" />
+    <cw-stat label="Points delivered" value="34" [goal]="goal()" />
+    <cw-stat label="Open tasks" value="18" [loading]="loading()" [refreshing]="refreshing()" />
   `,
 })
 class Host {
@@ -51,7 +51,7 @@ class Host {
   public readonly goal: WritableSignal<CwStatGoal | null> = signal<CwStatGoal | null>({
     value: 34,
     max: 50,
-    unit: 'engagés',
+    unit: 'committed',
   });
 
   /**
@@ -110,56 +110,54 @@ describe('CwStat', () => {
   });
 
   it('reads the label, the value, then the change with its direction in words', () => {
-    const done: HTMLElement = stat(host, 'Terminées cette semaine');
+    const done: HTMLElement = stat(host, 'Done this week');
 
     // The template drops the whitespace between elements: the parts follow each other.
-    expect(done.textContent.trim()).toMatch(
-      /^Terminées cette semaine\s*21\s*up: \+7\s*par rapport à S45$/,
-    );
+    expect(done.textContent.trim()).toMatch(/^Done this week\s*21\s*up: \+7\s*compared with W45$/);
     expect(done.dataset['trend']).toBe('up');
     expect(done.dataset['sentiment']).toBe('positive');
   });
 
   it('keeps the sentiment apart from the sign of the change', () => {
-    const late: HTMLElement = stat(host, 'En retard');
+    const late: HTMLElement = stat(host, 'Overdue');
 
     expect(late.dataset['trend']).toBe('up');
     expect(late.dataset['sentiment']).toBe('negative');
   });
 
   it('formats a numeric value in the default locale and hides the change row without a change', () => {
-    const members: HTMLElement = stat(host, 'Membres');
+    const members: HTMLElement = stat(host, 'Members');
 
-    expect(members.textContent.trim()).toMatch(/^Membres\s*1,250$/);
+    expect(members.textContent.trim()).toMatch(/^Members\s*1,250$/);
   });
 
   it('names the group and keeps the sparkline away from assistive technologies', () => {
-    expect(host.querySelector('[role="group"]')?.getAttribute('aria-label')).toBe('Semaine 46');
+    expect(host.querySelector('[role="group"]')?.getAttribute('aria-label')).toBe('Week 46');
     expect(host.querySelector('cw-stat-sparkline')?.getAttribute('aria-hidden')).toBe('true');
   });
 
   it('draws the goal as a progress bar named by the label', () => {
     const bar: HTMLElement | null = host.querySelector<HTMLElement>('[role="progressbar"]');
 
-    expect(bar?.getAttribute('aria-label')).toBe('Points livrés');
+    expect(bar?.getAttribute('aria-label')).toBe('Points delivered');
     expect(bar?.getAttribute('aria-valuenow')).toBe('34');
     expect(bar?.getAttribute('aria-valuemax')).toBe('50');
-    expect(bar?.getAttribute('aria-valuetext')).toBe('34 of 50 engagés · 68%');
+    expect(bar?.getAttribute('aria-valuetext')).toBe('34 of 50 committed · 68%');
   });
 
   it('marks the first load busy and keeps the real label', async () => {
     component.loading.set(true);
     await fixture.whenStable();
-    const open: HTMLElement = stat(host, 'Tâches ouvertes');
+    const open: HTMLElement = stat(host, 'Open tasks');
 
     expect(open.getAttribute('aria-busy')).toBe('true');
-    expect(open.textContent.trim()).toBe('Tâches ouvertes');
+    expect(open.textContent.trim()).toBe('Open tasks');
   });
 
   it('announces a refresh while showing the old value', async () => {
     component.refreshing.set(true);
     await fixture.whenStable();
-    const open: HTMLElement = stat(host, 'Tâches ouvertes');
+    const open: HTMLElement = stat(host, 'Open tasks');
 
     expect(open.querySelector('[role="status"]')?.getAttribute('aria-label')).toBe('Refreshing');
     expect(open.textContent).toContain('18');
@@ -174,15 +172,15 @@ describe('provideCwLocale', () => {
 
   it('formats numeric values and goal amounts in the provided locale', () => {
     const fixture: ComponentFixture<CwStat> = TestBed.createComponent(CwStat);
-    fixture.componentRef.setInput('label', 'Points livrés');
+    fixture.componentRef.setInput('label', 'Points delivered');
     fixture.componentRef.setInput('value', 1234.5);
-    fixture.componentRef.setInput('goal', { value: 1234.5, max: 2500, unit: 'engagés' });
+    fixture.componentRef.setInput('goal', { value: 1234.5, max: 2500, unit: 'committed' });
     fixture.detectChanges();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
 
     expect(host.textContent).toContain('1.234,5');
     expect(host.querySelector('[role="progressbar"]')?.getAttribute('aria-valuetext')).toMatch(
-      /^1\.234,5 of 2\.500 engagés · 49\s%$/,
+      /^1\.234,5 of 2\.500 committed · 49\s%$/,
     );
   });
 });
@@ -214,11 +212,11 @@ describe('provideCwStatLabels', () => {
 @Component({
   imports: [CwStat, CwStatGroup, CwStatIconDef],
   template: `
-    <cw-stat-group ariaLabel="Mes tâches" [layout]="layout()">
-      <cw-stat label="Assignées à moi" value="12" />
-      <cw-stat label="En retard" value="3" [valueTone]="tone()" />
+    <cw-stat-group ariaLabel="My tasks" [layout]="layout()">
+      <cw-stat label="Assigned to me" value="12" />
+      <cw-stat label="Overdue" value="3" [valueTone]="tone()" />
     </cw-stat-group>
-    <cw-stat label="Total de la semaine" value="31 h">
+    <cw-stat label="Week total" value="31h">
       <ng-template cwStatIcon><span aria-hidden="true" data-testid="icon">o</span></ng-template>
     </cw-stat>
   `,
@@ -278,7 +276,7 @@ describe('CwStat value tone, icon and group layout', () => {
 
   it('names the group and exposes its layout', async () => {
     const group: Element | null = host.querySelector('[role="group"]');
-    expect(group?.getAttribute('aria-label')).toBe('Mes tâches');
+    expect(group?.getAttribute('aria-label')).toBe('My tasks');
     expect(group?.getAttribute('data-layout')).toBe('responsive');
     fixture.componentInstance.layout.set('row');
     await fixture.whenStable();
@@ -287,6 +285,6 @@ describe('CwStat value tone, icon and group layout', () => {
 
   it('draws the icon before the label', () => {
     const icon: Element | null = host.querySelector('[data-testid="icon"]');
-    expect(icon?.nextElementSibling?.textContent).toBe('Total de la semaine');
+    expect(icon?.nextElementSibling?.textContent).toBe('Week total');
   });
 });

@@ -54,12 +54,12 @@ function light(canvasElement: HTMLElement): HTMLElement {
  * @type {CwChartDatum[]}
  */
 const WEEKS: CwChartDatum[] = [
-  { week: 'S41', done: 12, late: 3, progress: 4, blocked: 1 },
-  { week: 'S42', done: 15, late: 2, progress: 4, blocked: 2 },
-  { week: 'S43', done: 9, late: 4, progress: 6, blocked: 1 },
-  { week: 'S44', done: 18, late: 1, progress: 3, blocked: 0 },
-  { week: 'S45', done: 14, late: 2, progress: 5, blocked: 1 },
-  { week: 'S46', done: 20, late: 1, progress: 4, blocked: 2 },
+  { week: 'W41', done: 12, late: 3, progress: 4, blocked: 1 },
+  { week: 'W42', done: 15, late: 2, progress: 4, blocked: 2 },
+  { week: 'W43', done: 9, late: 4, progress: 6, blocked: 1 },
+  { week: 'W44', done: 18, late: 1, progress: 3, blocked: 0 },
+  { week: 'W45', done: 14, late: 2, progress: 5, blocked: 1 },
+  { week: 'W46', done: 20, late: 1, progress: 4, blocked: 2 },
 ];
 
 /**
@@ -71,8 +71,8 @@ const WEEKS: CwChartDatum[] = [
  * @type {CwChartSeries[]}
  */
 const DONE_LATE: CwChartSeries[] = [
-  { key: 'done', label: 'Terminées', color: 'chart-2' },
-  { key: 'late', label: 'En retard', color: 'chart-4' },
+  { key: 'done', label: 'Done', color: 'chart-2' },
+  { key: 'late', label: 'Late', color: 'chart-4' },
 ];
 
 /**
@@ -84,9 +84,9 @@ const DONE_LATE: CwChartSeries[] = [
  * @type {CwChartSeries[]}
  */
 const OPEN: CwChartSeries[] = [
-  { key: 'done', label: 'Terminées', color: 'chart-2' },
-  { key: 'progress', label: 'En cours', color: 'chart-3' },
-  { key: 'blocked', label: 'Bloquées', color: 'chart-4' },
+  { key: 'done', label: 'Done', color: 'chart-2' },
+  { key: 'progress', label: 'In progress', color: 'chart-3' },
+  { key: 'blocked', label: 'Blocked', color: 'chart-4' },
 ];
 
 /**
@@ -98,7 +98,7 @@ const OPEN: CwChartSeries[] = [
  * @type {CwChartDatum[]}
  */
 const BURNDOWN: CwChartDatum[] = Array.from({ length: 10 }, (_, day) => ({
-  day: `J${String(day + 1)}`,
+  day: `D${String(day + 1)}`,
   real: [30, 29, 27, 26, 22, 21, 18][day] ?? null,
   ideal: Math.round((30 - (30 / 9) * day) * 10) / 10,
 }));
@@ -112,13 +112,13 @@ const BURNDOWN: CwChartDatum[] = Array.from({ length: 10 }, (_, day) => ({
  * @type {CwChartDatum[]}
  */
 const WEEK_DAYS: CwChartDatum[] = [
-  { day: 'L', created: 5, done: 4 },
-  { day: 'M', created: 8, done: 6 },
-  { day: 'M', created: 6, done: 7 },
-  { day: 'J', created: 9, done: 6 },
-  { day: 'V', created: 7, done: 8 },
-  { day: 'S', created: 3, done: 2 },
-  { day: 'D', created: 2, done: 1 },
+  { day: 'Mon', created: 5, done: 4 },
+  { day: 'Tue', created: 8, done: 6 },
+  { day: 'Wed', created: 6, done: 7 },
+  { day: 'Thu', created: 9, done: 6 },
+  { day: 'Fri', created: 7, done: 8 },
+  { day: 'Sat', created: 3, done: 2 },
+  { day: 'Sun', created: 2, done: 1 },
 ];
 
 /**
@@ -157,10 +157,10 @@ const STATUSES: CwChartDatum[] = [
  * @type {CwChartSeries[]}
  */
 const STATUS_SERIES: CwChartSeries[] = [
-  { key: 'done', label: 'Terminé', color: 'chart-2' },
-  { key: 'progress', label: 'En cours', color: 'chart-3' },
-  { key: 'blocked', label: 'Bloqué', color: 'chart-4' },
-  { key: 'todo', label: 'À faire', color: 'chart-5' },
+  { key: 'done', label: 'Done', color: 'chart-2' },
+  { key: 'progress', label: 'In progress', color: 'chart-3' },
+  { key: 'blocked', label: 'Blocked', color: 'chart-4' },
+  { key: 'todo', label: 'To do', color: 'chart-5' },
 ];
 
 /**
@@ -199,23 +199,23 @@ function card(title: string, description: string, chart: string): string {
 /** Grouped bars; ← → move the active category, its band and the tooltip follow. */
 export const Bar: Story = {
   render: () => ({
-    props: { data: WEEKS, series: DONE_LATE, week: (x: string) => `Semaine ${x.slice(1)}` },
+    props: { data: WEEKS, series: DONE_LATE, week: (x: string) => `Week ${x.slice(1)}` },
     template: card(
-      'Tâches par semaine',
-      'Espace Produit, 6 semaines',
+      'Tasks per week',
+      'Product space, 6 weeks',
       `<cw-chart [data]="data" x="week" [series]="series" [categoryFormat]="week"
-                 ariaLabel="Tâches terminées et en retard par semaine, de S41 à S46" />`,
+                 ariaLabel="Tasks done and late per week, W41 to W46" />`,
     ),
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const plot: HTMLElement = within(light(canvasElement)).getByRole('img', {
-      name: 'Tâches terminées et en retard par semaine, de S41 à S46',
+      name: 'Tasks done and late per week, W41 to W46',
     });
     await userEvent.tab();
     await expect(plot).toHaveFocus();
     await userEvent.keyboard('{End}{ArrowLeft}');
-    await expect(plot).toHaveAttribute('data-active', 'S45');
-    await expect(light(canvasElement)).toHaveTextContent('Semaine 45: Terminées 14, En retard 2');
+    await expect(plot).toHaveAttribute('data-active', 'W45');
+    await expect(light(canvasElement)).toHaveTextContent('Week 45: Done 14, Late 2');
   },
 };
 
@@ -224,15 +224,15 @@ export const StackedHiddenSeries: Story = {
   render: () => ({
     props: { data: WEEKS, series: OPEN },
     template: card(
-      'Tâches ouvertes',
-      'Par semaine, empilées',
+      'Open tasks',
+      'Per week, stacked',
       `<cw-chart [data]="data" x="week" [series]="series" stacked size="sm"
-                 ariaLabel="Tâches terminées, en cours et bloquées par semaine, empilées" />`,
+                 ariaLabel="Tasks done, in progress and blocked per week, stacked" />`,
     ),
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const blocked: HTMLElement = within(light(canvasElement)).getByRole('button', {
-      name: 'Bloquées',
+      name: 'Blocked',
     });
     await userEvent.click(blocked);
     await expect(blocked).toHaveAttribute('aria-pressed', 'false');
@@ -242,12 +242,12 @@ export const StackedHiddenSeries: Story = {
 /** Horizontal bars on a capacity track: load per person. */
 export const Horizontal: Story = {
   render: () => ({
-    props: { data: LOAD, series: [{ key: 'open', label: 'Ouvertes', color: 'chart-1' }] },
+    props: { data: LOAD, series: [{ key: 'open', label: 'Open', color: 'chart-1' }] },
     template: card(
-      'Charge par personne',
-      'Tâches ouvertes, capacité 10',
+      'Load per person',
+      'Open tasks, capacity 10',
       `<cw-chart [data]="data" x="person" [series]="series" orientation="horizontal" size="sm" [capacity]="10"
-                 ariaLabel="Charge par personne : Léa Martin 9, Karim Benali 7, Inès Duval 5, Samuel Roux 3" />`,
+                 ariaLabel="Load per person: Léa Martin 9, Karim Benali 7, Inès Duval 5, Samuel Roux 3" />`,
     ),
   }),
 };
@@ -258,15 +258,15 @@ export const Line: Story = {
     props: {
       data: WEEK_DAYS,
       series: [
-        { key: 'created', label: 'Créées', color: 'chart-1' },
-        { key: 'done', label: 'Terminées', color: 'chart-2' },
+        { key: 'created', label: 'Created', color: 'chart-1' },
+        { key: 'done', label: 'Done', color: 'chart-2' },
       ],
     },
     template: card(
-      'Créées et terminées',
-      'Semaine 46, par jour',
+      'Created and done',
+      'Week 46, per day',
       `<cw-chart type="line" [data]="data" x="day" [series]="series"
-                 ariaLabel="Tâches créées et terminées par jour, semaine 46" />`,
+                 ariaLabel="Tasks created and done per day, week 46" />`,
     ),
   }),
 };
@@ -277,16 +277,16 @@ export const AreaBurndown: Story = {
     props: {
       data: BURNDOWN,
       series: [
-        { key: 'real', label: 'Réel', color: 'chart-1' },
-        { key: 'ideal', label: 'Idéal', color: 'chart-5', dashed: true },
+        { key: 'real', label: 'Actual', color: 'chart-1' },
+        { key: 'ideal', label: 'Ideal', color: 'chart-5', dashed: true },
       ],
-      day: (x: string) => `Jour ${x.slice(1)}`,
+      day: (x: string) => `Day ${x.slice(1)}`,
     },
     template: card(
       'Burndown — Sprint 14',
-      'Tâches restantes, 4–20 nov.',
+      'Remaining tasks, Nov 4–20',
       `<cw-chart type="area" [data]="data" x="day" [series]="series" [categoryFormat]="day"
-                 ariaLabel="Burndown du sprint 14 : 18 tâches restantes au jour 7, contre 10 prévues" />`,
+                 ariaLabel="Sprint 14 burndown: 18 tasks remaining on day 7, against 10 planned" />`,
     ),
   }),
 };
@@ -296,10 +296,10 @@ export const Donut: Story = {
   render: () => ({
     props: { data: STATUSES, series: STATUS_SERIES },
     template: card(
-      'Tâches par statut',
-      'Sprint 14, au 12 nov.',
-      `<cw-chart type="donut" [data]="data" x="sprint" [series]="series" unit="tâches"
-                 ariaLabel="28 tâches : 12 terminées, 6 en cours, 2 bloquées, 8 à faire" />`,
+      'Tasks by status',
+      'Sprint 14, as of Nov 12',
+      `<cw-chart type="donut" [data]="data" x="sprint" [series]="series" unit="tasks"
+                 ariaLabel="28 tasks: 12 done, 6 in progress, 2 blocked, 8 to do" />`,
     ),
   }),
 };
@@ -309,9 +309,9 @@ export const Loading: Story = {
   render: () => ({
     props: { data: [], series: DONE_LATE },
     template: card(
-      'Tâches par semaine',
-      'Espace Produit, 6 semaines',
-      `<cw-chart [data]="data" x="week" [series]="series" loading size="sm" ariaLabel="Tâches par semaine" />`,
+      'Tasks per week',
+      'Product space, 6 weeks',
+      `<cw-chart [data]="data" x="week" [series]="series" loading size="sm" ariaLabel="Tasks per week" />`,
     ),
   }),
 };
@@ -319,16 +319,16 @@ export const Loading: Story = {
 /** Empty: no value on the period. */
 export const Empty: Story = {
   render: () => ({
-    props: { data: [], series: [{ key: 'done', label: 'Terminées', color: 'chart-2' }] },
+    props: { data: [], series: [{ key: 'done', label: 'Done', color: 'chart-2' }] },
     template: card(
-      'Tâches terminées',
-      'Espace Infra, 7 derniers jours',
-      `<cw-chart [data]="data" x="day" [series]="series" size="sm" emptyText="Aucune tâche terminée"
-                 emptyDescription="sur la période choisie" ariaLabel="Tâches terminées sur 7 jours" />`,
+      'Completed tasks',
+      'Infra space, last 7 days',
+      `<cw-chart [data]="data" x="day" [series]="series" size="sm" emptyText="No completed tasks"
+                 emptyDescription="in the chosen period" ariaLabel="Tasks completed over 7 days" />`,
     ),
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-    await expect(light(canvasElement)).toHaveTextContent('Aucune tâche terminée');
+    await expect(light(canvasElement)).toHaveTextContent('No completed tasks');
   },
 };
 
@@ -339,19 +339,19 @@ export const Keyboard: Story = {
     template: `
       <div class="grid gap-2">
         ${card(
-          'Tâches par semaine',
-          'Espace Produit, 6 semaines',
+          'Tasks per week',
+          'Product space, 6 weeks',
           `<cw-chart [data]="data" x="week" [series]="series" size="sm" (categorySelect)="picked = $event.x"
-                     ariaLabel="Tâches terminées et en retard par semaine, de S41 à S46" />`,
+                     ariaLabel="Tasks done and late per week, W41 to W46" />`,
         )}
-        <span class="text-sm text-muted-foreground" role="status">Choisie : {{ picked || '—' }}</span>
+        <span class="text-sm text-muted-foreground" role="status">Picked: {{ picked || '—' }}</span>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: { getByRole: (role: string) => HTMLElement } = within(light(canvasElement));
     await userEvent.tab();
     await userEvent.keyboard('{ArrowRight}{ArrowRight}{Enter}');
-    await expect(scope.getByRole('status')).toHaveTextContent('Choisie : S42');
+    await expect(scope.getByRole('status')).toHaveTextContent('Picked: W42');
   },
 };
 
@@ -361,22 +361,22 @@ export const TodayMarker: Story = {
     props: {
       data: BURNDOWN,
       series: [
-        { key: 'real', label: 'Réel', color: 'chart-1' },
-        { key: 'ideal', label: 'Idéal', color: 'chart-5', dashed: true },
+        { key: 'real', label: 'Actual', color: 'chart-1' },
+        { key: 'ideal', label: 'Ideal', color: 'chart-5', dashed: true },
       ],
-      markers: [{ x: 'J7', label: 'Today' }],
+      markers: [{ x: 'D7', label: 'Today' }],
       day: (x: string) => `Day ${x.slice(1)}`,
     },
     template: card(
       'Burndown — Sprint 14',
-      'Points restants par jour',
+      'Remaining points per day',
       `<cw-chart type="line" [data]="data" x="day" [series]="series" [markers]="markers"
-                 [categoryFormat]="day" ariaLabel="Points restants par jour" />`,
+                 [categoryFormat]="day" ariaLabel="Remaining points per day" />`,
     ),
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const plot: HTMLElement = within(light(canvasElement)).getByRole('img', {
-      name: 'Points restants par jour',
+      name: 'Remaining points per day',
     });
     await expect(plot).toHaveAccessibleDescription('Today: Day 7.');
   },
@@ -391,11 +391,11 @@ export const TodayMarker: Story = {
  * @type {CwChartDatum[]}
  */
 const PEOPLE_DAYS: CwChartDatum[] = [
-  { day: 'L 23', cm: 6, ir: 5, hd: 4, lp: 3, ab: 2, sr: 1, ld: 1 },
-  { day: 'M 24', cm: 5, ir: 6, hd: 3, lp: 2, ab: 2, sr: 2, ld: 0 },
-  { day: 'M 25', cm: 4, ir: 4, hd: 5, lp: 3, ab: 1, sr: 1, ld: 2 },
-  { day: 'J 26', cm: 6, ir: 3, hd: 4, lp: 4, ab: 3, sr: 0, ld: 1 },
-  { day: 'V 27', cm: 3, ir: 5, hd: 2, lp: 2, ab: 2, sr: 2, ld: 1 },
+  { day: 'Mon 23', cm: 6, ir: 5, hd: 4, lp: 3, ab: 2, sr: 1, ld: 1 },
+  { day: 'Tue 24', cm: 5, ir: 6, hd: 3, lp: 2, ab: 2, sr: 2, ld: 0 },
+  { day: 'Wed 25', cm: 4, ir: 4, hd: 5, lp: 3, ab: 1, sr: 1, ld: 2 },
+  { day: 'Thu 26', cm: 6, ir: 3, hd: 4, lp: 4, ab: 3, sr: 0, ld: 1 },
+  { day: 'Fri 27', cm: 3, ir: 5, hd: 2, lp: 2, ab: 2, sr: 2, ld: 1 },
 ];
 
 /**
@@ -421,10 +421,10 @@ export const OthersSeries: Story = {
   render: () => ({
     props: { data: PEOPLE_DAYS, series: PEOPLE_SERIES },
     template: card(
-      'Temps par jour',
-      'Par personne, semaine 48',
+      'Time per day',
+      'Per person, week 48',
       `<cw-chart [data]="data" x="day" [series]="series" stacked [maxSeries]="5"
-                 ariaLabel="Temps saisi par jour et par personne, semaine 48" />`,
+                 ariaLabel="Time logged per day and per person, week 48" />`,
     ),
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -443,14 +443,14 @@ export const OthersSeries: Story = {
  * @type {CwChartDatum[]}
  */
 const COMPLETED: CwChartDatum[] = [
-  { week: 'S38', done: 6 },
-  { week: 'S39', done: 8 },
-  { week: 'S40', done: 5 },
-  { week: 'S41', done: 8 },
-  { week: 'S42', done: 6 },
-  { week: 'S43', done: 9 },
-  { week: 'S44', done: 7 },
-  { week: 'S45', done: 3 },
+  { week: 'W38', done: 6 },
+  { week: 'W39', done: 8 },
+  { week: 'W40', done: 5 },
+  { week: 'W41', done: 8 },
+  { week: 'W42', done: 6 },
+  { week: 'W43', done: 9 },
+  { week: 'W44', done: 7 },
+  { week: 'W45', done: 3 },
 ];
 
 /** The dashboards' weekly completion card (mockup `App.dc.html`): `size="lg"` (192 px, 12 px axis
@@ -460,18 +460,18 @@ export const Completion: Story = {
   render: () => ({
     props: {
       data: COMPLETED,
-      series: [{ key: 'done', label: 'Terminées', color: 'chart-1' }] satisfies CwChartSeries[],
+      series: [{ key: 'done', label: 'Done', color: 'chart-1' }] satisfies CwChartSeries[],
     },
     template: `
       <section class="flex w-[34rem] max-w-full flex-col gap-3 rounded-xl border bg-card p-4 text-card-foreground">
-        <h2 class="text-base font-semibold">Tâches terminées par semaine</h2>
-        <cw-chart size="lg" [data]="data" x="week" [series]="series" current="S45" valueLabels="peak"
-                  [legend]="false" ariaLabel="Tâches terminées par semaine, de S38 à S45" />
+        <h2 class="text-base font-semibold">Tasks completed per week</h2>
+        <cw-chart size="lg" [data]="data" x="week" [series]="series" current="W45" valueLabels="peak"
+                  [legend]="false" ariaLabel="Tasks completed per week, W38 to W45" />
       </section>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const plot: HTMLElement = within(light(canvasElement)).getByRole('img', {
-      name: 'Tâches terminées par semaine, de S38 à S45',
+      name: 'Tasks completed per week, W38 to W45',
     });
     await expect(plot.querySelector('svg')).toHaveAttribute('height', '192');
   },
@@ -483,15 +483,15 @@ export const GroupedValueLabels: Story = {
   render: () => ({
     props: { data: WEEKS, series: DONE_LATE },
     template: card(
-      'Tâches par semaine',
-      'Espace Produit, 6 semaines',
+      'Tasks per week',
+      'Product space, 6 weeks',
       `<cw-chart [data]="data" x="week" [series]="series" valueLabels="all"
-                 ariaLabel="Tâches terminées et en retard par semaine, valeurs affichées" />`,
+                 ariaLabel="Tasks done and late per week, values shown" />`,
     ),
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const plot: HTMLElement = within(light(canvasElement)).getByRole('img', {
-      name: 'Tâches terminées et en retard par semaine, valeurs affichées',
+      name: 'Tasks done and late per week, values shown',
     });
     const labels: Element[] = Array.from(plot.querySelectorAll('svg text.font-medium'));
     await expect(labels.length).toBeGreaterThan(0);
@@ -514,16 +514,18 @@ export const BarColorsAndTable: Story = {
         { sprint: 'S13', done: 31 },
         { sprint: 'S14', done: 19 },
       ] satisfies CwChartDatum[],
-      series: [{ key: 'done', label: 'Points livrés', color: 'chart-2' }] satisfies CwChartSeries[],
+      series: [
+        { key: 'done', label: 'Points delivered', color: 'chart-2' },
+      ] satisfies CwChartSeries[],
       barColor: (datum: CwChartDatum): CwChartColor | null =>
         datum['sprint'] === 'S14' ? 'chart-1' : null,
     },
     template: `
       <section class="flex w-[34rem] max-w-full flex-col gap-3 rounded-xl border bg-card p-4 text-card-foreground">
-        <h3 class="text-sm font-semibold">Vélocité</h3>
+        <h3 class="text-sm font-semibold">Velocity</h3>
         <cw-chart [data]="data" x="sprint" [series]="series" [barColor]="barColor" tableToggle
                   categoryHeader="Sprint" [legend]="false"
-                  ariaLabel="Points livrés par sprint, de S10 à S14 ; S14, en cours, en violet" />
+                  ariaLabel="Points delivered per sprint, S10 to S14; S14, in progress, in violet" />
       </section>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -535,7 +537,7 @@ export const BarColorsAndTable: Story = {
     await userEvent.click(scope.getByRole('button', { name: 'Show chart' }));
     await expect(
       scope.getByRole('img', {
-        name: 'Points livrés par sprint, de S10 à S14 ; S14, en cours, en violet',
+        name: 'Points delivered per sprint, S10 to S14; S14, in progress, in violet',
       }),
     ).toBeVisible();
   },

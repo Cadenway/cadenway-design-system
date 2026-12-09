@@ -76,12 +76,12 @@ function light(canvasElement: HTMLElement): HTMLElement {
  * @type {string}
  */
 const PEOPLE: string = `
-  <cw-combobox-group label="Équipe Produit">
+  <cw-combobox-group label="Product team">
     <cw-combobox-option value="lea" [keywords]="['lea.martin@cadenway.fr']"><cw-avatar name="Léa Martin" size="xs" /> Léa Martin</cw-combobox-option>
     <cw-combobox-option value="karim"><cw-avatar name="Karim Benali" size="xs" /> Karim Benali</cw-combobox-option>
     <cw-combobox-option value="ines"><cw-avatar name="Inès Duval" size="xs" /> Inès Duval</cw-combobox-option>
   </cw-combobox-group>
-  <cw-combobox-group label="Autres membres">
+  <cw-combobox-group label="Other members">
     <cw-combobox-option value="leo"><cw-avatar name="Léo Garnier" size="xs" /> Léo Garnier</cw-combobox-option>
     <cw-combobox-option value="samuel" disabled><cw-avatar name="Samuel Roux" size="xs" /> Samuel Roux</cw-combobox-option>
   </cw-combobox-group>`;
@@ -96,8 +96,8 @@ const PEOPLE: string = `
  */
 const LABELS: string = `
   <cw-combobox-option value="web">Mobile web</cw-combobox-option>
-  <cw-combobox-option value="app">Application mobile</cw-combobox-option>
-  <cw-combobox-option value="api">API publique</cw-combobox-option>`;
+  <cw-combobox-option value="app">Mobile app</cw-combobox-option>
+  <cw-combobox-option value="api">Public API</cw-combobox-option>`;
 
 /**
  * Function people
@@ -117,14 +117,14 @@ export const States: Story = {
     props: { people },
     template: `
       <div class="grid w-full max-w-md grid-cols-2 gap-x-3 gap-y-3">
-        <cw-combobox multiple placeholder="Assigner" ariaLabel="Assignés (vide)">${PEOPLE}</cw-combobox>
-        <cw-combobox value="lea" ariaLabel="Responsable">${PEOPLE}</cw-combobox>
-        <cw-combobox multiple [value]="['lea', 'karim', 'ines']" [summary]="people" ariaLabel="Assignés">${PEOPLE}</cw-combobox>
-        <cw-combobox value="karim" disabled ariaLabel="Responsable indisponible">${PEOPLE}</cw-combobox>
+        <cw-combobox multiple placeholder="Assign" ariaLabel="Assignees (empty)">${PEOPLE}</cw-combobox>
+        <cw-combobox value="lea" ariaLabel="Owner">${PEOPLE}</cw-combobox>
+        <cw-combobox multiple [value]="['lea', 'karim', 'ines']" [summary]="people" ariaLabel="Assignees">${PEOPLE}</cw-combobox>
+        <cw-combobox value="karim" disabled ariaLabel="Owner (unavailable)">${PEOPLE}</cw-combobox>
         <cw-field invalid>
-          <label cwFieldLabel>Responsable</label>
-          <cw-combobox placeholder="Choisir une personne">${PEOPLE}</cw-combobox>
-          <cw-field-error>Un responsable est requis.</cw-field-error>
+          <label cwFieldLabel>Owner</label>
+          <cw-combobox placeholder="Pick a person">${PEOPLE}</cw-combobox>
+          <cw-field-error>An owner is required.</cw-field-error>
         </cw-field>
       </div>`,
   }),
@@ -136,9 +136,9 @@ export const Sizes: Story = {
     props: { count: (value: number) => String(value) },
     template: `
       <div class="flex items-end gap-3">
-        <cw-combobox class="w-28" size="sm" multiple [value]="['lea', 'karim']" [summary]="count" ariaLabel="Assignés (sm)">${PEOPLE}</cw-combobox>
-        <cw-combobox class="w-28" multiple [value]="['lea', 'karim']" [summary]="count" ariaLabel="Assignés (default)">${PEOPLE}</cw-combobox>
-        <cw-combobox class="w-28" size="lg" multiple [value]="['lea', 'karim']" [summary]="count" ariaLabel="Assignés (lg)">${PEOPLE}</cw-combobox>
+        <cw-combobox class="w-28" size="sm" multiple [value]="['lea', 'karim']" [summary]="count" ariaLabel="Assignees (sm)">${PEOPLE}</cw-combobox>
+        <cw-combobox class="w-28" multiple [value]="['lea', 'karim']" [summary]="count" ariaLabel="Assignees (default)">${PEOPLE}</cw-combobox>
+        <cw-combobox class="w-28" size="lg" multiple [value]="['lea', 'karim']" [summary]="count" ariaLabel="Assignees (lg)">${PEOPLE}</cw-combobox>
       </div>`,
   }),
 };
@@ -150,7 +150,7 @@ export const MultipleGrouped: Story = {
     template: `
       <div class="h-96 w-56">
         <cw-combobox multiple [open]="true" [value]="['lea', 'karim']" [summary]="people"
-                     searchPlaceholder="Rechercher une personne…" ariaLabel="Assignés">${PEOPLE}</cw-combobox>
+                     searchPlaceholder="Search for a person…" ariaLabel="Assignees">${PEOPLE}</cw-combobox>
       </div>`,
   }),
 };
@@ -160,7 +160,7 @@ export const Loading: Story = {
   render: () => ({
     template: `
       <div class="h-32 w-56">
-        <cw-combobox multiple loading [open]="true" searchPlaceholder="Rechercher une personne…" ariaLabel="Assignés" />
+        <cw-combobox multiple loading [open]="true" searchPlaceholder="Search for a person…" ariaLabel="Assignees" />
       </div>`,
   }),
 };
@@ -169,51 +169,47 @@ export const Loading: Story = {
 export const NoResultInvite: Story = {
   render: () => ({
     props: {
-      empty: (query: string) => `Aucun résultat pour « ${query} ».`,
-      invite: (query: string) => `Inviter « ${query} » par e-mail`,
+      empty: (query: string) => `No results for “${query}”.`,
+      invite: (query: string) => `Invite “${query}” by email`,
     },
     template: `
       <div class="h-72 w-56">
         <cw-combobox multiple creatable [emptyText]="empty" [createLabel]="invite"
-                     searchPlaceholder="Rechercher une personne…" ariaLabel="Assignés">${PEOPLE}</cw-combobox>
+                     searchPlaceholder="Search for a person…" ariaLabel="Assignees">${PEOPLE}</cw-combobox>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-    await userEvent.click(within(light(canvasElement)).getByRole('combobox', { name: 'Assignés' }));
+    await userEvent.click(
+      within(light(canvasElement)).getByRole('combobox', { name: 'Assignees' }),
+    );
     await userEvent.keyboard('zoé');
-    const listbox: HTMLElement = within(document.body).getByRole('listbox', { name: 'Assignés' });
+    const listbox: HTMLElement = within(document.body).getByRole('listbox', { name: 'Assignees' });
     // The panel fades in for 300 ms (`animate-menu-in`): it starts at opacity 0.
     await waitFor(() =>
-      expect(
-        within(listbox).getByRole('option', { name: 'Inviter « zoé » par e-mail' }),
-      ).toBeVisible(),
+      expect(within(listbox).getByRole('option', { name: 'Invite “zoé” by email' })).toBeVisible(),
     );
-    await expect(within(document.body).getByText('Aucun résultat pour « zoé ».')).toBeVisible();
+    await expect(within(document.body).getByText('No results for “zoé”.')).toBeVisible();
   },
 };
 
 /** Labels: the search highlights matches and offers to create the exact text typed. */
 export const SearchAndCreate: Story = {
   render: () => ({
-    props: { create: (query: string) => `Créer l'étiquette « ${query} »` },
+    props: { create: (query: string) => `Create label “${query}”` },
     template: `
       <div class="h-56 w-56">
         <cw-combobox multiple creatable [value]="['app']" [createLabel]="create"
-                     searchPlaceholder="Rechercher une étiquette…" ariaLabel="Étiquettes">${LABELS}</cw-combobox>
+                     searchPlaceholder="Search for a label…" ariaLabel="Labels">${LABELS}</cw-combobox>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-    await userEvent.click(
-      within(light(canvasElement)).getByRole('combobox', { name: 'Étiquettes' }),
-    );
+    await userEvent.click(within(light(canvasElement)).getByRole('combobox', { name: 'Labels' }));
     await userEvent.keyboard('mobile');
-    const listbox: HTMLElement = within(document.body).getByRole('listbox', { name: 'Étiquettes' });
+    const listbox: HTMLElement = within(document.body).getByRole('listbox', { name: 'Labels' });
     await expect(within(listbox).getAllByRole('option')).toHaveLength(3);
     // The panel fades in for 300 ms (`animate-menu-in`): it starts at opacity 0.
     await waitFor(() =>
-      expect(
-        within(listbox).getByRole('option', { name: "Créer l'étiquette « mobile »" }),
-      ).toBeVisible(),
+      expect(within(listbox).getByRole('option', { name: 'Create label “mobile”' })).toBeVisible(),
     );
   },
 };
@@ -223,12 +219,12 @@ export const Keyboard: Story = {
   render: () => ({
     template: `
       <div class="h-96 w-56">
-        <cw-combobox placeholder="Choisir une personne" searchPlaceholder="Rechercher une personne…" ariaLabel="Responsable">${PEOPLE}</cw-combobox>
+        <cw-combobox placeholder="Pick a person" searchPlaceholder="Search for a person…" ariaLabel="Owner">${PEOPLE}</cw-combobox>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const trigger: HTMLElement = within(light(canvasElement)).getByRole('combobox', {
-      name: 'Responsable',
+      name: 'Owner',
     });
     await userEvent.click(trigger);
     await userEvent.keyboard('{Escape}');
@@ -237,13 +233,13 @@ export const Keyboard: Story = {
 
     await userEvent.keyboard('{ArrowDown}');
     const search: HTMLElement = within(document.body).getByRole('combobox', {
-      name: 'Rechercher une personne…',
+      name: 'Search for a person…',
     });
     await waitFor(() => expect(search).toHaveFocus());
 
     await userEvent.keyboard('ines');
     const listbox: HTMLElement = within(document.body).getByRole('listbox', {
-      name: 'Responsable',
+      name: 'Owner',
     });
     const ines: HTMLElement = within(listbox).getByRole('option', { name: /Inès Duval/ });
     await expect(search).toHaveAttribute('aria-activedescendant', ines.id);
@@ -262,16 +258,16 @@ export const MinWidth: Story = {
     props: { people },
     template: `
       <div class="h-80 w-28">
-        <cw-combobox multiple minWidth="56" size="sm" [summary]="people" placeholder="Personnes"
-                     searchPlaceholder="Rechercher une personne…" ariaLabel="Assignés">${PEOPLE}</cw-combobox>
+        <cw-combobox multiple minWidth="56" size="sm" [summary]="people" placeholder="People"
+                     searchPlaceholder="Search for a person…" ariaLabel="Assignees">${PEOPLE}</cw-combobox>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const trigger: HTMLElement = within(light(canvasElement)).getByRole('combobox', {
-      name: 'Assignés',
+      name: 'Assignees',
     });
     await userEvent.click(trigger);
-    const listbox: HTMLElement = within(document.body).getByRole('listbox', { name: 'Assignés' });
+    const listbox: HTMLElement = within(document.body).getByRole('listbox', { name: 'Assignees' });
     const panel: HTMLElement | null = listbox.closest<HTMLElement>('[data-state]');
     // `offsetWidth` ignores the entrance scale of `animate-menu-in`.
     await expect(trigger.offsetWidth).toBe(112);
@@ -282,20 +278,20 @@ export const MinWidth: Story = {
 
 /**
  * Trigger template (`cwComboboxTrigger`): the trigger stacks the chosen people's avatars before
- * « 2 personnes » (mockup `App.dc.html`, task creation), instead of the summary alone.
+ * “2 people” (mockup `App.dc.html`, task creation), instead of the summary alone.
  */
 export const TriggerTemplate: Story = {
   render: () => ({
     template: `
       <div class="w-56">
-        <cw-combobox multiple [value]="['lea', 'karim']" ariaLabel="Assignés">
+        <cw-combobox multiple [value]="['lea', 'karim']" ariaLabel="Assignees">
           <ng-template cwComboboxTrigger let-values let-labels="labels">
             <span class="flex -space-x-1.5" aria-hidden="true">
               @for (label of labels; track label) {
                 <cw-avatar [name]="label" size="xs" />
               }
             </span>
-            <span class="truncate">{{ values.length }} personnes</span>
+            <span class="truncate">{{ values.length }} people</span>
           </ng-template>
           ${PEOPLE}
         </cw-combobox>
@@ -303,8 +299,8 @@ export const TriggerTemplate: Story = {
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const trigger: HTMLElement = within(light(canvasElement)).getByRole('combobox', {
-      name: 'Assignés',
+      name: 'Assignees',
     });
-    await expect(trigger).toHaveTextContent('2 personnes');
+    await expect(trigger).toHaveTextContent('2 people');
   },
 };

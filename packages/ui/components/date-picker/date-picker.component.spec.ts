@@ -33,7 +33,7 @@ function named(root: ParentNode, name: string, selector: string = 'button'): HTM
   return found;
 }
 
-/* A preset is named by its label and the date it shows (“Demain Thu, Nov 19”). */
+/* A preset is named by its label and the date it shows (“Tomorrow Thu, Nov 19”). */
 /**
  * Function preset
  *
@@ -86,7 +86,7 @@ function press(target: Element, key: string): void {
   imports: [CwDatePicker],
   template: `
     <cw-date-picker
-      ariaLabel="Échéance"
+      ariaLabel="Due date"
       [variant]="variant()"
       [mode]="mode()"
       [presets]="presets"
@@ -176,9 +176,9 @@ class Host {
    * @readonly
    */
   public readonly presets: CwDatePreset[] = [
-    { label: 'Demain', date: new Date(2026, 10, 19) },
-    { label: 'Fin du sprint', date: new Date(2026, 10, 27) },
-    { label: 'Sans échéance', date: null },
+    { label: 'Tomorrow', date: new Date(2026, 10, 19) },
+    { label: 'End of sprint', date: new Date(2026, 10, 27) },
+    { label: 'No due date', date: null },
   ];
   // #endregion
 }
@@ -197,7 +197,7 @@ describe('CwDatePicker', () => {
   });
 
   it('shows the placeholder and announces a dialog popup', () => {
-    const trigger: HTMLElement = named(host, 'Échéance, Pick a date');
+    const trigger: HTMLElement = named(host, 'Due date, Pick a date');
     expect(trigger.textContent.trim()).toBe('Pick a date');
     expect(trigger.hasAttribute('data-placeholder')).toBe(true);
     expect(trigger.getAttribute('aria-haspopup')).toBe('dialog');
@@ -207,7 +207,7 @@ describe('CwDatePicker', () => {
   it('opens on the picked day, picks a day, closes and gives the focus back', async () => {
     component.value.set(new Date(2026, 10, 18));
     await fixture.whenStable();
-    const trigger: HTMLElement = named(host, 'Échéance, Wed, Nov 18, 2026');
+    const trigger: HTMLElement = named(host, 'Due date, Wed, Nov 18, 2026');
     expect(trigger.textContent.trim()).toBe('Wed, Nov 18, 2026');
 
     trigger.click();
@@ -225,7 +225,7 @@ describe('CwDatePicker', () => {
     expect((component.value() as Date).getDate()).toBe(20);
     expect(dialog()).toBeNull();
     expect(component.open()).toBe(false);
-    expect(document.activeElement).toBe(named(host, 'Échéance, Fri, Nov 20, 2026'));
+    expect(document.activeElement).toBe(named(host, 'Due date, Fri, Nov 20, 2026'));
   });
 
   it('starts the weeks of its calendar on Monday, or on the day given', async () => {
@@ -249,7 +249,7 @@ describe('CwDatePicker', () => {
   });
 
   it('opens with ArrowDown and closes on Escape without changing the value', async () => {
-    const trigger: HTMLElement = named(host, 'Échéance, Pick a date');
+    const trigger: HTMLElement = named(host, 'Due date, Pick a date');
     press(trigger, 'ArrowDown');
     await fixture.whenStable();
     expect(dialog()).not.toBeNull();
@@ -261,23 +261,23 @@ describe('CwDatePicker', () => {
     expect(document.activeElement).toBe(trigger);
   });
 
-  it('picks a preset, checks the current one and clears with “Sans échéance” or “Clear”', async () => {
+  it('picks a preset, checks the current one and clears with “No due date” or “Clear”', async () => {
     component.open.set(true);
     await fixture.whenStable();
     const panel: HTMLElement | null = dialog();
     if (!panel) throw new Error('No panel');
-    expect(preset(panel, 'Sans échéance').getAttribute('aria-pressed')).toBe('true');
-    expect(preset(panel, 'Demain').textContent).toContain('Thu, Nov 19');
+    expect(preset(panel, 'No due date').getAttribute('aria-pressed')).toBe('true');
+    expect(preset(panel, 'Tomorrow').textContent).toContain('Thu, Nov 19');
 
-    preset(panel, 'Demain').click();
+    preset(panel, 'Tomorrow').click();
     await fixture.whenStable();
     expect((component.value() as Date).getDate()).toBe(19);
 
-    named(host, 'Échéance, Thu, Nov 19, 2026').click();
+    named(host, 'Due date, Thu, Nov 19, 2026').click();
     await fixture.whenStable();
     const reopened: HTMLElement | null = dialog();
     if (!reopened) throw new Error('No panel');
-    expect(preset(reopened, 'Demain').getAttribute('aria-pressed')).toBe('true');
+    expect(preset(reopened, 'Tomorrow').getAttribute('aria-pressed')).toBe('true');
 
     named(reopened, 'Clear').click();
     await fixture.whenStable();
@@ -341,7 +341,7 @@ describe('CwDatePicker', () => {
     await fixture.whenStable();
     const field: HTMLInputElement = named(
       host,
-      'Échéance (mm/dd/yyyy)',
+      'Due date (mm/dd/yyyy)',
       'input',
     ) as HTMLInputElement;
 
@@ -370,7 +370,7 @@ describe('CwDatePicker', () => {
      */
     @Component({
       imports: [CwDatePicker, ReactiveFormsModule],
-      template: `<cw-date-picker ariaLabel="Début" [formControl]="start" />`,
+      template: `<cw-date-picker ariaLabel="Start" [formControl]="start" />`,
     })
     class ReactiveHost {
       // #region Properties
@@ -393,7 +393,7 @@ describe('CwDatePicker', () => {
     reactive.autoDetectChanges();
     await reactive.whenStable();
     const element: HTMLElement = reactive.nativeElement as HTMLElement;
-    const trigger: HTMLElement = named(element, 'Début, Mon, Nov 16, 2026');
+    const trigger: HTMLElement = named(element, 'Start, Mon, Nov 16, 2026');
 
     trigger.click();
     await reactive.whenStable();
@@ -405,7 +405,7 @@ describe('CwDatePicker', () => {
 
     reactive.componentInstance.start.disable();
     await reactive.whenStable();
-    expect((named(element, 'Début, Tue, Nov 17, 2026') as HTMLButtonElement).disabled).toBe(true);
+    expect((named(element, 'Start, Tue, Nov 17, 2026') as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('is a Signal Forms value control', async () => {
@@ -417,7 +417,7 @@ describe('CwDatePicker', () => {
      */
     @Component({
       imports: [CwDatePicker, FormField],
-      template: `<cw-date-picker ariaLabel="Échéance" [formField]="task.due" />`,
+      template: `<cw-date-picker ariaLabel="Due date" [formField]="task.due" />`,
     })
     class SignalHost {
       // #region Properties
@@ -452,7 +452,7 @@ describe('CwDatePicker', () => {
     await signalFixture.whenStable();
     const element: HTMLElement = signalFixture.nativeElement as HTMLElement;
 
-    named(element, 'Échéance, Wed, Nov 18, 2026').click();
+    named(element, 'Due date, Wed, Nov 18, 2026').click();
     await signalFixture.whenStable();
     const panel: HTMLElement | null = dialog();
     if (!panel) throw new Error('No panel');
@@ -473,7 +473,7 @@ describe('provideCwLocale', () => {
     fixture.detectChanges();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
 
-    expect(named(host, 'Échéance, Wed, Nov 18, 2026').textContent.trim()).toBe('Wed, Nov 18, 2026');
+    expect(named(host, 'Due date, Wed, Nov 18, 2026').textContent.trim()).toBe('Wed, Nov 18, 2026');
   });
 
   it('displays and parses month-first input and rejects day-first input', async () => {
@@ -483,7 +483,7 @@ describe('provideCwLocale', () => {
     fixture.autoDetectChanges();
     const field: HTMLInputElement = named(
       fixture.nativeElement as HTMLElement,
-      'Échéance (mm/dd/yyyy)',
+      'Due date (mm/dd/yyyy)',
       'input',
     ) as HTMLInputElement;
     expect(field.placeholder).toBe('mm/dd/yyyy');
@@ -545,7 +545,7 @@ describe('provideCwLocale with another calendar or digits', () => {
   it('keeps the Gregorian year of a Thai locale', async () => {
     const result: { shown: string; value: unknown; invalid: string | null } = await commitShown(
       'th-TH',
-      'Échéance (dd/mm/yyyy)',
+      'Due date (dd/mm/yyyy)',
     );
 
     expect(result.shown).toBe('18/11/2026');
@@ -556,7 +556,7 @@ describe('provideCwLocale with another calendar or digits', () => {
   it('writes Latin digits in an Arabic locale and parses its right-to-left marks back', async () => {
     const result: { shown: string; value: unknown; invalid: string | null } = await commitShown(
       'ar-EG',
-      'Échéance (dd/mm/yyyy)',
+      'Due date (dd/mm/yyyy)',
     );
 
     expect(result.shown).toBe('18‏/11‏/2026');
@@ -578,7 +578,7 @@ describe('locale input', () => {
   @Component({
     imports: [CwDatePicker],
     template: `
-      <cw-date-picker ariaLabel="Échéance" variant="input" locale="en-US" />
+      <cw-date-picker ariaLabel="Due date" variant="input" locale="en-US" />
       <cw-date-picker
         ariaLabel="Rappel"
         variant="input"
@@ -595,7 +595,7 @@ describe('locale input', () => {
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
     const field: HTMLInputElement = named(
       host,
-      'Échéance (mm/dd/yyyy)',
+      'Due date (mm/dd/yyyy)',
       'input',
     ) as HTMLInputElement;
 
@@ -624,10 +624,10 @@ describe('provideCwDatePickerLabels', () => {
 @Component({
   imports: [CwDatePicker, CwDatePickerTrigger],
   template: `
-    <cw-date-picker ariaLabel="Échéance" placeholder="Date d'échéance" [(value)]="due">
+    <cw-date-picker ariaLabel="Due date" placeholder="Set a due date" [(value)]="due">
       <ng-template cwDatePickerTrigger let-value let-text="text" let-placeholder="placeholder">
         @if (value) {
-          <span>Demain · {{ text }}</span>
+          <span>Tomorrow · {{ text }}</span>
         } @else {
           <span>{{ placeholder }}</span>
         }
@@ -665,11 +665,11 @@ describe('CwDatePicker with a trigger template', () => {
         .map((id) => host.querySelector(`[id="${id}"]`)?.textContent.trim() ?? '')
         .join(' ');
     expect(trigger.matches('button')).toBe(true);
-    expect(name()).toBe("Échéance, Date d'échéance");
+    expect(name()).toBe('Due date, Set a due date');
 
     fixture.componentInstance.due.set(new Date(2026, 10, 19));
     await fixture.whenStable();
-    expect(name()).toMatch(/^Échéance, Demain · .*19/);
+    expect(name()).toMatch(/^Due date, Tomorrow · .*19/);
     expect(trigger.getAttribute('data-placeholder')).toBeNull();
   });
 });

@@ -43,7 +43,7 @@ function control(host: HTMLElement, name: string): HTMLButtonElement {
     <cw-switch
       [(checked)]="mail"
       (checkedChange)="changes.set(changes() + 1)"
-      ariaLabel="Notifications par e-mail"
+      ariaLabel="Email notifications"
     />
     <cw-switch id="slack" disabled />
     <label for="slack">Notifications Slack</label>
@@ -91,7 +91,7 @@ describe('CwSwitch', () => {
     });
 
     it('toggles the checked model on click and emits checkedChange', async () => {
-      const mail: HTMLButtonElement = control(host, 'Notifications par e-mail');
+      const mail: HTMLButtonElement = control(host, 'Email notifications');
       expect(mail.getAttribute('aria-checked')).toBe('false');
 
       mail.click();
@@ -110,7 +110,7 @@ describe('CwSwitch', () => {
       component.mail.set(true);
       await fixture.whenStable();
 
-      expect(control(host, 'Notifications par e-mail').getAttribute('aria-checked')).toBe('true');
+      expect(control(host, 'Email notifications').getAttribute('aria-checked')).toBe('true');
     });
 
     it('is named by its label and stays inert when disabled', () => {
@@ -128,7 +128,7 @@ describe('CwSwitch', () => {
      */
     @Component({
       imports: [CwSwitch, ReactiveFormsModule],
-      template: `<cw-switch [formControl]="sync" ariaLabel="Synchroniser le calendrier" />`,
+      template: `<cw-switch [formControl]="sync" ariaLabel="Sync the calendar" />`,
     })
     class ReactiveHost {
       // #region Properties
@@ -152,7 +152,7 @@ describe('CwSwitch', () => {
     fixture.autoDetectChanges();
     const sync: HTMLButtonElement = control(
       fixture.nativeElement as HTMLElement,
-      'Synchroniser le calendrier',
+      'Sync the calendar',
     );
 
     fixture.componentInstance.sync.setValue(true);
@@ -180,7 +180,7 @@ describe('CwSwitch', () => {
      */
     @Component({
       imports: [CwSwitch, FormsModule],
-      template: `<cw-switch [(ngModel)]="digest" ariaLabel="Résumé quotidien" />`,
+      template: `<cw-switch [(ngModel)]="digest" ariaLabel="Daily digest" />`,
     })
     class TemplateHost {
       // #region Properties
@@ -204,10 +204,7 @@ describe('CwSwitch', () => {
     // NgModel writes its value in a microtask after the first check.
     await new Promise((resolve) => setTimeout(resolve));
     await fixture.whenStable();
-    const digest: HTMLButtonElement = control(
-      fixture.nativeElement as HTMLElement,
-      'Résumé quotidien',
-    );
+    const digest: HTMLButtonElement = control(fixture.nativeElement as HTMLElement, 'Daily digest');
     expect(digest.getAttribute('aria-checked')).toBe('true');
 
     digest.click();
@@ -225,7 +222,7 @@ describe('CwSwitch', () => {
      */
     @Component({
       imports: [CwSwitch, FormField],
-      template: `<cw-switch [formField]="settings.private" ariaLabel="Espace privé" />`,
+      template: `<cw-switch [formField]="settings.private" ariaLabel="Private space" />`,
     })
     class SignalHost {
       // #region Properties
@@ -259,7 +256,7 @@ describe('CwSwitch', () => {
     fixture.autoDetectChanges();
     const privateSpace: HTMLButtonElement = control(
       fixture.nativeElement as HTMLElement,
-      'Espace privé',
+      'Private space',
     );
 
     privateSpace.click();

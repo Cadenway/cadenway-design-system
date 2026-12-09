@@ -307,7 +307,7 @@ export class CwQuestionnaire implements QuestionnaireRef {
    */
   private go(step: number): void {
     this.step.set(step);
-    // Questionnaire sheet, "Accessibilité": on each question the focus goes to its legend.
+    // Questionnaire sheet, accessibility section: on each question the focus goes to its legend.
     afterNextRender(
       () => {
         this.current()?.focusTitle();

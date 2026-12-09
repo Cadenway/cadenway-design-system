@@ -10,7 +10,7 @@ import type {
  * Constant CW_BLOCK_TYPES
  *
  * @description
- * The ten block types of the mockup (App.dc.html, `BLOCK_TYPES`), in its order, with its labels, icons and Markdown hints: the default entries of the « / » menu.
+ * The ten block types of the mockup (App.dc.html, `BLOCK_TYPES`), in its order, with its labels, icons and Markdown hints: the default entries of the “/” menu.
  *
  * @type {readonly CwBlockType[]}
  */

@@ -53,7 +53,7 @@ export interface CwAttachmentLabels {
    * @readonly
    *
    * @description
-   * Type word of an image on the second line (« 312 KB · Image »).
+   * Type word of an image on the second line (“312 KB · Image”).
    *
    * @type {string}
    */
@@ -207,7 +207,7 @@ export interface CwAttachmentLabels {
    * @readonly
    *
    * @description
-   * Upload time of a file uploaded less than a minute ago (« just now »).
+   * Upload time of a file uploaded less than a minute ago (“just now”).
    *
    * @type {string | undefined}
    */
@@ -218,7 +218,7 @@ export interface CwAttachmentLabels {
    * @readonly
    *
    * @description
-   * Accessible name of the viewer, before the shown name (« Preview: mockup.png »).
+   * Accessible name of the viewer, before the shown name (“Preview: mockup.png”).
    *
    * @type {string | undefined}
    */

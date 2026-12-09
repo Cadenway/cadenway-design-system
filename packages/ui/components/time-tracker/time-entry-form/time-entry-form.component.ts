@@ -159,7 +159,7 @@ export class CwTimeEntryForm implements FormValueControl<CwTimeEntryDraft>, Cont
    * Property cancel
    *
    * @description
-   * Emits on Annuler or Escape.
+   * Emits on Cancel or Escape.
    *
    * @type {OutputEmitterRef<void>}
    * @readonly

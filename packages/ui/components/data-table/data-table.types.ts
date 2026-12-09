@@ -554,7 +554,7 @@ export interface CwBulkAction {
    * Property variant
    *
    * @description
-   * `destructive` writes the label in `text-destructive` (Supprimer).
+   * `destructive` writes the label in `text-destructive` (Delete).
    *
    * @type {'default' | 'destructive' | undefined}
    * @readonly

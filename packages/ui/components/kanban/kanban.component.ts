@@ -1654,7 +1654,7 @@ export class CwKanban<T> implements KanbanBoard {
           this.step(id, position.column, position.lane, index);
           return true;
         }
-        // At the edge of a cell, the card goes to the neighbouring lane (Kanban sheet, "Clavier").
+        // At the edge of a cell, the card goes to the neighbouring lane (Kanban sheet, "Keyboard").
         const lanes: readonly (string | null)[] = this.openLanes();
         const lane: string | null | undefined = atIndex(lanes, lanes.indexOf(position.lane) + step);
         if (lane !== undefined && lane !== null) {

@@ -3,7 +3,7 @@
  *
  * @description
  * A text without accents nor case, to match a search or a typeahead against labels (Combobox sheet:
- * « sans accents ni casse »): « Élevée » and « elevee » fold to the same text.
+ * accent- and case-insensitive): `Naïve Café` and `naive cafe` fold to the same text.
  *
  * Shared across the entry points of `@cadenway/ui`; not public API (`ɵ` prefix).
  *

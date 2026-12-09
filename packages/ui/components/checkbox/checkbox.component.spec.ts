@@ -40,10 +40,10 @@ function box(host: HTMLElement, name: string): HTMLButtonElement {
 @Component({
   imports: [CwCheckbox],
   template: `
-    <cw-checkbox [(checked)]="accepted" ariaLabel="Accepter" />
-    <cw-checkbox [(checked)]="all" [(indeterminate)]="partial" ariaLabel="Tout sélectionner" />
+    <cw-checkbox [(checked)]="accepted" ariaLabel="Accept" />
+    <cw-checkbox [(checked)]="all" [(indeterminate)]="partial" ariaLabel="Select all" />
     <cw-checkbox id="notify" disabled />
-    <label for="notify">Notifier</label>
+    <label for="notify">Notify</label>
   `,
 })
 class ModelHost {
@@ -100,7 +100,7 @@ describe('CwCheckbox', () => {
     });
 
     it('toggles the checked model on click', async () => {
-      const accept: HTMLButtonElement = box(host, 'Accepter');
+      const accept: HTMLButtonElement = box(host, 'Accept');
       expect(accept.getAttribute('aria-checked')).toBe('false');
 
       accept.click();
@@ -111,7 +111,7 @@ describe('CwCheckbox', () => {
     });
 
     it('reads mixed when indeterminate and checks everything on click', async () => {
-      const all: HTMLButtonElement = box(host, 'Tout sélectionner');
+      const all: HTMLButtonElement = box(host, 'Select all');
       expect(all.getAttribute('aria-checked')).toBe('mixed');
 
       all.click();
@@ -122,7 +122,7 @@ describe('CwCheckbox', () => {
     });
 
     it('is named by its label and stays inert when disabled', () => {
-      const notify: HTMLButtonElement = box(host, 'Notifier');
+      const notify: HTMLButtonElement = box(host, 'Notify');
 
       expect(notify.disabled).toBe(true);
     });
@@ -138,7 +138,7 @@ describe('CwCheckbox', () => {
      */
     @Component({
       imports: [CwCheckbox, ReactiveFormsModule],
-      template: `<cw-checkbox [formControl]="terms" ariaLabel="Conditions" />`,
+      template: `<cw-checkbox [formControl]="terms" ariaLabel="Terms" />`,
     })
     class ReactiveHost {
       // #region Properties
@@ -161,7 +161,7 @@ describe('CwCheckbox', () => {
     const fixture: ComponentFixture<ReactiveHost> = TestBed.createComponent(ReactiveHost);
     fixture.autoDetectChanges();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
-    const terms: HTMLButtonElement = box(host, 'Conditions');
+    const terms: HTMLButtonElement = box(host, 'Terms');
 
     fixture.componentInstance.terms.setValue(true);
     await fixture.whenStable();

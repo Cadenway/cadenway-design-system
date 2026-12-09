@@ -55,7 +55,7 @@ export function atMinutes(date: Date, minutes: number): Date {
  * Function formatTime
  *
  * @description
- * « 9:30 », as the mockup writes hours.
+ * “9:30”, as the mockup writes hours.
  *
  * @param {number} minutes - Minutes after midnight.
  * @returns {string} Formatted hour and minute.
