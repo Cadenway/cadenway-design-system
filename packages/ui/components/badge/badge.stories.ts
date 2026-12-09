@@ -134,8 +134,8 @@ export const Priorities: Story = {
       getByRole(role: string, options?: { name?: string }): HTMLElement;
       getByText(text: string): HTMLElement;
     } = within(light(canvasElement));
-    await expect(scope.getByRole('img', { name: 'Priorité haute' })).toBeInTheDocument();
-    await expect(scope.getByText('Urgente')).toBeInTheDocument();
+    await expect(scope.getByRole('img', { name: 'High priority' })).toBeInTheDocument();
+    await expect(scope.getByText('Urgent')).toBeInTheDocument();
   },
 };
 

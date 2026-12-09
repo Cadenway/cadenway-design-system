@@ -61,57 +61,57 @@ describe('CwMarkdown', () => {
 
   it('renders headings, paragraphs and line breaks', async () => {
     const root: HTMLElement = await render(
-      '# Objectif\n\n## Étapes\n\n### Détail\n\nPremière ligne\nseconde ligne',
+      '# Goal\n\n## Steps\n\n### Detail\n\nFirst line\nsecond line',
     );
-    expect(root.querySelector('h1')?.textContent.trim()).toBe('Objectif');
-    expect(root.querySelector('h2')?.textContent.trim()).toBe('Étapes');
-    expect(root.querySelector('h3')?.textContent.trim()).toBe('Détail');
+    expect(root.querySelector('h1')?.textContent.trim()).toBe('Goal');
+    expect(root.querySelector('h2')?.textContent.trim()).toBe('Steps');
+    expect(root.querySelector('h3')?.textContent.trim()).toBe('Detail');
     const paragraph: HTMLParagraphElement | null = root.querySelector('p');
     expect(paragraph?.querySelector('br')).not.toBeNull();
-    expect(paragraph?.textContent).toBe('Première ligneseconde ligne');
+    expect(paragraph?.textContent).toBe('First linesecond line');
   });
 
   it('renders the inline marks of the Cadenway grammar without extra spaces', async () => {
     const root: HTMLElement = await render(
-      'Le **gras**, *italique*, __souligné__, ~~barré~~ et `code`.',
+      'The **bold**, *italic*, __underlined__, ~~struck~~ and `code`.',
     );
     const paragraph: HTMLElement = root.querySelector('p') as HTMLElement;
-    expect(paragraph.textContent).toBe('Le gras, italique, souligné, barré et code.');
-    expect(paragraph.querySelector('strong')?.textContent).toBe('gras');
-    expect(paragraph.querySelector('em')?.textContent).toBe('italique');
-    expect(paragraph.querySelector('u')?.textContent).toBe('souligné');
-    expect(paragraph.querySelector('del')?.textContent).toBe('barré');
+    expect(paragraph.textContent).toBe('The bold, italic, underlined, struck and code.');
+    expect(paragraph.querySelector('strong')?.textContent).toBe('bold');
+    expect(paragraph.querySelector('em')?.textContent).toBe('italic');
+    expect(paragraph.querySelector('u')?.textContent).toBe('underlined');
+    expect(paragraph.querySelector('del')?.textContent).toBe('struck');
     expect(paragraph.querySelector('code')?.textContent).toBe('code');
   });
 
   it('reads __text__ as underline, never as bold', async () => {
-    const root: HTMLElement = await render('__souligné__ et **gras**');
+    const root: HTMLElement = await render('__underlined__ and **bold**');
     expect(root.querySelectorAll('strong')).toHaveLength(1);
-    expect(root.querySelector('u')?.textContent).toBe('souligné');
+    expect(root.querySelector('u')?.textContent).toBe('underlined');
   });
 
   it('keeps safe links and drops dangerous addresses', async () => {
     const root: HTMLElement = await render(
-      '[Spec](https://cadenway.fr/spec) [Piège](javascript:alert(1)) [Données](data:text/html,x) [Relatif](/taches/CAD-482)',
+      '[Spec](https://cadenway.fr/spec) [Trap](javascript:alert(1)) [Data](data:text/html,x) [Relative](/tasks/CAD-482)',
     );
     const links: HTMLAnchorElement[] = Array.from(root.querySelectorAll('a'));
-    expect(links.map((link) => link.textContent)).toEqual(['Spec', 'Relatif']);
+    expect(links.map((link) => link.textContent)).toEqual(['Spec', 'Relative']);
     expect(links[0].getAttribute('href')).toBe('https://cadenway.fr/spec');
     expect(links[0].getAttribute('target')).toBe('_blank');
     expect(links[0].getAttribute('rel')).toBe('noopener noreferrer');
-    expect(root.textContent).toContain('Piège');
-    expect(root.textContent).toContain('Données');
+    expect(root.textContent).toContain('Trap');
+    expect(root.textContent).toContain('Data');
   });
 
   it('never injects HTML: markup shows as text', async () => {
     const root: HTMLElement = await render(
-      '<img src=x onerror="alert(1)">\n\nTexte <b>gras</b> & <script>x</script>',
+      '<img src=x onerror="alert(1)">\n\nText <b>bold</b> & <script>x</script>',
     );
     expect(root.querySelector('img')).toBeNull();
     expect(root.querySelector('b')).toBeNull();
     expect(root.querySelector('script')).toBeNull();
     expect(root.textContent).toContain('<img src=x onerror="alert(1)">');
-    expect(root.textContent).toContain('<b>gras</b>');
+    expect(root.textContent).toContain('<b>bold</b>');
   });
 
   it('decodes the entities the editor writes', async () => {
@@ -121,7 +121,7 @@ describe('CwMarkdown', () => {
 
   it('renders bullet, numbered and task lists', async () => {
     const root: HTMLElement = await render(
-      '- un\n- deux\n\n3. trois\n4. quatre\n\n- [ ] à faire\n- [x] fait',
+      '- one\n- two\n\n3. three\n4. four\n\n- [ ] to do\n- [x] done',
     );
     const lists: NodeListOf<Element> = root.querySelectorAll('ul, ol');
     expect(lists).toHaveLength(3);
@@ -135,33 +135,33 @@ describe('CwMarkdown', () => {
     );
     expect(boxes.map((box) => [box.getAttribute('aria-label'), box.checked, box.disabled])).toEqual(
       [
-        ['à faire', false, true],
-        ['fait', true, true],
+        ['to do', false, true],
+        ['done', true, true],
       ],
     );
   });
 
   it('renders quotes, separators and code blocks through cw-code-block', async () => {
-    const root: HTMLElement = await render('> Citation\n\n---\n\n```ts\nconst a = 1 < 2;\n```');
-    expect(root.querySelector('blockquote')?.textContent.trim()).toBe('Citation');
+    const root: HTMLElement = await render('> Quote\n\n---\n\n```ts\nconst a = 1 < 2;\n```');
+    expect(root.querySelector('blockquote')?.textContent.trim()).toBe('Quote');
     expect(root.querySelector('hr')).not.toBeNull();
     const code: Element | null = root.querySelector('cw-code-block');
     expect(code).not.toBeNull();
     expect(code?.textContent).toContain('const a = 1 < 2;');
   });
 
-  it('renders mentions, read as « mention » and the name', async () => {
-    const root: HTMLElement = await render(`Merci ${ɵwriteMention('u-1', 'Karim Benali')} !`);
+  it('renders mentions, read as “mention” and the name', async () => {
+    const root: HTMLElement = await render(`Thanks ${ɵwriteMention('u-1', 'Karim Benali')}!`);
     const mention: Element | null = root.querySelector('[data-mention]');
     expect(mention?.textContent).toBe('mention @Karim Benali');
     expect(mention?.getAttribute('data-id')).toBe('u-1');
   });
 
   it('updates when the source changes', async () => {
-    let root: HTMLElement = await render('Avant');
-    expect(root.textContent.trim()).toBe('Avant');
-    root = await render('Après');
-    expect(root.textContent.trim()).toBe('Après');
+    let root: HTMLElement = await render('Before');
+    expect(root.textContent.trim()).toBe('Before');
+    root = await render('After');
+    expect(root.textContent.trim()).toBe('After');
   });
 });
 
@@ -278,117 +278,117 @@ describe('CwMarkdown interactive tasks', () => {
   });
 
   it('keeps the boxes disabled and silent by default', async () => {
-    const boxes: (name: string) => HTMLInputElement[] = await render('- [ ] Relire', false);
-    const box: HTMLInputElement = boxes('Relire')[0];
+    const boxes: (name: string) => HTMLInputElement[] = await render('- [ ] Review', false);
+    const box: HTMLInputElement = boxes('Review')[0];
     expect(box.disabled).toBe(true);
     box.click();
     await fixture.whenStable();
     expect(fixture.componentInstance.toggles).toEqual([]);
-    expect(fixture.componentInstance.source()).toBe('- [ ] Relire');
+    expect(fixture.componentInstance.source()).toBe('- [ ] Review');
   });
 
   it('enables the boxes, named by the task text, and emits the flipped source', async () => {
     const boxes: (name: string) => HTMLInputElement[] = await render(
-      '- [ ] Relire la **spec**\n- [x] Fait',
+      '- [ ] Review the **spec**\n- [x] Done',
     );
-    const review: HTMLInputElement = boxes('Relire la spec')[0];
+    const review: HTMLInputElement = boxes('Review the spec')[0];
     expect(review.disabled).toBe(false);
     review.click();
     await fixture.whenStable();
     expect(fixture.componentInstance.toggles).toEqual([
-      { source: '- [x] Relire la **spec**\n- [x] Fait', index: 0, checked: true },
+      { source: '- [x] Review the **spec**\n- [x] Done', index: 0, checked: true },
     ]);
-    expect(boxes('Relire la spec')[0].checked).toBe(true);
+    expect(boxes('Review the spec')[0].checked).toBe(true);
 
-    boxes('Fait')[0].click();
+    boxes('Done')[0].click();
     await fixture.whenStable();
     expect(fixture.componentInstance.toggles[1]).toEqual({
-      source: '- [x] Relire la **spec**\n- [ ] Fait',
+      source: '- [x] Review the **spec**\n- [ ] Done',
       index: 1,
       checked: false,
     });
   });
 
   it('toggles a task of a nested list and leaves its parent and indentation alone', async () => {
-    const source: string = '- [ ] Parent\n    - [ ] Enfant\n    - [x] Autre\n- [ ] Suivant';
+    const source: string = '- [ ] Parent\n    - [ ] Child\n    - [x] Other\n- [ ] Next';
     const boxes: (name: string) => HTMLInputElement[] = await render(source);
-    boxes('Enfant')[0].click();
+    boxes('Child')[0].click();
     await fixture.whenStable();
     expect(fixture.componentInstance.toggles).toEqual([
       {
-        source: '- [ ] Parent\n    - [x] Enfant\n    - [x] Autre\n- [ ] Suivant',
+        source: '- [ ] Parent\n    - [x] Child\n    - [x] Other\n- [ ] Next',
         index: 1,
         checked: true,
       },
     ]);
     expect(boxes('Parent')[0].checked).toBe(false);
-    expect(boxes('Enfant')[0].checked).toBe(true);
+    expect(boxes('Child')[0].checked).toBe(true);
   });
 
   it('gives each task of a list mixing tasks and plain items its box, ordered or not', async () => {
-    const source: string = '- Note\n- [ ] Relire\n- [x] Fait\n\n1. Préparer\n2. [ ] Envoyer';
+    const source: string = '- Note\n- [ ] Review\n- [x] Done\n\n1. Prepare\n2. [ ] Send';
     const boxes: (name: string) => HTMLInputElement[] = await render(source);
     const root: HTMLElement = fixture.nativeElement as HTMLElement;
 
     expect(root.querySelectorAll('input[type="checkbox"]')).toHaveLength(3);
-    expect(boxes('Relire')[0].checked).toBe(false);
-    expect(boxes('Fait')[0].checked).toBe(true);
+    expect(boxes('Review')[0].checked).toBe(false);
+    expect(boxes('Done')[0].checked).toBe(true);
     expect(root.querySelector('ul')?.textContent).toContain('Note');
     expect(root.querySelector('ol')?.querySelector('input[type="checkbox"]')).toBe(
-      boxes('Envoyer')[0],
+      boxes('Send')[0],
     );
 
-    boxes('Envoyer')[0].click();
+    boxes('Send')[0].click();
     await fixture.whenStable();
     expect(fixture.componentInstance.toggles).toEqual([
       {
-        source: '- Note\n- [ ] Relire\n- [x] Fait\n\n1. Préparer\n2. [x] Envoyer',
+        source: '- Note\n- [ ] Review\n- [x] Done\n\n1. Prepare\n2. [x] Send',
         index: 2,
         checked: true,
       },
     ]);
-    boxes('Fait')[0].click();
+    boxes('Done')[0].click();
     await fixture.whenStable();
     expect(fixture.componentInstance.source()).toBe(
-      '- Note\n- [ ] Relire\n- [ ] Fait\n\n1. Préparer\n2. [x] Envoyer',
+      '- Note\n- [ ] Review\n- [ ] Done\n\n1. Prepare\n2. [x] Send',
     );
-    expect(boxes('Envoyer')[0].checked).toBe(true);
+    expect(boxes('Send')[0].checked).toBe(true);
   });
 
   it('keeps the boxes of a mixed list disabled without interactiveTasks', async () => {
-    const boxes: (name: string) => HTMLInputElement[] = await render('- Note\n- [x] Fait', false);
+    const boxes: (name: string) => HTMLInputElement[] = await render('- Note\n- [x] Done', false);
 
-    expect(boxes('Fait')[0].disabled).toBe(true);
-    expect(boxes('Fait')[0].checked).toBe(true);
+    expect(boxes('Done')[0].disabled).toBe(true);
+    expect(boxes('Done')[0].checked).toBe(true);
   });
 
   it('toggles the clicked one of several identical tasks', async () => {
     const boxes: (name: string) => HTMLInputElement[] = await render(
-      '- [ ] Tester\n- [ ] Tester\n\n> - [ ] Tester',
+      '- [ ] Test\n- [ ] Test\n\n> - [ ] Test',
     );
-    expect(boxes('Tester')).toHaveLength(3);
-    boxes('Tester')[1].click();
+    expect(boxes('Test')).toHaveLength(3);
+    boxes('Test')[1].click();
     await fixture.whenStable();
-    expect(fixture.componentInstance.source()).toBe('- [ ] Tester\n- [x] Tester\n\n> - [ ] Tester');
-    boxes('Tester')[2].click();
+    expect(fixture.componentInstance.source()).toBe('- [ ] Test\n- [x] Test\n\n> - [ ] Test');
+    boxes('Test')[2].click();
     await fixture.whenStable();
-    expect(fixture.componentInstance.source()).toBe('- [ ] Tester\n- [x] Tester\n\n> - [x] Tester');
+    expect(fixture.componentInstance.source()).toBe('- [ ] Test\n- [x] Test\n\n> - [x] Test');
     expect(fixture.componentInstance.toggles.map((toggle) => toggle.index)).toEqual([1, 2]);
   });
 
   it('keeps CRLF line endings and skips look-alike lines in code blocks', async () => {
     const source: string =
-      '```\r\n- [ ] Pas une tâche\r\n```\r\n\r\n- [ ] Une tâche\r\n- [X] Finie\r\n';
+      '```\r\n- [ ] Not a task\r\n```\r\n\r\n- [ ] A task\r\n- [X] Finished\r\n';
     const boxes: (name: string) => HTMLInputElement[] = await render(source);
-    boxes('Une tâche')[0].click();
+    boxes('A task')[0].click();
     await fixture.whenStable();
     expect(fixture.componentInstance.toggles[0].source).toBe(
-      '```\r\n- [ ] Pas une tâche\r\n```\r\n\r\n- [x] Une tâche\r\n- [X] Finie\r\n',
+      '```\r\n- [ ] Not a task\r\n```\r\n\r\n- [x] A task\r\n- [X] Finished\r\n',
     );
-    boxes('Finie')[0].click();
+    boxes('Finished')[0].click();
     await fixture.whenStable();
     expect(fixture.componentInstance.toggles[1]).toEqual({
-      source: '```\r\n- [ ] Pas une tâche\r\n```\r\n\r\n- [x] Une tâche\r\n- [ ] Finie\r\n',
+      source: '```\r\n- [ ] Not a task\r\n```\r\n\r\n- [x] A task\r\n- [ ] Finished\r\n',
       index: 1,
       checked: false,
     });
@@ -396,15 +396,15 @@ describe('CwMarkdown interactive tasks', () => {
 
   it('shows the source it is given: a refused change leaves the box as it was', async () => {
     fixture.componentInstance.accept.set(false);
-    const boxes: (name: string) => HTMLInputElement[] = await render('- [ ] Relire');
-    boxes('Relire')[0].click();
+    const boxes: (name: string) => HTMLInputElement[] = await render('- [ ] Review');
+    boxes('Review')[0].click();
     await fixture.whenStable();
     expect(fixture.componentInstance.toggles).toHaveLength(1);
-    expect(boxes('Relire')[0].checked).toBe(false);
+    expect(boxes('Review')[0].checked).toBe(false);
 
     fixture.componentInstance.source.set(fixture.componentInstance.toggles[0].source);
     await fixture.whenStable();
-    expect(boxes('Relire')[0].checked).toBe(true);
+    expect(boxes('Review')[0].checked).toBe(true);
   });
 });
 

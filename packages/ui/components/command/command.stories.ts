@@ -256,7 +256,7 @@ export const Palette: Story = {
       queryByRole: (role: string) => HTMLElement | null;
     } = within(document.body);
     await userEvent.keyboard('{Control>}k{/Control}');
-    const palette: HTMLElement = await body.findByRole('dialog', { name: 'Palette de commandes' });
+    const palette: HTMLElement = await body.findByRole('dialog', { name: 'Command palette' });
     const field: HTMLElement = within(palette).getByRole('combobox');
     await waitFor(() => expect(field).toHaveFocus());
 
@@ -299,7 +299,7 @@ export const PaletteEscapeCloses: Story = {
       queryByRole: (role: string) => HTMLElement | null;
     } = within(document.body);
     await userEvent.click(within(canvasElement).getByRole('button', { name: 'Ouvrir la palette' }));
-    const palette: HTMLElement = await body.findByRole('dialog', { name: 'Palette de commandes' });
+    const palette: HTMLElement = await body.findByRole('dialog', { name: 'Command palette' });
     const field: HTMLElement = within(palette).getByRole('combobox');
     await waitFor(() => expect(field).toHaveFocus());
     // The hint sits in the field row, next to the footer's own key hints.

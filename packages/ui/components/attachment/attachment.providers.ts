@@ -10,7 +10,7 @@ import type { CwAttachmentProvidedLabels } from './attachment.types';
  *
  * @description
  * Provides texts to attachment declarations in an application, route or component subtree.
- * Values merge over the parent and French defaults; explicit inputs still take precedence. A
+ * Values merge over the parent and English defaults; explicit inputs still take precedence. A
  * factory runs once in an injection context when the labels are first read.
  *
  * @param {Partial<CwAttachmentProvidedLabels> | (() => Partial<CwAttachmentProvidedLabels>)} labels - Texts or a factory returning them.

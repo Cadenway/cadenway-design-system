@@ -222,11 +222,11 @@ describe('CwStepper', () => {
     const ol: HTMLElement = list(host, 'Première installation');
 
     expect(steps(ol)).toEqual([
-      'Instance — étape 1, terminée',
-      'Compte administrateur — étape 2, terminée',
-      'Équipe — étape 3, en cours',
-      'Serveur e-mail — étape 4, à venir (optionnelle)',
-      'Premier espace — étape 5, à venir',
+      'Instance — step 1, done',
+      'Compte administrateur — step 2, done',
+      'Équipe — step 3, current',
+      'Serveur e-mail — step 4, upcoming (optional)',
+      'Premier espace — step 5, upcoming',
     ]);
     const current: Element | null = ol.querySelector('[aria-current="step"]');
     expect(current?.textContent).toContain('Équipe');
@@ -236,14 +236,14 @@ describe('CwStepper', () => {
     const ol: HTMLElement = list(host, 'Première installation');
 
     expect(Array.from(ol.querySelectorAll('button')).map((b) => b.textContent.trim())).toEqual([
-      'Instance — étape 1, terminée',
-      'Compte administrateur — étape 2, terminée',
+      'Instance — step 1, done',
+      'Compte administrateur — step 2, done',
     ]);
   });
 
   it('shows the position, the description and only the current panel', () => {
     expect(host.textContent).toContain(
-      'Étape 3 sur 5 — invitez les personnes avec qui vous travaillez.',
+      'Step 3 of 5 — invitez les personnes avec qui vous travaillez.',
     );
     const panel: HTMLElement | null = host.querySelector<HTMLElement>('[role="group"]');
     expect(panel?.getAttribute('aria-labelledby')).toBeTruthy();
@@ -259,7 +259,7 @@ describe('CwStepper', () => {
     await fixture.whenStable();
 
     expect(component.step()).toBe(0);
-    expect(announced).toEqual(['Étape 1 sur 5 : Instance']);
+    expect(announced).toEqual(['Step 1 of 5: Instance']);
     expect(document.activeElement?.textContent).toBe('Votre instance');
   });
 
@@ -271,8 +271,8 @@ describe('CwStepper', () => {
     await fixture.whenStable();
 
     expect(component.step()).toBe(3);
-    expect(steps(list(host, 'Première installation'))[2]).toBe('Équipe — étape 3, terminée');
-    expect(announced).toEqual(['Étape 4 sur 5 : Serveur e-mail']);
+    expect(steps(list(host, 'Première installation'))[2]).toBe('Équipe — step 3, done');
+    expect(announced).toEqual(['Step 4 of 5: Serveur e-mail']);
   });
 
   it('does not move forward from an invalid step in a linear stepper', async () => {
@@ -298,7 +298,7 @@ describe('CwStepper', () => {
     // Compte administrateur is completed: reachable; Équipe was never passed: plain text.
     const ol: HTMLElement = list(host, 'Première installation');
     expect(Array.from(ol.querySelectorAll('button')).map((b) => b.textContent.trim())).toEqual([
-      'Compte administrateur — étape 2, terminée',
+      'Compte administrateur — step 2, done',
     ]);
   });
 
@@ -333,7 +333,7 @@ describe('CwStepper', () => {
     const alert: Element | null = host.querySelector('cw-stepper [role="alert"]');
     expect(alert?.textContent.trim()).toBe('Connexion SMTP refusée.');
     expect(steps(list(host, 'Première installation'))[3]).toBe(
-      'Serveur e-mail — étape 4, en erreur (optionnelle)',
+      'Serveur e-mail — step 4, error (optional)',
     );
   });
 
@@ -489,10 +489,10 @@ describe('CwStepper variant segments', () => {
 
     expect(ol.parentElement?.getAttribute('data-variant')).toBe('segments');
     expect(steps(ol)).toEqual([
-      'Space — étape 1, terminée',
-      'Template — étape 2, en cours',
-      'Team — étape 3, à venir',
-      'Import — étape 4, à venir',
+      'Space — step 1, done',
+      'Template — step 2, current',
+      'Team — step 3, upcoming',
+      'Import — step 4, upcoming',
     ]);
     expect(Array.from(ol.children, (li) => li.getAttribute('aria-current'))).toEqual([
       null,
@@ -516,7 +516,7 @@ describe('CwStepper variant segments', () => {
   });
 
   it('writes no position line of its own', () => {
-    expect(host.textContent).not.toContain('Étape 2 sur 4');
+    expect(host.textContent).not.toContain('Step 2 of 4');
   });
 
   it('moves with next() and previous() and announces the new step', async () => {
@@ -529,7 +529,7 @@ describe('CwStepper variant segments', () => {
     await fixture.whenStable();
 
     expect(component.step()).toBe(1);
-    expect(announced).toEqual(['Étape 3 sur 4 : Team', 'Étape 2 sur 4 : Template']);
+    expect(announced).toEqual(['Step 3 of 4: Team', 'Step 2 of 4: Template']);
   });
 
   it('counts the steps before a selection made by the consumer as done', async () => {
@@ -537,10 +537,10 @@ describe('CwStepper variant segments', () => {
     await fixture.whenStable();
 
     expect(steps(list(host, 'Steps'))).toEqual([
-      'Space — étape 1, terminée',
-      'Template — étape 2, terminée',
-      'Team — étape 3, terminée',
-      'Import — étape 4, en cours',
+      'Space — step 1, done',
+      'Template — step 2, done',
+      'Team — step 3, done',
+      'Import — step 4, current',
     ]);
     expect(bars(list(host, 'Steps'))).toEqual(['filled', 'filled', 'filled', 'filled']);
   });
@@ -559,10 +559,10 @@ describe('CwStepper variant segments', () => {
     expect(component.step()).toBe(0);
     expect(bars(ol)).toEqual(['filled', 'empty', 'empty', 'empty']);
     expect(steps(ol)).toEqual([
-      'Space — étape 1, en cours',
-      'Template — étape 2, à venir',
-      'Team — étape 3, à venir',
-      'Import — étape 4, à venir',
+      'Space — step 1, current',
+      'Template — step 2, upcoming',
+      'Team — step 3, upcoming',
+      'Import — step 4, upcoming',
     ]);
   });
 
@@ -572,7 +572,7 @@ describe('CwStepper variant segments', () => {
 
     const ol: HTMLElement = list(host, 'Steps');
     expect(bars(ol)).toEqual(['filled', 'filled', 'empty', 'empty']);
-    expect(steps(ol)[3]).toBe('Import — étape 4, à venir');
+    expect(steps(ol)[3]).toBe('Import — step 4, upcoming');
     expect(ol.children[3].getAttribute('data-state')).toBe('todo');
   });
 
@@ -601,11 +601,11 @@ describe('provideCwStepperLabels', () => {
   it('uses supplied text in the hosted declarations', () => {
     TestBed.configureTestingModule({
       imports: [Host],
-      providers: [provideCwStepperLabels({ optional: '(optional)' })],
+      providers: [provideCwStepperLabels({ optional: '(can be skipped)' })],
     });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.detectChanges();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
-    expect(host.textContent).toContain('(optional)');
+    expect(host.textContent).toContain('(can be skipped)');
   });
 });

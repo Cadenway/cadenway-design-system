@@ -9,7 +9,7 @@ import type { CwKbdLabels } from './kbd.types';
  * Function provideCwKbdLabels
  *
  * @description
- * Replaces shortcut texts below the injector, merged over parent and French defaults. The
+ * Replaces shortcut texts below the injector, merged over parent and English defaults. The
  * `thenLabel` input still overrides the provided text. A factory runs once in an injection context.
  *
  * @param {Partial<CwKbdLabels> | (() => Partial<CwKbdLabels>)} labels - Texts or a factory returning them.

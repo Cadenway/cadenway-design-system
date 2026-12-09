@@ -188,7 +188,7 @@ export const Keyboard: Story = {
 
 /**
  * Scrollable body without a close button (`lg`, `scrollable`, `showClose=false`): header and footer
- * stay in place, the body scrolls; « Fermer » in the footer closes it.
+ * stay in place, the body scrolls; “Close” in the footer closes it.
  */
 export const ScrollableWithoutClose: Story = {
   render: () => ({
@@ -218,7 +218,7 @@ export const ScrollableWithoutClose: Story = {
         }
         <cw-dialog-footer>
           <span class="mr-auto flex items-center gap-1.5 text-xs text-muted-foreground"><kbd cwKbd>?</kbd> rouvre cette fenêtre</span>
-          <button cwButton variant="outline" cwDialogClose>Fermer</button>
+          <button cwButton variant="outline" cwDialogClose>Close</button>
         </cw-dialog-footer>
       </cw-dialog>`,
   }),
@@ -229,9 +229,9 @@ export const ScrollableWithoutClose: Story = {
     const dialog: HTMLElement = await within(document.body).findByRole('dialog', {
       name: 'Raccourcis clavier',
     });
-    await expect(within(dialog).queryAllByRole('button', { name: 'Fermer' })).toHaveLength(1);
+    await expect(within(dialog).queryAllByRole('button', { name: 'Close' })).toHaveLength(1);
 
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Fermer' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
     await waitFor(() => expect(document.body.querySelector('[role="dialog"]')).toBeNull());
   },
 };
@@ -477,11 +477,11 @@ export const Pending: Story = {
 };
 
 /**
- * Provided labels: an application that writes its source copy in English provides the texts once
- * (`provideCwDialogLabels`, translated with `$localize`); the close button is then « Close ».
+ * Provided labels: an application replaces the default texts once (`provideCwDialogLabels`,
+ * translated with `$localize`); the close button is then named “Dismiss”.
  */
 export const ProvidedLabels: Story = {
-  decorators: [applicationConfig({ providers: [provideCwDialogLabels({ close: 'Close' })] })],
+  decorators: [applicationConfig({ providers: [provideCwDialogLabels({ close: 'Dismiss' })] })],
   render: () => ({
     template: `
       <button cwButton variant="outline" [cwDialogTrigger]="rename">Rename</button>
@@ -499,7 +499,7 @@ export const ProvidedLabels: Story = {
     const dialog: HTMLElement = await within(document.body).findByRole('dialog', {
       name: 'Rename the list',
     });
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Dismiss' }));
     await waitFor(() => expect(document.body.querySelector('[role="dialog"]')).toBeNull());
   },
 };

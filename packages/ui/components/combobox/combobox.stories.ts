@@ -107,9 +107,9 @@ const LABELS: string = `
  *
  * @param {number} count - Number of selected people.
  *
- * @returns {string} French summary displayed in the trigger.
+ * @returns {string} Summary displayed in the trigger.
  */
-const people: (count: number) => string = (count: number): string => `${String(count)} personnes`;
+const people: (count: number) => string = (count: number): string => `${String(count)} people`;
 
 /** Closed: empty, one value, several values, disabled, and in error inside a field. */
 export const States: Story = {
@@ -155,7 +155,7 @@ export const MultipleGrouped: Story = {
   }),
 };
 
-/** Server search in progress: the spinner and « Recherche… » replace the list. */
+/** Server search in progress: the spinner and “Searching…” replace the list. */
 export const Loading: Story = {
   render: () => ({
     template: `

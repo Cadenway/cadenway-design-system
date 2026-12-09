@@ -356,7 +356,7 @@ export interface DayView {
    *
    * @description
    * Short month name drawn beside the number of the first day of a month in the `outlined`
-   * variant (« nov. »), whose circle holds the number alone; null otherwise.
+   * variant (« Nov »), whose circle holds the number alone; null otherwise.
    *
    * @type {string | null}
    * @readonly

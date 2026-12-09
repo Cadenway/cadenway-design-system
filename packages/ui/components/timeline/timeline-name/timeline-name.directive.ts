@@ -10,7 +10,7 @@ import type { CwTimelineNameContext } from '../timeline.types';
  *
  * @description
  * Replaces the content of the name cell of every item row of a `cw-timeline` (status icon, name,
- * then « Sans date » or the assignee by default): `<ng-template cwTimelineName let-item
+ * then “No date” or the assignee by default): `<ng-template cwTimelineName let-item
  * let-dates="dates">`, for example the status, the name and the key of a task (mockup
  * `App.dc.html`, Gantt).
  *

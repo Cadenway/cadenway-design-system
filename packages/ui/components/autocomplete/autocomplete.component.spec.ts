@@ -300,7 +300,7 @@ describe('CwAutocomplete', () => {
     const sprint: HTMLInputElement = field(host, 'Nom du sprint');
     type(sprint, 'Revue Q4');
     await fixture.whenStable();
-    expect(document.body.textContent).toContain('Aucune suggestion : Entrée garde « Revue Q4 ».');
+    expect(document.body.textContent).toContain('No suggestions: Enter keeps “Revue Q4”.');
 
     key(sprint, 'Enter');
     await fixture.whenStable();
@@ -374,7 +374,7 @@ describe('CwAutocomplete', () => {
     type(comment, '@');
     await fixture.whenStable();
 
-    expect(document.body.textContent).toContain('Recherche…');
+    expect(document.body.textContent).toContain('Searching…');
   });
 
   it('feeds ngModel through the native input when a suggestion is selected', async () => {
@@ -766,7 +766,7 @@ describe('provideCwAutocompleteLabels', () => {
     TestBed.configureTestingModule({
       providers: [
         provideCwAutocompleteLabels({
-          aria: 'Suggestions in English',
+          aria: 'Matching sprints',
           empty: (query) => `No results for ${query}`,
         }),
       ],
@@ -776,7 +776,7 @@ describe('provideCwAutocompleteLabels', () => {
     await fixture.whenStable();
     type(field(fixture.nativeElement as HTMLElement, 'Nom du sprint'), 'sprint');
     await fixture.whenStable();
-    expect(listbox()?.getAttribute('aria-label')).toBe('Suggestions in English');
+    expect(listbox()?.getAttribute('aria-label')).toBe('Matching sprints');
     type(field(fixture.nativeElement as HTMLElement, 'Nom du sprint'), 'unknown');
     await fixture.whenStable();
     expect(document.body.textContent).toContain('No results for unknown');

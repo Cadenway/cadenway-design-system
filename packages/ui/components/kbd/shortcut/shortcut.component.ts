@@ -144,12 +144,12 @@ function isMac(document: Document): boolean {
  *
  * @description
  * A shortcut written from its keys: `keys="mod+K"` shows Ctrl K under Windows and Linux and ⌘ K
- * under macOS; a space separates the steps of a sequence (`keys="g i"` shows G puis I).
+ * under macOS; a space separates the steps of a sequence (`keys="g i"` shows G then I).
  *
  * `+` joins the keys of one combination; `mod` is Ctrl or ⌘ depending on the platform, `shift` and
  * `alt` follow the platform too, and the keys of the Kbd sheet (`esc`, `enter`, `tab`, `delete`,
  * `space`, arrows `up`, `down`, `left`, `right`) get their configured names. The keys are hidden from
- * assistive technologies and a visually hidden text spells the shortcut out (« Contrôle K »). The
+ * assistive technologies and a visually hidden text spells the shortcut out (“Control K”). The
  * element that carries the shortcut sets `aria-keyshortcuts` itself, from `ariaKeyShortcuts()`.
  */
 @Component({
@@ -207,7 +207,7 @@ export class CwShortcut {
    * Word spoken between consecutive steps of a shortcut sequence.
    *
    * @type {InputSignal<string>}
-   * @default 'puis'
+   * @default 'then'
    */
   public readonly thenLabel: InputSignal<string> = input<string>(inject(KBD_LABELS).then);
 

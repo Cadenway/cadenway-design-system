@@ -4,59 +4,60 @@ import type { CwChecklistLabels, CwChecklistProvidedLabels } from './checklist.t
  * Constant CW_CHECKLIST_LABELS
  *
  * @description
- * The default French texts of `cw-checklist` and its items (Checklist sheet and preview of the
- * Design System artifact, mockup `App.dc.html`); the `labels` input overrides any of them.
+ * The default English texts of `cw-checklist` and its items (Checklist sheet and preview of the
+ * Design System artifact, mockup `App.dc.html`); `provideCwChecklistLabels` or the `labels` input
+ * overrides any of them.
  *
  * @type {CwChecklistLabels}
  */
 export const CW_CHECKLIST_LABELS: CwChecklistLabels = {
-  hideCompleted: 'Masquer les éléments terminés',
+  hideCompleted: 'Hide completed items',
   showCompleted: (count) =>
-    count === 1 ? "Afficher l'élément terminé" : `Afficher les ${String(count)} éléments terminés`,
-  progress: (title) => `Avancement de « ${title} »`,
-  progressValue: (done, total) => `${String(done)} sur ${String(total)}`,
-  move: (label) => `Déplacer « ${label} »`,
-  moveHelp: 'Espace saisir · ↑ ↓ déplacer · → imbriquer · ← remonter',
-  grabbed: (position, total) => `saisi, position ${String(position)} sur ${String(total)}`,
-  nested: (parent) => `imbriqué sous ${parent}`,
-  unnested: 'remonté au premier niveau',
-  dropped: 'posé',
-  cancelled: 'déplacement annulé',
-  actions: (label) => `Actions de « ${label} »`,
-  edit: 'Modifier',
-  addChild: 'Ajouter un sous-élément',
-  convert: 'Convertir en tâche',
-  remove: 'Supprimer',
-  editField: "Modifier l'élément",
-  newItem: 'Nouvel élément de checklist',
-  enterKey: 'Entrée',
-  escapeKey: 'Échap',
+    count === 1 ? 'Show the completed item' : `Show ${String(count)} completed items`,
+  progress: (title) => `Progress of “${title}”`,
+  progressValue: (done, total) => `${String(done)} of ${String(total)}`,
+  move: (label) => `Move “${label}”`,
+  moveHelp: 'Space grab · ↑ ↓ move · → nest · ← outdent',
+  grabbed: (position, total) => `grabbed, position ${String(position)} of ${String(total)}`,
+  nested: (parent) => `nested under ${parent}`,
+  unnested: 'moved to the top level',
+  dropped: 'dropped',
+  cancelled: 'move canceled',
+  actions: (label) => `Actions for “${label}”`,
+  edit: 'Edit',
+  addChild: 'Add a sub-item',
+  convert: 'Convert to task',
+  remove: 'Delete',
+  editField: 'Edit item',
+  newItem: 'New checklist item',
+  enterKey: 'Enter',
+  escapeKey: 'Esc',
   tabKey: 'Tab',
-  submit: 'valider',
-  cancel: 'annuler',
-  nest: 'imbriquer',
-  due: (date) => `Échéance : ${date}`,
+  submit: 'save',
+  cancel: 'cancel',
+  nest: 'nest',
+  due: (date) => `Due: ${date}`,
 };
 
 /**
  * Constant PROVIDED_LABELS
  *
  * @description
- * Complete French defaults used by the labels provider and token.
+ * Complete English defaults used by the labels provider and token.
  *
  * @type {CwChecklistProvidedLabels}
  */
 const PROVIDED_LABELS: CwChecklistProvidedLabels = {
   ...CW_CHECKLIST_LABELS,
-  addLabel: 'Ajouter un élément',
-  addPlaceholder: 'Élément de checklist (Entrée pour ajouter, Échap pour terminer)',
+  addLabel: 'Add an item',
+  addPlaceholder: 'Checklist item (Enter to add, Esc to finish)',
 };
 
 /**
  * Function getProvidedLabels
  *
  * @description
- * Returns the complete French defaults for the provider and token.
+ * Returns the complete English defaults for the provider and token.
  *
  * @returns {CwChecklistProvidedLabels} Complete default texts.
  */

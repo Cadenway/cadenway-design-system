@@ -128,7 +128,7 @@ const TONE_ICONS: Record<Exclude<CwBubbleTone, 'default'>, { name: string; color
  *
  * `variant` defaults to what the surrounding `cw-message` gives (`muted` for the others,
  * `secondary` for oneself), else `muted`; `align` likewise (`start`, `end`). A `tone` with a
- * `title` adds an outline tone icon, whose tone word is read first (« Avertissement : »), and mutes
+ * `title` adds an outline tone icon, whose tone word is read first (« Warning: »), and mutes
  * the text; `error` turns the surface to `grenat-soft`. Project a `cw-bubble-quote` first, then the
  * text (inline `<code>`, links and mentions are styled), then a `cw-bubble-reactions` row, drawn
  * under the surface on the bubble's side; its add button emits `reactionAdd`. Inside a

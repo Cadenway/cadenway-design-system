@@ -152,13 +152,13 @@ export const Document: Story = {
       queryByRole: (role: string) => HTMLElement | null;
     } = within(light(canvasElement));
     await waitFor(() =>
-      expect(scope.getByRole('textbox', { name: 'Contenu du document' })).toHaveTextContent(
+      expect(scope.getByRole('textbox', { name: 'Document content' })).toHaveTextContent(
         'Export CSV des tâches',
       ),
     );
-    await expect(scope.getByRole('toolbar', { name: 'Mise en forme' })).toBeVisible();
+    await expect(scope.getByRole('toolbar', { name: 'Formatting' })).toBeVisible();
     const caret: HTMLElement | null = scope
-      .getByRole('button', { name: /^Type de bloc/ })
+      .getByRole('button', { name: /^Block type/ })
       .querySelector('ng-icon');
     await expect(caret).not.toBeNull();
     await expect(colorOf(caret)).toBe(tokenColor(light(canvasElement), 'muted-foreground'));
@@ -190,7 +190,7 @@ export const Field: Story = {
   }),
 };
 
-/** « / » at the start of a line opens the block menu; ↓ and Entrée insert a heading. */
+/** « / » at the start of a line opens the block menu; ↓ and Enter insert a heading. */
 export const SlashMenu: Story = {
   render: () => ({
     props: { value: '' },
@@ -202,10 +202,10 @@ export const SlashMenu: Story = {
       findByRole: (role: string, options?: { name?: string | RegExp }) => Promise<HTMLElement>;
       queryByRole: (role: string) => HTMLElement | null;
     } = within(light(canvasElement));
-    const surface: HTMLElement = await scope.findByRole('textbox', { name: 'Contenu du document' });
+    const surface: HTMLElement = await scope.findByRole('textbox', { name: 'Document content' });
     await userEvent.click(surface);
     await userEvent.keyboard('/');
-    const listbox: HTMLElement = await scope.findByRole('listbox', { name: 'Blocs' });
+    const listbox: HTMLElement = await scope.findByRole('listbox', { name: 'Blocks' });
     await expect(within(listbox).getAllByRole('option')).toHaveLength(10);
     await expect(colorOf(listbox.querySelector('[role="option"] ng-icon'))).toBe(
       tokenColor(light(canvasElement), 'muted-foreground'),
@@ -235,7 +235,7 @@ export const Mentions: Story = {
     const surface: HTMLElement = await scope.findByRole('textbox', { name: 'Commentaire' });
     await userEvent.click(surface);
     await userEvent.keyboard('Merci @in');
-    const listbox: HTMLElement = await scope.findByRole('listbox', { name: 'Personnes' });
+    const listbox: HTMLElement = await scope.findByRole('listbox', { name: 'People' });
     await waitFor(() => expect(within(listbox).getAllByRole('option')).toHaveLength(2));
     await userEvent.keyboard('{Enter}');
     await waitFor(() =>
@@ -244,7 +244,7 @@ export const Mentions: Story = {
   },
 };
 
-/** Ctrl + B toggles bold on the selection; the Gras button reads pressed. */
+/** Ctrl + B toggles bold on the selection; the Bold button reads pressed. */
 export const Keyboard: Story = {
   render: () => ({
     props: { value: 'relire avant vendredi' },
@@ -256,11 +256,11 @@ export const Keyboard: Story = {
       findByRole: (role: string, options?: { name?: string | RegExp }) => Promise<HTMLElement>;
       queryByRole: (role: string) => HTMLElement | null;
     } = within(light(canvasElement));
-    const surface: HTMLElement = await scope.findByRole('textbox', { name: 'Contenu du document' });
+    const surface: HTMLElement = await scope.findByRole('textbox', { name: 'Document content' });
     await userEvent.click(surface);
     await userEvent.keyboard('{Control>}a{/Control}{Control>}b{/Control}');
     await waitFor(() => expect(surface.querySelector('strong')).toHaveTextContent('relire'));
-    await expect(scope.getByRole('button', { name: 'Gras' })).toHaveAttribute(
+    await expect(scope.getByRole('button', { name: 'Bold' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );

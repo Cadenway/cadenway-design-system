@@ -12,7 +12,7 @@ export type CwFilterFieldType = 'status' | 'person' | 'date' | 'select' | 'text'
  * Interface CwFilterOperator
  *
  * @description
- * One comparison a field offers (« est », « n'est pas », « avant le », « est vide »).
+ * One comparison a field offers (“is”, “is not”, “before”, “is empty”).
  */
 export interface CwFilterOperator {
   // #region Properties
@@ -42,7 +42,7 @@ export interface CwFilterOperator {
    * Property valueless
    *
    * @description
-   * The operator needs no value (« est vide »): the value segment disappears.
+   * The operator needs no value (“is empty”): the value segment disappears.
    *
    * @type {boolean | undefined}
    * @readonly
@@ -117,7 +117,7 @@ export interface CwFilterField {
    * Property label
    *
    * @description
-   * Name of the field (« Statut »), in the chip and in the « + Filtre » menu.
+   * Name of the field (“Status”), in the chip and in the “+ Filter” menu.
    *
    * @type {string}
    * @readonly
@@ -172,7 +172,7 @@ export interface CwFilterField {
    * Property manyLabel
    *
    * @description
-   * Summary shown instead of the labels when more than two values are ticked (« 3 personnes »); without it, every label is listed.
+   * Summary shown instead of the labels when more than two values are ticked (“3 people”); without it, every label is listed.
    *
    * @type {((count: number) => string) | undefined}
    * @readonly
@@ -195,7 +195,7 @@ export type CwFilterValue = string | readonly string[] | null;
  * Interface CwFilter
  *
  * @description
- * One active filter: « Statut · est · En cours, Bloqué ».
+ * One active filter: “Status · is · In progress, Blocked”.
  */
 export interface CwFilter {
   // #region Properties
@@ -238,7 +238,7 @@ export interface CwFilter {
  * Interface CwSavedFilter
  *
  * @description
- * A set of filters the user saved under a name (« Mes tâches en retard »).
+ * A set of filters the user saved under a name (“My late tasks”).
  */
 export interface CwSavedFilter {
   // #region Properties
@@ -300,7 +300,7 @@ export interface CwFilterBarLabels {
    * Property addFirst
    *
    * @description
-   * « + » button of an empty bar.
+   * “+” button of an empty bar.
    *
    * @type {string}
    * @readonly
@@ -311,7 +311,7 @@ export interface CwFilterBarLabels {
    * Property add
    *
    * @description
-   * « + » button next to the chips.
+   * “+” button next to the chips.
    *
    * @type {string}
    * @readonly
@@ -366,7 +366,7 @@ export interface CwFilterBarLabels {
    * Property total
    *
    * @description
-   * Results counted by `total`, after « Aucun filtre · ».
+   * Results counted by `total`, after “No filters · ”.
    *
    * @type {(total: number) => string}
    * @readonly

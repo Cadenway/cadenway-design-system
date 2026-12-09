@@ -342,7 +342,7 @@ const PROPS: {
 /**
  * Day scale by sprint with its toolbar: progress by status, milestones, dependencies, a conflict
  * (« Notifications de mention » starts before the end of « Maquetter la vue Calendrier »), a link
- * with overlap checking disabled, a late bar, an undated item with « Planifier », weekends and today.
+ * with overlap checking disabled, a late bar, an undated item with “Schedule”, weekends and today.
  */
 export const Default: Story = {
   render: () => ({
@@ -377,7 +377,7 @@ export const Default: Story = {
     await expect(grid).toBeVisible();
     await expect(
       scope.getByRole('button', {
-        name: 'Notifications de mention, 0 %, À faire, du 16 au 19 nov., commence avant la fin de Maquetter la vue Calendrier',
+        name: 'Notifications de mention, 0%, To do, Nov 16 to Nov 19, starts before Maquetter la vue Calendrier ends',
       }),
     ).toHaveAttribute('data-conflict', '');
     const uncheckedConnector: Element | null = grid.querySelector(
@@ -412,7 +412,7 @@ export const MonthScale: Story = {
   }),
 };
 
-/** Flat and read-only (« Mes tâches »): no group row, no move, no « Planifier », working days only. */
+/** Flat and read-only (“My tasks”): no group row, no move, no “Schedule”, working days only. */
 export const FlatReadonly: Story = {
   render: () => ({
     props: { ...PROPS, range: { start: day(9), end: day(22) } },
@@ -441,7 +441,7 @@ export const Keyboard: Story = {
     await expect(bar).toHaveFocus();
     await userEvent.keyboard('{ArrowRight}');
     await expect(scope.getByRole('button', { name: /^Doc Docker/ })).toHaveAccessibleName(
-      'Doc Docker, 100 %, Terminé, du 10 au 11 nov.',
+      'Doc Docker, 100%, Done, Nov 10 to Nov 11',
     );
     await userEvent.keyboard(' ');
     await expect(scope.getByRole('button', { name: /^Doc Docker/ })).toHaveAttribute(
@@ -453,7 +453,7 @@ export const Keyboard: Story = {
 
 /**
  * The Gantt of a list (mockup `App.dc.html`): a `cwTimelineName` cell with the task key, the
- * « Durée » column, milestones as dashed lines with a ruler marker, a chip for « Notifications
+ * “Duration” column, milestones as dashed lines with a ruler marker, a chip for « Notifications
  * e-mail » outside the window, and « Ajuster » calling `fit()` from the toolbar.
  */
 export const GanttPlanning: Story = {
@@ -480,11 +480,9 @@ export const GanttPlanning: Story = {
       queryByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement | null;
     } = within(light(canvasElement));
     await expect(
-      scope.getByRole('img', { name: 'Jalon Revue de sprint 14, 20 nov.' }),
+      scope.getByRole('img', { name: 'Milestone Revue de sprint 14, Nov 20' }),
     ).toBeVisible();
-    await expect(
-      scope.getByRole('button', { name: /^Afficher Notifications e-mail/ }),
-    ).toBeVisible();
+    await expect(scope.getByRole('button', { name: /^Show Notifications e-mail/ })).toBeVisible();
     for (const theme of canvasElement.querySelectorAll<HTMLElement>('[data-theme]')) {
       const completed: HTMLElement = within(theme).getByRole('button', { name: /^Doc Docker/ });
       const disc: Element | null = completed.querySelector('.cw-status-disc');
@@ -540,9 +538,7 @@ export const GanttPlanning: Story = {
     const tip: DOMPoint = dependencyEnds(grid, 'CAD-482>CAD-488').end;
     await expect(tip.x).toBeCloseTo(successor.getBoundingClientRect().left, 0);
     for (const transition of transitions) transition.play();
-    await expect(
-      scope.queryByRole('button', { name: /^Afficher Notifications e-mail/ }),
-    ).toBeNull();
+    await expect(scope.queryByRole('button', { name: /^Show Notifications e-mail/ })).toBeNull();
   },
 };
 
@@ -726,7 +722,7 @@ export const StatusGroups: Story = {
   },
 };
 
-/** Loading: a skeleton of rows and bars named « Chargement du diagramme de Gantt »; the toolbar stays. */
+/** Loading: a skeleton of rows and bars named “Loading Gantt chart”; the toolbar stays. */
 export const Loading: Story = {
   render: () => ({
     props: PROPS,
@@ -739,9 +735,10 @@ export const Loading: Story = {
     const scope: { getByRole: (role: string, options?: { name?: string }) => HTMLElement } = within(
       light(canvasElement),
     );
-    await expect(
-      scope.getByRole('status', { name: 'Chargement du diagramme de Gantt' }),
-    ).toHaveAttribute('aria-busy', 'true');
+    await expect(scope.getByRole('status', { name: 'Loading Gantt chart' })).toHaveAttribute(
+      'aria-busy',
+      'true',
+    );
   },
 };
 
@@ -859,7 +856,7 @@ export const Empty: Story = {
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     await expect(within(light(canvasElement)).getByRole('status')).toHaveTextContent(
-      'Aucune tâche ne correspond à la recherche ou aux filtres.',
+      'No tasks match the search or filters.',
     );
     await checkFill(canvasElement);
     await checkCentred(canvasElement);
@@ -1325,7 +1322,7 @@ export const ManyRowsPhone: Story = {
 
 /**
  * The Gantt of the mockup with subtasks, a milestone task and assignees: a subtask row one level
- * down (`depth`), « Jalon » and « — » in the duration column (`milestone`, an undated item), and
+ * down (`depth`), “Milestone” and “—” in the duration column (`milestone`, an undated item), and
  * the assignees' avatars beside each bar (`cwTimelineBarLabel`). The bar label is decorative, so the
  * name template also gives the assignee to assistive technologies (`sr-only`), in the row's name cell.
  */
@@ -1425,7 +1422,7 @@ const GANTT_NAME: string = `
   </ng-template>`;
 
 /**
- * Scrolled sideways, as on the Gantt page: the name column, its « Durée » included, stays pinned
+ * Scrolled sideways, as on the Gantt page: the name column, its “Duration” included, stays pinned
  * at the same width in the header, the group rows and the task rows, opaque over the bars.
  */
 export const StickyNameColumn: Story = {
@@ -1496,10 +1493,8 @@ export const ScrolledRulers: Story = {
     const grids: HTMLElement[] = within(light(canvasElement)).getAllByRole('treegrid');
     for (const [index, grid] of grids.entries()) {
       const [name, ruler]: HTMLElement[] = within(grid).getAllByRole('columnheader');
-      const firstLabel: HTMLElement = within(ruler).getByTitle(
-        index === 0 ? 'S47 16 nov.' : 'nov.',
-      );
-      const firstPeriod: HTMLElement = within(ruler).getByTitle(index === 0 ? 'nov. 2026' : '2026');
+      const firstLabel: HTMLElement = within(ruler).getByTitle(index === 0 ? 'W47 Nov 16' : 'Nov');
+      const firstPeriod: HTMLElement = within(ruler).getByTitle(index === 0 ? 'Nov 2026' : '2026');
       const firstPeriodLabel: Element | null = firstPeriod.firstElementChild;
       const separators: NodeListOf<HTMLElement> = grid.querySelectorAll(
         '[data-timeline-columns] .bg-border',

@@ -354,7 +354,7 @@ export const Grouped: Story = {
     await expect(todo).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(todo);
     await expect(todo).toHaveAttribute('aria-expanded', 'true');
-    await expect(scope.getByRole('checkbox', { name: 'Sélectionner CAD-488' })).toBeInTheDocument();
+    await expect(scope.getByRole('checkbox', { name: 'Select CAD-488' })).toBeInTheDocument();
   },
 };
 
@@ -977,7 +977,7 @@ export const Empty: Story = {
   }),
 };
 
-/** Loading failed: a destructive Alert in the body with « Réessayer ». */
+/** Loading failed: a destructive Alert in the body with “Retry”. */
 export const LoadError: Story = {
   render: () => ({
     props: PROPS,
@@ -989,7 +989,7 @@ export const LoadError: Story = {
   }),
 };
 
-/** Paged (advanced search, administration): « 1–2 sur 5 tâches », page size and page controls. */
+/** Paged (advanced search, administration): “1–2 of 5 tasks”, page size and page controls. */
 export const Paginated: Story = {
   render: () => ({
     props: { ...PROPS, page: 1, pageSize: 2 },
@@ -1006,10 +1006,10 @@ export const Paginated: Story = {
       queryByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement | null;
       getByText: (text: string) => HTMLElement;
     } = within(light(canvasElement));
-    await expect(scope.getByText('1–2 sur 5 tâches')).toBeVisible();
+    await expect(scope.getByText('1–2 of 5 tasks')).toBeVisible();
     const nav: HTMLElement = scope.getByRole('navigation', { name: 'Pagination light' });
-    await userEvent.click(within(nav).getByRole('button', { name: 'Page suivante' }));
-    await expect(scope.getByText('3–4 sur 5 tâches')).toBeVisible();
+    await userEvent.click(within(nav).getByRole('button', { name: 'Next page' }));
+    await expect(scope.getByText('3–4 of 5 tasks')).toBeVisible();
   },
 };
 
@@ -1029,11 +1029,12 @@ export const BulkActions: Story = {
       queryByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement | null;
       getByText: (text: string) => HTMLElement;
     } = within(light(canvasElement));
-    const bar: HTMLElement = scope.getByRole('toolbar', { name: 'Actions sur la sélection' });
-    await expect(bar).toHaveTextContent('3 tâches sélectionnées');
-    await expect(
-      scope.getByRole('checkbox', { name: 'Tout sélectionner sur la page' }),
-    ).toHaveAttribute('aria-checked', 'mixed');
+    const bar: HTMLElement = scope.getByRole('toolbar', { name: 'Selection actions' });
+    await expect(bar).toHaveTextContent('3 tasks selected');
+    await expect(scope.getByRole('checkbox', { name: 'Select all on this page' })).toHaveAttribute(
+      'aria-checked',
+      'mixed',
+    );
     await expect(within(bar).getByRole('button', { name: /Statut/ })).toHaveAttribute(
       'aria-keyshortcuts',
       'S',
@@ -1217,7 +1218,7 @@ export const Keyboard: Story = {
       queryByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement | null;
       getByText: (text: string) => HTMLElement;
     } = within(light(canvasElement));
-    const tick: HTMLElement = scope.getByRole('checkbox', { name: 'Sélectionner CAD-482' });
+    const tick: HTMLElement = scope.getByRole('checkbox', { name: 'Select CAD-482' });
     const first: HTMLElement | null = tick.closest<HTMLElement>('[role="gridcell"]');
     first?.focus();
     await expect(first).toHaveFocus();
@@ -1260,7 +1261,7 @@ export const Sorting: Story = {
     await user.click(scope.getByRole('button', { name: /^Estimation/ }));
     await user.keyboard('{/Shift}');
     await expect(scope.getByRole('button', { name: /^Estimation/ })).toHaveAccessibleName(
-      /Estimation.*tri secondaire croissant/,
+      /Estimation.*secondary sort ascending/,
     );
   },
 };
@@ -1282,7 +1283,7 @@ export const ResizableColumns: Story = {
       getByText: (text: string) => HTMLElement;
     } = within(light(canvasElement));
     const handle: HTMLElement = scope.getByRole('separator', {
-      name: 'Largeur de la colonne Échéance',
+      name: 'Width of the Échéance column',
     });
     handle.focus();
     await userEvent.keyboard('{ArrowRight}');
@@ -1307,7 +1308,7 @@ export const ReadOnly: Story = {
 /**
  * The list view with its default groups declared (mockup `App.dc.html`): each header reads the
  * count the server knows, « En revue » renders without a loaded row, every open group ends with
- * « Ajouter une tâche », and the row that has just moved plays `animate-row-in`.
+ * “Add a task”, and the row that has just moved plays `animate-row-in`.
  */
 export const DeclaredGroups: Story = {
   render: () => ({
@@ -1340,7 +1341,7 @@ export const DeclaredGroups: Story = {
     } = within(light(canvasElement));
     await expect(scope.getByRole('button', { name: /En cours.*14/ })).toBeInTheDocument();
     await expect(scope.getByRole('button', { name: /En revue.*0/ })).toBeInTheDocument();
-    const adds: HTMLElement[] = scope.getAllByRole('button', { name: 'Ajouter une tâche' });
+    const adds: HTMLElement[] = scope.getAllByRole('button', { name: 'Add a task' });
     await expect(adds).toHaveLength(4);
     await userEvent.click(adds[1]);
     await expect(scope.getByRole('status')).toHaveTextContent('Nouvelle tâche dans review');

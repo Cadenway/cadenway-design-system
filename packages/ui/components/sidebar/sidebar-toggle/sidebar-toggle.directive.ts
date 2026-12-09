@@ -7,7 +7,7 @@ import { CwSidebar } from '../sidebar.component';
  * Directive CwSidebarToggle
  *
  * @description
- * Expands or collapses a `cw-sidebar` (Sidebar sheet of the Design System artifact): the `ghost` `icon-sm` button of the content bar, or the one in the sidebar's header. Put it on a `cwButton` holding the sidebar icon (`phosphorSidebarSimpleBold`). Inside the sidebar it finds it; outside, give it the sidebar: `[cwSidebarToggle]="sidebar"` with `#sidebar="cwSidebar"`. Named « Replier la barre latérale » or « Déplier la barre latérale » after the state (`collapseLabel`, `expandLabel`), it announces Ctrl B (`aria-keyshortcuts`) and points at the sidebar (`aria-controls`).
+ * Expands or collapses a `cw-sidebar` (Sidebar sheet of the Design System artifact): the `ghost` `icon-sm` button of the content bar, or the one in the sidebar's header. Put it on a `cwButton` holding the sidebar icon (`phosphorSidebarSimpleBold`). Inside the sidebar it finds it; outside, give it the sidebar: `[cwSidebarToggle]="sidebar"` with `#sidebar="cwSidebar"`. Named “Collapse sidebar” or “Expand sidebar” after the state (`collapseLabel`, `expandLabel`), it announces Ctrl B (`aria-keyshortcuts`) and points at the sidebar (`aria-controls`).
  */
 @Directive({
   selector: 'button[cwSidebarToggle]',

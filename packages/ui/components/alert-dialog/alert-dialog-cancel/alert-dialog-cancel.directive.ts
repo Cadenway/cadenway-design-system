@@ -6,7 +6,7 @@ import { CW_ALERT_DIALOG, type CwAlertDialogContext } from '../alert-dialog.toke
  * Directive CwAlertDialogCancel
  *
  * @description
- * The « Annuler » button of a `cw-alert-dialog` (`outline`): it emits `cancel` with the reason
+ * The « Cancel » button of a `cw-alert-dialog` (`outline`): it emits `cancel` with the reason
  * `button` and closes the dialog; it has the focus when the dialog opens.
  *
  * While the dialog is `pending` it is `aria-disabled` (dimmed by `cwButton`, still focusable) and

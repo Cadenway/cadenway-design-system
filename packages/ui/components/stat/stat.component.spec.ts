@@ -114,7 +114,7 @@ describe('CwStat', () => {
 
     // The template drops the whitespace between elements: the parts follow each other.
     expect(done.textContent.trim()).toMatch(
-      /^Terminées cette semaine\s*21\s*en hausse : \+7\s*par rapport à S45$/,
+      /^Terminées cette semaine\s*21\s*up: \+7\s*par rapport à S45$/,
     );
     expect(done.dataset['trend']).toBe('up');
     expect(done.dataset['sentiment']).toBe('positive');
@@ -127,10 +127,10 @@ describe('CwStat', () => {
     expect(late.dataset['sentiment']).toBe('negative');
   });
 
-  it('formats a numeric value in French and hides the change row without a change', () => {
+  it('formats a numeric value in the default locale and hides the change row without a change', () => {
     const members: HTMLElement = stat(host, 'Membres');
 
-    expect(members.textContent.trim()).toMatch(/^Membres\s*1\s250$/);
+    expect(members.textContent.trim()).toMatch(/^Membres\s*1,250$/);
   });
 
   it('names the group and keeps the sparkline away from assistive technologies', () => {
@@ -144,7 +144,7 @@ describe('CwStat', () => {
     expect(bar?.getAttribute('aria-label')).toBe('Points livrés');
     expect(bar?.getAttribute('aria-valuenow')).toBe('34');
     expect(bar?.getAttribute('aria-valuemax')).toBe('50');
-    expect(bar?.getAttribute('aria-valuetext')).toBe('34 sur 50 engagés · 68 %');
+    expect(bar?.getAttribute('aria-valuetext')).toBe('34 of 50 engagés · 68%');
   });
 
   it('marks the first load busy and keeps the real label', async () => {
@@ -161,7 +161,7 @@ describe('CwStat', () => {
     await fixture.whenStable();
     const open: HTMLElement = stat(host, 'Tâches ouvertes');
 
-    expect(open.querySelector('[role="status"]')?.getAttribute('aria-label')).toBe('Actualisation');
+    expect(open.querySelector('[role="status"]')?.getAttribute('aria-label')).toBe('Refreshing');
     expect(open.textContent).toContain('18');
     expect(open.getAttribute('aria-busy')).toBeNull();
   });
@@ -169,10 +169,10 @@ describe('CwStat', () => {
 
 describe('provideCwLocale', () => {
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideCwLocale('en-US')] });
+    TestBed.configureTestingModule({ providers: [provideCwLocale('de-DE')] });
   });
 
-  it('formats numeric values and goal amounts in English', () => {
+  it('formats numeric values and goal amounts in the provided locale', () => {
     const fixture: ComponentFixture<CwStat> = TestBed.createComponent(CwStat);
     fixture.componentRef.setInput('label', 'Points livrés');
     fixture.componentRef.setInput('value', 1234.5);
@@ -180,9 +180,9 @@ describe('provideCwLocale', () => {
     fixture.detectChanges();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
 
-    expect(host.textContent).toContain('1,234.5');
-    expect(host.querySelector('[role="progressbar"]')?.getAttribute('aria-valuetext')).toBe(
-      '1,234.5 sur 2,500 engagés · 49 %',
+    expect(host.textContent).toContain('1.234,5');
+    expect(host.querySelector('[role="progressbar"]')?.getAttribute('aria-valuetext')).toMatch(
+      /^1\.234,5 of 2\.500 engagés · 49\s%$/,
     );
   });
 });
@@ -190,7 +190,7 @@ describe('provideCwLocale', () => {
 describe('provideCwStatLabels', () => {
   it('replaces trend, goal and refresh texts', async () => {
     TestBed.configureTestingModule({
-      providers: [provideCwStatLabels({ up: 'rising', goalOf: 'of', refreshing: 'Refreshing' })],
+      providers: [provideCwStatLabels({ up: 'rising', goalOf: 'out of', refreshing: 'Updating' })],
     });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.componentInstance.refreshing.set(true);
@@ -199,9 +199,9 @@ describe('provideCwStatLabels', () => {
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
     expect(host.textContent).toContain('rising');
     expect(host.querySelector('[role="progressbar"]')?.getAttribute('aria-valuetext')).toContain(
-      '34 of 50',
+      '34 out of 50',
     );
-    expect(host.querySelector('[aria-label="Refreshing"]')).not.toBeNull();
+    expect(host.querySelector('[aria-label="Updating"]')).not.toBeNull();
   });
 });
 

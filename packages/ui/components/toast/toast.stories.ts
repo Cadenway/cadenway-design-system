@@ -205,7 +205,7 @@ function themes(content: string, toaster: string = ''): string {
         <cw-toaster ${toaster} />
       </div>
       <div data-theme="dark" class="flex min-h-48 min-w-0 flex-col items-start gap-4 rounded-xl bg-background p-6 text-foreground">
-        <cw-toaster position="bottom-left" hotkey="F9" ariaLabel="Notifications, thème sombre (F9)" ${toaster} />
+        <cw-toaster position="bottom-left" hotkey="F9" ariaLabel="Notifications, dark theme (F9)" ${toaster} />
       </div>
     </div>`;
 }
@@ -254,7 +254,7 @@ export const CustomIcons: Story = {
         {
           ...toast('i1', 'default', 'CAD-466 supprimée', 'Conservée 30 jours dans la corbeille.'),
           icon: 'phosphorTrashBold',
-          action: { label: 'Annuler', run: () => undefined },
+          action: { label: 'Undo', run: () => undefined },
         },
         {
           ...toast('i2', 'default', 'CAD-466 archivée', 'Retrouvez-la dans les Archives.'),
@@ -281,7 +281,7 @@ export const CustomIcons: Story = {
   play: ({ canvasElement }: { canvasElement: HTMLElement }) => expectIconTones(canvasElement, 5),
 };
 
-/** With the action (« Annuler », « Réessayer ») and the close button. */
+/** With the action (“Undo”, “Réessayer”) and the close button. */
 export const ActionAndClose: Story = {
   render: () => ({
     props: {
@@ -292,7 +292,7 @@ export const ActionAndClose: Story = {
           'Tâche déplacée vers Terminé',
           "CAD-466 · Doc d'installation Docker",
         ),
-        action: { label: 'Annuler', run: () => undefined },
+        action: { label: 'Undo', run: () => undefined },
       },
       retry: {
         ...toast('a2', 'error', 'Import interrompu', '2 lignes illisibles dans le fichier.'),
@@ -310,7 +310,7 @@ export const ActionAndClose: Story = {
 
 /**
  * Folded stack: five toasts, the three newest shown (−8 px and 96 % per rank), « +2 »; hovering
- * the region unfolds it (« +2 plus anciennes ») and pauses the durations.
+ * the region unfolds it (“+2 older”) and pauses the durations.
  */
 export const Stack: Story = {
   parameters: { themes: false },
@@ -351,7 +351,7 @@ export const Stack: Story = {
 
     await userEvent.hover(region);
     await waitFor(() => expect(region).toHaveAttribute('data-expanded'));
-    await expect(region).toHaveTextContent('+2 plus anciennes');
+    await expect(region).toHaveTextContent('+2 older');
 
     await userEvent.unhover(region);
     await userEvent.click(scope.getByRole('button', { name: 'Tout fermer' }));
@@ -359,7 +359,7 @@ export const Stack: Story = {
   },
 };
 
-/** « Annuler » runs the undo and closes the toast; « Ouvrir » opens the restored task. */
+/** “Undo” runs the undo and closes the toast; “Ouvrir” opens the restored task. */
 export const UndoAndOpen: Story = {
   parameters: { themes: false },
   render: () => {
@@ -393,7 +393,7 @@ export const UndoAndOpen: Story = {
     );
     await userEvent.click(scope.getByRole('button', { name: 'Déplacer vers Terminé' }));
     const region: HTMLElement = scope.getByRole('region', { name: 'Notifications (F8)' });
-    await userEvent.click(await within(region).findByRole('button', { name: 'Annuler' }));
+    await userEvent.click(await within(region).findByRole('button', { name: 'Undo' }));
 
     await waitFor(() => expect(region).toHaveTextContent('Déplacement annulé'));
     // The undone toast is hidden at once and leaves the page after its exit animation.

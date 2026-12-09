@@ -21,7 +21,7 @@ export interface CwChecklistPerson {
    * @readonly
    *
    * @description
-   * Full name: the avatar's initials, title and accessible name (« Karim Benali »).
+   * Full name: the avatar's initials, title and accessible name (“Karim Benali”).
    *
    * @type {string}
    */
@@ -121,7 +121,7 @@ export interface CwChecklistMoveEvent {
  * Interface CwChecklistLabels
  *
  * @description
- * The French texts of a checklist (Checklist sheet of the Design System artifact).
+ * The texts of a checklist (Checklist sheet of the Design System artifact).
  */
 export interface CwChecklistLabels {
   // #region Properties
@@ -130,7 +130,7 @@ export interface CwChecklistLabels {
    * @readonly
    *
    * @description
-   * Toggle of the completed items (« Masquer les éléments terminés »).
+   * Toggle of the completed items (“Hide completed items”).
    *
    * @type {string}
    */
@@ -141,7 +141,7 @@ export interface CwChecklistLabels {
    * @readonly
    *
    * @description
-   * Footer while completed items are hidden (« Afficher les 3 éléments terminés »).
+   * Footer while completed items are hidden (“Show 3 completed items”).
    *
    * @type {(count: number) => string}
    */
@@ -152,7 +152,7 @@ export interface CwChecklistLabels {
    * @readonly
    *
    * @description
-   * Name of the progress bar (« Avancement de « Critères d'acceptation » »).
+   * Name of the progress bar (Progress of “Acceptance criteria”).
    *
    * @type {(title: string) => string}
    */
@@ -163,7 +163,7 @@ export interface CwChecklistLabels {
    * @readonly
    *
    * @description
-   * Spoken value of the progress bar (« 3 sur 9 »).
+   * Spoken value of the progress bar (“3 of 9”).
    *
    * @type {(done: number, total: number) => string}
    */
@@ -174,7 +174,7 @@ export interface CwChecklistLabels {
    * @readonly
    *
    * @description
-   * Name of an item's drag handle (« Déplacer « Tester sur Safari » »).
+   * Name of an item's drag handle (Move “Test on Safari”).
    *
    * @type {(label: string) => string}
    */
@@ -196,7 +196,7 @@ export interface CwChecklistLabels {
    * @readonly
    *
    * @description
-   * Announced when an item is grabbed or moved (« saisi, position 2 sur 4 »).
+   * Announced when an item is grabbed or moved (“grabbed, position 2 of 4”).
    *
    * @type {(position: number, total: number) => string}
    */
@@ -207,7 +207,7 @@ export interface CwChecklistLabels {
    * @readonly
    *
    * @description
-   * Announced when an item is nested (« imbriqué sous Tester 10 000 lignes »).
+   * Announced when an item is nested (“nested under Test 10,000 rows”).
    *
    * @type {(parent: string) => string}
    */
@@ -229,7 +229,7 @@ export interface CwChecklistLabels {
    * @readonly
    *
    * @description
-   * Announced when a grabbed item is dropped (« posé »).
+   * Announced when a grabbed item is dropped (“dropped”).
    *
    * @type {string}
    */
@@ -251,7 +251,7 @@ export interface CwChecklistLabels {
    * @readonly
    *
    * @description
-   * Name of an item's menu button (« Actions de « Tester sur Safari » »).
+   * Name of an item's menu button (Actions for “Test on Safari”).
    *
    * @type {(label: string) => string}
    */
@@ -328,7 +328,7 @@ export interface CwChecklistLabels {
    * @readonly
    *
    * @description
-   * Keys and their effect under an open field (« Entrée valider · Échap annuler · Tab imbriquer »).
+   * Keys and their effect under an open field (“Enter save · Esc cancel · Tab nest”).
    *
    * @type {string}
    */
@@ -394,7 +394,7 @@ export interface CwChecklistLabels {
    * @readonly
    *
    * @description
-   * Title of the due date (« Échéance : 18 nov. »).
+   * Title of the due date (“Due: Nov 18”).
    *
    * @type {(date: string) => string}
    */

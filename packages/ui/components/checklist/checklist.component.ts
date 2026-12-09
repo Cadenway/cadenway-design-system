@@ -119,18 +119,18 @@ interface Place {
  * and one level of nesting; or, in `subtasks`, the list of sub-items with the consumer's status
  * control (Checklist sheet of the Design System artifact).
  *
- * The header holds the collapse trigger (`[(expanded)]`, `data-state="open|closed"`), the « 3 / 9 »
- * count (`text-jade-text` once all is done) and a `role="progressbar"` (« 3 sur 9 »), the toggle
+ * The header holds the collapse trigger (`[(expanded)]`, `data-state="open|closed"`), the “3 / 9”
+ * count (`text-jade-text` once all is done) and a `role="progressbar"` (“3 of 9”), the toggle
  * that hides the ticked items (`[(hideCompleted)]`, `aria-pressed`) and a `[cwChecklistActions]`
  * slot. The body is a list named by `title` of the projected `cw-checklist-item`s, then, while
- * items are hidden, « Afficher les N éléments terminés », then the projected `cw-checklist-add`.
+ * items are hidden, “Show N completed items”, then the projected `cw-checklist-add`.
  *
  * The checklist owns no data: `itemAdd`, `itemMove` (pointer drag of the first-level items through
  * the CDK, or keyboard moves of any item from its handle), `itemConvert` and `itemRemove` (the
  * items' default menu) report the change and the consumer updates its items. `sortable` shows the
  * handles; `readonly` removes addition, edition, menus and moves; `editable` set to `false` keeps
- * ticking and addition only (no edition, menus nor moves); `convertible` adds « Convertir en
- * tâche » to the menus. Keyboard moves are announced (« saisi, position 2 sur 4 », « posé »). Style
+ * ticking and addition only (no edition, menus nor moves); `convertible` adds “Convert to
+ * task” to the menus. Keyboard moves are announced (“grabbed, position 2 of 4”, “dropped”). Style
  * hooks on the host: `data-state`, `data-complete`, `data-hide-completed`.
  */
 @Component({
@@ -167,7 +167,7 @@ export class CwChecklist implements ChecklistHost {
    * @readonly
    *
    * @description
-   * Title of the checklist (« Critères d'acceptation »); it names the list.
+   * Title of the checklist (“Acceptance criteria”); it names the list.
    *
    * @type {InputSignal<string>}
    */
@@ -238,7 +238,7 @@ export class CwChecklist implements ChecklistHost {
    *
    * @description
    * Whether existing items can be changed. `false` is the tick-and-add mode of the mockup's task
-   * checklist (App.dc.html, « Checklist » of a task): the boxes still tick and `cw-checklist-add`
+   * checklist (App.dc.html, the checklist of a task): the boxes still tick and `cw-checklist-add`
    * still adds, but no item opens its label in a field (click, F2), shows a menu (the default one
    * or `[cwChecklistItemMenu]`), a drag handle or a keyboard move, so no edition, sub-item,
    * conversion, removal, nesting nor reordering. `readonly` still wins and also removes the add
@@ -255,7 +255,7 @@ export class CwChecklist implements ChecklistHost {
    * @readonly
    *
    * @description
-   * Adds « Convertir en tâche » to the items' default menu (`itemConvert`).
+   * Adds “Convert to task” to the items' default menu (`itemConvert`).
    *
    * @type {InputSignalWithTransform<boolean, unknown>}
    */
@@ -268,7 +268,7 @@ export class CwChecklist implements ChecklistHost {
    * @readonly
    *
    * @description
-   * Text of the add row (« Ajouter une sous-tâche »).
+   * Text of the add row (“Add a subtask”).
    *
    * @type {InputSignal<string>}
    */
@@ -588,7 +588,7 @@ export class CwChecklist implements ChecklistHost {
    * Configures the drop list and reports pointer reordering.
    */
   public constructor() {
-    // The CDK drop list is a host directive; its items are in the inner list (sheet, "Glissé").
+    // The CDK drop list is a host directive; its items are in the inner list (sheet, dragging rules).
     this.dropList.lockAxis = 'y';
     this.dropList.elementContainerSelector = '[data-cw-checklist-items]';
     effect(() => {

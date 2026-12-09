@@ -152,7 +152,7 @@ export const Compact: Story = {
   }),
 };
 
-/** Keyboard: Tab reaches the action then « Fermer »; Escape closes and moves the focus on. */
+/** Keyboard: Tab reaches the action then « Close »; Escape closes and moves the focus on. */
 export const Keyboard: Story = {
   render: () => ({
     props: { closed: 0 },
@@ -178,7 +178,7 @@ export const Keyboard: Story = {
     await userEvent.tab();
     await expect(scope.getByRole('button', { name: 'Ouvrir les réglages' })).toHaveFocus();
     await userEvent.tab();
-    await expect(scope.getByRole('button', { name: 'Fermer' })).toHaveFocus();
+    await expect(scope.getByRole('button', { name: 'Close' })).toHaveFocus();
     await userEvent.keyboard('{Escape}');
     await expect(scope.queryByRole('alert')).toBeNull();
     await expect(scope.getByRole('button', { name: 'Tester la connexion' })).toHaveFocus();

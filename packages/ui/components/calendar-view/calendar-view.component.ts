@@ -927,7 +927,7 @@ interface Grab {
  * Constant SKELETON_WEEKS
  *
  * @description
- * Rows of the loading skeleton: five weeks, as the mockup's « Chargement du calendrier ».
+ * Rows of the loading skeleton: five weeks, as the mockup's « Loading calendar ».
  *
  * @type {number}
  */
@@ -964,7 +964,7 @@ function toSlot(value: unknown): CwCalendarSlotMinutes {
  * Component CwCalendarView
  *
  * @description
- * The calendar of a list, a sprint or « Mes tâches »: each item on its day, in a month grid or a week of hourly slots, moved from day to day or slot to slot (Calendar View sheet of the Design System artifact). Generic: `items` are any `T`; `trackBy` gives an item's id, `itemLabel` its name, `itemSpan` when it happens (`null`: not drawn, count it in `unscheduledCount`). The calendar draws the frames (pill, bar across days, hourly block, popover row) and their states; the content comes from `ng-template[cwCalendarItem]` (`CwCalendarItemDef`). A `[cwCalendarActions]` element is projected at the end of the header (« Créer une tâche »). Month view: six weeks from `weekStartsOn` (Monday), `maxPerDay` lines a day then « +n autres », which opens the day in a popover; items over several days are one bar across the week, reserving the first line of the days they cover. Week view: an all-day row, then the `hours` range in slots of `slotMinutes`, blocks as tall as their duration, and the current time on today's column. `showWeekends=false` drops Saturday and Sunday. `view` and `date` (the day shown) are models; `today` marks the current day (`aria-current="date"`). A drop (CDK drag-drop, or Space, arrows and Space) moves the item at once and emits `itemMove` with its new span, duration kept; any new `items` resets the calendar. « + » on a day, a double click on a slot, N and « Ajouter une tâche » of the popover emit `create`; a click or Enter on an item emits `open`; « Sans date » emits `unscheduledOpen`. Outside items (undated tasks of a side panel) are scheduled by dropping them on a day: give their `cdkDropList` `[cdkDropListConnectedTo]="calendar.dropListIds()"`, or call `scheduleWithKeyboard(data, label)` from them (the arrows choose the day, Space or Enter drop, Escape cancels and focuses the item again); both emit `itemSchedule` with the data and the day. `dayMenu` takes a `cw-menu` opened by a right click on a day or slot, or Shift + F10 and the Menu key on a focused cell, with a `CwCalendarDayMenuData` as the menu's `data()`; every action of the menu must also exist in a visible control (WCAG 2.1.1). `loading` replaces the grid with a skeleton named by the `loading` text. `readonly` turns off dragging and creation. Keyboard (`role="grid"`, one focusable cell): arrows move by a day or a week (in the week view, up and down by a slot), Home and End go to the ends of the week, Page Up and Page Down change month (week), T comes back to today, M and S switch views, Enter on a day opens its popover, N creates. Moves are announced through the CDK `LiveAnnouncer`. Style hook: `data-view` on the host.
+ * The calendar of a list, a sprint or « My tasks »: each item on its day, in a month grid or a week of hourly slots, moved from day to day or slot to slot (Calendar View sheet of the Design System artifact). Generic: `items` are any `T`; `trackBy` gives an item's id, `itemLabel` its name, `itemSpan` when it happens (`null`: not drawn, count it in `unscheduledCount`). The calendar draws the frames (pill, bar across days, hourly block, popover row) and their states; the content comes from `ng-template[cwCalendarItem]` (`CwCalendarItemDef`). A `[cwCalendarActions]` element is projected at the end of the header (« Create task »). Month view: six weeks from `weekStartsOn` (Monday), `maxPerDay` lines a day then « +n more », which opens the day in a popover; items over several days are one bar across the week, reserving the first line of the days they cover. Week view: an all-day row, then the `hours` range in slots of `slotMinutes`, blocks as tall as their duration, and the current time on today's column. `showWeekends=false` drops Saturday and Sunday. `view` and `date` (the day shown) are models; `today` marks the current day (`aria-current="date"`). A drop (CDK drag-drop, or Space, arrows and Space) moves the item at once and emits `itemMove` with its new span, duration kept; any new `items` resets the calendar. « + » on a day, a double click on a slot, N and « Add a task » of the popover emit `create`; a click or Enter on an item emits `open`; « Unscheduled » emits `unscheduledOpen`. Outside items (undated tasks of a side panel) are scheduled by dropping them on a day: give their `cdkDropList` `[cdkDropListConnectedTo]="calendar.dropListIds()"`, or call `scheduleWithKeyboard(data, label)` from them (the arrows choose the day, Space or Enter drop, Escape cancels and focuses the item again); both emit `itemSchedule` with the data and the day. `dayMenu` takes a `cw-menu` opened by a right click on a day or slot, or Shift + F10 and the Menu key on a focused cell, with a `CwCalendarDayMenuData` as the menu's `data()`; every action of the menu must also exist in a visible control (WCAG 2.1.1). `loading` replaces the grid with a skeleton named by the `loading` text. `readonly` turns off dragging and creation. Keyboard (`role="grid"`, one focusable cell): arrows move by a day or a week (in the week view, up and down by a slot), Home and End go to the ends of the week, Page Up and Page Down change month (week), T comes back to today, M and S switch views, Enter on a day opens its popover, N creates. Moves are announced through the CDK `LiveAnnouncer`. Style hook: `data-view` on the host.
  */
 @Component({
   selector: 'cw-calendar-view',
@@ -1084,7 +1084,7 @@ export class CwCalendarView<T> implements CalendarViewHost {
    * @description
    * First day of the week, any `CwWeekday` (0 Sunday … 6 Saturday): the weekday headers, the rows
    * of the month grid, the days of the week view and Home and End follow it. Monday (1) by
-   * default, the French week. With `showWeekends=false` the week keeps this order without
+   * default, the ISO week. With `showWeekends=false` the week keeps this order without
    * Saturday and Sunday.
    *
    * @type {InputSignal<CwCalendarWeekStart>}
@@ -1123,7 +1123,7 @@ export class CwCalendarView<T> implements CalendarViewHost {
    * Property toolbar
    *
    * @description
-   * Layout of the header: `default`, or `title` (the title first as an `h2`, « Aujourd'hui » and
+   * Layout of the header: `default`, or `title` (the title first as an `h2`, « Today » and
    * the arrows grouped at the end).
    *
    * @type {InputSignal<CwCalendarViewToolbar>}
@@ -1136,7 +1136,7 @@ export class CwCalendarView<T> implements CalendarViewHost {
    * Property viewToggle
    *
    * @description
-   * Whether the header shows the « Mois » / « Semaine » toggle; `true` by default. M and S still
+   * Whether the header shows the « Month » / « Week » toggle; `true` by default. M and S still
    * switch views from the keyboard.
    *
    * @type {InputSignalWithTransform<boolean, unknown>}
@@ -1161,7 +1161,7 @@ export class CwCalendarView<T> implements CalendarViewHost {
    * Property maxPerDay
    *
    * @description
-   * Lines a day in the month view before « +n autres ». Each week grows to the lines its fullest
+   * Lines a day in the month view before « +n more ». Each week grows to the lines its fullest
    * day uses, up to `maxPerDay`: in the `outlined` variant 96 px hold two, +30 px a line; in the
    * default variant 76 px hold two, +22 px a line. No item is clipped and the bars across days
    * keep their lines; a week using fewer lines keeps the variant's minimum.
@@ -1215,7 +1215,7 @@ export class CwCalendarView<T> implements CalendarViewHost {
    * Property unscheduledCount
    *
    * @description
-   * Count shown by « Sans date »; `null` hides the button.
+   * Count shown by « Unscheduled »; `null` hides the button.
    *
    * @type {InputSignal<number | null>}
    * @readonly
@@ -1251,7 +1251,7 @@ export class CwCalendarView<T> implements CalendarViewHost {
    *
    * @description
    * Locale of the day and month names (`Intl.DateTimeFormat`); by default the locale given by
-   * `provideCwLocale` (`fr-FR`).
+   * `provideCwLocale` (`en-US` by default).
    *
    * @type {InputSignal<string>}
    * @readonly
@@ -1349,7 +1349,7 @@ export class CwCalendarView<T> implements CalendarViewHost {
    * Property unscheduledOpen
    *
    * @description
-   * « Sans date » pressed: the panel of items to schedule.
+   * « Unscheduled » pressed: the panel of items to schedule.
    *
    * @type {OutputEmitterRef<void>}
    * @readonly
@@ -1781,9 +1781,9 @@ export class CwCalendarView<T> implements CalendarViewHost {
    *
    * @description
    * Accessible label for the current grid. In the week view, `{to}` is the last day with its
-   * month and year; `{from}` is the first day alone within one month, with its month when the
-   * week crosses months, and with its year too when it crosses years, so the name never puts a
-   * day in the wrong month (« Semaine du 28 novembre au 4 décembre 2026 »).
+   * month and year; `{from}` is the first day with its month, and with its year too when the
+   * week crosses years, so the name reads in any language and never puts a day in the wrong
+   * month (« Week of November 28 to December 4, 2026 »).
    *
    * @type {Signal<string>}
    * @readonly
@@ -1799,8 +1799,7 @@ export class CwCalendarView<T> implements CalendarViewHost {
     } = this.formats();
     let from: string;
     if (first.getFullYear() !== last.getFullYear()) from = formats.dayYear.format(first);
-    else if (!ɵsameMonth(first, last)) from = formats.dayLong.format(first);
-    else from = String(first.getDate());
+    else from = formats.dayLong.format(first);
     return this.format(this.texts().weekGrid, { from, to: formats.dayYear.format(last) });
   });
 
@@ -2680,7 +2679,7 @@ export class CwCalendarView<T> implements CalendarViewHost {
    * Method layoutDays
    *
    * @description
-   * Lays out a row of days: bars across days on the first lines (one line is kept for the others), then the one-day items, then « +n autres » when they do not fit in `lines`.
+   * Lays out a row of days: bars across days on the first lines (one line is kept for the others), then the one-day items, then « +n more » when they do not fit in `lines`.
    *
    * @param {readonly Date[]} days - Number of calendar days to move, or days to lay out.
    * @param {number} lines - Number of visible item lines.
@@ -2788,7 +2787,7 @@ export class CwCalendarView<T> implements CalendarViewHost {
       return { date, covered, reserved, own, shownSingles, hidden };
     });
     // Mockup App.dc.html: month rows size to their content (`min-h-24`), so a week is as tall as
-    // the lines its fullest day uses (bar lines, pills, « +n autres »), never more than `lines`;
+    // the lines its fullest day uses (bar lines, pills, « +n more »), never more than `lines`;
     // the lines keep their fixed positions, so the bars across days stay aligned.
     const usedLines: number = Math.min(
       lines,
@@ -2823,7 +2822,7 @@ export class CwCalendarView<T> implements CalendarViewHost {
         key,
         label: all.length > 0 ? `${name}, ${countText}` : name,
         // The first of a month names its month: after the number in the default variant (« 1
-        // nov. »); beside the 24 px circle of the outlined one, which holds the number alone.
+        // Nov »); beside the 24 px circle of the outlined one, which holds the number alone.
         number:
           date.getDate() === 1 && !allDayRow && !outlined
             ? formats.dayShort.format(date)
@@ -2869,7 +2868,7 @@ export class CwCalendarView<T> implements CalendarViewHost {
               ...base,
               title: this.format(texts.range, {
                 item: bar.entry.label,
-                from: String(bar.entry.span.start.getDate()),
+                from: formats.dayShort.format(bar.entry.span.start),
                 to: formats.dayShort.format(bar.entry.span.end),
               }),
               classes: `${base.classes}${continues ? ' rounded-r-none' : ''}`,
@@ -2888,10 +2887,8 @@ export class CwCalendarView<T> implements CalendarViewHost {
             : null,
         popoverTitle: capitalize(formats.dayMonth.format(date)),
         popoverLabel: `${capitalize(formats.dayMonth.format(date))}, ${countText}`,
-        // Mockup App.dc.html: the « + » of a day names its weekday (« … le jeudi 12 novembre »).
-        createLabel: this.format(texts.createOn, {
-          date: `${formats.weekdayLong.format(date)} ${formats.dayLong.format(date)}`,
-        }),
+        // Mockup App.dc.html: the « + » of a day names its weekday (« … on Thursday, November 12 »).
+        createLabel: this.format(texts.createOn, { date: formats.dayMonth.format(date) }),
         addLabel: this.format(texts.addOn, { date: formats.dayShort.format(date) }),
       };
     });

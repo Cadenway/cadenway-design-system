@@ -4,46 +4,44 @@ import type { CwHeatGridCellLabelContext, CwHeatGridLabels } from './heat-grid.t
  * Constant CW_HEAT_GRID_LABELS
  *
  * @description
- * The French texts of `cw-heat-grid`, word for word from the mockup (`App.dc.html`, workload view), in one place so that a later `@angular/localize` extraction is mechanical. `totalHeader` is « Total » without the mockup's capacity (« Total · 60 h »), which the consumer adds.
+ * The English default texts of `cw-heat-grid`, from the mockup (`App.dc.html`, workload view), in one place so that a later `@angular/localize` extraction is mechanical. `totalHeader` is “Total” without the mockup's capacity (“Total · 60 h”), which the consumer adds.
  *
  * @type {CwHeatGridLabels}
  */
 export const CW_HEAT_GRID_LABELS: CwHeatGridLabels = {
-  rowHeader: 'Personne',
+  rowHeader: 'Person',
   totalHeader: 'Total',
-  available: 'Disponible',
-  high: 'Charge élevée',
-  over: 'Surchargé',
-  placeholderNote: 'À répartir',
-  emptyCell: 'Aucune tâche ce jour-là.',
-  emptyText: 'Aucune tâche ne correspond à la recherche ou aux filtres.',
-  loading: 'Chargement de la charge de travail',
+  available: 'Available',
+  high: 'High load',
+  over: 'Overloaded',
+  placeholderNote: 'To assign',
+  emptyCell: 'No tasks that day.',
+  emptyText: 'No tasks match the search or filters.',
+  loading: 'Loading workload',
   more: (hidden: number): string => `+${String(hidden)}`,
-  moreLabel: (count: number): string => `Voir les ${String(count)} tâches`,
+  moreLabel: (count: number): string => `View ${String(count)} ${count === 1 ? 'task' : 'tasks'}`,
   cell: ({ row, column, value, capacity, level, count }: CwHeatGridCellLabelContext): string => {
-    if (count === 0 && level === 'none') return `${row}, ${column} : aucune tâche`;
-    const load: string = capacity === null ? value : `${value} sur ${capacity}`;
-    const zone: string =
-      level === 'over' ? ', surcharge' : level === 'high' ? ', charge élevée' : '';
-    return `${row}, ${column} : ${load}${zone}, ${String(count)} ${count > 1 ? 'tâches' : 'tâche'}`;
+    if (count === 0 && level === 'none') return `${row}, ${column}: no tasks`;
+    const load: string = capacity === null ? value : `${value} of ${capacity}`;
+    const zone: string = level === 'over' ? ', overloaded' : level === 'high' ? ', high load' : '';
+    return `${row}, ${column}: ${load}${zone}, ${String(count)} ${count === 1 ? 'task' : 'tasks'}`;
   },
   popoverTitle: (row: string, column: string): string => `${row} · ${column}`,
   popoverSum: (value: string, capacity: string | null): string =>
-    capacity === null ? value : `${value} sur ${capacity}`,
+    capacity === null ? value : `${value} of ${capacity}`,
   meter: (row: string, total: string, capacity: string): string =>
-    `Charge de ${row} : ${total} sur ${capacity}`,
+    `Workload for ${row}: ${total} of ${capacity}`,
   // The mockup has no keyboard move: the three texts below follow the board's keyboard move copy.
-  moveStart:
-    'Déplacement : choisissez une case avec les flèches, Entrée pour déposer, Échap pour annuler.',
-  moveDone: (row: string, column: string): string => `Déposée dans ${row} · ${column}.`,
-  moveCancel: 'Déplacement annulé.',
+  moveStart: 'Moving: choose a cell with the arrow keys, Enter to drop, Esc to cancel.',
+  moveDone: (row: string, column: string): string => `Dropped in ${row} · ${column}.`,
+  moveCancel: 'Move canceled.',
 };
 
 /**
  * Constant CW_HEAT_GRID_HIGH
  *
  * @description
- * Default share of the capacity above which a load is high: 85 % (mockup `App.dc.html`, workload legend « Plus de 85 % »).
+ * Default share of the capacity above which a load is high: 85 % (mockup `App.dc.html`, workload legend “Over 85%”).
  *
  * @type {number}
  */

@@ -49,14 +49,14 @@ const PRIORITY_ICON_SIZES: Record<CwBadgeSize, CwPriorityIconSize> = { default: 
  * @class CwPriorityBadge
  *
  * @description
- * The priority of a task as a `ghost` badge: the animated priority bars and their French word, the
+ * The priority of a task as a `ghost` badge: the animated priority bars and their word, the
  * word in `text-destructive` for `urgente` (Badge sheet, "Compositions Cadenway", with the product
  * keys of `@cadenway/ui/components/priority-icon`).
  *
  * `priority` is one of the four `CwPriorityKey`; an unknown key reads `moyenne`. `from` forwards a
  * previous priority so the bars morph after mounting. `label` replaces the word (`CW_PRIORITY_LABELS`
  * by default). With `showLabel` off, the word is not written and the badge becomes an image named
- * by `ariaLabel` (« Priorité haute » by default), also shown as its tooltip.
+ * by `ariaLabel` (« High priority » by default), also shown as its tooltip.
  */
 @Component({
   selector: 'cw-priority-badge',

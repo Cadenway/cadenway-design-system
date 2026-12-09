@@ -183,7 +183,7 @@ export const Reactions: Story = {
       <cw-bubble>
         Export corrigé et déployé.
         <cw-bubble-reactions>
-          <button cwBubbleReaction icon="thumbs-up" label="D'accord" [count]="3" [(pressed)]="liked"></button>
+          <button cwBubbleReaction icon="thumbs-up" label="Agree" [count]="3" [(pressed)]="liked"></button>
           <button cwBubbleReaction icon="hands-clapping" label="Bravo" [count]="2" [(pressed)]="clapped"></button>
           <button cwBubbleReaction icon="eyes" label="Je regarde" [count]="1"></button>
           <button cwBubbleReaction icon="heart" label="J'aime" [count]="1"></button>
@@ -194,8 +194,8 @@ export const Reactions: Story = {
     const scope: { getByRole(role: string, options?: { name?: string }): HTMLElement } = within(
       light(canvasElement),
     );
-    const bravo: HTMLElement = scope.getByRole('button', { name: 'Bravo : 2' });
-    await expect(scope.getByRole('button', { name: "D'accord : 3, dont vous" })).toHaveAttribute(
+    const bravo: HTMLElement = scope.getByRole('button', { name: 'Bravo: 2' });
+    await expect(scope.getByRole('button', { name: 'Agree: 3, including you' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );

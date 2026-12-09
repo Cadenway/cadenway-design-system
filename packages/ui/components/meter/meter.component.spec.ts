@@ -17,33 +17,33 @@ import type { CwMeterFormat, CwMeterSeries } from './meter.types';
   imports: [CwMeter],
   template: `
     <cw-meter
-      label="Stockage de l'instance"
+      label="Instance storage"
       [value]="storage()"
       [max]="10"
       [format]="go"
-      note="3,6 Go disponibles"
+      note="3.6 GB available"
     />
-    <cw-meter label="Charge du sprint 14" [value]="52" [max]="60" [threshold]="45" />
+    <cw-meter label="Sprint 14 load" [value]="52" [max]="60" [threshold]="45" />
     <cw-meter
-      label="Charge du sprint"
+      label="Sprint load"
       [value]="40"
       [max]="45"
       [low]="30"
       [high]="45"
       [optimum]="40"
-      note="Charge idéale"
+      note="Ideal load"
     />
-    <cw-meter label="Sièges" variant="segmented" [segments]="10" [value]="7" [max]="10" />
-    <cw-meter label="Appels API" [value]="62" [marker]="80" />
+    <cw-meter label="Seat count" variant="segmented" [segments]="10" [value]="7" [max]="10" />
+    <cw-meter label="API calls" [value]="62" [marker]="80" />
     <cw-meter
-      label="Stockage par type"
+      label="Storage by type"
       variant="stacked"
       [value]="null"
       [max]="10"
       [series]="series"
     />
-    <cw-meter ariaLabel="Charge de Léa Martin" size="sm" [value]="null" [max]="20" />
-    <cw-meter label="Appels à l'API" [value]="42" [loading]="loading()" />
+    <cw-meter ariaLabel="Workload of Léa Martin" size="sm" [value]="null" [max]="20" />
+    <cw-meter label="API requests" [value]="42" [loading]="loading()" />
   `,
 })
 class Host {
@@ -80,7 +80,7 @@ class Host {
    * @type {CwMeterSeries[]}
    */
   public readonly series: CwMeterSeries[] = [
-    { label: 'Pièces jointes', value: 4.1 },
+    { label: 'Attachments', value: 4.1 },
     { label: 'Documents', value: 2.3 },
   ];
 
@@ -94,7 +94,7 @@ class Host {
    * @type {CwMeterFormat}
    */
   public readonly go: CwMeterFormat = (value: number, max: number): string =>
-    `${String(value).replace('.', ',')} Go sur ${String(max)} Go`;
+    `${String(value)} GB of ${String(max)} GB`;
   // #endregion
 }
 
@@ -152,27 +152,27 @@ describe('CwMeter', () => {
   });
 
   it('exposes the range, the value and the formatted value text', () => {
-    const storage: HTMLElement = meterNamed(host, "Stockage de l'instance");
+    const storage: HTMLElement = meterNamed(host, 'Instance storage');
 
     expect(storage.getAttribute('aria-valuenow')).toBe('6.4');
     expect(storage.getAttribute('aria-valuemin')).toBe('0');
     expect(storage.getAttribute('aria-valuemax')).toBe('10');
-    expect(storage.getAttribute('aria-valuetext')).toBe('6,4 Go sur 10 Go');
+    expect(storage.getAttribute('aria-valuetext')).toBe('6.4 GB of 10 GB');
     expect(gauge(storage).dataset['zone']).toBe('normal');
-    expect(gauge(storage).textContent).toContain('6,4 Go sur 10 Go');
+    expect(gauge(storage).textContent).toContain('6.4 GB of 10 GB');
   });
 
   it('describes the gauge by its note', () => {
-    const storage: HTMLElement = meterNamed(host, "Stockage de l'instance");
+    const storage: HTMLElement = meterNamed(host, 'Instance storage');
     const note: Element | null = host.querySelector(
       `[id="${storage.getAttribute('aria-describedby') ?? ''}"]`,
     );
 
-    expect(note?.textContent.trim()).toBe('3,6 Go disponibles');
+    expect(note?.textContent.trim()).toBe('3.6 GB available');
   });
 
   it('enters the high zone at 80 % and the critical zone at 95 % of the range', async () => {
-    const storage: HTMLElement = meterNamed(host, "Stockage de l'instance");
+    const storage: HTMLElement = meterNamed(host, 'Instance storage');
 
     component.storage.set(8);
     await fixture.whenStable();
@@ -188,47 +188,47 @@ describe('CwMeter', () => {
   });
 
   it('writes the overrun over the threshold', () => {
-    const sprint: HTMLElement = meterNamed(host, 'Charge du sprint 14');
+    const sprint: HTMLElement = meterNamed(host, 'Sprint 14 load');
 
     expect(gauge(sprint).dataset['zone']).toBe('critical');
     expect(gauge(sprint).hasAttribute('data-over')).toBe(true);
-    expect(sprint.getAttribute('aria-valuetext')).toBe('87 %, +7');
+    expect(sprint.getAttribute('aria-valuetext')).toBe('87%, +7');
     expect(gauge(sprint).textContent).toContain('+7');
-    expect(gauge(sprint).textContent).toContain('Capacité 45');
+    expect(gauge(sprint).textContent).toContain('Capacity 45');
   });
 
   it('draws an alert marker without changing the value text or the zone', () => {
-    const api: HTMLElement = meterNamed(host, 'Appels API');
+    const api: HTMLElement = meterNamed(host, 'API calls');
     const mark: HTMLElement | null | undefined =
       api.parentElement?.querySelector<HTMLElement>('[data-marker]');
 
     expect(mark?.style.left).toBe('80%');
     expect(mark?.getAttribute('aria-hidden')).toBe('true');
-    expect(api.getAttribute('aria-valuetext')).toBe('62 %');
+    expect(api.getAttribute('aria-valuetext')).toBe('62%');
     expect(gauge(api).dataset['zone']).toBe('normal');
   });
 
   it('is optimum inside the band around the optimum', () => {
-    expect(gauge(meterNamed(host, 'Charge du sprint')).dataset['zone']).toBe('optimum');
+    expect(gauge(meterNamed(host, 'Sprint load')).dataset['zone']).toBe('optimum');
   });
 
   it('stays one meter in segmented and stacked forms', () => {
-    const seats: HTMLElement = meterNamed(host, 'Sièges');
+    const seats: HTMLElement = meterNamed(host, 'Seat count');
     expect(seats.getAttribute('aria-valuenow')).toBe('7');
 
-    const byType: HTMLElement = meterNamed(host, 'Stockage par type');
+    const byType: HTMLElement = meterNamed(host, 'Storage by type');
     expect(byType.getAttribute('aria-valuenow')).toBe('6.4');
     const legend: string = gauge(byType).querySelector('ul')?.textContent ?? '';
-    expect(legend).toContain('Pièces jointes');
-    expect(legend).toContain('4,1');
-    expect(legend).toContain('Libre');
-    expect(legend).toContain('3,6');
+    expect(legend).toContain('Attachments');
+    expect(legend).toContain('4.1');
+    expect(legend).toContain('Free');
+    expect(legend).toContain('3.6');
   });
 
-  it('reads « Aucune mesure » without a value and is named by aria-label without a header', () => {
-    const load: HTMLElement = meterNamed(host, 'Charge de Léa Martin');
+  it('reads “Not measured” without a value and is named by aria-label without a header', () => {
+    const load: HTMLElement = meterNamed(host, 'Workload of Léa Martin');
 
-    expect(load.getAttribute('aria-valuetext')).toBe('Aucune mesure');
+    expect(load.getAttribute('aria-valuetext')).toBe('Not measured');
     expect(load.getAttribute('aria-valuenow')).toBe('0');
   });
 
@@ -246,18 +246,18 @@ describe('CwMeter', () => {
 
 describe('provideCwLocale', () => {
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideCwLocale('en-US')] });
+    TestBed.configureTestingModule({ providers: [provideCwLocale('de-DE')] });
   });
 
-  it('formats stacked legend amounts in English', () => {
+  it('formats stacked legend amounts in the provided locale', () => {
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.detectChanges();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
     const legend: string =
-      gauge(meterNamed(host, 'Stockage par type')).querySelector('ul')?.textContent ?? '';
+      gauge(meterNamed(host, 'Storage by type')).querySelector('ul')?.textContent ?? '';
 
-    expect(legend).toContain('4.1');
-    expect(legend).toContain('3.6');
+    expect(legend).toContain('4,1');
+    expect(legend).toContain('3,6');
   });
 });
 
@@ -265,16 +265,16 @@ describe('provideCwMeterLabels', () => {
   it('renders provided text', () => {
     TestBed.configureTestingModule({
       providers: [
-        provideCwMeterLabels({ threshold: 'Capacity', free: 'Free', unmeasured: 'Not measured' }),
+        provideCwMeterLabels({ threshold: 'Limit', free: 'Available', unmeasured: 'No data' }),
       ],
     });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.detectChanges();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
-    expect(host.textContent).toContain('Capacity');
-    expect(host.textContent).toContain('Free');
-    expect(meterNamed(host, 'Charge de Léa Martin').getAttribute('aria-valuetext')).toBe(
-      'Not measured',
+    expect(host.textContent).toContain('Limit');
+    expect(host.textContent).toContain('Available');
+    expect(meterNamed(host, 'Workload of Léa Martin').getAttribute('aria-valuetext')).toBe(
+      'No data',
     );
   });
 });
@@ -294,20 +294,14 @@ describe('provideCwMeterLabels', () => {
       [value]="load()"
       [max]="6"
       [threshold]="null"
-      note="Surchargé"
+      note="Overloaded"
       notePlacement="header"
       [format]="ratio"
     >
       <ng-template cwMeterLeading><span data-leading aria-hidden="true">LM</span></ng-template>
     </cw-meter>
     <cw-meter label="Hugo Durand" [value]="38" tone="chart-3" />
-    <cw-meter
-      label="Temps par personne"
-      variant="stacked"
-      [value]="null"
-      [max]="10"
-      [series]="parts"
-    />
+    <cw-meter label="Time by person" variant="stacked" [value]="null" [max]="10" [series]="parts" />
   `,
 })
 class PersonHost {
@@ -342,7 +336,7 @@ class PersonHost {
    * @readonly
    *
    * @description
-   * Writes « 7 / 6 ».
+   * Writes “7 / 6”.
    *
    * @type {CwMeterFormat}
    */
@@ -377,7 +371,7 @@ describe('CwMeter header, tones and range', () => {
     const note: Element | null = host.querySelector(
       `[id="${meter.getAttribute('aria-describedby') ?? ''}"]`,
     );
-    expect(note?.textContent.trim()).toBe('Surchargé');
+    expect(note?.textContent.trim()).toBe('Overloaded');
     expect(note?.tagName).toBe('SPAN');
     expect(gauge(meter).querySelectorAll('p')).toHaveLength(0);
   });
@@ -392,7 +386,7 @@ describe('CwMeter header, tones and range', () => {
     const toned: HTMLElement = meterNamed(host, 'Hugo Durand');
     expect(toned.querySelector('span')?.className).toContain('bg-chart-3');
     expect(gauge(toned).getAttribute('data-zone')).toBe('normal');
-    const stacked: HTMLElement = meterNamed(host, 'Temps par personne');
+    const stacked: HTMLElement = meterNamed(host, 'Time by person');
     expect(Array.from(stacked.querySelectorAll('span')).map((part) => part.className)).toEqual([
       expect.stringContaining('bg-chart-1'),
       expect.stringContaining('bg-chart-2'),

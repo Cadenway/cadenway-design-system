@@ -9,6 +9,6 @@ import type { CwBreadcrumbLabels } from './breadcrumb.types';
  * @type {CwBreadcrumbLabels}
  */
 export const CW_BREADCRUMB_LABELS: CwBreadcrumbLabels = {
-  aria: "Fil d'Ariane",
-  ellipsis: 'Niveaux masqués',
+  aria: 'Breadcrumb',
+  ellipsis: 'Hidden levels',
 };

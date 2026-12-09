@@ -155,7 +155,7 @@ export const LongLine: Story = {
     template: `
       <div class="grid w-full max-w-sm gap-4">
         <cw-code-block size="sm" [lineNumbers]="false" filename="install.sh" [code]="install" />
-        <cw-code-block size="sm" [lineNumbers]="false" filename="install.sh" wrap ariaLabel="install.sh replié, 1 ligne" [code]="install" />
+        <cw-code-block size="sm" [lineNumbers]="false" filename="install.sh" wrap ariaLabel="install.sh collapsed, 1 line" [code]="install" />
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -165,14 +165,14 @@ export const LongLine: Story = {
       getByText: (text: string) => HTMLElement;
     } = within(light(canvasElement));
     await userEvent.tab();
-    await expect(scope.getAllByRole('button', { name: 'Copier le code' })[0]).toHaveFocus();
+    await expect(scope.getAllByRole('button', { name: 'Copy code' })[0]).toHaveFocus();
     await userEvent.tab();
-    await expect(scope.getByRole('group', { name: 'install.sh, 1 ligne' })).toHaveFocus();
+    await expect(scope.getByRole('group', { name: 'install.sh, 1 line' })).toHaveFocus();
   },
 };
 
 /**
- * Copy: Enter on the button shows « Copié », then the button comes back after 2 s. The clipboard is
+ * Copy: Enter on the button shows “Copied”, then the button comes back after 2 s. The clipboard is
  * stubbed here: a scripted key press carries no user activation, so the browser would refuse the
  * real copy and the story would not reach the copied state.
  */
@@ -196,13 +196,13 @@ export const Copy: Story = {
     } = within(light(canvasElement));
     await userEvent.tab();
     await userEvent.keyboard('{Enter}');
-    await expect(scope.getByRole('button', { name: 'Copié' })).toHaveAttribute(
+    await expect(scope.getByRole('button', { name: 'Copied' })).toHaveAttribute(
       'data-state',
       'copied',
     );
     await expect(scope.getByText('1 copie(s)')).toBeVisible();
     const check: HTMLElement | null = scope
-      .getByRole('button', { name: 'Copié' })
+      .getByRole('button', { name: 'Copied' })
       .querySelector('ng-icon');
     await expect(check).not.toBeNull();
     await expect(colorOf(check)).toBe(tokenColor(light(canvasElement), 'jade'));

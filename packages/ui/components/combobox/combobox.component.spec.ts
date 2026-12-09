@@ -246,7 +246,7 @@ describe('CwCombobox', () => {
     await fixture.whenStable();
     expect(owner.getAttribute('aria-expanded')).toBe('true');
     expect(document.activeElement).toBe(searchField());
-    expect(searchField().getAttribute('aria-label')).toBe('Rechercher…');
+    expect(searchField().getAttribute('aria-label')).toBe('Search…');
     expect(listbox()?.getAttribute('aria-label')).toBe('Responsable');
 
     type(searchField(), 'ines');
@@ -285,7 +285,7 @@ describe('CwCombobox', () => {
     key(owner, 'z');
     await fixture.whenStable();
     expect(searchField().value).toBe('z');
-    expect(document.body.textContent).toContain('Aucun résultat');
+    expect(document.body.textContent).toContain('No results');
 
     key(searchField(), 'Escape');
     await fixture.whenStable();
@@ -310,7 +310,7 @@ describe('CwCombobox', () => {
     expect(component.labels()).toEqual(['web', 'api']);
     expect(labels.getAttribute('aria-expanded')).toBe('true');
     expect(option('API').getAttribute('aria-selected')).toBe('true');
-    expect(labels.textContent.trim()).toBe('2 sélectionnés');
+    expect(labels.textContent.trim()).toBe('2 selected');
 
     option('API').click();
     await fixture.whenStable();
@@ -358,14 +358,14 @@ describe('CwCombobox', () => {
     type(searchField(), 'zoé');
     await fixture.whenStable();
     expect(document.body.textContent).toContain('Aucune personne trouvée');
-    expect(document.body.textContent).not.toContain('Aucun résultat');
+    expect(document.body.textContent).not.toContain('No results');
   });
 
   it('shows the loading state in place of the list', async () => {
     trigger(host, 'Assignés').click();
     await fixture.whenStable();
 
-    expect(document.body.textContent).toContain('Recherche…');
+    expect(document.body.textContent).toContain('Searching…');
     expect(document.querySelector('[role="listbox"]')?.getAttribute('aria-busy')).toBe('true');
   });
 

@@ -28,7 +28,7 @@ const SHOWN: string =
  * Component CwComboboxGroup
  *
  * @description
- * A titled run of options of a `cw-combobox` (« Équipe Produit », « Autres membres »), with a line
+ * A titled run of options of a `cw-combobox` (“Product team”, “Other members”), with a line
  * above every group but the first (Combobox sheet of the Design System artifact).
  *
  * Renders `role="group"` named by its visible `label`; hidden while none of its options matches

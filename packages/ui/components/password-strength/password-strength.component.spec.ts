@@ -17,7 +17,7 @@ import type { CwPasswordRule } from './password-strength.types';
 @Component({
   imports: [CwPasswordStrength, CwPasswordStrengthLevel],
   template: `
-    <label for="password">Mot de passe</label>
+    <label for="password">Password</label>
     <cw-password-strength-level [for]="strength" />
     <input id="password" type="password" [attr.aria-describedby]="strength.rulesId" />
     <cw-password-strength
@@ -143,18 +143,18 @@ describe('CwPasswordStrength', () => {
     const meter: HTMLElement = query(fixture, 'cw-password-strength [role="meter"]');
     const level: HTMLElement = query(fixture, 'cw-password-strength-level');
 
-    expect(meter.getAttribute('aria-label')).toBe('Robustesse du mot de passe');
+    expect(meter.getAttribute('aria-label')).toBe('Password strength');
     expect(meter.getAttribute('aria-valuenow')).toBe('0');
     expect(meter.getAttribute('aria-valuemax')).toBe('4');
-    expect(meter.getAttribute('aria-valuetext')).toBe('Trop court');
+    expect(meter.getAttribute('aria-valuetext')).toBe('Too short');
     expect(meter.children).toHaveLength(4);
     expect(level.getAttribute('aria-hidden')).toBe('true');
     expect(level.getAttribute('aria-live')).toBe('polite');
     expect(rules(fixture)).toEqual([
-      '12 caractères minimum : non respecté',
-      'Majuscules et minuscules : non respecté',
-      'Au moins un chiffre : non respecté',
-      'Au moins un symbole : non respecté',
+      'At least 12 characters (not met)',
+      'Upper and lower case letters (not met)',
+      'At least one digit (not met)',
+      'At least one symbol (not met)',
     ]);
   });
 
@@ -164,9 +164,9 @@ describe('CwPasswordStrength', () => {
     const host: HTMLElement = query(fixture, 'cw-password-strength cw-meter');
     const level: HTMLElement = query(fixture, 'cw-password-strength-level');
     const cases: readonly [string, string, string, string][] = [
-      ['cadenway', '1', 'Trop court', 'critical'],
-      ['Durable', '1', 'Faible', 'critical'],
-      ['Durable2', '2', 'Moyen', 'high'],
+      ['cadenway', '1', 'Too short', 'critical'],
+      ['Durable', '1', 'Weak', 'critical'],
+      ['Durable2', '2', 'Fair', 'high'],
       ['Durable2026!', '4', 'Excellent', 'optimum'],
     ];
 
@@ -178,7 +178,7 @@ describe('CwPasswordStrength', () => {
       expect(level.textContent.trim()).toBe(text);
       expect(level.getAttribute('aria-hidden')).toBeNull();
     }
-    expect(rules(fixture).every((rule: string) => rule.endsWith(': respecté'))).toBe(true);
+    expect(rules(fixture).every((rule: string) => rule.endsWith(' (met)'))).toBe(true);
   });
 
   it('applies minLength to the length rule', async () => {
@@ -186,8 +186,8 @@ describe('CwPasswordStrength', () => {
     fixture.componentInstance.minLength.set(8);
     await type(fixture, 'Durable2');
 
-    expect(rules(fixture)[0]).toBe('8 caractères minimum : respecté');
-    expect(query(fixture, 'cw-password-strength-level').textContent.trim()).toBe('Bon');
+    expect(rules(fixture)[0]).toBe('At least 8 characters (met)');
+    expect(query(fixture, 'cw-password-strength-level').textContent.trim()).toBe('Good');
   });
 
   it('keeps at least one character for minLength and meets nothing on an empty field', async () => {
@@ -196,12 +196,12 @@ describe('CwPasswordStrength', () => {
     fixture.componentInstance.rules.set(undefined);
     await type(fixture, '');
 
-    expect(rules(fixture)[0]).toBe('1 caractères minimum : non respecté');
+    expect(rules(fixture)[0]).toBe('At least 1 character (not met)');
     fixture.componentInstance.rules.set([
-      { id: 'no-space', label: 'Sans espace', test: (value) => !value.includes(' ') },
+      { id: 'no-space', label: 'No spaces', test: (value) => !value.includes(' ') },
     ]);
     await fixture.whenStable();
-    expect(rules(fixture)).toEqual(['Sans espace : non respecté']);
+    expect(rules(fixture)).toEqual(['No spaces (not met)']);
   });
 
   it('exposes its state through exportAs and hides the level again once cleared', async () => {
@@ -216,7 +216,7 @@ describe('CwPasswordStrength', () => {
     expect([strength.empty(), strength.score(), strength.level(), strength.tone()]).toEqual([
       false,
       2,
-      'Moyen',
+      'Fair',
       'fair',
     ]);
     expect(level.getAttribute('aria-hidden')).toBeNull();
@@ -229,22 +229,19 @@ describe('CwPasswordStrength', () => {
   it('replaces the default rules with one notch per rule', async () => {
     const fixture: ComponentFixture<Host> = await setup();
     fixture.componentInstance.rules.set([
-      { id: 'length', label: '16 caractères minimum', test: (value) => value.length >= 16 },
-      { id: 'space', label: 'Au moins une espace', test: (value) => value.includes(' ') },
+      { id: 'length', label: '16 characters or more', test: (value) => value.length >= 16 },
+      { id: 'space', label: 'At least one space', test: (value) => value.includes(' ') },
     ]);
-    await type(fixture, 'cheval correct');
+    await type(fixture, 'correct horse');
     const meter: HTMLElement = query(fixture, 'cw-password-strength [role="meter"]');
 
     expect(meter.getAttribute('aria-valuemax')).toBe('2');
     expect(meter.getAttribute('aria-valuenow')).toBe('1');
     expect(meter.children).toHaveLength(2);
-    expect(rules(fixture)).toEqual([
-      '16 caractères minimum : non respecté',
-      'Au moins une espace : respecté',
-    ]);
-    expect(meter.getAttribute('aria-valuetext')).toBe('Moyen');
+    expect(rules(fixture)).toEqual(['16 characters or more (not met)', 'At least one space (met)']);
+    expect(meter.getAttribute('aria-valuetext')).toBe('Fair');
 
-    await type(fixture, 'cheval correct agrafe');
+    await type(fixture, 'correct horse staple');
     expect(meter.getAttribute('aria-valuetext')).toBe('Excellent');
   });
 
@@ -253,7 +250,7 @@ describe('CwPasswordStrength', () => {
     fixture.componentInstance.rules.set(
       ['a', 'b', 'c', 'd', 'e'].map((letter: string) => ({
         id: letter,
-        label: `Contient ${letter}`,
+        label: `Contains ${letter}`,
         test: (value: string): boolean => value.includes(letter),
       })),
     );
@@ -265,7 +262,7 @@ describe('CwPasswordStrength', () => {
       levels.push(meter().getAttribute('aria-valuetext') ?? '');
     }
 
-    expect(levels).toEqual(['Faible', 'Moyen', 'Moyen', 'Bon', 'Excellent']);
+    expect(levels).toEqual(['Weak', 'Fair', 'Fair', 'Good', 'Excellent']);
     await type(fixture, 'abc');
     expect(query(fixture, 'cw-password-strength cw-meter').getAttribute('data-zone')).toBe('high');
   });
@@ -273,19 +270,19 @@ describe('CwPasswordStrength', () => {
   it('reads letters, digits and symbols in Unicode and counts code points', async () => {
     const fixture: ComponentFixture<Host> = await setup();
     await type(fixture, 'Aa123456789é');
-    expect(rules(fixture)[3]).toBe('Au moins un symbole : non respecté');
+    expect(rules(fixture)[3]).toBe('At least one symbol (not met)');
 
     await type(fixture, 'Éé1 ');
     expect(rules(fixture).slice(1)).toEqual([
-      'Majuscules et minuscules : respecté',
-      'Au moins un chiffre : respecté',
-      'Au moins un symbole : respecté',
+      'Upper and lower case letters (met)',
+      'At least one digit (met)',
+      'At least one symbol (met)',
     ]);
 
     await type(fixture, 'Durable2026😀');
-    expect(rules(fixture)[0]).toBe('12 caractères minimum : respecté');
+    expect(rules(fixture)[0]).toBe('At least 12 characters (met)');
     await type(fixture, 'Durable202😀');
-    expect(rules(fixture)[0]).toBe('12 caractères minimum : non respecté');
+    expect(rules(fixture)[0]).toBe('At least 12 characters (not met)');
   });
 
   it('draws no meter without rules', async () => {
@@ -313,24 +310,24 @@ describe('CwPasswordStrength', () => {
   it('takes the texts given by provideCwPasswordStrengthLabels', async () => {
     const fixture: ComponentFixture<Host> = await setup([
       provideCwPasswordStrengthLabels({
-        meter: 'Password strength',
-        levels: ['Too short', 'Weak', 'Fair', 'Good', 'Excellent'],
-        met: ': met',
-        unmet: ': not met',
-        minLength: (count: number): string => `At least ${String(count)} characters`,
+        meter: 'Password quality',
+        levels: ['Very weak', 'Poor', 'Okay', 'Strong', 'Very strong'],
+        met: ' — OK',
+        unmet: ' — missing',
+        minLength: (count: number): string => `${String(count)}+ characters`,
       }),
     ]);
     await type(fixture, 'Durable');
 
     expect(query(fixture, 'cw-password-strength [role="meter"]').getAttribute('aria-label')).toBe(
-      'Password strength',
+      'Password quality',
     );
-    expect(query(fixture, 'cw-password-strength-level').textContent.trim()).toBe('Weak');
+    expect(query(fixture, 'cw-password-strength-level').textContent.trim()).toBe('Poor');
     expect(rules(fixture)).toEqual([
-      'At least 12 characters: not met',
-      'Majuscules et minuscules: met',
-      'Au moins un chiffre: not met',
-      'Au moins un symbole: not met',
+      '12+ characters — missing',
+      'Upper and lower case letters — OK',
+      'At least one digit — missing',
+      'At least one symbol — missing',
     ]);
   });
 });

@@ -260,7 +260,7 @@ describe('CwSelect', () => {
       key(trigger, 'Enter');
       await fixture.whenStable();
 
-      // « e » skips the disabled « En attente »; « en » keeps « En cours ».
+      // “e” skips the disabled “En attente”; “en” keeps “En cours”.
       key(trigger, 'e');
       await fixture.whenStable();
       expect(trigger.getAttribute('aria-activedescendant')).toBe(option('En cours').id);
@@ -302,7 +302,7 @@ describe('CwSelect', () => {
     it('says when there is no option, with its text or the projected message', async () => {
       combobox(host, 'Liste').click();
       await fixture.whenStable();
-      expect(document.body.textContent).toContain('Aucune option');
+      expect(document.body.textContent).toContain('No options');
       combobox(host, 'Liste').click();
       await fixture.whenStable();
 
@@ -583,6 +583,6 @@ describe('provideCwSelectLabels', () => {
     await fixture.whenStable();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
     expect(host.textContent).toContain('Choose…');
-    expect(host.textContent).not.toContain('Choisir…');
+    expect(host.textContent).not.toContain('Select…');
   });
 });

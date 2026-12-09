@@ -162,7 +162,7 @@ describe('CwToaster', () => {
     toasts.show('CAD-482 restaurée', { action: { label: 'Ouvrir', run: vi.fn() } });
     await fixture.whenStable();
 
-    named(region(), 'Annuler').click();
+    named(region(), 'Undo').click();
     await fixture.whenStable();
 
     expect(undo).toHaveBeenCalledOnce();
@@ -176,7 +176,7 @@ describe('CwToaster', () => {
     toasts.show('Lien copié');
     await fixture.whenStable();
 
-    named(region(), 'Fermer la notification').click();
+    named(region(), 'Close notification').click();
     await fixture.whenStable();
 
     expect(live()).toEqual([]);
@@ -191,7 +191,7 @@ describe('CwToaster', () => {
 
     host.expand.set(true);
     await fixture.whenStable();
-    expect(region().textContent).toContain('+2 plus anciennes');
+    expect(region().textContent).toContain('+2 older');
   });
 
   it('closes a toast after its duration, paused while the pointer is over the region', async () => {
@@ -267,8 +267,8 @@ describe('provideCwToastLabels', () => {
       providers: [
         provideCwToastLabels({
           ariaLabel: 'Notifications',
-          close: 'Close notification',
-          undo: 'Undo',
+          close: 'Dismiss notification',
+          undo: 'Revert',
         }),
       ],
     });
@@ -279,10 +279,10 @@ describe('provideCwToastLabels', () => {
     fixture.detectChanges();
     const element: HTMLElement = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('section[aria-label="Notifications"]')).not.toBeNull();
-    expect(element.querySelector('button[aria-label="Close notification"]')).not.toBeNull();
+    expect(element.querySelector('button[aria-label="Dismiss notification"]')).not.toBeNull();
     expect(
       Array.from(element.querySelectorAll('button')).some(
-        (button) => button.textContent.trim() === 'Undo',
+        (button) => button.textContent.trim() === 'Revert',
       ),
     ).toBe(true);
   });

@@ -290,7 +290,7 @@ interface StepView {
  *
  * `[(selected)]` is the index of the current step. The list (`ol`, named `ariaLabel`) shows each
  * step's indicator and label; a step that can be reached is a real `button`, a step to come is
- * plain text. `horizontal` draws one row with connectors, then « Étape 3 sur 5 — description », the
+ * plain text. `horizontal` draws one row with connectors, then “Step 3 of 5 — description”, the
  * error messages (`role="alert"`) and the current step's panel; `vertical` draws one column with
  * the descriptions and unfolds the current step's panel under its label (`size` stays `default`).
  *
@@ -298,17 +298,17 @@ interface StepView {
  * error, or optional) and never clicks a step to come; going back to an `editable` step is always
  * allowed. `next()`, `previous()` and `reset()` drive it from the panels. A change made here moves
  * the focus to the new panel's first heading (else the panel) and is announced (`LiveAnnouncer`,
- * « Étape 3 sur 5 : Équipe »).
+ * “Step 3 of 5: Team”).
  *
  * Keyboard: Tab goes from one reachable step to the next, then into the panel; ← → (↑ ↓ when
  * vertical) move between reachable steps, Home and End to the first and last; Enter and Space go
  * to the focused step. `data-orientation` and `data-variant` on the host,
  * `data-state="done|current|todo|error"` and `data-optional` on each step, `aria-current="step"` on
- * the current one. Texts are French by default, overridable through `labels`.
+ * the current one. Texts are English by default, overridable through `labels`.
  *
  * `variant="segments"` draws a segmented progress bar instead (one bar per step, equal widths, the
  * label below): one row whatever `orientation` and `size`, no step is a button and no position line
- * is written, so the consumer shows « Étape 3 sur 5 » itself and moves with `[(selected)]`, `next()`
+ * is written, so the consumer shows “Step 3 of 5” itself and moves with `[(selected)]`, `next()`
  * and `previous()`. The state follows the position alone: the steps before the current one are
  * done and filled, the current one is filled, the later ones are to do and empty, a step in error
  * is red; `completed` does not change it. The list keeps its name, `aria-current="step"` and the
@@ -429,7 +429,7 @@ export class CwStepper {
    * @readonly
    *
    * @description
-   * Hidden states, « (optionnelle) » and « Étape 3 sur 5 », French by default.
+   * Hidden states, “(optional)” and “Step 3 of 5”, English by default.
    *
    * @type {InputSignal<Partial<CwStepperLabels>>}
    */
@@ -901,7 +901,7 @@ export class CwStepper {
     if (index === current || index < 0 || index >= steps.length) return false;
     if (index < current) return steps[index].editable();
     if (!this.linear()) return true;
-    // Sheet, "À éviter": no step clickable forward unless it was done already.
+    // Sheet, pitfalls to avoid: no step clickable forward unless it was done already.
     if (!this.isValid(current) || !this.isCompleted(index)) return false;
     for (let between: number = current + 1; between < index; between++) {
       if (!steps[between].optional() && (!this.isCompleted(between) || steps[between].error())) {
@@ -929,8 +929,8 @@ export class CwStepper {
     }
     this.selected.set(index);
     const step: CwStep = this.steps()[index];
-    void this.announcer.announce(`${this.position()} : ${step.label()}`, 'polite');
-    // Sheet, "Accessibilité": the focus goes to the title of the new step's content.
+    void this.announcer.announce(`${this.position()}: ${step.label()}`, 'polite');
+    // Sheet, accessibility: the focus goes to the title of the new step's content.
     afterNextRender(
       () => {
         const panel: HTMLElement | undefined = this.panel()?.nativeElement;

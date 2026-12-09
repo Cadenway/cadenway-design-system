@@ -150,13 +150,26 @@ const ICONS: Record<CwStatTrend, string> = {
  * Constant NUMBER
  *
  * @description
- * Number formatter of a locale for values and goals, at most two decimal places (« 4,25 » in
- * French), built once per locale.
+ * Number formatter of a locale for values and goals, at most two decimal places (“4.25” in
+ * American English), built once per locale.
  *
  * @type {(locale: string) => Intl.NumberFormat}
  */
 const NUMBER: (locale: string) => Intl.NumberFormat = ɵperLocale(
   (locale: string) => new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }),
+);
+
+/**
+ * Constant PERCENT
+ *
+ * @description
+ * Percent formatter of a locale for the share of a goal, whole percents written with the locale's
+ * own spacing and sign (“68%” in American English), built once per locale.
+ *
+ * @type {(locale: string) => Intl.NumberFormat}
+ */
+const PERCENT: (locale: string) => Intl.NumberFormat = ɵperLocale(
+  (locale: string) => new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }),
 );
 
 /**
@@ -168,12 +181,12 @@ const NUMBER: (locale: string) => Intl.NumberFormat = ɵperLocale(
  * sparkline or a goal track (Stat sheet of the Design System artifact). For a series to read in
  * detail use `cw-chart`; for the progress of one operation, `cw-progress`.
  *
- * `value` is shown as given (a number is formatted in `fr-FR`). The change row appears when
+ * `value` is shown as given (a number is formatted in the locale of `provideCwLocale`, `en-US` by default). The change row appears when
  * `delta` or `comparison` is set: the `trend` arrow, the `delta` colored by `sentiment` (never by
- * its sign) with the direction in visually hidden text (« en hausse : +7 », `trendLabels`), then
+ * its sign) with the direction in visually hidden text (“up: +7”, `trendLabels`), then
  * the `comparison` muted. `deltaVariant="pill"` writes the change as a tinted pill (period
  * comparison). Project a `cw-stat-sparkline` to draw it right of the value. `goal` adds a
- * `role="progressbar"` jade track named by the label and « 34 sur 50 · 68 % ». `loading` (first
+ * `role="progressbar"` jade track named by the label and “34 of 50 · 68%”. `loading` (first
  * load) keeps the real label and replaces the value and the change by shimmer blocks, with
  * `aria-busy`; `refreshing` keeps the old value and adds a small spinner named by
  * `refreshingLabel` after the label. Alone, it draws its own card; inside `cw-stat-group` the group
@@ -226,7 +239,7 @@ export class CwStat {
    * @readonly
    *
    * @description
-   * Figure shown as supplied for strings or formatted in French for numbers.
+   * Figure shown as supplied for strings or formatted in the provided locale for numbers.
    *
    * @type {InputSignal<string | number>}
    */
@@ -406,12 +419,23 @@ export class CwStat {
    * @readonly
    *
    * @description
-   * Formatter of the numeric values and goals in the locale given by `provideCwLocale` (`fr-FR`
+   * Formatter of the numeric values and goals in the locale given by `provideCwLocale` (`en-US`
    * by default).
    *
    * @type {Intl.NumberFormat}
    */
   private readonly number: Intl.NumberFormat = NUMBER(inject(ɵLOCALE));
+
+  /**
+   * Property percentFormat
+   * @readonly
+   *
+   * @description
+   * Formatter of the goal share in the locale given by `provideCwLocale` (`en-US` by default).
+   *
+   * @type {Intl.NumberFormat}
+   */
+  private readonly percentFormat: Intl.NumberFormat = PERCENT(inject(ɵLOCALE));
 
   /**
    * Property hostClasses
@@ -542,8 +566,8 @@ export class CwStat {
     const goal: CwStatGoal | null = this.goal();
     if (!goal) return '';
     const unit: string = goal.unit ? ` ${goal.unit}` : '';
-    const percent: string = this.number.format(Math.round(this.goalPercent()));
-    return `${this.number.format(goal.value)} ${this.providedLabels.goalOf} ${this.number.format(goal.max)}${unit} · ${percent} %`;
+    const percent: string = this.percentFormat.format(Math.round(this.goalPercent()) / 100);
+    return `${this.number.format(goal.value)} ${this.providedLabels.goalOf} ${this.number.format(goal.max)}${unit} · ${percent}`;
   });
   // #endregion
 

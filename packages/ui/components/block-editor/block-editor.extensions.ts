@@ -191,7 +191,7 @@ export interface EditorHooks {
    * Method submit
    *
    * @description
-   * Ctrl + Entrée (⌘ + Entrée).
+   * Ctrl + Enter (⌘ + Enter).
    */
   submit(): void;
 
@@ -468,7 +468,7 @@ function cadenwayBehavior(hooks: EditorHooks): AnyExtension {
 
     addKeyboardShortcuts() {
       return {
-        // Mockup App.dc.html: Ctrl + Entrée sends; HardBreak would take it otherwise.
+        // Mockup App.dc.html: Ctrl + Enter sends; HardBreak would take it otherwise.
         'Mod-Enter': () => {
           hooks.submit();
           return true;
@@ -477,7 +477,7 @@ function cadenwayBehavior(hooks: EditorHooks): AnyExtension {
           hooks.link();
           return true;
         },
-        // Mockup App.dc.html, `MARK_BTNS`: strike is Ctrl Maj X.
+        // Mockup App.dc.html, `MARK_BTNS`: strike is Ctrl Shift X.
         'Mod-Shift-x': () => this.editor.commands.toggleStrike(),
       };
     },

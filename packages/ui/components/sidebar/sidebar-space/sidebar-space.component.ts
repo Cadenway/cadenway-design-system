@@ -31,7 +31,7 @@ import { CwSidebar } from '../sidebar.component';
 import { SIDEBAR_COLORS } from '../sidebar.styles';
 import type { CwSidebarSpaceColor } from '../sidebar.types';
 
-/* Mockup App.dc.html, « Navigation des espaces »: chevron, colored mark, name, total. */
+/* Mockup App.dc.html, space navigation: chevron, colored mark, name, total. */
 /**
  * Constant TRIGGER
  *
@@ -46,8 +46,8 @@ const TRIGGER: string =
   ɵFOCUS_INSET;
 
 /* In the rail a space is one 32 px button; when it holds the current page it takes the violet
-   tint of a current item, `bg-primary/5` (Sidebar sheet, "États": « Courant dans un espace
-   replié »; mockup App.dc.html: selected is violet). */
+   tint of a current item, `bg-primary/5` (Sidebar sheet, states: current in a collapsed space;
+   mockup App.dc.html: selected is violet). */
 /**
  * Constant RAIL
  *
@@ -98,7 +98,7 @@ export class CwSidebarSpace {
    * Property name
    *
    * @description
-   * Name of the space (« Produit »).
+   * Name of the space (“Product”).
    *
    * @type {InputSignal<string>}
    * @readonly

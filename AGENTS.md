@@ -28,8 +28,9 @@ checkout for available files and commands.
 
 - Everything written in the repository is **English**: code, comments, docs, agent prompts, rules,
   skills, commit messages, branch names, PR titles and descriptions.
-- User-facing copy is **French**, word for word from the mockup; keep it out of logic so a later
-  `@angular/localize` extraction is mechanical.
+- Default user-facing copy is **natural English**, in each brick's `CW_<ENTRY>_LABELS` constant and
+  replaceable with its `provideCw<Entry>Labels` provider; consumers supply the mockup's French
+  through their own i18n. See [texts and locale](docs/integration.md#texts-and-locale).
 - Follow the user's language in the conversation only. No emojis.
 - Never invent facts about the product, the contracts, the mockup or the tooling: cite the file or
   the document. When something does not exist yet, say so and say which step of the start-up plan

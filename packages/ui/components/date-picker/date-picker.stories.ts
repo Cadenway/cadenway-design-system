@@ -135,7 +135,7 @@ export const States: Story = {
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: HTMLElement = light(canvasElement);
     const icon: HTMLElement | null = within(scope)
-      .getByRole('button', { name: 'Ouvrir le calendrier' })
+      .getByRole('button', { name: 'Open calendar' })
       .querySelector('ng-icon');
     await expect(icon).not.toBeNull();
     await expect(colorOf(icon)).toBe(tokenColor(scope, 'muted-foreground'));
@@ -189,14 +189,14 @@ export const OpenAndClose: Story = {
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const trigger: HTMLElement = within(light(canvasElement)).getByRole('button', {
-      name: 'Échéance, mer. 18 nov. 2026',
+      name: 'Échéance, Wed, Nov 18, 2026',
     });
     await userEvent.click(trigger);
     const panel: HTMLElement = await within(document.body).findByRole('dialog', {
-      name: 'Choisir une date',
+      name: 'Pick a date',
     });
     await waitFor(() =>
-      expect(within(panel).getByRole('button', { name: '18 novembre 2026' })).toHaveFocus(),
+      expect(within(panel).getByRole('button', { name: 'November 18, 2026' })).toHaveFocus(),
     );
 
     await userEvent.keyboard('{Escape}');
@@ -217,18 +217,18 @@ export const WeekStart: Story = {
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const trigger: HTMLElement = within(light(canvasElement)).getByRole('button', {
-      name: 'Échéance (samedi), mer. 18 nov. 2026',
+      name: 'Échéance (samedi), Wed, Nov 18, 2026',
     });
     await userEvent.click(trigger);
     const panel: HTMLElement = await within(document.body).findByRole('dialog');
     const headers: HTMLElement[] = within(panel).getAllByRole('columnheader');
-    await expect(headers[0]).toHaveAccessibleName('samedi');
-    await expect(headers[6]).toHaveAccessibleName('vendredi');
+    await expect(headers[0]).toHaveAccessibleName('Saturday');
+    await expect(headers[6]).toHaveAccessibleName('Friday');
     await waitFor(() =>
-      expect(within(panel).getByRole('button', { name: '18 novembre 2026' })).toHaveFocus(),
+      expect(within(panel).getByRole('button', { name: 'November 18, 2026' })).toHaveFocus(),
     );
     await userEvent.keyboard('{Home}');
-    await expect(within(panel).getByRole('button', { name: '14 novembre 2026' })).toHaveFocus();
+    await expect(within(panel).getByRole('button', { name: 'November 14, 2026' })).toHaveFocus();
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(within(document.body).queryByRole('dialog')).toBeNull());
   },
@@ -242,17 +242,17 @@ export const KeyboardPick: Story = {
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const trigger: HTMLElement = within(light(canvasElement)).getByRole('button', {
-      name: 'Échéance, mer. 18 nov. 2026',
+      name: 'Échéance, Wed, Nov 18, 2026',
     });
     trigger.focus();
     await userEvent.keyboard('{ArrowDown}');
     const panel: HTMLElement = await within(document.body).findByRole('dialog');
     await waitFor(() =>
-      expect(within(panel).getByRole('button', { name: '18 novembre 2026' })).toHaveFocus(),
+      expect(within(panel).getByRole('button', { name: 'November 18, 2026' })).toHaveFocus(),
     );
     await userEvent.keyboard('{ArrowRight}{Enter}');
     await waitFor(() => expect(within(document.body).queryByRole('dialog')).toBeNull());
-    await expect(trigger).toHaveAccessibleName('Échéance, jeu. 19 nov. 2026');
+    await expect(trigger).toHaveAccessibleName('Échéance, Thu, Nov 19, 2026');
   },
 };
 
@@ -272,7 +272,7 @@ export const TriggerTemplate: Story = {
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     await expect(
-      within(light(canvasElement)).getByRole('button', { name: /^Échéance, Demain · 19 nov/ }),
+      within(light(canvasElement)).getByRole('button', { name: /^Échéance, Demain · .*Nov 19/ }),
     ).toBeInTheDocument();
   },
 };

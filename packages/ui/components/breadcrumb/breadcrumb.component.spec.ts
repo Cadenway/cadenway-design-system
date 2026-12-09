@@ -24,7 +24,7 @@ import { CwBreadcrumb } from './breadcrumb.component';
       <span cwBreadcrumbPage>CAD-482</span>
     </nav>
 
-    <nav cwBreadcrumb ariaLabel="Fil d'Ariane de la sous-tâche">
+    <nav cwBreadcrumb ariaLabel="Subtask breadcrumb">
       <a cwBreadcrumbLink href="/espaces/produit">Produit</a>
       <a cwBreadcrumbLink href="/l/sprint-14">Sprint 14</a>
       <a cwBreadcrumbLink href="/t/CAD-480" (click)="$event.preventDefault(); opened.set('CAD-480')"
@@ -36,7 +36,7 @@ import { CwBreadcrumb } from './breadcrumb.component';
       <span cwBreadcrumbPage>Mapper les champs</span>
     </nav>
 
-    <nav cwBreadcrumb ariaLabel="Fil d'Ariane avec niveau à menu">
+    <nav cwBreadcrumb ariaLabel="Breadcrumb with a menu level">
       <a cwBreadcrumbLink href="/espaces/produit">Produit</a>
       <button cwBreadcrumbLink [cwMenuTriggerFor]="siblings">Sprint 14</button>
       <span cwBreadcrumbPage>CAD-482</span>
@@ -146,7 +146,7 @@ describe('CwBreadcrumb', () => {
   });
 
   it('lays the levels out as an ordered list in a named navigation', () => {
-    const nav: HTMLElement = trail(host, "Fil d'Ariane");
+    const nav: HTMLElement = trail(host, 'Breadcrumb');
 
     expect(levels(nav)).toEqual(['Produit', 'Sprint 14', 'CAD-482']);
     expect(nav.querySelectorAll('ol > li[aria-hidden="true"]')).toHaveLength(2);
@@ -155,7 +155,7 @@ describe('CwBreadcrumb', () => {
 
   it('marks the last level as the current page, which is not a link', () => {
     const page: Element[] = Array.from(
-      trail(host, "Fil d'Ariane").querySelectorAll('[aria-current]'),
+      trail(host, 'Breadcrumb').querySelectorAll('[aria-current]'),
     );
 
     expect(page).toHaveLength(1);
@@ -165,7 +165,7 @@ describe('CwBreadcrumb', () => {
   });
 
   it('switches to slash separators', async () => {
-    const nav: HTMLElement = trail(host, "Fil d'Ariane");
+    const nav: HTMLElement = trail(host, 'Breadcrumb');
     expect(nav.querySelector('ng-icon')).not.toBeNull();
 
     component.separator.set('slash');
@@ -180,11 +180,11 @@ describe('CwBreadcrumb', () => {
   });
 
   it('folds the middle levels past four into « … »', () => {
-    const nav: HTMLElement = trail(host, "Fil d'Ariane de la sous-tâche");
+    const nav: HTMLElement = trail(host, 'Subtask breadcrumb');
 
-    expect(levels(nav)).toEqual(['Produit', 'Niveaux masqués', 'CAD-488', 'Mapper les champs']);
+    expect(levels(nav)).toEqual(['Produit', 'Hidden levels', 'CAD-488', 'Mapper les champs']);
     const ellipsis: HTMLButtonElement | null = nav.querySelector<HTMLButtonElement>(
-      'button[aria-label="Niveaux masqués"]',
+      'button[aria-label="Hidden levels"]',
     );
     expect(ellipsis?.getAttribute('aria-haspopup')).toBe('menu');
     expect(ellipsis?.getAttribute('aria-expanded')).toBe('false');
@@ -194,7 +194,7 @@ describe('CwBreadcrumb', () => {
     component.deep.set(false);
     await fixture.whenStable();
 
-    expect(levels(trail(host, "Fil d'Ariane de la sous-tâche"))).toEqual([
+    expect(levels(trail(host, 'Subtask breadcrumb'))).toEqual([
       'Produit',
       'Sprint 14',
       'Import JSON',
@@ -203,9 +203,9 @@ describe('CwBreadcrumb', () => {
   });
 
   it('opens the hidden levels in a menu and follows the chosen one', async () => {
-    const nav: HTMLElement = trail(host, "Fil d'Ariane de la sous-tâche");
+    const nav: HTMLElement = trail(host, 'Subtask breadcrumb');
     const ellipsis: HTMLButtonElement | null = nav.querySelector<HTMLButtonElement>(
-      'button[aria-label="Niveaux masqués"]',
+      'button[aria-label="Hidden levels"]',
     );
     ellipsis?.click();
     await fixture.whenStable();
@@ -228,7 +228,7 @@ describe('CwBreadcrumb', () => {
 
   it('turns a button level into a menu trigger with a caret', () => {
     const level: HTMLButtonElement | undefined = Array.from(
-      trail(host, "Fil d'Ariane avec niveau à menu").querySelectorAll<HTMLButtonElement>('button'),
+      trail(host, 'Breadcrumb with a menu level').querySelectorAll<HTMLButtonElement>('button'),
     ).find((button) => button.textContent.trim() === 'Sprint 14');
 
     expect(level?.getAttribute('type')).toBe('button');

@@ -128,13 +128,13 @@ describe('CwAlert', () => {
     ).toBeNull();
   });
 
-  it('offers « Fermer » only when dismissible', () => {
+  it('offers « Close » only when dismissible', () => {
     expect(alertTitled(host, 'Sauvegarde planifiée').querySelector('button')).toBeNull();
-    expect(buttonNamed(host, 'Fermer')).toBeTruthy();
+    expect(buttonNamed(host, 'Close')).toBeTruthy();
   });
 
-  it('hides itself and emits dismissed on « Fermer »', async () => {
-    buttonNamed(host, 'Fermer').click();
+  it('hides itself and emits dismissed on « Close »', async () => {
+    buttonNamed(host, 'Close').click();
     await fixture.whenStable();
 
     expect(component.dismissals()).toBe(1);
@@ -162,12 +162,12 @@ describe('CwAlert', () => {
 
 describe('provideCwAlertLabels', () => {
   it('replaces the default texts below its injector', async () => {
-    TestBed.configureTestingModule({ providers: [provideCwAlertLabels({ close: 'Close' })] });
+    TestBed.configureTestingModule({ providers: [provideCwAlertLabels({ close: 'Dismiss' })] });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.autoDetectChanges();
     await fixture.whenStable();
-    expect(buttonNamed(fixture.nativeElement as HTMLElement, 'Close')).toBeTruthy();
-    expect(() => buttonNamed(fixture.nativeElement as HTMLElement, 'Fermer')).toThrow();
+    expect(buttonNamed(fixture.nativeElement as HTMLElement, 'Dismiss')).toBeTruthy();
+    expect(() => buttonNamed(fixture.nativeElement as HTMLElement, 'Close')).toThrow();
     fixture.destroy();
   });
 });

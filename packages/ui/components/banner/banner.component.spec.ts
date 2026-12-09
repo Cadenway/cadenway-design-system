@@ -153,7 +153,7 @@ describe('CwBanner', () => {
 
   it('hides itself, emits dismissed and focuses the main content', async () => {
     create();
-    const close: HTMLButtonElement = buttonNamed(host, 'Masquer le bandeau');
+    const close: HTMLButtonElement = buttonNamed(host, 'Dismiss banner');
     close.focus();
     close.click();
     await fixture.whenStable();
@@ -165,7 +165,7 @@ describe('CwBanner', () => {
 
   it('remembers the dismissal under its key', async () => {
     create();
-    buttonNamed(host, 'Masquer le bandeau').click();
+    buttonNamed(host, 'Dismiss banner').click();
     await fixture.whenStable();
     host.remove();
 
@@ -189,7 +189,7 @@ describe('CwBanner', () => {
     TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
     const setItem: MockInstance<Storage['setItem']> = vi.spyOn(Storage.prototype, 'setItem');
     create();
-    buttonNamed(host, 'Masquer le bandeau').click();
+    buttonNamed(host, 'Dismiss banner').click();
     await fixture.whenStable();
 
     expect(setItem).not.toHaveBeenCalled();
@@ -207,9 +207,7 @@ describe('provideCwBannerLabels', () => {
       (fixture.nativeElement as HTMLElement).querySelector('button[aria-label="Dismiss"]'),
     ).toBeTruthy();
     expect(
-      (fixture.nativeElement as HTMLElement).querySelector(
-        'button[aria-label="Masquer le bandeau"]',
-      ),
+      (fixture.nativeElement as HTMLElement).querySelector('button[aria-label="Dismiss banner"]'),
     ).toBeNull();
     fixture.destroy();
   });

@@ -132,9 +132,9 @@ const EXTENSION_TYPES: Record<string, string> = {
  * @description
  * Takes files dropped, browsed or pasted, checks them locally and hands the accepted ones to the
  * consumer, which uploads them (Dropzone sheet of the Design System artifact; mockup `App.dc.html`,
- * attachments tab and the request form « Glissez des fichiers ici ou parcourez »).
+ * attachments tab and the request form, “Drop files or browse”).
  *
- * The « parcourez » button opens the system file picker through a hidden native `input type="file"`
+ * The “browse” button opens the system file picker through a hidden native `input type="file"`
  * (Tab reaches it, Enter or Space opens the picker); Ctrl + V pastes the files of the clipboard
  * while the zone holds the focus. Every file is checked against `accept` (extensions and MIME
  * types, `image/*` included), `maxSize` (bytes) and the room left by `maxFiles` minus `fileCount`
@@ -170,7 +170,7 @@ export class CwDropzone {
    * @readonly
    *
    * @description
-   * Locale of the maximum size in the hint, given by `provideCwLocale` (`fr-FR` by default).
+   * Locale of the maximum size in the hint, given by `provideCwLocale` (`en-US` by default).
    *
    * @type {string}
    */
@@ -299,7 +299,7 @@ export class CwDropzone {
    * @readonly
    *
    * @description
-   * Limits shown next to the button; derived from `maxSize` (« 50 Mo max. ») when empty.
+   * Limits shown next to the button; derived from `maxSize` (“50 MB max.”) when empty.
    *
    * @type {InputSignal<string>}
    */
@@ -490,7 +490,7 @@ export class CwDropzone {
    * @type {Signal<string>}
    */
   protected readonly limitText: Signal<string> = computed(
-    () => `${this.text().limit} : ${this.files(this.maxFiles() ?? 0)}`,
+    () => `${this.text().limit}: ${this.files(this.maxFiles() ?? 0)}`,
   );
 
   /**
@@ -778,11 +778,11 @@ export class CwDropzone {
    * @method files
    *
    * @description
-   * Formats a French file count.
+   * Formats a file count with the `file` or `files` text.
    *
    * @param {number} count - Number of files.
    *
-   * @returns {string} French text for the file count.
+   * @returns {string} Text of the file count.
    */
   private files(count: number): string {
     return `${String(count)} ${count === 1 ? this.text().file : this.text().files}`;

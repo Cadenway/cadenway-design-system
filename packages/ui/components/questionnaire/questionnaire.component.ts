@@ -26,7 +26,7 @@ import type { CwQuestionnaireAnswers, CwQuestionnaireShortcuts } from './questio
  * Component CwQuestionnaire
  *
  * @description
- * A step-by-step form, one question per screen: request forms, assistant questions, first setup (Questionnaire sheet of the Design System artifact; mockup `App.dc.html`, onboarding, and `Organisations.dc.html`). Put it on a native `<form>`; project a `cw-questionnaire-progress`, the `fieldset[cwQuestionnaireQuestion]`s, a `cw-questionnaire-actions` and a `cw-questionnaire-done`. Only the question at `[(step)]` (0-based) shows; `stepChange` follows every move. « Suivant » and Enter (outside a text area or a button) check the current question: a missing required answer shows its error and focuses its first choice; otherwise the next question shows and its legend takes the focus. On the last question, « Envoyer » (or a native submit) checks every required question, emits `submitted` with the answers keyed by question name (« Autre » replaced by its text), and sets `[(done)]`, which swaps the questions for the confirmation screen. With `shortcuts="letters"`, the letter keys pick (single) or toggle (multiple) the matching choice of the current question, outside text fields. The browser's own validation is off (`novalidate`).
+ * A step-by-step form, one question per screen: request forms, assistant questions, first setup (Questionnaire sheet of the Design System artifact; mockup `App.dc.html`, onboarding, and `Organisations.dc.html`). Put it on a native `<form>`; project a `cw-questionnaire-progress`, the `fieldset[cwQuestionnaireQuestion]`s, a `cw-questionnaire-actions` and a `cw-questionnaire-done`. Only the question at `[(step)]` (0-based) shows; `stepChange` follows every move. “Next” and Enter (outside a text area or a button) check the current question: a missing required answer shows its error and focuses its first choice; otherwise the next question shows and its legend takes the focus. On the last question, “Submit” (or a native submit) checks every required question, emits `submitted` with the answers keyed by question name (“Other” replaced by its text), and sets `[(done)]`, which swaps the questions for the confirmation screen. With `shortcuts="letters"`, the letter keys pick (single) or toggle (multiple) the matching choice of the current question, outside text fields. The browser's own validation is off (`novalidate`).
  */
 @Component({
   selector: 'form[cwQuestionnaire]',
@@ -80,7 +80,7 @@ export class CwQuestionnaire implements QuestionnaireRef {
    * Property title
    *
    * @description
-   * Name of the form, shown next to the progress (« Signaler un bug »).
+   * Name of the form, shown next to the progress (“Report a bug”).
    *
    * @type {InputSignal<string>}
    * @readonly

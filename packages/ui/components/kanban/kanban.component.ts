@@ -218,7 +218,7 @@ function toWidth(value: unknown): number {
  *
  * @description
  * The loading skeleton without columns: four columns of three cards, title and name widths in
- * percent (mockup `App.dc.html`, « Chargement du tableau »).
+ * percent (mockup `App.dc.html`, “Loading board”).
  *
  * @type {readonly { readonly title: number; readonly cards: readonly number[] }[]}
  */
@@ -233,7 +233,7 @@ const SKELETON_COLUMNS: readonly { readonly title: number; readonly cards: reado
  * Component CwKanban
  *
  * @description
- * The board of a list or a sprint: cards in columns, optionally in swimlanes, moved with the mouse or the keyboard, with a work-in-progress limit per column (Kanban sheet of the Design System artifact). Generic: `columns` and `lanes` come from the consumer, `items` are any `T`; `trackBy` gives an item's id, `groupBy` its column id and `swimlaneBy` its lane id (swimlanes show when both `swimlaneBy` and `lanes` are set). Items whose column (or lane) is unknown are not drawn. The board draws each card's frame and states; the content comes from `ng-template[cwKanbanCard]` (`CwKanbanCardDef`), the empty-column text from `ng-template[cwKanbanEmpty]`, the lane marker from `ng-template[cwKanbanLaneMarker]`; a `[cwKanbanToolbar]` element is projected above the board. A drop (CDK drag-drop, or Space, arrows and Space) moves the card at once and emits `moved`; the parent persists it, or gives the previous `items` back to undo it: any new `items` resets the board. A drop that exceeds `wipLimits[column]` also emits `wipExceeded` (the drop stays allowed). Enter or a click emits `open`; Ctrl + click and Ctrl + Space toggle the card in `selection`; the quick add emits `created` on Enter and stays open. `density`, `collapsedColumns`, `collapsedLanes` and `selection` are two-way models. `readonly` turns off dragging and creation. Every add request (« + » in a header, « Ajouter une tâche » in a column footer, N on a card) emits `addRequest` with the column and lane; `quickAdd=false` turns the inline quick add off, so the consumer opens its own creation dialog. `cardMenu` and `columnMenu` take a `cw-menu`: a right click, Shift + F10 or the Menu key on a card opens `cardMenu` on that item (read back through the menu's `data()`); a right click in a column or one of its swimlane cells, or Shift + F10 and the Menu key from its header or cells, opens `columnMenu` on the `CwKanbanColumn`; every action of these menus must also exist in a visible control (WCAG 2.1.1), for example in the `ng-template[cwKanbanColumnMenu]` slot (`CwKanbanColumnMenuDef`) drawn in each open column header. `loading` replaces the board with a skeleton named by the `loading` text (`role="status"`, `aria-busy`). Keyboard: one tab stop among cards; an empty column adds one only while its body scrolls (a short frame), so it can be scrolled. Arrows move between cards (left and right skip folded columns), Shift + arrows extend the selection, N opens the quick add; a grabbed card follows the arrows (Home and End: top and bottom), Space drops it, Escape puts it back. Every step is announced through the CDK `LiveAnnouncer`, assertive. Style hooks: `data-density` and `data-dragging` on the host.
+ * The board of a list or a sprint: cards in columns, optionally in swimlanes, moved with the mouse or the keyboard, with a work-in-progress limit per column (Kanban sheet of the Design System artifact). Generic: `columns` and `lanes` come from the consumer, `items` are any `T`; `trackBy` gives an item's id, `groupBy` its column id and `swimlaneBy` its lane id (swimlanes show when both `swimlaneBy` and `lanes` are set). Items whose column (or lane) is unknown are not drawn. The board draws each card's frame and states; the content comes from `ng-template[cwKanbanCard]` (`CwKanbanCardDef`), the empty-column text from `ng-template[cwKanbanEmpty]`, the lane marker from `ng-template[cwKanbanLaneMarker]`; a `[cwKanbanToolbar]` element is projected above the board. A drop (CDK drag-drop, or Space, arrows and Space) moves the card at once and emits `moved`; the parent persists it, or gives the previous `items` back to undo it: any new `items` resets the board. A drop that exceeds `wipLimits[column]` also emits `wipExceeded` (the drop stays allowed). Enter or a click emits `open`; Ctrl + click and Ctrl + Space toggle the card in `selection`; the quick add emits `created` on Enter and stays open. `density`, `collapsedColumns`, `collapsedLanes` and `selection` are two-way models. `readonly` turns off dragging and creation. Every add request (“+” in a header, “Add task” in a column footer, N on a card) emits `addRequest` with the column and lane; `quickAdd=false` turns the inline quick add off, so the consumer opens its own creation dialog. `cardMenu` and `columnMenu` take a `cw-menu`: a right click, Shift + F10 or the Menu key on a card opens `cardMenu` on that item (read back through the menu's `data()`); a right click in a column or one of its swimlane cells, or Shift + F10 and the Menu key from its header or cells, opens `columnMenu` on the `CwKanbanColumn`; every action of these menus must also exist in a visible control (WCAG 2.1.1), for example in the `ng-template[cwKanbanColumnMenu]` slot (`CwKanbanColumnMenuDef`) drawn in each open column header. `loading` replaces the board with a skeleton named by the `loading` text (`role="status"`, `aria-busy`). Keyboard: one tab stop among cards; an empty column adds one only while its body scrolls (a short frame), so it can be scrolled. Arrows move between cards (left and right skip folded columns), Shift + arrows extend the selection, N opens the quick add; a grabbed card follows the arrows (Home and End: top and bottom), Space drops it, Escape puts it back. Every step is announced through the CDK `LiveAnnouncer`, assertive. Style hooks: `data-density` and `data-dragging` on the host.
  *
  * Mockup App.dc.html, the board: given a height (`class="h-full"` or `flex-1 min-h-0` in a
  * column), the board fills it and every column's track runs to its bottom, its cards scrolling
@@ -301,7 +301,7 @@ export class CwKanban<T> implements KanbanBoard {
    * Property itemLabel
    *
    * @description
-   * The name of an item, read on its card and in the announcements (« CAD-482 — Corriger… »).
+   * The name of an item, read on its card and in the announcements (“CAD-482 — Fix…”).
    *
    * @type {InputSignal<CwKanbanKeyFn<T>>}
    * @readonly
@@ -444,7 +444,7 @@ export class CwKanban<T> implements KanbanBoard {
    * Property ariaLabel
    *
    * @description
-   * Name of the board region: « Tableau de Sprint 14 ».
+   * Name of the board region: “Sprint 14 board”.
    *
    * @type {InputSignal<string>}
    * @readonly
@@ -455,8 +455,8 @@ export class CwKanban<T> implements KanbanBoard {
    * Property quickAdd
    *
    * @description
-   * Whether an add request opens the inline quick add (the default). Off, « + », « Ajouter une
-   * tâche » and N only emit `addRequest`, so the consumer opens its own creation dialog.
+   * Whether an add request opens the inline quick add (the default). Off, “+”, “Add
+   * task” and N only emit `addRequest`, so the consumer opens its own creation dialog.
    *
    * @type {InputSignalWithTransform<boolean, unknown>}
    * @readonly
@@ -509,7 +509,7 @@ export class CwKanban<T> implements KanbanBoard {
    *
    * @description
    * Overrides of the texts for this board, over the ones given by `provideCwKanbanLabels` and the
-   * French defaults (`CW_KANBAN_LABELS`).
+   * English defaults (`CW_KANBAN_LABELS`).
    *
    * @type {InputSignal<Partial<CwKanbanLabels>>}
    * @readonly
@@ -633,7 +633,7 @@ export class CwKanban<T> implements KanbanBoard {
    * Property providedLabels
    *
    * @description
-   * Texts given by `provideCwKanbanLabels` above this board, or the French defaults.
+   * Texts given by `provideCwKanbanLabels` above this board, or the English defaults.
    *
    * @type {CwKanbanLabels}
    * @readonly
@@ -1077,7 +1077,7 @@ export class CwKanban<T> implements KanbanBoard {
         collapseLabel: this.format(texts.collapse, { column: column.label }),
         expandLabel: this.format(texts.expand, { column: column.label, count: countWord }),
         // The folded band is named by its content, so its visible figure and name are part of
-        // the name (WCAG 2.5.3): « Déplier la colonne » + name + « , » + figure + « tâches ».
+        // the name (WCAG 2.5.3): “Expand column” + name + “, ” + figure + “tasks”.
         count,
         expandBefore: texts.expand.split('{column}')[0] ?? '',
         expandBetween: texts.expand.split('{column}')[1]?.split('{count}')[0] ?? '',
@@ -1375,7 +1375,7 @@ export class CwKanban<T> implements KanbanBoard {
    */
   public closeQuickAdd(cell: KanbanCellView): void {
     this.quickAddAt.set(null);
-    // The focus returns to the « Ajouter une tâche » button of the column, else to its first card.
+    // The focus returns to the “Add task” button of the column, else to its first card.
     const column: string = cell.column.id;
     this.afterRender(() => {
       const button: HTMLElement | undefined = this.find('[data-kanban-add]', 'kanbanAdd', column);
@@ -1953,7 +1953,7 @@ export class CwKanban<T> implements KanbanBoard {
   private countOf(column: string): number {
     const base: number = this.counts().get(column) ?? 0;
     // While the pointer holds a card over another column, that column counts it already (sheet,
-    // "Limite dépassée": « dès le survol d'un dépôt »).
+    // "Limit exceeded": as soon as a drop hovers).
     const over: KanbanCellData | null = this.dragOver();
     const source: KanbanCellData | null = this.dragSource();
     const hovering: boolean =

@@ -29,7 +29,7 @@ export class CwLoadingVeil {
    * Accessible name of the wait displayed by the veil's spinner.
    *
    * @type {InputSignal<string>}
-   * @default 'Chargement'
+   * @default 'Loading'
    */
   public readonly label: InputSignal<string> = input<string>(inject(SPINNER_LABELS).loading);
   // #endregion

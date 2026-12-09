@@ -230,7 +230,7 @@ describe('CwCommand', () => {
   it('wires the field to the listbox and highlights the first result', () => {
     const input: HTMLInputElement = field(host);
     const list: Element | null = host.querySelector('[role="listbox"]');
-    expect(list?.getAttribute('aria-label')).toBe('Résultats');
+    expect(list?.getAttribute('aria-label')).toBe('Results');
     expect(input.getAttribute('aria-controls')).toBe(list?.id);
     expect(highlighted(host)).toBe('Créer une tâche');
     expect(shownGroups(host)).toEqual(['Suggestions', 'Actions']);
@@ -303,7 +303,7 @@ describe('CwCommand', () => {
     expect(shownOptions(host)).toEqual([]);
     const empty: HTMLElement | null = host.querySelector<HTMLElement>('cw-command-empty');
     expect(empty?.hidden).toBe(false);
-    expect(empty?.textContent.trim()).toBe('Aucun résultat pour « facturation »');
+    expect(empty?.textContent.trim()).toBe('No results for “facturation”');
   });
 
   it('keeps every item for a server-side filter and shows the loading row', async () => {
@@ -315,7 +315,7 @@ describe('CwCommand', () => {
     expect(host.querySelector('cw-command')?.getAttribute('aria-busy')).toBe('true');
     const loading: HTMLElement | null = host.querySelector<HTMLElement>('cw-command-loading');
     expect(loading?.hidden).toBe(false);
-    expect(loading?.textContent.trim()).toBe('Recherche…');
+    expect(loading?.textContent.trim()).toBe('Searching…');
     expect(host.querySelector<HTMLElement>('cw-command-empty')?.hidden).toBe(true);
   });
 });

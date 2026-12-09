@@ -85,9 +85,9 @@ interface Card {
  * @type {CwKanbanColumn[]}
  */
 const COLUMNS: CwKanbanColumn[] = [
-  { id: 'todo', label: 'À faire', status: 'todo' },
-  { id: 'progress', label: 'En cours', status: 'progress' },
-  { id: 'blocked', label: 'Bloqué', status: 'blocked' },
+  { id: 'todo', label: 'To do', status: 'todo' },
+  { id: 'progress', label: 'In progress', status: 'progress' },
+  { id: 'blocked', label: 'Blocked', status: 'blocked' },
 ];
 
 /**
@@ -99,8 +99,8 @@ const COLUMNS: CwKanbanColumn[] = [
  * @type {CwKanbanLane[]}
  */
 const LANES: CwKanbanLane[] = [
-  { id: 'haute', label: 'Haute' },
-  { id: 'basse', label: 'Basse' },
+  { id: 'haute', label: 'High' },
+  { id: 'basse', label: 'Low' },
 ];
 
 /**
@@ -112,10 +112,10 @@ const LANES: CwKanbanLane[] = [
  * @type {Card[]}
  */
 const CARDS: Card[] = [
-  { id: 'CAD-488', name: 'Importer les espaces', status: 'todo', priority: 'haute' },
-  { id: 'CAD-485', name: 'Notifications par e-mail', status: 'todo', priority: 'basse' },
-  { id: 'CAD-482', name: "Corriger l'export CSV", status: 'progress', priority: 'haute' },
-  { id: 'CAD-479', name: 'Maquetter la vue Calendrier', status: 'progress', priority: 'basse' },
+  { id: 'CAD-488', name: 'Import spaces', status: 'todo', priority: 'haute' },
+  { id: 'CAD-485', name: 'Email notifications', status: 'todo', priority: 'basse' },
+  { id: 'CAD-482', name: 'Fix the CSV export', status: 'progress', priority: 'haute' },
+  { id: 'CAD-479', name: 'Mock up the Calendar view', status: 'progress', priority: 'basse' },
 ];
 
 /**
@@ -128,7 +128,7 @@ const CARDS: Card[] = [
   imports: [CwKanban, CwKanbanCardDef, CwKanbanEmptyDef],
   template: `
     <cw-kanban
-      ariaLabel="Tableau de Sprint 14"
+      ariaLabel="Sprint 14 board"
       [columns]="columns"
       [items]="items()"
       [trackBy]="id"
@@ -150,7 +150,7 @@ const CARDS: Card[] = [
         <span>{{ card.id }}</span>
         <p>{{ card.name }}</p>
       </ng-template>
-      <ng-template cwKanbanEmpty let-column>Rien dans {{ column.label }}</ng-template>
+      <ng-template cwKanbanEmpty let-column>Nothing in {{ column.label }}</ng-template>
     </cw-kanban>
   `,
 })
@@ -461,15 +461,15 @@ describe('CwKanban', () => {
 
   it('draws a named region with one named group and list per column', () => {
     expect(host.querySelector('[role="region"]')?.getAttribute('aria-label')).toBe(
-      'Tableau de Sprint 14',
+      'Sprint 14 board',
     );
-    const todo: HTMLElement = group(host, 'Colonne À faire');
+    const todo: HTMLElement = group(host, 'Column To do');
     const list: Element | null = todo.querySelector('[role="list"]');
-    expect(list?.getAttribute('aria-label')).toBe('À faire');
+    expect(list?.getAttribute('aria-label')).toBe('To do');
     expect(list?.querySelectorAll('[role="listitem"]').length).toBe(2);
     expect(cardNames(todo)).toEqual(['CAD-488', 'CAD-485']);
-    expect(todo.textContent).toContain('2 tâches');
-    expect(card(host, 'CAD-488').textContent).toContain('Importer les espaces');
+    expect(todo.textContent).toContain('2 tasks');
+    expect(card(host, 'CAD-488').textContent).toContain('Import spaces');
   });
 
   it('gives one tab stop to the cards', () => {
@@ -481,9 +481,9 @@ describe('CwKanban', () => {
   });
 
   it('shows the limit as a counter and warns when it is exceeded', async () => {
-    const progress: HTMLElement = group(host, 'Colonne En cours');
+    const progress: HTMLElement = group(host, 'Column In progress');
     expect(progress.textContent).toContain('2/2');
-    expect(progress.textContent).toContain('2 tâches, limite de 2');
+    expect(progress.textContent).toContain('2 tasks, limit 2');
     expect(progress.querySelector('[role="status"]')).toBeNull();
 
     component.items.set([
@@ -493,7 +493,7 @@ describe('CwKanban', () => {
     await fixture.whenStable();
     expect(progress.textContent).toContain('3/2');
     expect(progress.querySelector('[role="status"]')?.textContent.trim()).toBe(
-      'Limite de 2 dépassée',
+      'Limit of 2 exceeded',
     );
     expect(progress.hasAttribute('data-over-limit')).toBe(true);
   });
@@ -521,7 +521,7 @@ describe('CwKanban', () => {
     await fixture.whenStable();
     expect(component.selection()).toEqual(['CAD-482']);
     expect(card(host, 'CAD-482').getAttribute('aria-label')).toBe(
-      "CAD-482 — Corriger l'export CSV, sélectionnée",
+      'CAD-482 — Fix the CSV export, selected',
     );
 
     card(host, 'CAD-482').dispatchEvent(new MouseEvent('click', { ctrlKey: true, bubbles: true }));
@@ -535,16 +535,16 @@ describe('CwKanban', () => {
     press(grabbed, ' ');
     await fixture.whenStable();
     expect(announce).toHaveBeenLastCalledWith(
-      'CAD-485 — Notifications par e-mail saisie. Colonne À faire, position 2 sur 2. Flèches pour déplacer, Espace pour déposer, Échap pour annuler.',
+      'CAD-485 — Email notifications picked up. Column To do, position 2 of 2. Arrow keys to move, Space to drop, Esc to cancel.',
       'assertive',
     );
 
     press(card(host, 'CAD-485'), 'ArrowRight');
     await fixture.whenStable();
-    expect(cardNames(group(host, 'Colonne En cours'))).toEqual(['CAD-482', 'CAD-485', 'CAD-479']);
+    expect(cardNames(group(host, 'Column In progress'))).toEqual(['CAD-482', 'CAD-485', 'CAD-479']);
     expect(document.activeElement).toBe(card(host, 'CAD-485'));
     expect(announce).toHaveBeenLastCalledWith(
-      'Colonne En cours, position 2 sur 3. Limite de 2 dépassée.',
+      'Column In progress, position 2 of 3. Limit of 2 exceeded.',
       'assertive',
     );
 
@@ -562,7 +562,7 @@ describe('CwKanban', () => {
     ]);
     expect(component.exceeded).toEqual([{ column: 'progress', count: 3, limit: 2 }]);
     expect(announce).toHaveBeenLastCalledWith(
-      'CAD-485 — Notifications par e-mail déposée dans En cours, position 1 sur 3.',
+      'CAD-485 — Email notifications dropped in In progress, position 1 of 3.',
       'assertive',
     );
   });
@@ -573,9 +573,9 @@ describe('CwKanban', () => {
     await fixture.whenStable();
     press(card(host, 'CAD-488'), 'Escape');
     await fixture.whenStable();
-    expect(cardNames(group(host, 'Colonne À faire'))).toEqual(['CAD-488', 'CAD-485']);
+    expect(cardNames(group(host, 'Column To do'))).toEqual(['CAD-488', 'CAD-485']);
     expect(component.moves).toEqual([]);
-    expect(announce).toHaveBeenLastCalledWith('Déplacement annulé.', 'assertive');
+    expect(announce).toHaveBeenLastCalledWith('Move canceled.', 'assertive');
   });
 
   it('moves a card dropped with the pointer and resets on new items', async () => {
@@ -594,16 +594,16 @@ describe('CwKanban', () => {
     } as unknown as CdkDragDrop<KanbanCellData, KanbanCellData, string>);
     await fixture.whenStable();
 
-    expect(cardNames(group(host, 'Colonne Bloqué'))).toEqual(['CAD-488']);
+    expect(cardNames(group(host, 'Column Blocked'))).toEqual(['CAD-488']);
     expect(component.moves[0]?.to).toEqual({ column: 'blocked', lane: null, index: 0 });
 
     component.items.set([...CARDS]);
     await fixture.whenStable();
-    expect(cardNames(group(host, 'Colonne À faire'))).toEqual(['CAD-488', 'CAD-485']);
+    expect(cardNames(group(host, 'Column To do'))).toEqual(['CAD-488', 'CAD-485']);
   });
 
   it('keeps an empty column out of the tab order: its controls hold the stops', () => {
-    const blocked: HTMLElement = group(host, 'Colonne Bloqué');
+    const blocked: HTMLElement = group(host, 'Column Blocked');
     expect(blocked.querySelector('[role="list"]')?.hasAttribute('tabindex')).toBe(false);
     expect(
       Array.from(host.querySelectorAll('[role="list"]')).filter((list: Element) =>
@@ -613,19 +613,19 @@ describe('CwKanban', () => {
   });
 
   it('draws the empty state of a column with the consumer text', () => {
-    const blocked: HTMLElement = group(host, 'Colonne Bloqué');
-    expect(blocked.textContent).toContain('Rien dans Bloqué');
-    expect(button(blocked, 'Ajouter une tâche')).toBeTruthy();
+    const blocked: HTMLElement = group(host, 'Column Blocked');
+    expect(blocked.textContent).toContain('Nothing in Blocked');
+    expect(button(blocked, 'Add task')).toBeTruthy();
   });
 
   it('folds and unfolds a column', async () => {
-    button(host, 'Replier la colonne À faire').click();
+    button(host, 'Collapse column To do').click();
     await fixture.whenStable();
     expect(component.collapsed()).toEqual(['todo']);
-    const unfold: HTMLButtonElement = button(host, 'Déplier la colonne À faire, 2 tâches');
+    const unfold: HTMLButtonElement = button(host, 'Expand column To do, 2 tasks');
     expect(unfold.getAttribute('aria-expanded')).toBe('false');
     expect(document.activeElement).toBe(unfold);
-    expect(group(host, 'Colonne À faire').querySelector('[role="list"]')).toBeNull();
+    expect(group(host, 'Column To do').querySelector('[role="list"]')).toBeNull();
 
     unfold.click();
     await fixture.whenStable();
@@ -633,21 +633,21 @@ describe('CwKanban', () => {
   });
 
   it('creates cards from the quick add and keeps it open', async () => {
-    button(host, 'Ajouter une tâche dans À faire').click();
+    button(host, 'Add task to To do').click();
     await fixture.whenStable();
     const form: HTMLFormElement | null = host.querySelector<HTMLFormElement>(
-      'form[aria-label="Nouvelle tâche dans À faire"]',
+      'form[aria-label="New task in To do"]',
     );
     const field: HTMLInputElement | null | undefined = form?.querySelector('input');
     if (!form || !field) throw new Error('Quick add missing');
     expect(document.activeElement).toBe(field);
-    expect(field.getAttribute('aria-label')).toBe('Nom de la tâche');
+    expect(field.getAttribute('aria-label')).toBe('Task name');
 
-    field.value = '  Préparer la démo du sprint ';
+    field.value = '  Prepare the sprint demo ';
     form.dispatchEvent(new Event('submit', { cancelable: true }));
     await fixture.whenStable();
     expect(component.creations).toEqual([
-      { title: 'Préparer la démo du sprint', column: 'todo', lane: null },
+      { title: 'Prepare the sprint demo', column: 'todo', lane: null },
     ]);
     expect(field.value).toBe('');
     expect(host.querySelector('form')).not.toBeNull();
@@ -660,13 +660,13 @@ describe('CwKanban', () => {
   it('opens the quick add with N on a card', async () => {
     press(card(host, 'CAD-482'), 'n');
     await fixture.whenStable();
-    expect(host.querySelector('form[aria-label="Nouvelle tâche dans En cours"]')).not.toBeNull();
+    expect(host.querySelector('form[aria-label="New task in In progress"]')).not.toBeNull();
   });
 
   it('turns off grabbing and creation when read-only', async () => {
     component.readonly.set(true);
     await fixture.whenStable();
-    expect(host.textContent).not.toContain('Ajouter une tâche');
+    expect(host.textContent).not.toContain('Add task');
     press(card(host, 'CAD-488'), ' ');
     expect(announce).not.toHaveBeenCalled();
   });
@@ -679,16 +679,16 @@ describe('CwKanban', () => {
     });
 
     it('draws a lane header per lane and one list per cell', () => {
-      expect(laneHeader(host, 'Haute').textContent).toContain('2 tâches');
-      expect(laneHeader(host, 'Basse').getAttribute('aria-expanded')).toBe('true');
+      expect(laneHeader(host, 'High').textContent).toContain('2 tasks');
+      expect(laneHeader(host, 'Low').getAttribute('aria-expanded')).toBe('true');
       const cell: Element | undefined = Array.from(host.querySelectorAll('[role="list"]')).find(
-        (element) => element.getAttribute('aria-label') === 'En cours, Haute',
+        (element) => element.getAttribute('aria-label') === 'In progress, High',
       );
       expect(cell ? cardNames(cell as HTMLElement) : null).toEqual(['CAD-482']);
     });
 
     it('folds a lane from its header', async () => {
-      const header: HTMLButtonElement = laneHeader(host, 'Haute');
+      const header: HTMLButtonElement = laneHeader(host, 'High');
       header.click();
       await fixture.whenStable();
       expect(component.collapsedLanes()).toEqual(['haute']);
@@ -711,19 +711,19 @@ describe('CwKanban', () => {
 });
 
 describe('provideCwKanbanLabels', () => {
-  it('replaces the French texts of the boards below it', () => {
+  it('replaces the default texts of the boards below it', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: LiveAnnouncer, useValue: { announce: vi.fn(() => Promise.resolve()) } },
-        provideCwKanbanLabels({ column: 'Column {column}', countOther: '{count} tasks' }),
+        provideCwKanbanLabels({ column: 'Stage {column}', countOther: '{count} cards' }),
       ],
     });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.detectChanges();
-    const todo: HTMLElement = group(fixture.nativeElement as HTMLElement, 'Column À faire');
+    const todo: HTMLElement = group(fixture.nativeElement as HTMLElement, 'Stage To do');
 
-    expect(todo.textContent).toContain('2 tasks');
-    expect(button(todo, 'Ajouter une tâche dans À faire')).toBeTruthy();
+    expect(todo.textContent).toContain('2 cards');
+    expect(button(todo, 'Add task to To do')).toBeTruthy();
   });
 });
 
@@ -738,7 +738,7 @@ describe('provideCwKanbanLabels', () => {
   imports: [CwKanban, CwKanbanColumnMenuDef, CwMenu, CwMenuItem, CwMenuTriggerFor],
   template: `
     <cw-kanban
-      ariaLabel="Tableau de Sprint 14"
+      ariaLabel="Sprint 14 board"
       [columns]="columns"
       [items]="items"
       [trackBy]="id"
@@ -762,11 +762,11 @@ describe('provideCwKanbanLabels', () => {
         </button>
       </ng-template>
     </cw-kanban>
-    <cw-menu #cardMenu ariaLabel="Actions de la carte">
-      <button cwMenuItem (triggered)="picked.push(cardMenu.data())">Ouvrir</button>
+    <cw-menu #cardMenu ariaLabel="Card actions">
+      <button cwMenuItem (triggered)="picked.push(cardMenu.data())">Open</button>
     </cw-menu>
-    <cw-menu #columnMenu ariaLabel="Actions de la colonne">
-      <button cwMenuItem (triggered)="picked.push(columnMenu.data())">Masquer la colonne</button>
+    <cw-menu #columnMenu ariaLabel="Column actions">
+      <button cwMenuItem (triggered)="picked.push(columnMenu.data())">Hide column</button>
     </cw-menu>
   `,
 })
@@ -946,9 +946,9 @@ describe('CwKanban planning hooks', () => {
   });
 
   it('emits addRequest from the header, the footer and N without opening the quick add', async () => {
-    const todo: HTMLElement = group(host, 'Colonne À faire');
-    button(todo, 'Ajouter une tâche dans À faire').click();
-    button(todo, 'Ajouter une tâche').click();
+    const todo: HTMLElement = group(host, 'Column To do');
+    button(todo, 'Add task to To do').click();
+    button(todo, 'Add task').click();
     press(card(host, 'CAD-482'), 'n');
     await fixture.whenStable();
 
@@ -963,7 +963,7 @@ describe('CwKanban planning hooks', () => {
   it('still opens the quick add after the request when quickAdd is on', async () => {
     component.quickAdd.set(true);
     await fixture.whenStable();
-    button(group(host, 'Colonne À faire'), 'Ajouter une tâche dans À faire').click();
+    button(group(host, 'Column To do'), 'Add task to To do').click();
     await fixture.whenStable();
 
     expect(component.requests).toEqual([{ column: 'todo', lane: null }]);
@@ -982,10 +982,8 @@ describe('CwKanban planning hooks', () => {
     await fixture.whenStable();
 
     expect(event.defaultPrevented).toBe(true);
-    expect(
-      document.querySelector('[role="menu"][aria-label="Actions de la carte"]'),
-    ).not.toBeNull();
-    menuItem('Ouvrir').click();
+    expect(document.querySelector('[role="menu"][aria-label="Card actions"]')).not.toBeNull();
+    menuItem('Open').click();
     await fixture.whenStable();
     expect(component.picked).toEqual([CARDS[2]]);
 
@@ -993,8 +991,8 @@ describe('CwKanban planning hooks', () => {
     other.focus();
     press(other, 'F10', { shiftKey: true });
     await fixture.whenStable();
-    expect(document.activeElement).toBe(menuItem('Ouvrir'));
-    menuItem('Ouvrir').click();
+    expect(document.activeElement).toBe(menuItem('Open'));
+    menuItem('Open').click();
     await fixture.whenStable();
     expect(component.picked).toEqual([CARDS[2], CARDS[0]]);
   });
@@ -1011,7 +1009,7 @@ describe('CwKanban planning hooks', () => {
     const event: MouseEvent = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
     second.dispatchEvent(event);
     await fixture.whenStable();
-    menuItem('Ouvrir').click();
+    menuItem('Open').click();
     await fixture.whenStable();
 
     expect(event.defaultPrevented).toBe(true);
@@ -1019,25 +1017,25 @@ describe('CwKanban planning hooks', () => {
   });
 
   it('opens the column menu on a right click in a column and draws the header slot', async () => {
-    const blocked: HTMLElement = group(host, 'Colonne Bloqué');
-    expect(button(blocked, 'Actions Bloqué 0')).toBeTruthy();
+    const blocked: HTMLElement = group(host, 'Column Blocked');
+    expect(button(blocked, 'Actions Blocked 0')).toBeTruthy();
 
     blocked.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
     await fixture.whenStable();
-    menuItem('Masquer la colonne').click();
+    menuItem('Hide column').click();
     await fixture.whenStable();
 
     expect(component.picked).toEqual([COLUMNS[2]]);
   });
 
   it('gives the focus back to the column fold button when its menu closes', async () => {
-    const blocked: HTMLElement = group(host, 'Colonne Bloqué');
+    const blocked: HTMLElement = group(host, 'Column Blocked');
     blocked.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
     await fixture.whenStable();
     press(document.activeElement as HTMLElement, 'Escape');
     await fixture.whenStable();
 
-    expect(document.activeElement).toBe(button(blocked, 'Replier la colonne Bloqué'));
+    expect(document.activeElement).toBe(button(blocked, 'Collapse column Blocked'));
   });
 
   it('opens the column menu from a right click in a swimlane cell, on its column', async () => {
@@ -1045,13 +1043,13 @@ describe('CwKanban planning hooks', () => {
     component.swimlaneBy.set((item: Card): string => item.priority);
     await fixture.whenStable();
     const cell: HTMLElement | null = host.querySelector(
-      '[role="list"][aria-label="En cours, Haute"]',
+      '[role="list"][aria-label="In progress, High"]',
     );
     if (!cell) throw new Error('Lane cell missing');
 
     cell.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
     await fixture.whenStable();
-    menuItem('Masquer la colonne').click();
+    menuItem('Hide column').click();
     await fixture.whenStable();
 
     expect(component.picked).toEqual([COLUMNS[1]]);
@@ -1062,7 +1060,7 @@ describe('CwKanban planning hooks', () => {
     await fixture.whenStable();
 
     const status: HTMLElement | null = host.querySelector('[role="status"]');
-    expect(status?.getAttribute('aria-label')).toBe('Chargement du tableau');
+    expect(status?.getAttribute('aria-label')).toBe('Loading board');
     expect(status?.getAttribute('aria-busy')).toBe('true');
     expect(host.querySelector('[role="region"]')).toBeNull();
     expect(host.querySelectorAll('[role="status"] > div')).toHaveLength(3);
@@ -1079,7 +1077,7 @@ describe('CwKanban planning hooks', () => {
   imports: [CwKanban, CwKanbanCardActionsDef, CwMenu, CwMenuItem],
   template: `
     <cw-kanban
-      ariaLabel="Tableau de Sprint 14"
+      ariaLabel="Sprint 14 board"
       [columns]="columns"
       [items]="items"
       [trackBy]="id"
@@ -1100,15 +1098,15 @@ describe('CwKanban planning hooks', () => {
           #trigger
           type="button"
           [tabindex]="tabIndex"
-          [attr.aria-label]="'Actions de ' + item.id"
+          [attr.aria-label]="'Actions for ' + item.id"
           (click)="openMenu(trigger)"
         >
           ...
         </button>
       </ng-template>
     </cw-kanban>
-    <cw-menu #cardMenu ariaLabel="Actions de la carte">
-      <button cwMenuItem (triggered)="picked.push(cardMenu.data())">Ouvrir</button>
+    <cw-menu #cardMenu ariaLabel="Card actions">
+      <button cwMenuItem (triggered)="picked.push(cardMenu.data())">Open</button>
     </cw-menu>
   `,
 })
@@ -1225,29 +1223,27 @@ describe('CwKanban card actions', () => {
   });
 
   it('draws the slot beside each card, not inside its focusable frame', () => {
-    const trigger: HTMLButtonElement = button(host, 'Actions de CAD-482');
+    const trigger: HTMLButtonElement = button(host, 'Actions for CAD-482');
     expect(card(host, 'CAD-482').contains(trigger)).toBe(false);
     expect(trigger.closest('[role="listitem"]')).toBe(card(host, 'CAD-482').parentElement);
   });
 
   it('gives the slot the tab index of its card: only the tab stop card adds a stop', () => {
     const indexes: string[] = CARDS.map(
-      (item) => button(host, `Actions de ${item.id}`).getAttribute('tabindex') ?? '',
+      (item) => button(host, `Actions for ${item.id}`).getAttribute('tabindex') ?? '',
     );
     expect(indexes.filter((index) => index === '0')).toHaveLength(1);
     const stop: string =
       CARDS.find((item) => card(host, item.id).getAttribute('tabindex') === '0')?.id ?? '';
-    expect(button(host, `Actions de ${stop}`).getAttribute('tabindex')).toBe('0');
+    expect(button(host, `Actions for ${stop}`).getAttribute('tabindex')).toBe('0');
   });
 
   it('opens the card menu on its card from the slot, without opening the card', async () => {
-    button(host, 'Actions de CAD-482').click();
+    button(host, 'Actions for CAD-482').click();
     await fixture.whenStable();
 
-    expect(
-      document.querySelector('[role="menu"][aria-label="Actions de la carte"]'),
-    ).not.toBeNull();
-    menuItem('Ouvrir').click();
+    expect(document.querySelector('[role="menu"][aria-label="Card actions"]')).not.toBeNull();
+    menuItem('Open').click();
     await fixture.whenStable();
     expect(fixture.componentInstance.picked).toEqual([CARDS[2]]);
     expect(fixture.componentInstance.opened).toEqual([]);

@@ -9,7 +9,7 @@ import type { CwComboboxTriggerContext } from '../combobox.types';
  * @description
  * Replaces the content of the combobox's trigger: `<ng-template cwComboboxTrigger let-values
  * let-labels="labels">` inside a `cw-combobox` draws what the trigger shows (stacked avatars and
- * « 2 personnes », a chip per label; mockup `App.dc.html`, task creation) in place of the chosen
+ * “2 people”, a chip per label; mockup `App.dc.html`, task creation) in place of the chosen
  * option's copy, `summary(count)` or `placeholder`. The caret, the trigger's size, states,
  * keyboard and `aria-*` stay the brick's; with no `ariaLabel` the template's text names the
  * trigger, so keep it meaningful (icons `aria-hidden`).

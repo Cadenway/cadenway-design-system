@@ -292,7 +292,7 @@ function frame(
   return `
     <div class="relative flex h-[528px] w-full max-w-xl overflow-hidden rounded-lg border">
       <cw-sidebar #sb="cwSidebar" [state]="'${state}'" collapsible="${collapsible}" ${options}
-                  [ariaLabel]="cwTheme === 'light' ? 'Navigation principale' : 'Navigation principale, thème sombre'">
+                  [ariaLabel]="cwTheme === 'light' ? 'Main navigation' : 'Main navigation, dark theme'">
         ${HEADER}
         ${NAVIGATION}
         ${FOOTER}
@@ -324,7 +324,7 @@ export const CurrentWithoutFill: Story = {
   render: () => ({
     template: `
       <div class="relative flex h-40 w-full max-w-xs overflow-hidden rounded-lg border">
-        <cw-sidebar collapsible="none" [ariaLabel]="cwTheme === 'light' ? 'Favoris' : 'Favoris, thème sombre'">
+        <cw-sidebar collapsible="none" [ariaLabel]="cwTheme === 'light' ? 'Favoris' : 'Favoris, dark theme'">
           <cw-sidebar-group label="Favoris">
             <a cwSidebarItem href="#bugs" icon="phosphorFunnelSimpleBold" active>Bugs ouverts</a>
             <a cwSidebarItem href="#backlog" icon="phosphorListBulletsBold">Backlog</a>
@@ -349,7 +349,7 @@ export const ColorsAndBadges: Story = {
   render: () => ({
     template: `
       <div class="relative flex h-56 w-full max-w-xs overflow-hidden rounded-lg border">
-        <cw-sidebar collapsible="none" [ariaLabel]="cwTheme === 'light' ? 'Espaces' : 'Espaces, thème sombre'">
+        <cw-sidebar collapsible="none" [ariaLabel]="cwTheme === 'light' ? 'Espaces' : 'Espaces, dark theme'">
           <cw-sidebar-group label="Espaces">
             <cw-sidebar-space name="Direction" color="grenat" [count]="12" [expanded]="true">
               <ng-template cwSidebarSpaceBadge><span role="img" aria-label="Espace privé" class="flex text-muted-foreground"><ng-icon name="phosphorLockSimpleBold" class="[--ng-icon__size:0.75rem]" /></span></ng-template>
@@ -393,7 +393,7 @@ export const LongNamesWithActions: Story = {
     },
     template: `
       <div class="relative flex h-48 w-full max-w-xs overflow-hidden rounded-lg border">
-        <cw-sidebar collapsible="none" [ariaLabel]="cwTheme === 'light' ? 'Espaces et actions' : 'Espaces et actions, thème sombre'">
+        <cw-sidebar collapsible="none" [ariaLabel]="cwTheme === 'light' ? 'Espaces et actions' : 'Espaces et actions, dark theme'">
           <cw-sidebar-group label="Espaces">
             @for (name of names; track name) {
               <cw-sidebar-space [name]="name" icon="phosphorRocketBold" color="amethyste" [count]="243">

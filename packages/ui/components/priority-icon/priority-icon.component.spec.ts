@@ -27,7 +27,7 @@ class Host {
    * @readonly
    *
    * @description
-   * French labels shown next to the decorative icon.
+   * Default labels shown next to the decorative icon.
    *
    * @type {typeof CW_PRIORITY_LABELS}
    */
@@ -128,28 +128,28 @@ describe('CwPriorityIcon', () => {
     return host.querySelector<HTMLElement>('cw-priority-icon');
   }
 
-  it('draws the priority, hidden from assistive technologies, next to its French word', async () => {
+  it('draws the priority, hidden from assistive technologies, next to its default word', async () => {
     create();
     fixture.autoDetectChanges();
     await fixture.whenStable();
 
     expect(icon()?.dataset['priority']).toBe('haute');
     expect(icon()?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
-    expect(icon()?.parentElement?.textContent.trim()).toBe('Haute');
+    expect(icon()?.parentElement?.textContent.trim()).toBe('High');
 
     component.priority.set('urgente');
     await fixture.whenStable();
 
     expect(icon()?.dataset['priority']).toBe('urgente');
-    expect(icon()?.parentElement?.textContent.trim()).toBe('Urgente');
+    expect(icon()?.parentElement?.textContent.trim()).toBe('Urgent');
   });
 
-  it('labels the four priorities in French, from the mockup', () => {
+  it('labels the four priorities in English by default', () => {
     expect(CW_PRIORITY_LABELS).toEqual({
-      urgente: 'Urgente',
-      haute: 'Haute',
-      moyenne: 'Moyenne',
-      basse: 'Basse',
+      urgente: 'Urgent',
+      haute: 'High',
+      moyenne: 'Medium',
+      basse: 'Low',
     });
   });
 

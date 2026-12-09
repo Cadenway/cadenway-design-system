@@ -74,10 +74,10 @@ export const Horizontal: Story = {
     } = within(light(canvasElement));
     const list: HTMLElement = scope.getByRole('list', { name: 'Première installation' });
     await expect(within(list).getAllByRole('button')).toHaveLength(2);
-    await expect(scope.getByText(/Étape 3 sur 5/)).toBeVisible();
+    await expect(scope.getByText(/Step 3 of 5/)).toBeVisible();
 
     await userEvent.click(scope.getByRole('button', { name: 'Continuer' }));
-    await expect(scope.getByText(/Étape 4 sur 5/)).toBeVisible();
+    await expect(scope.getByText(/Step 4 of 5/)).toBeVisible();
     await expect(within(list).getAllByRole('button')).toHaveLength(3);
   },
 };
@@ -160,7 +160,7 @@ export const Keyboard: Story = {
     await userEvent.keyboard('{Home}');
     await expect(name).toHaveFocus();
     await userEvent.keyboard('{Enter}');
-    await expect(scope.getByText(/Étape 1 sur 4/)).toBeVisible();
+    await expect(scope.getByText(/Step 1 of 4/)).toBeVisible();
   },
 };
 
@@ -185,8 +185,7 @@ export const SegmentsPrimary: Story = {
 /**
  * Segmented bar (`variant="segments"`), the onboarding assistant of the mockup (`App.dc.html`): one
  * bar per step, filled up to the current one, the labels below, no step clickable and no position
- * line; the consumer writes « Step 2 of 4 » and moves with its own buttons. English source copy, as
- * the webapp writes it.
+ * line; the consumer writes “Step 2 of 4” and moves with its own buttons.
  */
 export const Segments: Story = {
   render: () => ({

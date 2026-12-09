@@ -36,7 +36,7 @@ export interface ɵCwDataTableContext {
    * Property copy
    *
    * @description
-   * The merged French texts.
+   * The merged texts, English by default.
    *
    * @type {Signal<CwDataTableTexts>}
    * @readonly
@@ -80,7 +80,7 @@ export interface ɵCwDataTableContext {
    * Property pageSizes
    *
    * @description
-   * Choices of « Lignes par page ».
+   * Choices of rows per page.
    *
    * @type {Signal<readonly number[]>}
    * @readonly

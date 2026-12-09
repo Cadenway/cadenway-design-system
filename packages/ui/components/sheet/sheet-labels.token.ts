@@ -9,7 +9,7 @@ import type { CwSheetLabels } from './sheet.types';
  *
  * @description
  * Texts of every sheet below the injector: the ones given by `provideCwSheetLabels`, over the
- * French defaults (`CW_SHEET_LABELS`) when nothing is provided.
+ * English defaults (`CW_SHEET_LABELS`) when nothing is provided.
  *
  * @type {InjectionToken<CwSheetLabels>}
  */

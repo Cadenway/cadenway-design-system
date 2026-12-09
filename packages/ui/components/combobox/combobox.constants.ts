@@ -4,17 +4,18 @@ import type { CwComboboxLabels } from './combobox.types';
  * Constant CW_COMBOBOX_LABELS
  *
  * @description
- * Default texts from the Combobox sheet of the Design System artifact.
+ * English default texts of the Combobox sheet of the Design System artifact, replaced with
+ * `provideCwComboboxLabels`.
  *
  * @type {CwComboboxLabels}
  */
 export const CW_COMBOBOX_LABELS: CwComboboxLabels = {
-  placeholder: 'Choisir…',
-  searchPlaceholder: 'Rechercher…',
-  emptyText: 'Aucun résultat',
-  createLabel: (query: string) => `Créer « ${query} »`,
-  loadingText: 'Recherche…',
-  summary: (count: number) => `${String(count)} sélectionnés`,
-  resultsLabel: (count: number) => (count === 1 ? '1 résultat' : `${String(count)} résultats`),
-  disabledLabel: 'Désactivé',
+  placeholder: 'Choose…',
+  searchPlaceholder: 'Search…',
+  emptyText: 'No results',
+  createLabel: (query: string) => `Create “${query}”`,
+  loadingText: 'Searching…',
+  summary: (count: number) => `${String(count)} selected`,
+  resultsLabel: (count: number) => (count === 1 ? '1 result' : `${String(count)} results`),
+  disabledLabel: 'Disabled',
 };

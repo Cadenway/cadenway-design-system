@@ -322,7 +322,7 @@ export const Mention: Story = {
   },
 };
 
-/** A server search in progress: the spinner and « Recherche… ». */
+/** A server search in progress: the spinner and « Searching… ». */
 export const Loading: Story = {
   render: () => ({
     template: `
@@ -336,9 +336,9 @@ export const Loading: Story = {
     await userEvent.type(within(scope).getByRole('combobox', { name: 'Recherche' }), 'rev');
     // The panel is a popover inserted after its field, so it is queried in the story's scope: the
     // CDK live announcer, appended to <body> about 100 ms after the panel opens, says the same
-    // « Recherche… » and a query over the whole page would find both.
+    // « Searching… » and a query over the whole page would find both.
     // The panel fades in for 300 ms (`animate-menu-in`): it starts at opacity 0.
-    await waitFor(() => expect(within(scope).getByText('Recherche…')).toBeVisible());
+    await waitFor(() => expect(within(scope).getByText('Searching…')).toBeVisible());
   },
 };
 
@@ -357,9 +357,7 @@ export const NoSuggestion: Story = {
     await userEvent.type(field, 'Revue Q4');
     // In the story's scope, not the page: the live announcer says the same message (see Loading).
     await waitFor(() =>
-      expect(
-        within(scope).getByText('Aucune suggestion : Entrée garde « Revue Q4 ».'),
-      ).toBeVisible(),
+      expect(within(scope).getByText('No suggestions: Enter keeps “Revue Q4”.')).toBeVisible(),
     );
     await userEvent.keyboard('{Enter}');
     await expect(field).toHaveValue('Revue Q4');

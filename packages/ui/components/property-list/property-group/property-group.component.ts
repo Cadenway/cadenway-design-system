@@ -7,8 +7,8 @@ import { PROPERTY_LIST, type PropertyListHost } from '../property-list.token';
  * Component CwPropertyGroup
  *
  * @description
- * A titled group of properties in a vertical `cw-property-list`: « Propriétés », « Champs
- * personnalisés » (Property List sheet of the Design System artifact).
+ * A titled group of properties in a vertical `cw-property-list`: “Properties”, “Custom
+ * fields” (Property List sheet of the Design System artifact).
  *
  * Renders a `role="group"` named by its `label`, shown as a muted 28 px title; from the second group
  * on, a hairline separates it from the previous one. Holds `cw-property` rows, aligned on the

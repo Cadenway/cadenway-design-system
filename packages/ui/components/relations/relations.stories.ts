@@ -166,7 +166,7 @@ const RELATIONS: CwRelation[] = [
       assignee: karim,
       status: 'blocked',
     } as Task,
-    warning: 'Non terminée',
+    warning: 'Not done',
   },
   {
     id: '3',
@@ -252,7 +252,7 @@ const LEADING: string = `
     <cw-status-icon [status]="item.status" />
   </ng-template>`;
 
-/** Groups in order, a blocking item not done (« Non terminée »), an item of another space. */
+/** Groups in order, a blocking item not done (“Not done”), an item of another space. */
 export const Groups: Story = {
   render: () => ({
     props: { types: TYPES, relations: RELATIONS, results: RESULTS },
@@ -260,7 +260,7 @@ export const Groups: Story = {
   }),
 };
 
-/** No relation: « Aucune relation. » and « Ajouter une relation ». */
+/** No relation: “No relations.” and “Add relation”. */
 export const Empty: Story = {
   render: () => ({
     props: { types: TYPES },
@@ -300,7 +300,7 @@ export const Keyboard: Story = {
     const title: HTMLElement = scope.getByRole('link', { name: 'Refonte des exports' });
     title.focus();
     await userEvent.keyboard('{Shift>}{F10}{/Shift}');
-    const more: HTMLElement = scope.getByRole('button', { name: 'Actions de la relation CAD-470' });
+    const more: HTMLElement = scope.getByRole('button', { name: 'Actions for relation CAD-470' });
     await expect(more).toHaveAttribute('aria-expanded', 'true');
     await userEvent.keyboard('{Escape}');
     await expect(more).toHaveAttribute('aria-expanded', 'false');

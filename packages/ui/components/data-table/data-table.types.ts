@@ -107,7 +107,7 @@ export interface CwColumnDef<T> {
    * Property header
    *
    * @description
-   * Header label (French copy from the consumer).
+   * Header label (copy from the consumer).
    *
    * @type {string | undefined}
    * @readonly
@@ -130,7 +130,7 @@ export interface CwColumnDef<T> {
    *
    * @description
    * Advisory text of the header, shown by the browser on hover as its `title` (mockup
-   * `App.dc.html`, the sheet: « Trier par Statut », « Champ personnalisé · Points »). It never names
+   * `App.dc.html`, the sheet: “Sort by Status”, “Custom field · Points”). It never names
    * the header for assistive technologies, which read `header`.
    *
    * @type {string | undefined}
@@ -241,7 +241,7 @@ export interface CwColumnDef<T> {
    * Property footer
    *
    * @description
-   * Aggregate of the column for the footer row, computed over every row of `data` (all pages and groups): a count, a sum (« Σ 42 h »). Text is written as is; any other value goes to the `cwFooterCell` template as `value`. A column without `footer` nor `cwFooterCell` template has an empty footer cell; the footer row shows once a visible column has one.
+   * Aggregate of the column for the footer row, computed over every row of `data` (all pages and groups): a count, a sum (“Σ 42 h”). Text is written as is; any other value goes to the `cwFooterCell` template as `value`. A column without `footer` nor `cwFooterCell` template has an empty footer cell; the footer row shows once a visible column has one.
    *
    * @type {((rows: readonly T[]) => unknown) | undefined}
    * @readonly
@@ -521,7 +521,7 @@ export interface CwBulkAction {
    * Property label
    *
    * @description
-   * Button label (French copy from the consumer).
+   * Button label (copy from the consumer).
    *
    * @type {string}
    * @readonly
@@ -800,7 +800,7 @@ export interface CwDataTableTexts {
    * Property selectRow
    *
    * @description
-   * Name of a row checkbox, from the row label (« Sélectionner CAD-482 »).
+   * Name of a row checkbox, from the row label (“Select CAD-482”).
    *
    * @type {(label: string) => string}
    * @readonly
@@ -811,7 +811,7 @@ export interface CwDataTableTexts {
    * Property selected
    *
    * @description
-   * Selection count, in the bar and the announcement (« 3 tâches sélectionnées »).
+   * Selection count, in the bar and the announcement (“3 tasks selected”).
    *
    * @type {(count: number) => string}
    * @readonly
@@ -822,7 +822,7 @@ export interface CwDataTableTexts {
    * Property selectAllMatching
    *
    * @description
-   * Offer to select beyond the page (« Sélectionner les 128 tâches »).
+   * Offer to select beyond the page (“Select all 128 tasks”).
    *
    * @type {(total: number) => string}
    * @readonly
@@ -833,7 +833,7 @@ export interface CwDataTableTexts {
    * Property allSelected
    *
    * @description
-   * Banner once everything is selected (« Les 128 tâches sont sélectionnées »).
+   * Banner once everything is selected (“All 128 tasks are selected”).
    *
    * @type {(total: number) => string}
    * @readonly
@@ -855,7 +855,7 @@ export interface CwDataTableTexts {
    * Property sortState
    *
    * @description
-   * Hidden suffix of a sorted header (« , tri principal croissant »).
+   * Hidden suffix of a sorted header (“, primary sort ascending”).
    *
    * @type {(dir: CwSortDirection, rank: number) => string}
    * @readonly
@@ -866,7 +866,7 @@ export interface CwDataTableTexts {
    * Property sorted
    *
    * @description
-   * Announcement after a sort change (« Trié par Échéance, croissant, puis par Priorité, décroissant »).
+   * Announcement after a sort change (“Sorted by Due date, ascending, then by Priority, descending”).
    *
    * @type {(criteria: readonly { header: string; dir: CwSortDirection }[]) => string}
    * @readonly
@@ -877,7 +877,7 @@ export interface CwDataTableTexts {
    * Property groupToggled
    *
    * @description
-   * Announcement after a group folds or unfolds (« Groupe À faire replié »).
+   * Announcement after a group folds or unfolds (“Group To do collapsed”).
    *
    * @type {(label: string, collapsed: boolean) => string}
    * @readonly
@@ -888,7 +888,7 @@ export interface CwDataTableTexts {
    * Property groupAdd
    *
    * @description
-   * Name of the « + » button of a group row.
+   * Name of the “+” button of a group row.
    *
    * @type {(label: string) => string}
    * @readonly
@@ -899,7 +899,7 @@ export interface CwDataTableTexts {
    * Property addRow
    *
    * @description
-   * Label of the trailing add row of a group (« Ajouter une tâche », mockup `App.dc.html`, list
+   * Label of the trailing add row of a group (“Add a task”, mockup `App.dc.html`, list
    * view). Optional in the type so existing text objects stay valid; `CW_DATA_TABLE_TEXTS` always
    * defines it.
    *
@@ -912,7 +912,7 @@ export interface CwDataTableTexts {
    * Property columnWidth
    *
    * @description
-   * Name of a resize handle (« Largeur de la colonne Nom »).
+   * Name of a resize handle (“Width of the Name column”).
    *
    * @type {(header: string) => string}
    * @readonly
@@ -923,7 +923,7 @@ export interface CwDataTableTexts {
    * Property columnResized
    *
    * @description
-   * Announcement after a resize (« Colonne Nom : 320 pixels »).
+   * Announcement after a resize (“Name column: 320 pixels”).
    *
    * @type {(header: string, width: number) => string}
    * @readonly
@@ -1000,7 +1000,7 @@ export interface CwDataTableTexts {
    * Property range
    *
    * @description
-   * Range of the page (« 1–5 sur 23 tâches »).
+   * Range of the page (“1–5 of 23 tasks”).
    *
    * @type {(first: number, last: number, total: number) => string}
    * @readonly

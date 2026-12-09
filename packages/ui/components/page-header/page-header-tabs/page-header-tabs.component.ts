@@ -39,13 +39,13 @@ const ENDS: Readonly<Record<CwPageHeaderSize, string>> = {
  *
  * @description
  * The view tabs of a `cw-page-header` (Liste · Tableau · Calendrier · Gantt · + Vue), always in the
- * Tabs `bar` variant (Page Header sheet: « les onglets en variante `bar` »).
+ * Tabs `bar` variant (Page Header sheet, tabs in the `bar` variant).
  *
  * Project one `cw-tabs` with its `cw-tabs-list`: this part provides `provideCwTabs({ variant: 'bar'
  * })`, so the set needs no `variant`. Its tabs are `button[cwTab]` (views switched in place, as in
  * the mockup) or `a[cwTab]` links to routed views: the list is then a navigation, give each link
- * `[active]` from `routerLinkActive` (see `CwTab`); name the list « Vues » either way. Any other
- * content (the « + Vue » `ghost` `xs` button) goes after the tabs, outside the list. On a compact
+ * `[active]` from `routerLinkActive` (see `CwTab`); name the list “Views” either way. Any other
+ * content (the “+ View” `ghost` `xs` button) goes after the tabs, outside the list. On a compact
  * header the tabs fill the row after a vertical separator.
  */
 @Component({

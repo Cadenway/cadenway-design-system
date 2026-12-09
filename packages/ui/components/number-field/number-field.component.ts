@@ -45,7 +45,7 @@ import type { CwNumberFieldLabels, CwNumberFieldSize } from './number-field.type
  *
  * @description
  * Literal classes of the numeric text input, the field look of `input[cwInput]` centered between
- * the two step buttons (mockup Organisation.dc.html, « Gérer les sièges »: a `w-14` medium tabular
+ * the two step buttons (mockup Organisation.dc.html, seat management dialog: a `w-14` medium tabular
  * count between muted 32 px buttons). `relative` lets the focused input rise above its welded
  * neighbors.
  *
@@ -436,7 +436,7 @@ export class CwNumberField implements FormValueControl<number | null>, ControlVa
    * @readonly
    *
    * @description
-   * Accessible name of the decrement button (« Remove a seat »); overrides the provided text.
+   * Accessible name of the decrement button (“Remove a seat”); overrides the provided text.
    *
    * @type {InputSignal<string>}
    */
@@ -447,7 +447,7 @@ export class CwNumberField implements FormValueControl<number | null>, ControlVa
    * @readonly
    *
    * @description
-   * Accessible name of the increment button (« Add a seat »); overrides the provided text.
+   * Accessible name of the increment button (“Add a seat”); overrides the provided text.
    *
    * @type {InputSignal<string>}
    */
@@ -972,7 +972,7 @@ export class CwNumberField implements FormValueControl<number | null>, ControlVa
     this.draft.set(null);
     const parsed: number | null = parse(draft);
     this.update(parsed === null ? null : this.normalize(parsed));
-    // The value may equal the previous one while the text differs (« 007 »): show the value again.
+    // The value may equal the previous one while the text differs (“007”): show the value again.
     this.field().nativeElement.value = this.text();
   }
 

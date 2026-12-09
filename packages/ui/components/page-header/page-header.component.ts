@@ -25,7 +25,7 @@ import type { CwPageHeaderSize } from './page-header.types';
 const HOSTS: Record<CwPageHeaderSize, Record<'tabs' | 'plain', string>> = {
   default: {
     tabs: 'flex flex-col gap-2',
-    // Sheet, "default sans onglets": « filet `border-b` sous l'en-tête (`pb-4`) ».
+    // Sheet, default without tabs: a `border-b` rule under the header (`pb-4`).
     plain: 'flex flex-col gap-2 border-b pb-4',
   },
   compact: {

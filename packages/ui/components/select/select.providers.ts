@@ -9,7 +9,7 @@ import type { CwSelectLabels } from './select.types';
  * Function provideCwSelectLabels
  *
  * @description
- * Replaces texts below this injector, merging over parent and French defaults. Individual text
+ * Replaces texts below this injector, merging over parent and English defaults. Individual text
  * inputs still override them. A factory runs once in an injection context when first read.
  *
  * @param {Partial<CwSelectLabels> | (() => Partial<CwSelectLabels>)} labels - Texts or a factory returning them.

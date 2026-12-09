@@ -247,7 +247,7 @@ describe('CwSidebar', () => {
     const nav: HTMLElement | null = host.querySelector('nav');
     const spaces: Element = host.querySelectorAll('cw-sidebar-group')[1];
 
-    expect(nav?.getAttribute('aria-label')).toBe('Navigation principale');
+    expect(nav?.getAttribute('aria-label')).toBe('Main navigation');
     expect(spaces.getAttribute('role')).toBe('group');
     expect(document.getElementById(spaces.getAttribute('aria-labelledby') ?? '')?.textContent).toBe(
       'Espaces',
@@ -299,14 +299,14 @@ describe('CwSidebar', () => {
   });
 
   it('collapses to the icon rail with the toggle, the items named by label and count', async () => {
-    const toggle: HTMLButtonElement = button(host, 'Replier la barre latérale');
+    const toggle: HTMLButtonElement = button(host, 'Collapse sidebar');
     expect(toggle.getAttribute('aria-controls')).toBe(host.querySelector('nav')?.id);
 
     toggle.click();
     await fixture.whenStable();
 
     expect(fixture.componentInstance.state()).toBe('collapsed');
-    expect(toggle.getAttribute('aria-label')).toBe('Déplier la barre latérale');
+    expect(toggle.getAttribute('aria-label')).toBe('Expand sidebar');
     expect(link(host, 'Boîte de réception, 3 non lus')).toBeTruthy();
     expect(host.querySelector('nav')?.hasAttribute('inert')).toBe(false);
   });
@@ -403,17 +403,17 @@ describe('CwSidebar on a phone', () => {
   });
 
   it('opens over a backdrop that closes it', async () => {
-    button(host, 'Déplier la barre latérale').click();
+    button(host, 'Expand sidebar').click();
     await fixture.whenStable();
     expect(host.querySelector('nav')?.hasAttribute('inert')).toBe(false);
 
-    button(host, 'Fermer la barre latérale').click();
+    button(host, 'Close sidebar').click();
     await fixture.whenStable();
     expect(fixture.componentInstance.state()).toBe('collapsed');
   });
 
   it('gives the focus back to its toggle when a followed item closes it', async () => {
-    const toggle: HTMLButtonElement = button(host, 'Déplier la barre latérale');
+    const toggle: HTMLButtonElement = button(host, 'Expand sidebar');
     toggle.focus();
     toggle.click();
     await fixture.whenStable();
@@ -470,10 +470,10 @@ describe('CwSidebar backdrop extent', () => {
     fixture.componentInstance.state.set('expanded');
     await fixture.whenStable();
 
-    expect(button(host, 'Fermer la barre latérale').classList.contains('fixed')).toBe(true);
+    expect(button(host, 'Close sidebar').classList.contains('fixed')).toBe(true);
     fixture.componentInstance.backdrop.set('container');
     await fixture.whenStable();
-    const backdrop: HTMLButtonElement = button(host, 'Fermer la barre latérale');
+    const backdrop: HTMLButtonElement = button(host, 'Close sidebar');
     expect(backdrop.classList.contains('absolute')).toBe(true);
     expect(backdrop.classList.contains('fixed')).toBe(false);
   });
@@ -516,7 +516,7 @@ describe('CwSidebar on a tablet', () => {
     await render('md');
 
     expect(fixture.componentInstance.state()).toBe('expanded');
-    expect(host.querySelector('button[aria-label="Fermer la barre latérale"]')).toBeNull();
+    expect(host.querySelector('button[aria-label="Close sidebar"]')).toBeNull();
   });
 
   it('starts hidden with overlayBelow="lg", not as the icon rail', async () => {
@@ -529,13 +529,13 @@ describe('CwSidebar on a tablet', () => {
 
   it('floats with a shadow over a transparent backdrop that closes it', async () => {
     await render('lg');
-    button(host, 'Déplier la barre latérale').click();
+    button(host, 'Expand sidebar').click();
     await fixture.whenStable();
     const nav: HTMLElement | null = host.querySelector('nav');
 
     expect(nav?.hasAttribute('inert')).toBe(false);
     expect(nav?.classList.contains('shadow-md')).toBe(true);
-    const backdrop: HTMLButtonElement = button(host, 'Fermer la barre latérale');
+    const backdrop: HTMLButtonElement = button(host, 'Close sidebar');
     expect(backdrop.classList.contains('bg-transparent')).toBe(true);
     backdrop.click();
     await fixture.whenStable();
@@ -544,7 +544,7 @@ describe('CwSidebar on a tablet', () => {
 
   it('gives the focus back to its opener when Escape or the backdrop closes it', async () => {
     await render('lg');
-    const toggle: HTMLButtonElement = button(host, 'Déplier la barre latérale');
+    const toggle: HTMLButtonElement = button(host, 'Expand sidebar');
     toggle.focus();
     toggle.click();
     await fixture.whenStable();
@@ -556,7 +556,7 @@ describe('CwSidebar on a tablet', () => {
     toggle.click();
     await fixture.whenStable();
     link(host, 'Accueil').focus();
-    button(host, 'Fermer la barre latérale').click();
+    button(host, 'Close sidebar').click();
     await fixture.whenStable();
     expect(document.activeElement).toBe(toggle);
   });
@@ -569,12 +569,12 @@ describe('CwSidebar on a tablet', () => {
     press(document.body, 'Escape');
     await fixture.whenStable();
 
-    expect(document.activeElement).toBe(button(host, 'Déplier la barre latérale'));
+    expect(document.activeElement).toBe(button(host, 'Expand sidebar'));
   });
 
   it('gives the focus back when the bound state closes it', async () => {
     await render('lg');
-    const toggle: HTMLButtonElement = button(host, 'Déplier la barre latérale');
+    const toggle: HTMLButtonElement = button(host, 'Expand sidebar');
     toggle.focus();
     toggle.click();
     await fixture.whenStable();
@@ -660,7 +660,7 @@ describe('CwSidebar with a toggle shown only while collapsed', () => {
     document.body.appendChild(host);
     try {
       await fixture.whenStable();
-      const opener: HTMLButtonElement = button(host, 'Déplier la barre latérale');
+      const opener: HTMLButtonElement = button(host, 'Expand sidebar');
       opener.focus();
       opener.click();
       await fixture.whenStable();
@@ -668,7 +668,7 @@ describe('CwSidebar with a toggle shown only while collapsed', () => {
       press(document.body, 'Escape');
       await fixture.whenStable();
 
-      expect(document.activeElement).toBe(button(host, 'Déplier la barre latérale'));
+      expect(document.activeElement).toBe(button(host, 'Expand sidebar'));
     } finally {
       host.remove();
       Reflect.deleteProperty(window, 'matchMedia');
@@ -680,15 +680,18 @@ describe('provideCwSidebarLabels', () => {
   it('uses provided texts in the rendered fixture', async () => {
     TestBed.configureTestingModule({
       providers: [
-        provideCwSidebarLabels({ ariaLabel: 'Main navigation', collapseLabel: 'Collapse sidebar' }),
+        provideCwSidebarLabels({
+          ariaLabel: 'Workspace navigation',
+          collapseLabel: 'Hide sidebar',
+        }),
       ],
     });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.autoDetectChanges();
     await fixture.whenStable();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
-    expect(host.querySelector('[aria-label="Main navigation"]')).not.toBeNull();
-    expect(host.querySelector('[aria-label="Collapse sidebar"]')).not.toBeNull();
+    expect(host.querySelector('[aria-label="Workspace navigation"]')).not.toBeNull();
+    expect(host.querySelector('[aria-label="Hide sidebar"]')).not.toBeNull();
   });
 });
 

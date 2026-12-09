@@ -176,7 +176,7 @@ export const LongAccountName: Story = {
     props: { name: 'W'.repeat(200) },
     template: `
       <button cwButton variant="outline" [cwAlertDialogTrigger]="remove">Supprimer le compte</button>
-      <cw-alert-dialog #remove variant="destructive" [confirmText]="name" confirmLabel="Saisissez « {text} » pour confirmer.">
+      <cw-alert-dialog #remove variant="destructive" [confirmText]="name" confirmLabel="Type “{text}” to confirm.">
         <h2 cwAlertDialogTitle>Supprimer le compte de {{ name }} ?</h2>
         <p cwAlertDialogDescription>Vous quitterez votre organisation.</p>
         <button cwButton variant="outline" cwAlertDialogCancel>Annuler</button>
@@ -282,7 +282,7 @@ export const SmallWithMedia: Story = {
 
 /**
  * Typed confirmation (`confirmText`): the action stays disabled until « Marketing » is typed;
- * Enter in the field then confirms. The spaces concerned are listed, eight then « + n autres ».
+ * Enter in the field then confirms. The spaces concerned are listed, eight then « + n more ».
  */
 export const ConfirmText: Story = {
   render: () => ({
@@ -316,9 +316,9 @@ export const ConfirmText: Story = {
     const dialog: HTMLElement = await within(document.body).findByRole('alertdialog', {
       name: "Supprimer l'espace « Marketing » ?",
     });
-    await expect(within(dialog).getByText('+ 2 autres')).toBeInTheDocument();
+    await expect(within(dialog).getByText('+ 2 more')).toBeInTheDocument();
     const field: HTMLElement = within(dialog).getByRole('textbox', {
-      name: 'Pour confirmer, saisissez Marketing',
+      name: 'To confirm, type Marketing',
     });
     const action: HTMLElement = within(dialog).getByRole('button', { name: "Supprimer l'espace" });
     await waitFor(() => expect(field).toHaveFocus());
@@ -389,7 +389,7 @@ export const NameInsideLabel: Story = {
         #organization
         variant="destructive"
         confirmText="Atelier Nord"
-        confirmLabel="Saisissez « {text} » pour confirmer"
+        confirmLabel="Type “{text}” to confirm"
         initialFocus="cancel"
       >
         <h2 cwAlertDialogTitle>Supprimer Atelier Nord ?</h2>
@@ -409,7 +409,7 @@ export const NameInsideLabel: Story = {
       expect(within(dialog).getByRole('button', { name: 'Annuler' })).toHaveFocus(),
     );
     await expect(
-      within(dialog).getByRole('textbox', { name: 'Saisissez « Atelier Nord » pour confirmer' }),
+      within(dialog).getByRole('textbox', { name: 'Type “Atelier Nord” to confirm' }),
     ).toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
     await closed();

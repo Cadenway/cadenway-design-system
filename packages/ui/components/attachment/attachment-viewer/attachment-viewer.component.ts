@@ -69,17 +69,17 @@ const PANE: {
  * @description
  * A dark full-screen viewer that shows the files of an attachment list one at a time (mockup
  * `App.dc.html`, attachment preview). It renders in a CDK Dialog overlay only while `open` and
- * `items` is not empty: `role="dialog"`, modal, named « Aperçu : <name> », focus moved inside and
+ * `items` is not empty: `role="dialog"`, modal, named « Preview: <name> », focus moved inside and
  * trapped, page scroll blocked, the rest of the page hidden from assistive technologies, focus
  * returned on close to the element focused before it opened (the tile that opened it).
  *
  * The header shows the type icon, the name, the size with the uploader and upload time (or the
- * type), the position « 2 / 4 », Télécharger and Fermer l’aperçu. The body shows the image of an
+ * type), the position « 2 / 4 », Download and Close preview. The body shows the image of an
  * `image` item from its `src` (`alt` = its name, contained in the frame), a loading placeholder
  * while an image has no `src` yet, and for any other file or an image that fails to load its icon,
- * name, « Aperçu indisponible pour ce type de fichier. » and « Télécharger · <size> ».
+ * name, « Preview not available for this file type. » and « Download · <size> ».
  *
- * Fichier précédent and Fichier suivant (also ArrowLeft and ArrowRight) move `index` within the
+ * Previous file and Next file (also ArrowLeft and ArrowRight) move `index` within the
  * list and are disabled at its ends; focus left on a button that becomes disabled moves to the
  * other one. Escape and the close button set `open` to false; `closed` emits once the fade-out
  * ends. `download` emits the shown item from both download actions; with an item `href` they are
@@ -304,7 +304,7 @@ export class CwAttachmentViewer<T extends CwAttachmentViewerItem = CwAttachmentV
    * @readonly
    *
    * @description
-   * Second line of the header, worded as the tile's (mockup: « 2,4 Mo · Inès · hier »).
+   * Second line of the header, worded as the tile's (« 2.4 MB · Inès · yesterday »).
    *
    * @type {Signal<string>}
    */
@@ -405,7 +405,7 @@ export class CwAttachmentViewer<T extends CwAttachmentViewerItem = CwAttachmentV
    * @readonly
    *
    * @description
-   * Locale of the sizes and upload times, given by `provideCwLocale` (`fr-FR` by default).
+   * Locale of the sizes and upload times, given by `provideCwLocale` (`en-US` by default).
    *
    * @type {string}
    */

@@ -8,7 +8,7 @@ import type { CwTimeTrackerLabels } from './time-tracker.types';
  * Function provideCwTimeTrackerLabels
  *
  * @description
- * Sets texts below this injector, merged over parent texts and French defaults. The `labels`
+ * Sets texts below this injector, merged over parent texts and English defaults. The `labels`
  * input overrides these values. A factory runs once in an injection context when first read.
  *
  * @param {Partial<CwTimeTrackerLabels> | (() => Partial<CwTimeTrackerLabels>)} labels - Texts or a factory returning them.
@@ -27,7 +27,7 @@ import type { CwTimeEntryFormLabels } from './time-tracker.types';
  * Function provideCwTimeEntryFormLabels
  *
  * @description
- * Sets texts below this injector, merged over parent texts and French defaults. The `labels`
+ * Sets texts below this injector, merged over parent texts and English defaults. The `labels`
  * input overrides these values. A factory runs once in an injection context when first read.
  *
  * @param {Partial<CwTimeEntryFormLabels> | (() => Partial<CwTimeEntryFormLabels>)} labels - Texts or a factory returning them.
@@ -46,7 +46,7 @@ import type { CwTimeEntryListLabels } from './time-tracker.types';
  * Function provideCwTimeEntryListLabels
  *
  * @description
- * Sets texts below this injector, merged over parent texts and French defaults. The `labels`
+ * Sets texts below this injector, merged over parent texts and English defaults. The `labels`
  * input overrides these values. A factory runs once in an injection context when first read.
  *
  * @param {Partial<CwTimeEntryListLabels> | (() => Partial<CwTimeEntryListLabels>)} labels - Texts or a factory returning them.

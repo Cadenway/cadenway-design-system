@@ -314,16 +314,16 @@ describe('CwSplitButton', () => {
     expect(fixture.componentInstance.log()).toEqual([]);
   });
 
-  it('names the caret « Plus d’options » by default, or with the provided text', async () => {
+  it('names the caret “More options” by default, or with the provided text', async () => {
     const fixture: ComponentFixture<Host> = await setup();
-    expect(button(fixture, 'Plus d’options').getAttribute('title')).toBe('Plus d’options');
+    expect(button(fixture, 'More options').getAttribute('title')).toBe('More options');
     fixture.destroy();
     TestBed.resetTestingModule();
 
-    const english: ComponentFixture<Host> = await setup([
-      provideCwSplitButtonLabels({ menu: 'More options' }),
+    const provided: ComponentFixture<Host> = await setup([
+      provideCwSplitButtonLabels({ menu: 'Other actions' }),
     ]);
-    expect(button(english, 'More options').getAttribute('title')).toBe('More options');
-    expect(button(english, 'Choisir un statut')).toBeTruthy();
+    expect(button(provided, 'Other actions').getAttribute('title')).toBe('Other actions');
+    expect(button(provided, 'Choisir un statut')).toBeTruthy();
   });
 });

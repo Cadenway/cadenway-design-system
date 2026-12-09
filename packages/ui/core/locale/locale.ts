@@ -1,7 +1,8 @@
 /*
  * The locale of every `Intl` format of `@cadenway/ui`: dates, months, weekdays, numbers, relative
  * times, file sizes, case mapping and sorting. The texts of the bricks are a separate concern
- * (French defaults overridable by inputs); this only decides how values are written.
+ * (English defaults, replaced through the provideCw…Labels providers or inputs); this only decides
+ * how values are written.
  */
 
 import { InjectionToken, type Provider } from '@angular/core';
@@ -10,19 +11,19 @@ import { InjectionToken, type Provider } from '@angular/core';
  * Constant DEFAULT_LOCALE
  *
  * @description
- * Locale used when nothing is provided: the French of the mockup, so a consumer that provides
- * nothing (`cadenway-website`) keeps today's output.
+ * Locale used when nothing is provided: American English, like the default texts of the bricks.
+ * An application in another language provides its own locale with `provideCwLocale`.
  *
  * @type {string}
  */
-const DEFAULT_LOCALE: string = 'fr-FR';
+const DEFAULT_LOCALE: string = 'en-US';
 
 /**
  * Constant ɵLOCALE
  *
  * @description
  * The BCP 47 language tag every brick formats with, canonicalized (`en-US`, not `en-us`). It
- * resolves to `fr-FR` from the root injector unless `provideCwLocale` sets it. A brick with a
+ * resolves to `en-US` from the root injector unless `provideCwLocale` sets it. A brick with a
  * `locale` input uses it as the input's default, so the input keeps precedence.
  *
  * Shared across the entry points of `@cadenway/ui`; not public API (`ɵ` prefix).
@@ -40,8 +41,8 @@ export const ɵLOCALE: InjectionToken<string> = new InjectionToken<string>('CW_L
  * @description
  * Sets the locale of the dates, numbers, relative times and file sizes written by every brick
  * below the injector it is provided in (the application, a route or a component subtree), for
- * example `provideCwLocale('en-US')` in an English application. Without it the bricks write French
- * (`fr-FR`). A nested provider replaces the locale of its parent. A function is called once, in an
+ * example `provideCwLocale('fr-FR')` in a French application. Without it the bricks write American
+ * English (`en-US`). A nested provider replaces the locale of its parent. A function is called once, in an
  * injection context, when a brick first reads the locale, so it can return Angular's locale:
  * `provideCwLocale(() => inject(LOCALE_ID))`. A brick's own `locale` input still overrides it.
  *

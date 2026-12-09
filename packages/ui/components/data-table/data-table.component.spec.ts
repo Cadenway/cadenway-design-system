@@ -949,7 +949,7 @@ describe('CwDataTable', () => {
       component.virtual.set(true);
       await stable();
       const banner: HTMLElement = required(
-        byRole(host, 'gridcell').find((cell) => cell.textContent.includes('Les 4 tâches')),
+        byRole(host, 'gridcell').find((cell) => cell.textContent.includes('All 4 tasks')),
       );
       expect(banner.tabIndex).toBe(0);
       const header: HTMLElement = byRole(host, 'columnheader')[0];
@@ -1176,7 +1176,7 @@ describe('CwDataTable', () => {
         });
       });
       await stable();
-      button(host, 'Page suivante').click();
+      button(host, 'Next page').click();
       await stable();
       expect(scroller.scrollTop).toBe(0);
       expect(dataRows(host)[0].getAttribute('aria-rowindex')).toBe('102');
@@ -1592,7 +1592,7 @@ describe('CwDataTable', () => {
       await stable();
       expect(component.sort()).toEqual([{ key: 'name', dir: 'asc' }]);
       expect(
-        one(host, 'columnheader', 'Nom, tri principal croissant').getAttribute('aria-sort'),
+        one(host, 'columnheader', 'Nom, primary sort ascending').getAttribute('aria-sort'),
       ).toBe('ascending');
       expect(names(host)[0]).toBe("Corriger l'export CSV");
 
@@ -1629,17 +1629,17 @@ describe('CwDataTable', () => {
         (th) => th.dataset['cwCol'] === 'estimate',
       );
       expect(estimate?.hasAttribute('aria-sort')).toBe(false);
-      expect(estimate?.textContent).toContain('tri secondaire croissant');
+      expect(estimate?.textContent).toContain('secondary sort ascending');
     });
   });
 
   describe('selection', () => {
     it('ticks a row and reflects it in the header checkbox', async () => {
-      one(host, 'checkbox', 'Sélectionner CAD-479').click();
+      one(host, 'checkbox', 'Select CAD-479').click();
       await stable();
       expect(component.selection()).toEqual(['CAD-479']);
       expect(dataRows(host)[1].getAttribute('aria-selected')).toBe('true');
-      const all: HTMLElement = one(host, 'checkbox', 'Tout sélectionner sur la page');
+      const all: HTMLElement = one(host, 'checkbox', 'Select all on this page');
       expect(all.getAttribute('aria-checked')).toBe('mixed');
 
       all.click();
@@ -1655,16 +1655,14 @@ describe('CwDataTable', () => {
     });
 
     it('selects a range with Shift + click from the anchor', async () => {
-      one(host, 'checkbox', 'Sélectionner CAD-482').click();
+      one(host, 'checkbox', 'Select CAD-482').click();
       await stable();
-      one(host, 'checkbox', 'Sélectionner CAD-471').dispatchEvent(
+      one(host, 'checkbox', 'Select CAD-471').dispatchEvent(
         new MouseEvent('click', { bubbles: true, cancelable: true, shiftKey: true }),
       );
       await stable();
       expect(component.selection()).toEqual(['CAD-482', 'CAD-479', 'CAD-471']);
-      expect(one(host, 'checkbox', 'Sélectionner CAD-471').getAttribute('aria-checked')).toBe(
-        'true',
-      );
+      expect(one(host, 'checkbox', 'Select CAD-471').getAttribute('aria-checked')).toBe('true');
     });
   });
 
@@ -2024,12 +2022,12 @@ describe('CwDataTable', () => {
     it('shows the empty text, or the projected empty content', async () => {
       component.data.set([]);
       await stable();
-      expect(one(host, 'status', 'Aucune tâche ne correspond')).toBeTruthy();
+      expect(one(host, 'status', 'No matching tasks')).toBeTruthy();
 
       component.projectEmpty.set(true);
       await stable();
       expect(host.textContent).toContain('Aucun résultat pour « export pdf »');
-      expect(byRole(host, 'status', 'Aucune tâche ne correspond')).toHaveLength(0);
+      expect(byRole(host, 'status', 'No matching tasks')).toHaveLength(0);
     });
   });
 
@@ -2071,7 +2069,7 @@ describe('CwDataTable', () => {
         '[role="gridcell"][tabindex="0"], [role="columnheader"][tabindex="0"]',
       );
       expect(cells).toHaveLength(1);
-      expect(one(host, 'separator', 'Largeur de la colonne Estimation').tabIndex).toBe(0);
+      expect(one(host, 'separator', 'Width of the Estimation column').tabIndex).toBe(0);
     });
 
     it('ticks the active row with Space and empties the selection with Escape', async () => {
@@ -2180,12 +2178,12 @@ describe('CwDataTable', () => {
 
   describe('bulk bar', () => {
     it('appears with a selection and emits the actions', async () => {
-      expect(byRole(host, 'toolbar', 'Actions sur la sélection')).toHaveLength(0);
-      one(host, 'checkbox', 'Sélectionner CAD-482').click();
-      one(host, 'checkbox', 'Sélectionner CAD-488').click();
+      expect(byRole(host, 'toolbar', 'Selection actions')).toHaveLength(0);
+      one(host, 'checkbox', 'Select CAD-482').click();
+      one(host, 'checkbox', 'Select CAD-488').click();
       await stable();
-      const bar: HTMLElement = one(host, 'toolbar', 'Actions sur la sélection');
-      expect(bar.textContent).toContain('2 tâches sélectionnées');
+      const bar: HTMLElement = one(host, 'toolbar', 'Selection actions');
+      expect(bar.textContent).toContain('2 tasks selected');
 
       const status: HTMLButtonElement = button(bar, 'Statut');
       expect(status.getAttribute('aria-keyshortcuts')).toBe('S');
@@ -2198,16 +2196,16 @@ describe('CwDataTable', () => {
       key(cell, { key: 'Delete' });
       expect(component.bulk[1]?.action).toBe('delete');
 
-      button(bar, 'Désélectionner').click();
+      button(bar, 'Deselect').click();
       await stable();
       expect(component.selection()).toEqual([]);
-      expect(byRole(host, 'toolbar', 'Actions sur la sélection')).toHaveLength(0);
+      expect(byRole(host, 'toolbar', 'Selection actions')).toHaveLength(0);
     });
   });
 
   describe('columns', () => {
     it('resizes a column from its handle with the arrows', async () => {
-      const handle: HTMLElement = one(host, 'separator', 'Largeur de la colonne Estimation');
+      const handle: HTMLElement = one(host, 'separator', 'Width of the Estimation column');
       expect(handle.getAttribute('aria-valuemin')).toBe('72');
       component.widths.set({ estimate: 100 });
       await stable();
@@ -2245,26 +2243,26 @@ describe('CwDataTable', () => {
       const nav: HTMLElement = required(
         host.querySelector<HTMLElement>('nav[aria-label="Pagination"]'),
       );
-      expect(host.textContent).toContain('1–3 sur 4 tâches');
-      expect(host.textContent).toContain('Page 1 sur 2');
-      expect(button(nav, 'Page précédente').disabled).toBe(true);
+      expect(host.textContent).toContain('1–3 of 4 tasks');
+      expect(host.textContent).toContain('Page 1 of 2');
+      expect(button(nav, 'Previous page').disabled).toBe(true);
 
-      button(nav, 'Page suivante').click();
+      button(nav, 'Next page').click();
       await stable();
       expect(component.page()).toBe(2);
       expect(names(host)).toEqual(['Importer les espaces']);
-      expect(host.textContent).toContain('4–4 sur 4 tâches');
-      expect(button(nav, 'Page suivante').disabled).toBe(true);
+      expect(host.textContent).toContain('4–4 of 4 tasks');
+      expect(button(nav, 'Next page').disabled).toBe(true);
       expect(dataRows(host)[0].getAttribute('aria-rowindex')).toBe('5');
     });
 
     it('offers to select every matching row once the page is ticked', async () => {
-      one(host, 'checkbox', 'Tout sélectionner sur la page').click();
+      one(host, 'checkbox', 'Select all on this page').click();
       await stable();
-      button(host, 'Sélectionner les 4 tâches').click();
+      button(host, 'Select all 4 tasks').click();
       await stable();
       expect(component.selection()).toBe('all');
-      expect(host.textContent).toContain('Les 4 tâches sont sélectionnées');
+      expect(host.textContent).toContain('All 4 tasks are selected');
     });
   });
 });
@@ -2332,9 +2330,9 @@ describe('keyboard labels in the bulk bar', () => {
     fixture.autoDetectChanges();
     await fixture.whenStable();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
-    one(host, 'checkbox', 'Sélectionner CAD-482').click();
+    one(host, 'checkbox', 'Select CAD-482').click();
     await fixture.whenStable();
-    expect(one(host, 'toolbar', 'Actions sur la sélection').textContent).toContain('Delete');
+    expect(one(host, 'toolbar', 'Selection actions').textContent).toContain('Delete');
   });
 });
 
@@ -2347,7 +2345,7 @@ describe('keyboard labels in the bulk bar', () => {
  */
 @Component({
   imports: [CwDataTable, CwDataTableColumn, CwCellEditorDef],
-  providers: [provideCwDataTableTexts({ emptyText: 'Aucune tâche' })],
+  providers: [provideCwDataTableTexts({ emptyText: 'Nothing in this list' })],
   template: `
     <cw-data-table
       ariaLabel="Liste Produit"
@@ -2606,7 +2604,7 @@ function groupNames(root: HTMLElement): string[] {
  * @param {string} name - Accessible name of the buttons.
  * @returns {HTMLButtonElement[]} Add buttons in document order.
  */
-function addButtons(root: HTMLElement, name: string = 'Ajouter une tâche'): HTMLButtonElement[] {
+function addButtons(root: HTMLElement, name: string = 'Add a task'): HTMLButtonElement[] {
   return Array.from(root.querySelectorAll('button')).filter(
     (element) => element.textContent.trim() === name,
   );
@@ -2661,7 +2659,7 @@ describe('CwDataTable list view', () => {
       for (const [value, expected] of [
         [null, ''],
         [undefined, ''],
-        [date, date.toLocaleDateString('fr-FR')],
+        [date, date.toLocaleDateString('en-US')],
       ] as const) {
         component.groups.set([{ value, label: 'Groupe' }]);
         component.data.set([
@@ -2678,12 +2676,12 @@ describe('CwDataTable list view', () => {
       component.data.set([]);
       component.filtered.set(true);
       await fixture.whenStable();
-      expect(host.textContent).toContain('Aucune tâche');
+      expect(host.textContent).toContain('Nothing in this list');
       expect(groupNames(host)).toHaveLength(0);
       expect(addButtons(host)).toHaveLength(0);
       component.groupBy.set(null);
       await fixture.whenStable();
-      expect(host.textContent).toContain('Aucune tâche');
+      expect(host.textContent).toContain('Nothing in this list');
       expect(addButtons(host)).toHaveLength(0);
     });
 
@@ -2695,14 +2693,14 @@ describe('CwDataTable list view', () => {
       component.data.set([]);
       await fixture.whenStable();
       expect(groupNames(host)).toEqual(['À faire 12', 'En cours 30', 'En revue 0']);
-      expect(host.textContent).not.toContain('Aucune tâche');
+      expect(host.textContent).not.toContain('Nothing in this list');
     });
 
     it('keeps the empty state without declared groups', async () => {
       component.groups.set([]);
       component.data.set([]);
       await fixture.whenStable();
-      expect(host.textContent).toContain('Aucune tâche');
+      expect(host.textContent).toContain('Nothing in this list');
     });
   });
 

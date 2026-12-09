@@ -2,7 +2,7 @@
  * Interface CwRelationType
  *
  * @description
- * A kind of relation, given by the consumer in display order (« Bloquée par », « Liée à »).
+ * A kind of relation, given by the consumer in display order (“Blocked by”, “Related to”).
  */
 export interface CwRelationType {
   // #region Properties
@@ -21,7 +21,7 @@ export interface CwRelationType {
    * Property label
    *
    * @description
-   * Group title and menu label (« Bloquée par »).
+   * Group title and menu label (“Blocked by”).
    *
    * @type {string}
    * @readonly
@@ -85,7 +85,7 @@ export interface CwRelationItem {
    * Property reference
    *
    * @description
-   * Reference written before the title, in mono (« CAD-471 »).
+   * Reference written before the title, in mono (“CAD-471”).
    *
    * @type {string | null | undefined}
    * @readonly
@@ -118,7 +118,7 @@ export interface CwRelationItem {
    * Property path
    *
    * @description
-   * Where the item lives when it is elsewhere (« Support › Tickets »): muted after the title.
+   * Where the item lives when it is elsewhere (“Support › Tickets”): muted after the title.
    *
    * @type {string | null | undefined}
    * @readonly
@@ -183,7 +183,7 @@ export interface CwRelation {
    * Property warning
    *
    * @description
-   * A warning written next to the title, with a warning icon (« Non terminée » on a blocking item that is not done): the consumer decides when; the word carries the meaning.
+   * A warning written next to the title, with a warning icon (“Not done” on a blocking item that is not done): the consumer decides when; the word carries the meaning.
    *
    * @type {string | null | undefined}
    * @readonly

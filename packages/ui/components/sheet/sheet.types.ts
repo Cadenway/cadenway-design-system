@@ -36,7 +36,7 @@ export type CwSheetCloseReason = 'escape' | 'overlay' | 'close' | 'action';
  * Interface CwSheetLabels
  *
  * @description
- * The texts of a sheet, French by default (`CW_SHEET_LABELS`), replaced for an application or a
+ * The texts of a sheet, English by default (`CW_SHEET_LABELS`), replaced for an application or a
  * subtree with `provideCwSheetLabels`.
  */
 export interface CwSheetLabels {

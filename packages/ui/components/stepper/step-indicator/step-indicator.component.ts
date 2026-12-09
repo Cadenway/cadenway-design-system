@@ -40,7 +40,7 @@ const STATES: Record<CwStepState, string> = {
  *
  * @description
  * The round indicator of a step: a check (done), the number in an ink ring (current), the number
- * in a dashed ring like the « À faire » status (to do), an exclamation mark (error). Decorative:
+ * in a dashed ring like the “To do” status (to do), an exclamation mark (error). Decorative:
  * the stepper says the state in hidden text. Not exported from the entry point.
  */
 @Component({

@@ -149,7 +149,7 @@ const FOCUSABLE: string =
  *
  * Give the required `title` and an optional `description`; project one or two `sm` buttons in
  * `cw-banner-actions` (`ghost` then `outline`, never `default`). `role="status"`, `role="alert"` for
- * `error`; the icon is decorative. `dismissible` (default) adds « Masquer le bandeau »: it hides the
+ * `error`; the icon is decorative. `dismissible` (default) adds « Dismiss banner »: it hides the
  * banner, emits `dismissed`, and moves a focus that was inside it to the first focusable element of
  * `main` (or the next one in the page). With `dismissKey`, the dismissal is stored in
  * `localStorage` (`cw-banner:<key>`) and the banner stays hidden on the next visits; storage errors
@@ -273,7 +273,7 @@ export class CwBanner {
    * Accessible name of the close button.
    *
    * @type {InputSignal<string>}
-   * @default 'Masquer le bandeau'
+   * @default 'Dismiss banner'
    */
   public readonly closeLabel: InputSignal<string> = input<string>(inject(BANNER_LABELS).close);
 

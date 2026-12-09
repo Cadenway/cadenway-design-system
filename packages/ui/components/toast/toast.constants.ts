@@ -28,8 +28,8 @@ export const CW_TOAST_DURATIONS: Readonly<Record<CwToastTone, number>> = {
  * @type {CwToastLabels}
  */
 export const CW_TOAST_LABELS: CwToastLabels = {
-  undo: 'Annuler',
-  close: 'Fermer la notification',
+  undo: 'Undo',
+  close: 'Close notification',
   ariaLabel: 'Notifications (F8)',
-  older: (count) => `+${String(count)} plus anciennes`,
+  older: (count) => `+${String(count)} older`,
 };

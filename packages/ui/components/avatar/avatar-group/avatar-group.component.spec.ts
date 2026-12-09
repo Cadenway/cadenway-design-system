@@ -108,9 +108,9 @@ describe('CwAvatarGroup', () => {
    */
   function group(): HTMLElement {
     const found: HTMLElement | null = host.querySelector<HTMLElement>(
-      '[role="group"][aria-label="Assignés"]',
+      '[role="group"][aria-label="Assignees"]',
     );
-    if (!found) throw new Error('No Assignés group');
+    if (!found) throw new Error('No Assignees group');
     return found;
   }
 
@@ -121,10 +121,10 @@ describe('CwAvatarGroup', () => {
     expect(stacked[3]?.hidden).toBe(true);
     expect(stacked[0]?.dataset['size']).toBe('sm');
     expect(group().textContent).toContain('+1');
-    expect(group().textContent).toContain('et Samuel Roux');
+    expect(group().textContent).toContain('and Samuel Roux');
   });
 
-  it('drops « +N » when everyone fits and offers « Assigner » when nobody is assigned', async () => {
+  it('drops « +N » when everyone fits and offers « Assign » when nobody is assigned', async () => {
     component.team.set([{ id: 1, name: 'Inès Duval' }]);
     await fixture.whenStable();
     expect(group().textContent).not.toContain('+');
@@ -132,7 +132,7 @@ describe('CwAvatarGroup', () => {
     component.team.set([]);
     await fixture.whenStable();
     const add: HTMLButtonElement | null = group().querySelector<HTMLButtonElement>(
-      'button[aria-label="Assigner"]',
+      'button[aria-label="Assign"]',
     );
     add?.click();
 

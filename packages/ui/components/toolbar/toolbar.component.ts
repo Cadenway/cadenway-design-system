@@ -116,12 +116,12 @@ function inDocumentOrder(a: ToolbarItemHandle, b: ToolbarItemHandle): number {
  * search field keeps its arrows for the caret, the toggle group its own arrows).
  *
  * Overflow: a `ResizeObserver` watches the width; when the controls do not fit, the
- * `[cwToolbarItem]` controls that are not `pinned` move one by one into the « Plus » menu, from the
+ * `[cwToolbarItem]` controls that are not `pinned` move one by one into the “More” menu, from the
  * last to the first, with no width animation. A separator before a hidden part and a group left
  * empty hide too. `data-overflowing` is set on the bar meanwhile, and `overflowChange` emits the
  * number of hidden controls each time it changes. With `wrap`, the controls wrap onto new rows
- * instead and nothing moves into « Plus ». `size` sets the gaps, the separators and the
- * « Plus » button; give the same size to the controls (`sm` buttons and input, `sm` toggles).
+ * instead and nothing moves into “More”. `size` sets the gaps, the separators and the
+ * “More” button; give the same size to the controls (`sm` buttons and input, `sm` toggles).
  */
 @Component({
   selector: 'cw-toolbar',
@@ -146,7 +146,7 @@ export class CwToolbar implements ToolbarHandle {
    * @readonly
    *
    * @description
-   * Accessible name of the bar (« Vue Liste »).
+   * Accessible name of the bar (“List view”).
    *
    * @type {InputSignal<string>}
    */
@@ -157,7 +157,7 @@ export class CwToolbar implements ToolbarHandle {
    * @readonly
    *
    * @description
-   * Common height: gaps and separators of the bar, size of the « Plus » button.
+   * Common height: gaps and separators of the bar, size of the “More” button.
    *
    * @type {InputSignal<CwToolbarSize>}
    */
@@ -169,7 +169,7 @@ export class CwToolbar implements ToolbarHandle {
    *
    * @description
    * Wraps the controls onto new rows when they do not fit, instead of moving them into the
-   * « Plus » menu (mockup `App.dc.html`, the list view row: `flex-wrap`); the overflow menu then
+   * “More” menu (mockup `App.dc.html`, the list view row: `flex-wrap`); the overflow menu then
    * never shows. `false` by default.
    *
    * @type {InputSignalWithTransform<boolean, unknown>}
@@ -183,7 +183,7 @@ export class CwToolbar implements ToolbarHandle {
    * @readonly
    *
    * @description
-   * Accessible name of the « Plus » button and of its menu.
+   * Accessible name of the “More” button and of its menu.
    *
    * @type {InputSignal<string>}
    */
@@ -196,7 +196,7 @@ export class CwToolbar implements ToolbarHandle {
    * @readonly
    *
    * @description
-   * Emitted with the number of controls in the « Plus » menu each time it changes.
+   * Emitted with the number of controls in the “More” menu each time it changes.
    *
    * @type {OutputEmitterRef<number>}
    */

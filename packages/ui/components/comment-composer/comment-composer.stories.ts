@@ -114,15 +114,15 @@ export const Full: Story = {
       findByRole: (role: string, options: { name: string }) => Promise<HTMLElement>;
       getByRole: (role: string, options?: { name: string; exact?: boolean }) => HTMLElement;
     } = within(light(canvasElement));
-    await scope.findByRole('textbox', { name: 'Commentaire' });
-    await expect(scope.getByRole('toolbar', { name: 'Mise en forme' })).toBeVisible();
-    const send: HTMLElement = scope.getByRole('button', { name: 'Envoyer', exact: true });
+    await scope.findByRole('textbox', { name: 'Comment' });
+    await expect(scope.getByRole('toolbar', { name: 'Formatting' })).toBeVisible();
+    const send: HTMLElement = scope.getByRole('button', { name: 'Send', exact: true });
     await expect(send).toBeDisabled();
     await expect(send.querySelectorAll('kbd')).toHaveLength(2);
   },
 };
 
-/** Empty: Envoyer stays disabled. */
+/** Empty: Send stays disabled. */
 export const Empty: Story = {
   render: () => ({
     props: { author: LEA, value: '' },
@@ -130,7 +130,7 @@ export const Empty: Story = {
   }),
 };
 
-/** Send failure: the text is kept, the message offers Réessayer. */
+/** Send failure: the text is kept, the message offers Retry. */
 export const SendError: Story = {
   render: () => ({
     props: { value: 'Peux-tu relire avant vendredi ?' },
@@ -142,7 +142,7 @@ export const SendError: Story = {
     );
     await expect(scope.getByRole('alert')).toHaveTextContent('Envoi impossible');
     await waitFor(() =>
-      expect(scope.getByRole('textbox', { name: 'Commentaire' })).toHaveAttribute(
+      expect(scope.getByRole('textbox', { name: 'Comment' })).toHaveAttribute(
         'aria-invalid',
         'true',
       ),
@@ -150,7 +150,7 @@ export const SendError: Story = {
   },
 };
 
-/** Sending: Envoyer shows its spinner. */
+/** Sending: Send shows its spinner. */
 export const Sending: Story = {
   render: () => ({
     props: { value: 'L’export garde maintenant les accents.' },
@@ -166,7 +166,7 @@ export const Edit: Story = {
   }),
 };
 
-/** Compact, empty: one line with Joindre and Envoyer. */
+/** Compact, empty: one line with Attach and Send. */
 export const Compact: Story = {
   render: () => ({
     props: { author: LEA, value: '' },
@@ -185,9 +185,9 @@ export const CompactFocus: Story = {
       findByRole: (role: string, options: { name: string }) => Promise<HTMLElement>;
       getByRole: (role: string, options?: { name: string }) => HTMLElement;
     } = within(light(canvasElement));
-    const surface: HTMLElement = await scope.findByRole('textbox', { name: 'Commentaire' });
+    const surface: HTMLElement = await scope.findByRole('textbox', { name: 'Comment' });
     await userEvent.click(surface);
-    await expect(await scope.findByRole('toolbar', { name: 'Mise en forme' })).toBeVisible();
+    await expect(await scope.findByRole('toolbar', { name: 'Formatting' })).toBeVisible();
   },
 };
 
@@ -199,7 +199,7 @@ export const Disabled: Story = {
   }),
 };
 
-/** « @ » then letters: the people menu, the found part in bold; Entrée inserts the mention. */
+/** “@” then letters: the people menu, the found part in bold; Enter inserts the mention. */
 export const Mentions: Story = {
   render: () => ({
     props: { searchPeople, value: '' },
@@ -208,10 +208,10 @@ export const Mentions: Story = {
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: { findByRole: (role: string, options: { name: string }) => Promise<HTMLElement> } =
       within(light(canvasElement));
-    const surface: HTMLElement = await scope.findByRole('textbox', { name: 'Commentaire' });
+    const surface: HTMLElement = await scope.findByRole('textbox', { name: 'Comment' });
     await userEvent.click(surface);
     await userEvent.keyboard('Correctif prêt, @in');
-    const listbox: HTMLElement = await scope.findByRole('listbox', { name: 'Personnes' });
+    const listbox: HTMLElement = await scope.findByRole('listbox', { name: 'People' });
     await waitFor(() => expect(within(listbox).getAllByRole('option')).toHaveLength(2));
     await userEvent.keyboard('{Enter}');
     await waitFor(() =>
@@ -231,10 +231,10 @@ export const Commands: Story = {
       findByRole: (role: string, options: { name: string }) => Promise<HTMLElement>;
       queryByRole: (role: string) => HTMLElement | null;
     } = within(light(canvasElement));
-    const surface: HTMLElement = await scope.findByRole('textbox', { name: 'Commentaire' });
+    const surface: HTMLElement = await scope.findByRole('textbox', { name: 'Comment' });
     await userEvent.click(surface);
     await userEvent.keyboard('/');
-    const listbox: HTMLElement = await scope.findByRole('listbox', { name: 'Blocs' });
+    const listbox: HTMLElement = await scope.findByRole('listbox', { name: 'Blocks' });
     await expect(within(listbox).getAllByRole('option')).toHaveLength(6);
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(scope.queryByRole('listbox')).toBeNull());

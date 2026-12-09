@@ -118,7 +118,7 @@ class Host {
    *
    * @type {WritableSignal<string>}
    */
-  public readonly label: WritableSignal<string> = signal('Code QR de configuration');
+  public readonly label: WritableSignal<string> = signal('Setup QR code');
   // #endregion
 }
 
@@ -136,10 +136,10 @@ class Host {
 class DefaultHost {}
 
 describe('CwQrCode', () => {
-  it('is an image named « Code QR » by default, 144 px wide', () => {
+  it('is an image named “QR code” by default, 144 px wide', () => {
     const fixture: ComponentFixture<DefaultHost> = TestBed.createComponent(DefaultHost);
     fixture.detectChanges();
-    const code: SVGSVGElement | null = image(fixture.nativeElement as HTMLElement, 'Code QR');
+    const code: SVGSVGElement | null = image(fixture.nativeElement as HTMLElement, 'QR code');
 
     expect(code).not.toBeNull();
     expect(code?.getAttribute('width')).toBe('144');
@@ -150,29 +150,26 @@ describe('CwQrCode', () => {
 
   it('takes its name from provideCwQrCodeLabels', () => {
     TestBed.configureTestingModule({
-      providers: [provideCwQrCodeLabels({ image: 'Code de l’application' })],
+      providers: [provideCwQrCodeLabels({ image: 'Authenticator app code' })],
     });
     const fixture: ComponentFixture<DefaultHost> = TestBed.createComponent(DefaultHost);
     fixture.detectChanges();
 
-    expect(image(fixture.nativeElement as HTMLElement, 'Code de l’application')).not.toBeNull();
+    expect(image(fixture.nativeElement as HTMLElement, 'Authenticator app code')).not.toBeNull();
   });
 
   it('takes its name from ariaLabel over the provided text', () => {
-    TestBed.configureTestingModule({ providers: [provideCwQrCodeLabels({ image: 'Ignoré' })] });
+    TestBed.configureTestingModule({ providers: [provideCwQrCodeLabels({ image: 'Ignored' })] });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.detectChanges();
 
-    expect(image(fixture.nativeElement as HTMLElement, 'Code QR de configuration')).not.toBeNull();
+    expect(image(fixture.nativeElement as HTMLElement, 'Setup QR code')).not.toBeNull();
   });
 
   it('paints the dark modules of the symbol inside the quiet zone', () => {
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.detectChanges();
-    const code: SVGSVGElement | null = image(
-      fixture.nativeElement as HTMLElement,
-      'Code QR de configuration',
-    );
+    const code: SVGSVGElement | null = image(fixture.nativeElement as HTMLElement, 'Setup QR code');
     const painted: string[] = paint(code?.querySelector('path')?.getAttribute('d') ?? '', 29);
 
     expect(code?.getAttribute('viewBox')).toBe('0 0 29 29');
@@ -190,7 +187,7 @@ describe('CwQrCode', () => {
     fixture.componentInstance.margin.set(2);
     fixture.componentInstance.level.set('H');
     await fixture.whenStable();
-    const code: SVGSVGElement | null = image(root, 'Code QR de configuration');
+    const code: SVGSVGElement | null = image(root, 'Setup QR code');
 
     expect(code?.getAttribute('width')).toBe('200');
     expect(code?.getAttribute('viewBox')).toBe('0 0 29 29');
@@ -200,10 +197,7 @@ describe('CwQrCode', () => {
   it('paints black modules on its own white ground, quiet zone included, with no theme color', () => {
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.detectChanges();
-    const code: SVGSVGElement | null = image(
-      fixture.nativeElement as HTMLElement,
-      'Code QR de configuration',
-    );
+    const code: SVGSVGElement | null = image(fixture.nativeElement as HTMLElement, 'Setup QR code');
     const ground: SVGRectElement | null | undefined = code?.querySelector('rect');
 
     expect(ground?.getAttribute('class')).toBe('fill-white');
@@ -232,6 +226,6 @@ describe('CwQrCode', () => {
     fixture.componentInstance.value.set('a'.repeat(2331));
     await fixture.whenStable();
 
-    expect(image(root, 'Code QR de configuration')?.getAttribute('viewBox')).toBe('0 0 185 185');
+    expect(image(root, 'Setup QR code')?.getAttribute('viewBox')).toBe('0 0 185 185');
   });
 });

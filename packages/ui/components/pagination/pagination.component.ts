@@ -70,7 +70,7 @@ const STEPS: Record<CwPaginationSize, { readonly previous: string; readonly next
  * Constant NUMBER
  *
  * @description
- * Number formatter of a locale for page and row counts (« 1 240 » in French), built once per
+ * Number formatter of a locale for page and row counts (“1,240” in English), built once per
  * locale.
  *
  * @type {(locale: string) => Intl.NumberFormat}
@@ -100,19 +100,19 @@ type Entry =
  * which scroll.
  *
  * `[(page)]` (from 1) and `[(pageSize)]` are models; `total` is the number of rows. `full` shows
- * the first and last page buttons (`showFirstLast`), « Précédent », the numbers around the current
- * page (`siblings` on each side, the first and the last always, « … » for the pages left out) and
- * « Suivant ». `simple` shows « Précédent », « Page 3 sur 12 », « Suivant ». `showRange` adds
- * « 51–75 sur 286 » on the left; `pageSizes` adds « Lignes par page » and a Select (empty: none);
+ * the first and last page buttons (`showFirstLast`), “Previous”, the numbers around the current
+ * page (`siblings` on each side, the first and the last always, “…” for the pages left out) and
+ * “Next”. `simple` shows “Previous”, “Page 3 of 12”, “Next”. `showRange` adds
+ * “51–75 of 286” on the left; `pageSizes` adds “Rows per page” and a Select (empty: none);
  * choosing a size goes back to page 1. With the range or the select shown, `simple` becomes the
- * table bar of the sheet: « Page 3 sur 12 » then icon buttons (first and last per `showFirstLast`).
+ * table bar of the sheet: “Page 3 of 12” then icon buttons (first and last per `showFirstLast`).
  *
- * The buttons sit in a `nav` named `ariaLabel` (« Pagination »), each with an explicit name
- * (« Page 6 », « Page suivante »; « Précédent » and « Suivant » are named by their visible text, so
+ * The buttons sit in a `nav` named `ariaLabel` (“Pagination”), each with an explicit name
+ * (“Page 6”, “Next page”; “Previous” and “Next” are named by their visible text, so
  * the name holds what is seen); the current page has `aria-current="page"`; out-of-bounds buttons
- * are `disabled`. A page change made here is announced (`LiveAnnouncer`, « Page 6 sur 12 ») and the
+ * are `disabled`. A page change made here is announced (`LiveAnnouncer`, “Page 6 of 12”) and the
  * focus stays on a button when the pressed one gets disabled; moving the focus to the top of the
- * table is the consumer's. Hide the pagination under two pages. Texts are French by default,
+ * table is the consumer's. Hide the pagination under two pages. Texts are English by default,
  * overridable through `labels`.
  */
 @Component({
@@ -199,7 +199,7 @@ export class CwPagination {
    * @readonly
    *
    * @description
-   * Numbered pages, or « Page 3 sur 12 » between previous and next.
+   * Numbered pages, or “Page 3 of 12” between previous and next.
    *
    * @type {InputSignal<CwPaginationVariant>}
    */
@@ -247,7 +247,7 @@ export class CwPagination {
    * @readonly
    *
    * @description
-   * Shows the range « 51–75 sur 286 » on the left.
+   * Shows the range “51–75 of 286” on the left.
    *
    * @type {InputSignalWithTransform<boolean, unknown>}
    */
@@ -273,7 +273,7 @@ export class CwPagination {
    * @readonly
    *
    * @description
-   * Texts of the buttons, the range and the select, French by default.
+   * Texts of the buttons, the range and the select, English by default.
    *
    * @type {InputSignal<Partial<CwPaginationLabels>>}
    */
@@ -297,7 +297,7 @@ export class CwPagination {
    * @readonly
    *
    * @description
-   * Formatter of the page and row counts in the locale given by `provideCwLocale` (`fr-FR` by
+   * Formatter of the page and row counts in the locale given by `provideCwLocale` (`en-US` by
    * default).
    *
    * @type {Intl.NumberFormat}

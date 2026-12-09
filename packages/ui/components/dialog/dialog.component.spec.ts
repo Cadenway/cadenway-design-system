@@ -317,7 +317,7 @@ describe('CwDialog', () => {
 
   it('closes from the close button and from cwDialogClose with the reason close', async () => {
     let window: HTMLElement = await openFromTrigger();
-    button(window, 'Fermer').click();
+    button(window, 'Close').click();
     await fixture.whenStable();
     expect(dialog()).toBeNull();
 
@@ -348,7 +348,7 @@ describe('CwDialog', () => {
     press(window.querySelector('input') ?? window, 'Escape');
     backdrop().click();
     button(window, 'Annuler').click();
-    button(window, 'Fermer').click();
+    button(window, 'Close').click();
     await fixture.whenStable();
 
     expect(dialog()).not.toBeNull();
@@ -405,7 +405,7 @@ describe('CwDialog', () => {
     host.showClose.set(false);
     const window: HTMLElement = await openFromTrigger();
 
-    expect(() => button(window, 'Fermer')).toThrow();
+    expect(() => button(window, 'Close')).toThrow();
   });
 });
 
@@ -940,7 +940,7 @@ describe('CwDialog size screen', () => {
     expect(document.activeElement).toBe(trigger);
 
     window = await openScreen();
-    button(window, 'Fermer').click();
+    button(window, 'Close').click();
     await fixture.whenStable();
     expect(dialog()).toBeNull();
 
@@ -1002,7 +1002,7 @@ describe('CwDialog under DEFAULT_DIALOG_CONFIG', () => {
 
 describe('provideCwDialogLabels', () => {
   it('names the close button of the dialogs below it', async () => {
-    TestBed.configureTestingModule({ providers: [provideCwDialogLabels({ close: 'Close' })] });
+    TestBed.configureTestingModule({ providers: [provideCwDialogLabels({ close: 'Dismiss' })] });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.autoDetectChanges();
     button(fixture.nativeElement as HTMLElement, 'Renommer').click();
@@ -1010,8 +1010,8 @@ describe('provideCwDialogLabels', () => {
     const window: HTMLElement | null = dialog();
     if (!window) throw new Error('Dialog not open');
 
-    expect(button(window, 'Close')).toBeTruthy();
-    expect(() => button(window, 'Fermer')).toThrow();
+    expect(button(window, 'Dismiss')).toBeTruthy();
+    expect(() => button(window, 'Close')).toThrow();
     fixture.destroy();
   });
 });

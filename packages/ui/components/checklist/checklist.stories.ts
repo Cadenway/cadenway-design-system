@@ -186,17 +186,17 @@ export const TickAndAdd: Story = {
       getByRole(role: string, options?: { name?: string }): HTMLElement;
       queryByRole(role: string, options?: { name?: string | RegExp }): HTMLElement | null;
     } = within(light(canvasElement));
-    await expect(scope.queryByRole('button', { name: /^Déplacer/ })).toBeNull();
-    await expect(scope.queryByRole('button', { name: /^Actions de/ })).toBeNull();
+    await expect(scope.queryByRole('button', { name: /^Move/ })).toBeNull();
+    await expect(scope.queryByRole('button', { name: /^Actions for/ })).toBeNull();
 
     const box: HTMLElement = scope.getByRole('checkbox', { name: 'Tester 10 000 lignes' });
     box.focus();
     await userEvent.keyboard('{F2}');
-    await expect(scope.queryByRole('textbox', { name: "Modifier l'élément" })).toBeNull();
+    await expect(scope.queryByRole('textbox', { name: 'Edit item' })).toBeNull();
     await userEvent.keyboard(' ');
     await expect(box).toBeChecked();
 
-    await userEvent.click(scope.getByRole('button', { name: 'Ajouter un élément' }));
+    await userEvent.click(scope.getByRole('button', { name: 'Add an item' }));
     await userEvent.keyboard('Prévenir les clients concernés{Enter}');
     await expect(
       scope.getByRole('checkbox', { name: 'Prévenir les clients concernés' }),
@@ -247,7 +247,7 @@ export const Keyboard: Story = {
       light(canvasElement),
     );
     const handle: HTMLElement = scope.getByRole('button', {
-      name: 'Déplacer « Tester sur Firefox »',
+      name: 'Move “Tester sur Firefox”',
     });
     handle.focus();
     await userEvent.keyboard(' ');

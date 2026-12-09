@@ -70,7 +70,7 @@ class Host {
    * Property wrap
    *
    * @description
-   * Whether the bar wraps its controls instead of moving them into « Plus ».
+   * Whether the bar wraps its controls instead of moving them into “More”.
    *
    * @type {WritableSignal<boolean>}
    * @readonly
@@ -219,7 +219,7 @@ describe('CwToolbar', () => {
     expect(document.activeElement).toBe(button(host, 'Trier'));
     key(active(), 'ArrowRight');
     expect(document.activeElement).toBe(button(host, 'Grouper'));
-    // Exporter is disabled and the « Plus » button is not shown.
+    // Exporter is disabled and the “More” button is not shown.
     key(active(), 'ArrowRight');
     expect(document.activeElement).toBe(button(host, 'Créer une tâche'));
     key(active(), 'ArrowRight');
@@ -330,7 +330,7 @@ describe('CwToolbar overflow', () => {
     for (const callback of callbacks) callback();
   }
 
-  it('moves the last movable controls into the « Plus » menu and back', async () => {
+  it('moves the last movable controls into the “More” menu and back', async () => {
     resize(450);
     await fixture.whenStable();
 
@@ -343,13 +343,13 @@ describe('CwToolbar overflow', () => {
     expect(host.querySelector<HTMLElement>('[role="separator"]')?.style.display).toBe('none');
     expect(fixture.componentInstance.counts).toEqual([2]);
 
-    const more: HTMLButtonElement = button(host, 'Plus d’options');
+    const more: HTMLButtonElement = button(host, 'More options');
     expect(more.getAttribute('aria-haspopup')).toBe('menu');
     more.click();
     await fixture.whenStable();
 
     const menu: Element | null = document.querySelector('[role="menu"]');
-    expect(menu?.getAttribute('aria-label')).toBe('Plus d’options');
+    expect(menu?.getAttribute('aria-label')).toBe('More options');
     const entries: Element[] = Array.from(menu?.querySelectorAll('[role="menuitem"]') ?? []);
     expect(entries.map((entry) => entry.textContent.trim())).toEqual(['Grouper par', 'Exporter']);
 
@@ -364,7 +364,7 @@ describe('CwToolbar overflow', () => {
     expect(fixture.componentInstance.counts).toEqual([2, 0]);
   });
 
-  it('wraps its controls instead of moving them into « Plus » with wrap', async () => {
+  it('wraps its controls instead of moving them into “More” with wrap', async () => {
     fixture.componentInstance.wrap.set(true);
     await fixture.whenStable();
     resize(250);
@@ -380,7 +380,7 @@ describe('CwToolbar overflow', () => {
     expect(button(host, 'Exporter').style.display).toBe('');
   });
 
-  it('shows the controls held in « Plus » when wrap turns on, without a resize', async () => {
+  it('shows the controls held in “More” when wrap turns on, without a resize', async () => {
     resize(250);
     await fixture.whenStable();
     expect(button(host, 'Grouper').style.display).toBe('none');
@@ -394,7 +394,7 @@ describe('CwToolbar overflow', () => {
     expect(button(host, 'Trier').style.display).toBe('');
   });
 
-  it('moves the controls that do not fit into « Plus » when wrap turns off, without a resize', async () => {
+  it('moves the controls that do not fit into “More” when wrap turns off, without a resize', async () => {
     fixture.componentInstance.wrap.set(true);
     await fixture.whenStable();
     resize(250);
@@ -418,25 +418,25 @@ describe('CwToolbar overflow', () => {
     expect(fixture.componentInstance.counts).toEqual([3]);
   });
 
-  it('lets the arrows reach the « Plus » button once it shows', async () => {
+  it('lets the arrows reach the “More” button once it shows', async () => {
     resize(450);
     await fixture.whenStable();
     const trier: HTMLButtonElement = button(host, 'Trier');
     trier.focus();
     key(trier, 'ArrowRight');
-    expect(document.activeElement).toBe(button(host, 'Plus d’options'));
+    expect(document.activeElement).toBe(button(host, 'More options'));
   });
 });
 
 describe('provideCwToolbarLabels', () => {
   it('replaces the overflow button accessible name', () => {
     TestBed.configureTestingModule({
-      providers: [provideCwToolbarLabels({ overflow: 'More options' })],
+      providers: [provideCwToolbarLabels({ overflow: 'Other actions' })],
     });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.detectChanges();
     expect(
-      (fixture.nativeElement as HTMLElement).querySelector('button[aria-label="More options"]'),
+      (fixture.nativeElement as HTMLElement).querySelector('button[aria-label="Other actions"]'),
     ).not.toBeNull();
   });
 });

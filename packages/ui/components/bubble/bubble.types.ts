@@ -54,7 +54,7 @@ export type CwBubblePosition = 'first' | 'middle' | 'last';
  * Interface CwBubbleToneLabels
  *
  * @description
- * Tone words read before the title, French by default.
+ * Tone words read before the title, English by default.
  */
 export interface CwBubbleToneLabels {
   // #region Properties

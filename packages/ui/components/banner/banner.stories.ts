@@ -143,7 +143,7 @@ export const Top: Story = {
   }),
 };
 
-/** Keyboard: Tab reaches the action then « Masquer le bandeau »; Enter hides the banner. */
+/** Keyboard: Tab reaches the action then « Dismiss banner »; Enter hides the banner. */
 export const Dismiss: Story = {
   render: () => ({
     props: { hidden: 0 },
@@ -166,7 +166,7 @@ export const Dismiss: Story = {
     await userEvent.tab();
     await expect(scope.getByRole('button', { name: "Voir l'espace" })).toHaveFocus();
     await userEvent.tab();
-    await expect(scope.getByRole('button', { name: 'Masquer le bandeau' })).toHaveFocus();
+    await expect(scope.getByRole('button', { name: 'Dismiss banner' })).toHaveFocus();
     await userEvent.keyboard('{Enter}');
     await expect(scope.queryByRole('status')).toBeNull();
     await expect(scope.getByText('1 bandeau(x) masqué(s)')).toBeVisible();

@@ -33,7 +33,7 @@ export type CwMeterZone = 'normal' | 'high' | 'critical' | 'optimum';
  *
  * @description
  * A data color for a fill that stands for a series rather than a level: the person's color of the
- * mockup's timesheet breakdown (`App.dc.html`, « Répartition par personne »). The same five colors
+ * mockup's timesheet breakdown (`App.dc.html`, the breakdown by person). The same five colors
  * as `cw-chart`, so a gauge matches its series in a chart next to it.
  *
  * @type {'chart-1' | 'chart-2' | 'chart-3' | 'chart-4' | 'chart-5'}
@@ -45,7 +45,7 @@ export type CwMeterTone = 'chart-1' | 'chart-2' | 'chart-3' | 'chart-4' | 'chart
  *
  * @description
  * Where the note shows: under the track (the default), or in the header right after the label
- * (mockup `App.dc.html`, dashboards: « Surchargé » beside the person's name).
+ * (mockup `App.dc.html`, dashboards: an “Overloaded” note beside the person's name).
  *
  * @type {'below' | 'header'}
  */

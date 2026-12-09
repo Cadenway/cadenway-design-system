@@ -218,18 +218,18 @@ describe('CwChart', () => {
     const headers: string[] = Array.from(table?.querySelectorAll('thead th') ?? []).map((th) =>
       th.textContent.trim(),
     );
-    expect(headers).toEqual(['Catégorie', 'Terminées', 'En retard']);
+    expect(headers).toEqual(['Category', 'Terminées', 'En retard']);
     const lastRow: string[] = Array.from(
       table?.querySelectorAll('tbody tr:last-child > *') ?? [],
     ).map((cell) => cell.textContent.trim());
     // French number format: a narrow no-break space groups the thousands.
-    expect(lastRow).toEqual(['S46', '1 200', '1']);
+    expect(lastRow).toEqual(['S46', '1,200', '1']);
   });
 
   it('moves through the categories with the arrows and announces the active one', async () => {
     keydown(plot(), 'ArrowRight');
     await fixture.whenStable();
-    expect(live()).toBe('S44 : Terminées 18, En retard 1');
+    expect(live()).toBe('S44: Terminées 18, En retard 1');
 
     keydown(plot(), 'End');
     await fixture.whenStable();
@@ -237,7 +237,7 @@ describe('CwChart', () => {
 
     keydown(plot(), 'ArrowLeft');
     await fixture.whenStable();
-    expect(live()).toBe('S45 : Terminées 14, En retard 2');
+    expect(live()).toBe('S45: Terminées 14, En retard 2');
 
     keydown(plot(), 'Escape');
     await fixture.whenStable();
@@ -263,7 +263,7 @@ describe('CwChart', () => {
     await fixture.whenStable();
 
     expect(late.getAttribute('aria-pressed')).toBe('false');
-    expect(live()).toBe('S44 : Terminées 18');
+    expect(live()).toBe('S44: Terminées 18');
   });
 
   it('follows ↑ ↓ on horizontal bars', async () => {
@@ -284,7 +284,7 @@ describe('CwChart', () => {
     keydown(plot(), 'ArrowRight');
     await fixture.whenStable();
 
-    expect(live()).toBe('Terminées : Terminées 1 232');
+    expect(live()).toBe('Terminées: Terminées 1,232');
     expect(host.textContent).toContain('tâches');
   });
 
@@ -293,7 +293,7 @@ describe('CwChart', () => {
     await fixture.whenStable();
 
     expect(host.querySelector('[role="img"][tabindex="0"]')).toBeNull();
-    expect(host.textContent).toContain('Aucune donnée sur la période');
+    expect(host.textContent).toContain('No data for this period');
   });
 
   it('is busy while loading', async () => {
@@ -337,7 +337,7 @@ describe('provideCwChartLabels', () => {
  * Constant PEOPLE
  *
  * @description
- * Hours per day for six people, one series each, for the « Others » rule.
+ * Hours per day for six people, one series each, for the “Others” rule.
  *
  * @type {CwChartDatum[]}
  */
@@ -497,7 +497,7 @@ describe('CwChart markers and series limit', () => {
   it('draws a labelled marker on its category and describes it to screen readers', () => {
     const id: string | null = plot().getAttribute('aria-describedby');
     const description: HTMLElement | null = id ? host.querySelector<HTMLElement>(`#${id}`) : null;
-    expect(description?.textContent.trim()).toBe('Today : Tue.');
+    expect(description?.textContent.trim()).toBe('Today: Tue.');
     expect(host.querySelector('svg')?.textContent).toContain('Today');
   });
 
@@ -513,18 +513,18 @@ describe('CwChart markers and series limit', () => {
   });
 
   it('draws every series without a limit', () => {
-    expect(headers()).toEqual(['Catégorie', 'Ana', 'Ben', 'Cleo', 'Dan', 'Eve', 'Fay']);
+    expect(headers()).toEqual(['Category', 'Ana', 'Ben', 'Cleo', 'Dan', 'Eve', 'Fay']);
   });
 
-  it('sums the series past maxSeries into one « Autres » series', async () => {
+  it('sums the series past maxSeries into one “Others” series', async () => {
     component.maxSeries.set(4);
     await fixture.whenStable();
 
-    expect(headers()).toEqual(['Catégorie', 'Ana', 'Ben', 'Cleo', 'Autres']);
+    expect(headers()).toEqual(['Category', 'Ana', 'Ben', 'Cleo', 'Others']);
     const legend: string[] = Array.from(host.querySelectorAll('button[aria-pressed]')).map(
       (button) => button.textContent.trim(),
     );
-    expect(legend).toEqual(['Ana', 'Ben', 'Cleo', 'Autres']);
+    expect(legend).toEqual(['Ana', 'Ben', 'Cleo', 'Others']);
 
     plot().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     await fixture.whenStable();
@@ -570,7 +570,7 @@ describe('provideCwChartLabels for markers and Others', () => {
  * Component CollisionHost
  *
  * @description
- * Hosts a bar chart whose series or category key may already be the « Others » key.
+ * Hosts a bar chart whose series or category key may already be the “Others” key.
  */
 @Component({
   imports: [CwChart],
@@ -617,7 +617,7 @@ class CollisionHost {
    * Property series
    *
    * @description
-   * Series given to the chart; the first one uses the « Others » key.
+   * Series given to the chart; the first one uses the “Others” key.
    *
    * @type {WritableSignal<readonly CwChartSeries[]>}
    * @readonly
@@ -645,7 +645,7 @@ class CollisionHost {
   // #endregion
 }
 
-describe('CwChart « Others » key', () => {
+describe('CwChart “Others” key', () => {
   let fixture: ComponentFixture<CollisionHost>;
   let host: HTMLElement;
   let component: CollisionHost;
@@ -682,11 +682,11 @@ describe('CwChart « Others » key', () => {
     component = fixture.componentInstance;
   });
 
-  it('keeps a series already named with the « Others » key and sums the rest under another key', async () => {
+  it('keeps a series already named with the “Others” key and sums the rest under another key', async () => {
     const headers: string[] = Array.from(host.querySelectorAll('table thead th')).map((th) =>
       th.textContent.trim(),
     );
-    expect(headers).toEqual(['Catégorie', 'Ana', 'Ben', 'Autres']);
+    expect(headers).toEqual(['Category', 'Ana', 'Ben', 'Others']);
     expect(rows()).toEqual([
       ['Mon', '4', '3', '3'],
       ['Tue', '5', '2', '2'],
@@ -701,7 +701,7 @@ describe('CwChart « Others » key', () => {
     });
   });
 
-  it('keeps a category key named with the « Others » key', async () => {
+  it('keeps a category key named with the “Others” key', async () => {
     component.x.set(CW_CHART_OTHERS_KEY);
     component.series.set([
       { key: 'ana', label: 'Ana', color: 'chart-1' },
@@ -1293,7 +1293,7 @@ describe('CwChart bar colors and table view', () => {
 
   it('switches to a visible table with its toggle, and back', async () => {
     const toggle: HTMLButtonElement | undefined = Array.from(host.querySelectorAll('button')).find(
-      (element) => element.textContent.trim() === 'Afficher le tableau',
+      (element) => element.textContent.trim() === 'Show table',
     );
     expect(toggle).toBeDefined();
     toggle?.click();
@@ -1321,7 +1321,7 @@ describe('CwChart bar colors and table view', () => {
     ).toEqual(['S12', 'S13', 'S14']);
 
     const back: HTMLButtonElement | undefined = Array.from(host.querySelectorAll('button')).find(
-      (element) => element.textContent.trim() === 'Afficher le graphique',
+      (element) => element.textContent.trim() === 'Show chart',
     );
     back?.click();
     await fixture.whenStable();
@@ -1366,7 +1366,7 @@ class FoldedColorHost {
    * Property data
    *
    * @description
-   * Tasks per person and day; three series, so two are folded into « Autres ».
+   * Tasks per person and day; three series, so two are folded into “Others”.
    *
    * @type {CwChartDatum[]}
    * @readonly

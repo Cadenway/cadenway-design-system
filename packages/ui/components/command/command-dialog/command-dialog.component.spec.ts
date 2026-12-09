@@ -156,11 +156,11 @@ describe('CwCommandDialog', () => {
 
     expect(component.open()).toBe(true);
     const dialog: HTMLElement | null = palette();
-    expect(dialog?.getAttribute('aria-label')).toBe('Palette de commandes');
+    expect(dialog?.getAttribute('aria-label')).toBe('Command palette');
     expect(dialog?.getAttribute('aria-modal')).toBe('true');
     await fixture.whenStable();
     expect(document.activeElement).toBe(field());
-    expect(dialog?.textContent).toContain('naviguer');
+    expect(dialog?.textContent).toContain('navigate');
   });
 
   it('clears the search on the first Escape and closes on the second', async () => {

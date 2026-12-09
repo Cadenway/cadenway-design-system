@@ -23,7 +23,7 @@ const SIZES: Record<CwToolbarSize, string> = {
  * @description
  * The vertical line between two groups of a `cw-toolbar` (Toolbar sheet of the Design System
  * artifact): `role="separator"` with `aria-orientation="vertical"`, its height following the size
- * of the bar. Hidden while the control or group right after it sits in the « Plus » menu.
+ * of the bar. Hidden while the control or group right after it sits in the “More” menu.
  */
 @Component({
   selector: 'cw-toolbar-separator',

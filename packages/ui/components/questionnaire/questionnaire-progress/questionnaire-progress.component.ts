@@ -7,7 +7,7 @@ import { QUESTIONNAIRE, type QuestionnaireRef } from '../questionnaire.token';
  * Component CwQuestionnaireProgress
  *
  * @description
- * Where the questionnaire stands: « Question 2 sur 4 », its name, and one segment per question, in ink once answered (Questionnaire sheet of the Design System artifact, « Progression »). Put it in a `form[cwQuestionnaire]`; it counts the questions itself. The bar is a `role="progressbar"` whose value text repeats « Question 2 sur 4 ». Hidden on the confirmation screen.
+ * Where the questionnaire stands: “Question 2 of 4”, its name, and one segment per question, in ink once answered (Questionnaire sheet of the Design System artifact, “Progress”). Put it in a `form[cwQuestionnaire]`; it counts the questions itself. The bar is a `role="progressbar"` whose value text repeats “Question 2 of 4”. Hidden on the confirmation screen.
  */
 @Component({
   selector: 'cw-questionnaire-progress',
@@ -23,7 +23,7 @@ export class CwQuestionnaireProgress {
    * Property label
    *
    * @description
-   * Word before the number (« Question »).
+   * Word before the number (“Question”).
    *
    * @type {InputSignal<string>}
    * @readonly
@@ -34,7 +34,7 @@ export class CwQuestionnaireProgress {
    * Property ofLabel
    *
    * @description
-   * Word between the numbers (« sur »).
+   * Word between the numbers (“of”).
    *
    * @type {InputSignal<string>}
    * @readonly

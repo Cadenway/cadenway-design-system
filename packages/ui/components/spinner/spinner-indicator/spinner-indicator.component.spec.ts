@@ -66,7 +66,9 @@ describe('CwSpinnerIndicator', () => {
 describe('provideCwSpinnerLabels', () => {
   it('replaces the loading indicator accessible name', () => {
     vi.useFakeTimers();
-    TestBed.configureTestingModule({ providers: [provideCwSpinnerLabels({ loading: 'Loading' })] });
+    TestBed.configureTestingModule({
+      providers: [provideCwSpinnerLabels({ loading: 'Please wait' })],
+    });
     TestBed.overrideComponent(Host, { set: { template: `<cw-spinner />` } });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.detectChanges();
@@ -76,7 +78,7 @@ describe('provideCwSpinnerLabels', () => {
       (fixture.nativeElement as HTMLElement)
         .querySelector('svg[role="status"]')
         ?.getAttribute('aria-label'),
-    ).toBe('Loading');
+    ).toBe('Please wait');
     vi.useRealTimers();
   });
 });

@@ -133,13 +133,13 @@ const SPACING: Record<'none' | 'run' | 'gap', string> = {
  * Design System artifact; mockup `App.dc.html`, comments tab).
  *
  * `incoming` puts the projected `cw-message-avatar` on the left and a header (`author` · `time` ·
- * « modifié ») above the bubbles; `outgoing` sits on the right without avatar, the time in the
+ * “edited”) above the bubbles; `outgoing` sits on the right without avatar, the time in the
  * footer; both give their projected `cw-bubble`s the `muted` or `secondary` variant and the side.
- * `time` reads « à l'instant », « il y a 5 min », « 10:42 » or « hier 17:20 » in a
- * `<time datetime>`. The action bar (`actions`) shows on hover or focus: Réagir (`react`), Répondre
+ * `time` reads “just now”, “5 min. ago”, “10:42 AM” or “yesterday 5:20 PM” in a
+ * `<time datetime>`. The action bar (`actions`) shows on hover or focus: React (`react`), Reply
  * (`reply`), Plus d'actions (opens `moreMenu`, a `cw-menu`, else emits `more`; Shift + F10 and the
- * Menu key press it too). `status="sending"` dims the bubbles and says « Envoi… »;
- * `status="failed"` adds the error note with Réessayer (`retry`) and Supprimer (`remove`). A
+ * Menu key press it too). `status="sending"` dims the bubbles and says “Sending…”;
+ * `status="failed"` adds the error note with Retry (`retry`) and Delete (`remove`). A
  * `title` adds a state note of the given `tone` under the bubbles; a projected `cw-message-note`,
  * `cw-message-actions` or `cw-message-footer` replaces the default one. Attachments
  * (`cw-attachment`) and the thread summary (`cw-message-thread`) come after the bubbles.
@@ -265,7 +265,7 @@ export class CwMessage implements MessageRef {
    * @readonly
    *
    * @description
-   * Label of the optional system notice action, such as « Inviter » or « Réessayer ».
+   * Label of the optional system notice action, such as “Invite” or “Retry”.
    *
    * @type {InputSignal<string>}
    * @default ''
@@ -312,7 +312,7 @@ export class CwMessage implements MessageRef {
    * Property formatTime
    *
    * @description
-   * Optional formatter for the message timestamp; defaults to the French relative-time display.
+   * Optional formatter for the message timestamp; defaults to the locale's relative-time display.
    *
    * @type {InputSignal<CwMessageTimeFormatter | null>}
    * @readonly
@@ -502,7 +502,7 @@ export class CwMessage implements MessageRef {
    * @readonly
    *
    * @description
-   * Locale of the default message time, given by `provideCwLocale` (`fr-FR` by default).
+   * Locale of the default message time, given by `provideCwLocale` (`en-US` by default).
    *
    * @type {string}
    */
@@ -757,7 +757,7 @@ export class CwMessage implements MessageRef {
    * @param {KeyboardEvent} event - Keyboard event received by the message.
    */
   protected menuKey(event: KeyboardEvent): void {
-    // Message sheet, "Clavier": Shift + F10 or the Menu key opens « Plus d'actions ».
+    // Message sheet, "Clavier": Shift + F10 or the Menu key opens “More actions”.
     const menuKey: boolean = event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey);
     const button: ElementRef<HTMLElement> | undefined = this.moreButton();
     if (!menuKey || !button) return;

@@ -307,7 +307,7 @@ export class CwAvatar {
    * @readonly
    *
    * @description
-   * Locale of the initials' case mapping, given by `provideCwLocale` (`fr-FR` by default).
+   * Locale of the initials' case mapping, given by `provideCwLocale` (`en-US` by default).
    *
    * @type {string}
    */

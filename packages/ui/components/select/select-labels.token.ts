@@ -8,7 +8,7 @@ import type { CwSelectLabels } from './select.types';
  * Constant SELECT_LABELS
  *
  * @description
- * Texts inherited from the provider or the French defaults.
+ * Texts inherited from the provider or the English defaults.
  *
  * @type {InjectionToken<CwSelectLabels>}
  */

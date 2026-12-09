@@ -26,14 +26,14 @@ building. The mockup settles behavior and copy.
 - Value bricks: `model()` plus `ControlValueAccessor` (the sheets) and Signal Forms `[formField]`
   (the webapp); the pattern is settled on `cw-checkbox` first.
 - Style hooks: `data-state`, `data-disabled`, `data-orientation`, `data-side`, `data-variant`,
-  `data-size` and `aria-*` only. French default texts, overridable by inputs.
-- Texts: every French default of an entry lives in its `CW_<ENTRY>_LABELS` constant, read through
+  `data-size` and `aria-*` only. English default texts, overridable by providers and inputs.
+- Texts: every English default of an entry lives in its `CW_<ENTRY>_LABELS` constant, read through
   an internal `<ENTRY>_LABELS` token (`ɵlabelsToken` from `core/labels/`) and replaced for an
   application or a subtree with `provideCw<Entry>Labels(partial | () => partial)`; a brick's text
   inputs and `labels` input still override what is provided. A new text goes into that constant,
-  never inline.
+  never inline, in natural English; consumers supply other languages (no locale ships here).
 - Locale: every `Intl` format (dates, numbers, relative times, file sizes, collation, case
-  mapping) reads `ɵLOCALE` from `@cadenway/ui/core`, set by `provideCwLocale` (`fr-FR` by
+  mapping) reads `ɵLOCALE` from `@cadenway/ui/core`, set by `provideCwLocale` (`en-US` by
   default); never hard-code a locale. Build module-level formatters with `ɵperLocale`; a `locale`
   input defaults to `inject(ɵLOCALE)`. Texts are not part of the locale; a label function that
   writes dates takes the locale as a parameter (timeline `range`, `move`).
@@ -112,7 +112,7 @@ Select and Combobox open their panel docked above the bottom tab bar below 768 p
 | Combobox | `combobox` | `cw-combobox`, `-group`, `-option`, `-empty` | `value` (model); `multiple`; `placeholder`; `searchPlaceholder` = Rechercher…; `emptyText` = Aucun résultat; `creatable`; `createLabel`; `loading`; `filter`; outs `search`, `create` | Aria Combobox |
 | Autocomplete | `autocomplete` | `input[cwAutocomplete]`, `cw-autocomplete`, `-group`, `-option` | `trigger`; `minLength` = 1 (alias `cwAutocompleteMinLength`, Signal Forms safe); `cwAutocompleteOpenOnFocus`; `cwAutocompleteOrigin`; `loading`; `emptyText`; `highlight`; outs `optionSelected`, `query` | Aria Combobox |
 | Command | `command` | `cw-command`, `input[cwCommandInput]`, `cw-command-list`, `-group`, `-item`, `-separator`, `-empty`, `-loading`, `-footer`, `-dialog` | `search` (model); `filter`; `loading`; `loop`; dialog `open` (model); item out `selected` | Aria Listbox; CDK virtual scroll |
-| Calendar | `calendar` | `cw-calendar` | `mode`: single, range; `selected`, `month` (models); `min`, `max`, `disabled`; `weekStartsOn` = 1 (any `CwWeekday`, 0 Sunday … 6 Saturday); `showOutsideDays`; `showWeekNumbers`; `captionLayout`; `locale` = provided locale (`fr-FR`); `initialFocus` (inside a `cw-popover`, the panel opens on the active day) | Aria Grid |
+| Calendar | `calendar` | `cw-calendar` | `mode`: single, range; `selected`, `month` (models); `min`, `max`, `disabled`; `weekStartsOn` = 1 (any `CwWeekday`, 0 Sunday … 6 Saturday); `showOutsideDays`; `showWeekNumbers`; `captionLayout`; `locale` = provided locale (`en-US` by default); `initialFocus` (inside a `cw-popover`, the panel opens on the active day) | Aria Grid |
 | DatePicker | `date-picker` | `cw-date-picker` | `value` (model); `mode`; `variant`: button, input; `placeholder` = Choisir une date; `format`; `presets` (the mockup's Aujourd'hui, Demain, Vendredi, Fin du sprint, Sans échéance); `clearable`; `withTime`; `weekStartsOn` = 1 (passed to the calendar); `open` (model) | Calendar in a Popover |
 
 ## Wave 3: dialogs and feedback
@@ -150,7 +150,7 @@ All generic (see the boundary adaptations above); full inputs in the sheets.
 | Kanban | `kanban` | `cw-kanban`, `-column`, `-lane`, `-quick-add`, `ng-template[cwKanbanCard]`, `ng-template[cwKanbanColumnMenu]`, `ng-template[cwKanbanCardActions]` (`openMenu`, `tabIndex`) | `columns`, `items`; `groupBy`; `swimlaneBy`; `wipLimits`; `density`, `collapsedColumns`, `collapsedLanes`, `selection` (models); `quickAdd` = true; `cardMenu`, `columnMenu` (`cw-menu`, right click, Shift + F10, Menu key); `loading`; outs `moved`, `created`, `addRequest`, `wipExceeded`, `open` | CDK drag-drop |
 | CalendarView | `calendar-view` | `cw-calendar-view` | `items`; `view`: month, week (model); `date` (model); `weekStartsOn` = 1 (any `CwWeekday`); `maxPerDay` = 2; `hours`; `slotMinutes`; `dayMenu` (`cw-menu`); `loading`; outside items through `dropListIds()` or `scheduleWithKeyboard(data, label)`; outs `itemMove`, `itemSchedule`, `create`, `open` | CDK drag-drop; Aria Grid |
 | Timeline | `timeline` | `cw-timeline`, `ng-template[cwTimelineName]`, `ng-template[cwTimelineBar]`, `ng-template[cwTimelineBarLabel]` | `items` (`depth`, `milestone`), `dependencies`, `milestones`; `scale`: day, week, month (model); `range` (model); `groupBy`; `showDependencies` (model); `showDuration`; `milestoneDisplay`: rows, lines; `showOffWindow`; `fillWidth`; `loading`; `fit()`; outs `itemChange`, `schedule`, `dependencyCreate`, `conflict` | pointer events + ← →; CDK drag-drop on the x axis |
-| Chart | `chart` | `cw-chart` | `type`: bar, line, area, donut; `data`, `x`, `series` (colors `chart-1` … `chart-5`); `stacked`; `orientation`; `legend`; `barColor`; `view` (model: chart, table), `tableToggle`; `valueFormat` (provided locale, `fr-FR`) | own SVG, no library |
+| Chart | `chart` | `cw-chart` | `type`: bar, line, area, donut; `data`, `x`, `series` (colors `chart-1` … `chart-5`); `stacked`; `orientation`; `legend`; `barColor`; `view` (model: chart, table), `tableToggle`; `valueFormat` (provided locale, `en-US` by default) | own SVG, no library |
 | Stat | `stat` | `cw-stat`, `cw-stat-group`, `cw-stat-sparkline` | `label`, `value` (required); `delta`; `trend`; `sentiment`; `comparison`; `goal`; `valueTone`; `ng-template[cwStatIcon]`; `size`; `loading`; group `layout`: row, responsive | — |
 | PropertyList | `property-list` | `cw-property-list`, `-group`, `cw-property`, `[cwPropertyValue]` | `orientation`: vertical, inline; `labelWidth`; `readonly`; `hideEmpty`; `showEmpty` (model); property `label`, `icon`, `emptyText` = Vide, `error` | wraps projected controls |
 | Relations | `relations` | `cw-relations`, `cw-relation-picker` | `relations`; `types` (given by the consumer); `search`; `readonly`; outs `add`, `remove`, `changeType`, `open` | Combobox |

@@ -215,7 +215,7 @@ export const Bar: Story = {
     await expect(plot).toHaveFocus();
     await userEvent.keyboard('{End}{ArrowLeft}');
     await expect(plot).toHaveAttribute('data-active', 'S45');
-    await expect(light(canvasElement)).toHaveTextContent('Semaine 45 : Terminées 14, En retard 2');
+    await expect(light(canvasElement)).toHaveTextContent('Semaine 45: Terminées 14, En retard 2');
   },
 };
 
@@ -355,7 +355,7 @@ export const Keyboard: Story = {
   },
 };
 
-/** Burndown with a « today » marker: a dashed vertical line and its label on day 7, described to screen readers. */
+/** Burndown with a “today” marker: a dashed vertical line and its label on day 7, described to screen readers. */
 export const TodayMarker: Story = {
   render: () => ({
     props: {
@@ -364,8 +364,8 @@ export const TodayMarker: Story = {
         { key: 'real', label: 'Réel', color: 'chart-1' },
         { key: 'ideal', label: 'Idéal', color: 'chart-5', dashed: true },
       ],
-      markers: [{ x: 'J7', label: 'Aujourd’hui' }],
-      day: (x: string) => `Jour ${x.slice(1)}`,
+      markers: [{ x: 'J7', label: 'Today' }],
+      day: (x: string) => `Day ${x.slice(1)}`,
     },
     template: card(
       'Burndown — Sprint 14',
@@ -378,7 +378,7 @@ export const TodayMarker: Story = {
     const plot: HTMLElement = within(light(canvasElement)).getByRole('img', {
       name: 'Points restants par jour',
     });
-    await expect(plot).toHaveAccessibleDescription('Aujourd’hui : Jour 7.');
+    await expect(plot).toHaveAccessibleDescription('Today: Day 7.');
   },
 };
 
@@ -402,7 +402,7 @@ const PEOPLE_DAYS: CwChartDatum[] = [
  * Constant PEOPLE_SERIES
  *
  * @description
- * One series per person, largest first; the last ones are summed into « Others ».
+ * One series per person, largest first; the last ones are summed into “Others”.
  *
  * @type {CwChartSeries[]}
  */
@@ -416,7 +416,7 @@ const PEOPLE_SERIES: CwChartSeries[] = [
   { key: 'ld', label: 'Louis D.', color: 'chart-5' },
 ];
 
-/** Seven people in stacked bars with `maxSeries` 5: four people stay, the other three are summed into « Others » in `chart-5`. */
+/** Seven people in stacked bars with `maxSeries` 5: four people stay, the other three are summed into “Others” in `chart-5`. */
 export const OthersSeries: Story = {
   render: () => ({
     props: { data: PEOPLE_DAYS, series: PEOPLE_SERIES },
@@ -429,7 +429,7 @@ export const OthersSeries: Story = {
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: HTMLElement = light(canvasElement);
-    await expect(within(scope).getByRole('button', { name: 'Autres' })).toBeVisible();
+    await expect(within(scope).getByRole('button', { name: 'Others' })).toBeVisible();
     await expect(within(scope).queryByRole('button', { name: 'Sarah R.' })).toBeNull();
   },
 };
@@ -530,9 +530,9 @@ export const BarColorsAndTable: Story = {
     const scope: {
       getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
     } = within(light(canvasElement));
-    await userEvent.click(scope.getByRole('button', { name: 'Afficher le tableau' }));
+    await userEvent.click(scope.getByRole('button', { name: 'Show table' }));
     await expect(scope.getByRole('table')).toHaveTextContent('S14');
-    await userEvent.click(scope.getByRole('button', { name: 'Afficher le graphique' }));
+    await userEvent.click(scope.getByRole('button', { name: 'Show chart' }));
     await expect(
       scope.getByRole('img', {
         name: 'Points livrés par sprint, de S10 à S14 ; S14, en cours, en violet',

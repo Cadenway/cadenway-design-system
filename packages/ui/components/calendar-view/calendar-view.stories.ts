@@ -249,7 +249,7 @@ const props: {
 };
 
 /* The item content, as the webapp draws it: status icon, then the name (muted when done, grenat and
-   « (en retard) » when late). */
+   « (late) » when late). */
 /**
  * Constant ITEM
  *
@@ -263,7 +263,7 @@ const ITEM: string = `
     <cw-status-icon [status]="task.status" size="3" class="shrink-0" />
     <span class="min-w-0 truncate" [class.text-muted-foreground]="task.status === 'done'"
       [class.text-grenat-text]="task.late">{{ task.name }}</span>
-    @if (task.late) { <span class="sr-only"> (en retard)</span> }
+    @if (task.late) { <span class="sr-only"> (late)</span> }
   </ng-template>`;
 
 /**
@@ -277,13 +277,13 @@ const ITEM: string = `
 const VIEW: string = `[items]="tasks" [trackBy]="id" [itemLabel]="name" [itemSpan]="span" [today]="today"
   [unscheduledCount]="1" class="w-full"`;
 
-/** Month: Monday first, today, outside days, a bar over three days, « +3 autres », a late item. */
+/** Month: Monday first, today, outside days, a bar over three days, « +3 more », a late item. */
 export const Month: Story = {
   render: () => ({
     props,
     template: `
       <cw-calendar-view ${VIEW} [date]="november">
-        <button cwButton cwCalendarActions>Créer une tâche</button>
+        <button cwButton cwCalendarActions>Create task</button>
         ${ITEM}
       </cw-calendar-view>`,
   }),
@@ -292,7 +292,7 @@ export const Month: Story = {
 /**
  * The mockup's month (`App.dc.html`, the calendar view): `variant="outlined"` (96 px days, other
  * months on `bg-muted`, today's number filled, bordered chips, 24 px « + ») and
- * `toolbar="title"` (the month as a heading, « Aujourd’hui » and the 28 px arrows at the end),
+ * `toolbar="title"` (the month as a heading, « Today » and the 28 px arrows at the end),
  * without the view toggle.
  */
 export const Outlined: Story = {
@@ -346,10 +346,10 @@ export const OutlinedRowsFitContent: Story = {
     // The bar from the 16th to the 18th lies on the first line of its week, over three days
     // (`offset*` ignores the entrance transform).
     const bar: HTMLElement | null = light(canvasElement).querySelector<HTMLElement>(
-      'button[title="Maquetter la vue Calendrier, du 16 au 18 nov."]',
+      'button[title="Maquetter la vue Calendrier, Nov 16 to Nov 18"]',
     );
     const sixteenth: HTMLElement | undefined = cells.find((cell) =>
-      cell.textContent.includes('lundi 16 novembre 2026'),
+      cell.textContent.includes('Monday, November 16, 2026'),
     );
     await expect(bar?.offsetTop).toBe(34);
     await expect(
@@ -388,16 +388,18 @@ export const SaturdayFirst: Story = {
       getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
       getAllByRole: (role: string) => HTMLElement[];
     } = within(light(canvasElement));
-    await expect(scope.getAllByRole('columnheader')[0]).toHaveTextContent('sam.');
-    await expect(scope.getAllByRole('gridcell')[0]).toHaveAccessibleName(/^samedi 31 octobre 2026/);
-    scope.getByRole('gridcell', { name: /^jeudi 12 novembre 2026, 4 tâches/ }).focus();
+    await expect(scope.getAllByRole('columnheader')[0]).toHaveTextContent('Sat');
+    await expect(scope.getAllByRole('gridcell')[0]).toHaveAccessibleName(
+      /^Saturday, October 31, 2026/,
+    );
+    scope.getByRole('gridcell', { name: /^Thursday, November 12, 2026, 4 tasks/ }).focus();
     await userEvent.keyboard('{Home}');
     await waitFor(() =>
-      expect(scope.getByRole('gridcell', { name: /^samedi 7 novembre 2026/ })).toHaveFocus(),
+      expect(scope.getByRole('gridcell', { name: /^Saturday, November 7, 2026/ })).toHaveFocus(),
     );
     await userEvent.keyboard('{End}');
     await waitFor(() =>
-      expect(scope.getByRole('gridcell', { name: /^vendredi 13 novembre 2026/ })).toHaveFocus(),
+      expect(scope.getByRole('gridcell', { name: /^Friday, November 13, 2026/ })).toHaveFocus(),
     );
   },
 };
@@ -418,7 +420,7 @@ export const ReadOnly: Story = {
   }),
 };
 
-/** « +3 autres » opens the day in a popover; Escape brings the focus back. */
+/** « +3 more » opens the day in a popover; Escape brings the focus back. */
 export const DayPopover: Story = {
   render: () => ({
     props,
@@ -428,10 +430,10 @@ export const DayPopover: Story = {
     const scope: {
       getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
     } = within(light(canvasElement));
-    const more: HTMLElement = scope.getByRole('button', { name: '+3 autres' });
+    const more: HTMLElement = scope.getByRole('button', { name: '+3 more' });
     await userEvent.click(more);
     const dialog: HTMLElement = await within(document.body).findByRole('dialog', {
-      name: 'Jeudi 12 novembre, 4 tâches',
+      name: 'Thursday, November 12, 4 tasks',
     });
     await expect(within(dialog).getAllByRole('listitem')).toHaveLength(4);
     await userEvent.keyboard('{Escape}');
@@ -450,19 +452,19 @@ export const Keyboard: Story = {
       getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
     } = within(light(canvasElement));
     const today: HTMLElement = scope.getByRole('gridcell', {
-      name: /^jeudi 12 novembre 2026, 4 tâches/,
+      name: /^Thursday, November 12, 2026, 4 tasks/,
     });
     today.focus();
     await userEvent.keyboard('{ArrowRight}');
     await waitFor(() =>
-      expect(scope.getByRole('gridcell', { name: /^vendredi 13 novembre 2026/ })).toHaveFocus(),
+      expect(scope.getByRole('gridcell', { name: /^Friday, November 13, 2026/ })).toHaveFocus(),
     );
     await userEvent.keyboard('{PageDown}');
-    await waitFor(() => expect(scope.getByRole('grid', { name: 'Décembre 2026' })).toBeVisible());
+    await waitFor(() => expect(scope.getByRole('grid', { name: 'December 2026' })).toBeVisible());
     await userEvent.keyboard('t');
     await waitFor(() =>
       expect(
-        scope.getByRole('gridcell', { name: /^jeudi 12 novembre 2026, 4 tâches/ }),
+        scope.getByRole('gridcell', { name: /^Thursday, November 12, 2026, 4 tasks/ }),
       ).toHaveFocus(),
     );
   },
@@ -483,10 +485,10 @@ export const DragOverBar: Story = {
     } = within(light(canvasElement));
     const pill: HTMLElement = scope.getByRole('button', { name: 'Notifications de mention' });
     const bar: HTMLElement = scope.getByRole('button', {
-      name: 'Maquetter la vue Calendrier, du 16 au 18 nov.',
+      name: 'Maquetter la vue Calendrier, Nov 16 to Nov 18',
     });
     const day: () => HTMLElement = () =>
-      scope.getByRole('gridcell', { name: /^mercredi 18 novembre 2026/ });
+      scope.getByRole('gridcell', { name: /^Wednesday, November 18, 2026/ });
     // Wait for the entrance animations, so the rectangles are final.
     await waitFor(() => expect(getComputedStyle(bar).opacity).toBe('1'));
     const from: DOMRect = pill.getBoundingClientRect();
@@ -560,15 +562,16 @@ export const KeyboardMove: Story = {
     item.focus();
     await userEvent.keyboard(' ');
     await userEvent.keyboard('{ArrowRight}');
-    const target: HTMLElement = scope.getByRole('gridcell', { name: /^mardi 24 novembre 2026/ });
+    const target: HTMLElement = scope.getByRole('gridcell', {
+      name: /^Tuesday, November 24, 2026/,
+    });
     await waitFor(() => expect(target).toHaveAttribute('data-drop-target'));
     await userEvent.keyboard(' ');
     await waitFor(() =>
       expect(
-        within(scope.getByRole('gridcell', { name: /^mardi 24 novembre 2026, 1 tâche/ })).getByRole(
-          'button',
-          { name: 'Planifier le sprint 15' },
-        ),
+        within(
+          scope.getByRole('gridcell', { name: /^Tuesday, November 24, 2026, 1 task/ }),
+        ).getByRole('button', { name: 'Planifier le sprint 15' }),
       ).toBeVisible(),
     );
   },
@@ -606,7 +609,7 @@ function undated(list: readonly StoryTask[]): StoryTask[] {
   return list.filter((task) => task.span === null);
 }
 
-/** Loading: the header stays, a skeleton grid named « Chargement du calendrier » replaces the days. */
+/** Loading: the header stays, a skeleton grid named « Loading calendar » replaces the days. */
 export const Loading: Story = {
   render: () => ({
     props,
@@ -616,7 +619,7 @@ export const Loading: Story = {
     const scope: { getByRole: (role: string, options?: { name?: string }) => HTMLElement } = within(
       light(canvasElement),
     );
-    await expect(scope.getByRole('status', { name: 'Chargement du calendrier' })).toHaveAttribute(
+    await expect(scope.getByRole('status', { name: 'Loading calendar' })).toHaveAttribute(
       'aria-busy',
       'true',
     );
@@ -624,7 +627,7 @@ export const Loading: Story = {
 };
 
 /**
- * Undated tasks beside the month (mockup `App.dc.html`, « Sans échéance »): drag one onto a day,
+ * Undated tasks beside the month (mockup `App.dc.html`, « No due date »): drag one onto a day,
  * or press Space on it, choose the day with the arrows and press Enter; `itemSchedule` dates it.
  */
 export const ScheduleFromOutside: Story = {
@@ -635,8 +638,8 @@ export const ScheduleFromOutside: Story = {
         <cw-calendar-view #calendar ${VIEW} [date]="november"
           (itemSchedule)="tasks = scheduleOn(tasks, $event)">${ITEM}</cw-calendar-view>
         <aside class="flex w-full shrink-0 flex-col gap-2 xl:w-64"
-          [attr.aria-label]="'Sans échéance' + (cwTheme === 'dark' ? ', thème sombre' : '')">
-          <p class="text-xs text-muted-foreground">Glissez une tâche sur un jour pour la planifier.</p>
+          [attr.aria-label]="'No due date' + (cwTheme === 'dark' ? ', dark theme' : '')">
+          <p class="text-xs text-muted-foreground">Drag a task onto a day to schedule it.</p>
           <div cdkDropList cdkDropListSortingDisabled [cdkDropListConnectedTo]="calendar.dropListIds()"
             class="flex flex-col gap-1.5">
             @for (task of undated(tasks); track task.id) {
@@ -648,7 +651,7 @@ export const ScheduleFromOutside: Story = {
               </button>
             } @empty {
               <p class="rounded-lg border border-dashed px-3 py-4 text-center text-xs text-muted-foreground">
-                Toutes les tâches ont une échéance.
+                Every task has a due date.
               </p>
             }
           </div>
@@ -663,19 +666,19 @@ export const ScheduleFromOutside: Story = {
     scope.getByRole('button', { name: 'Ajouter les notifications par e-mail' }).focus();
     await userEvent.keyboard(' ');
     await waitFor(() =>
-      expect(scope.getByRole('gridcell', { name: /^jeudi 12 novembre 2026/ })).toHaveFocus(),
+      expect(scope.getByRole('gridcell', { name: /^Thursday, November 12, 2026/ })).toHaveFocus(),
     );
     await userEvent.keyboard('{ArrowRight}');
     await userEvent.keyboard('{Enter}');
     await waitFor(() =>
       expect(
-        within(scope.getByRole('gridcell', { name: /^vendredi 13 novembre 2026/ })).getByRole(
+        within(scope.getByRole('gridcell', { name: /^Friday, November 13, 2026/ })).getByRole(
           'button',
           { name: 'Ajouter les notifications par e-mail' },
         ),
       ).toBeVisible(),
     );
-    await expect(scope.getByText('Toutes les tâches ont une échéance.')).toBeVisible();
+    await expect(scope.getByText('Every task has a due date.')).toBeVisible();
   },
 };
 
@@ -686,9 +689,9 @@ export const DayMenu: Story = {
     template: `
       <p class="text-sm text-muted-foreground" aria-live="polite">Last action: {{ picked || '—' }}</p>
       <cw-calendar-view ${VIEW} [date]="november" [dayMenu]="dayMenu">${ITEM}</cw-calendar-view>
-      <cw-menu #dayMenu ariaLabel="Actions du jour">
-        <button cwMenuItem (triggered)="picked = 'Nouvelle tâche le ' + dayMenu.data()?.date.getDate()">Nouvelle tâche ce jour-là</button>
-        <button cwMenuItem (triggered)="picked = 'Aller à aujourd’hui'">Aller à aujourd’hui</button>
+      <cw-menu #dayMenu ariaLabel="Day actions">
+        <button cwMenuItem (triggered)="picked = 'New task on the ' + dayMenu.data()?.date.getDate()">New task on this day</button>
+        <button cwMenuItem (triggered)="picked = 'Go to today'">Go to today</button>
       </cw-menu>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -699,13 +702,13 @@ export const DayMenu: Story = {
     const page: {
       findByRole: (role: string, options?: { name?: string }) => Promise<HTMLElement>;
     } = within(document.body);
-    scope.getByRole('gridcell', { name: /^jeudi 12 novembre 2026/ }).focus();
+    scope.getByRole('gridcell', { name: /^Thursday, November 12, 2026/ }).focus();
     await userEvent.keyboard('{Shift>}{F10}{/Shift}');
     const first: HTMLElement = await page.findByRole('menuitem', {
-      name: 'Nouvelle tâche ce jour-là',
+      name: 'New task on this day',
     });
     await waitFor(() => expect(first).toHaveFocus());
     await userEvent.keyboard('{Enter}');
-    await waitFor(() => expect(scope.getByText('Last action: Nouvelle tâche le 12')).toBeVisible());
+    await waitFor(() => expect(scope.getByText('Last action: New task on the 12')).toBeVisible());
   },
 };

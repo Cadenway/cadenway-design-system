@@ -14,7 +14,7 @@ import {
 } from '@angular/core';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { CwButton } from '@cadenway/ui/components/button';
-import { ɵformatFileSizeIn, ɵLOCALE } from '@cadenway/ui/core';
+import { ɵformatFileSizeIn, ɵLOCALE, ɵperLocale } from '@cadenway/ui/core';
 import { CwSpinner } from '@cadenway/ui/components/spinner';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -34,16 +34,29 @@ import { fileIcon } from '../dropzone.format';
 import type { CwDropzoneFileLabels, CwDropzoneFileState } from '../dropzone.types';
 
 /**
+ * Constant PERCENT
+ *
+ * @description
+ * Whole percentage of the upload progress in a locale (“64%” in American English, “64 %” in
+ * French), built once per locale.
+ *
+ * @type {(locale: string) => Intl.NumberFormat}
+ */
+const PERCENT: (locale: string) => Intl.NumberFormat = ɵperLocale(
+  (locale: string) => new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }),
+);
+
+/**
  * Class CwDropzoneFile
  * @class CwDropzoneFile
  *
  * @description
  * One line of the upload queue under a drop zone: type icon, name, sizes, progress and the action
- * the state allows (Dropzone sheet of the Design System artifact, « Liste d'envoi »).
+ * the state allows (Dropzone sheet of the Design System artifact, upload list).
  *
  * Give it the consumer's descriptor of the file (`name`, `size` in bytes) and its upload `state`:
- * `queued` shows « En attente » over an empty track, `uploading` a spinner and a named
- * `role="progressbar"` (« 64 % · 312 Ko sur 488 Ko »), `done` the jade check and the size, `error`
+ * `queued` shows “Queued” over an empty track, `uploading` a spinner and a named
+ * `role="progressbar"` (“64% · 312 KB of 488 KB”), `done` the jade check and the size, `error`
  * the `error` message in text (never the color alone). Cancel (`queued`, `uploading`), retry
  * (`error` and `retryable`: network errors only) and remove (`done`, `error`) are icon buttons named
  * with the file name; the row emits `cancel`, `retry` and `remove` and changes nothing itself. The
@@ -139,7 +152,7 @@ export class CwDropzoneFile {
    * @readonly
    *
    * @description
-   * Error message shown under the name in the `error` state (« Trop volumineux : 50 Mo maximum. »).
+   * Error message shown under the name in the `error` state (“Too large: 50 MB maximum.”).
    *
    * @type {InputSignal<string>}
    */
@@ -150,7 +163,7 @@ export class CwDropzoneFile {
    * @readonly
    *
    * @description
-   * Offers « Réessayer » in the `error` state; set it for network errors, not for local refusals.
+   * Offers “Retry” in the `error` state; set it for network errors, not for local refusals.
    *
    * @type {InputSignalWithTransform<boolean, unknown>}
    */
@@ -219,7 +232,7 @@ export class CwDropzoneFile {
    * Property locale
    *
    * @description
-   * Locale of the file sizes, given by `provideCwLocale` (`fr-FR` by default).
+   * Locale of the file sizes, given by `provideCwLocale` (`en-US` by default).
    *
    * @type {string}
    * @readonly
@@ -288,7 +301,8 @@ export class CwDropzoneFile {
    */
   protected readonly progressText: Signal<string> = computed(() => {
     const sent: string = ɵformatFileSizeIn((this.size() * this.percent()) / 100, this.locale);
-    return `${String(this.percent())} % · ${sent} ${this.text().of} ${this.sizeText()}`;
+    const percent: string = PERCENT(this.locale).format(this.percent() / 100);
+    return `${percent} · ${sent} ${this.text().of} ${this.sizeText()}`;
   });
   // #endregion
 

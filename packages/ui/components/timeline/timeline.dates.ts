@@ -1,6 +1,6 @@
 /*
  * Working days and date wording of `cw-timeline`, in the locale given by `provideCwLocale`
- * (French by default). Internal: not exported by the entry point.
+ * (`en-US` by default). Internal: not exported by the entry point.
  * The day arithmetic comes from `@cadenway/ui/core`: days are local dates at midnight and
  * differences are counted in calendar days, so a daylight saving change never shifts a bar.
  */
@@ -19,7 +19,7 @@ interface TimelineFormats {
    * Property day
    *
    * @description
-   * Day of the month alone (« 12 » in French).
+   * Day of the month alone (“12”).
    *
    * @type {Intl.DateTimeFormat}
    * @readonly
@@ -30,7 +30,7 @@ interface TimelineFormats {
    * Property dayMonth
    *
    * @description
-   * Day and abbreviated month (« 12 nov. » in French, « Nov 12 » in American English).
+   * Day and abbreviated month (“Nov 12” in American English, “12 Nov” in British English).
    *
    * @type {Intl.DateTimeFormat}
    * @readonly
@@ -64,7 +64,7 @@ interface TimelineFormats {
    *
    * @description
    * Whether the locale writes the day before the month: a range within one month then drops the
-   * first month (« 12 – 14 nov. »); otherwise both days keep it (« Nov 12 – Nov 14 »).
+   * first month (“12 – 14 Nov”); otherwise both days keep it (“Nov 12 – Nov 14”).
    *
    * @type {boolean}
    * @readonly
@@ -118,7 +118,7 @@ function sameMonth(start: Date, end: Date): boolean {
  *
  * @description
  * The first day of a range: its day alone when the range stays in one month and the locale writes
- * the day first (« 12 » of « 12 – 14 nov. »), else its day and month.
+ * the day first (“12” of “12 – 14 Nov”), else its day and month.
  *
  * @param {Date} start - First day of the range.
  * @param {Date} end - Last day of the range.
@@ -183,7 +183,7 @@ export function workingDaysBetween(from: Date, to: Date): number {
  * @param {Date} date - Date to format.
  * @param {string} locale - BCP 47 language tag of the date.
  *
- * @returns {string} Day and abbreviated month, « 12 nov. » in French.
+ * @returns {string} Day and abbreviated month, “Nov 12” in American English.
  */
 export function dayMonth(date: Date, locale: string): string {
   return FORMATS(locale).dayMonth.format(date);
@@ -198,7 +198,7 @@ export function dayMonth(date: Date, locale: string): string {
  * @param {Date} date - Date to format.
  * @param {string} locale - BCP 47 language tag of the month.
  *
- * @returns {string} Abbreviated month, « nov. » in French.
+ * @returns {string} Abbreviated month, “Nov” in English.
  */
 export function monthShort(date: Date, locale: string): string {
   return FORMATS(locale).month.format(date);
@@ -213,7 +213,7 @@ export function monthShort(date: Date, locale: string): string {
  * @param {Date} date - Date to format.
  * @param {string} locale - BCP 47 language tag of the weekday.
  *
- * @returns {string} Two-letter weekday, « je » in French, « Th » in English.
+ * @returns {string} Two-letter weekday, “Th” in English.
  */
 export function weekdayShort(date: Date, locale: string): string {
   return FORMATS(locale).weekday.format(date).slice(0, 2);
@@ -229,7 +229,7 @@ export function weekdayShort(date: Date, locale: string): string {
  * @param {Date} end - Last day of the period.
  * @param {string} locale - BCP 47 language tag of the dates.
  *
- * @returns {string} Period text, « 12 – 14 nov. » in French.
+ * @returns {string} Period text, “Nov 12 – Nov 14” in American English.
  */
 export function periodText(start: Date, end: Date, locale: string): string {
   if (ɵsameDay(start, end)) return dayMonth(start, locale);
@@ -240,34 +240,36 @@ export function periodText(start: Date, end: Date, locale: string): string {
  * Function rangeText
  *
  * @description
- * Formats a date range or a single day for the announcements, dates in a locale. The words
- * (« le », « du », « au ») stay French: they are texts, not formats.
+ * Default `range` text of the timeline labels: a date range or a single day for the
+ * announcements, dates in a locale. The words (“on”, “to”) are English texts, not formats: a
+ * consumer replaces them through the `range` label of `provideCwTimelineLabels`.
  *
  * @param {Date} start - First day of the range.
  * @param {Date} end - Last day of the range.
  * @param {string} locale - BCP 47 language tag of the dates.
  *
- * @returns {string} Date range or single-day text, « du 12 au 14 nov. » in French.
+ * @returns {string} Date range or single-day text, “Nov 12 to Nov 14” in American English.
  */
 export function rangeText(start: Date, end: Date, locale: string): string {
-  if (ɵsameDay(start, end)) return `le ${dayMonth(start, locale)}`;
-  return `du ${startText(start, end, locale)} au ${dayMonth(end, locale)}`;
+  if (ɵsameDay(start, end)) return `on ${dayMonth(start, locale)}`;
+  return `${startText(start, end, locale)} to ${dayMonth(end, locale)}`;
 }
 
 /**
  * Function moveText
  *
  * @description
- * Formats the date range and inclusive day count for a moving bar, dates in a locale. The day
- * unit (« j ») stays French: it is a text, not a format.
+ * Default `move` text of the timeline labels: the date range and inclusive day count of a moving
+ * bar, dates in a locale. The day unit (“d”) is an English text, not a format: a consumer replaces
+ * it through the `move` label of `provideCwTimelineLabels`.
  *
  * @param {Date} start - First day of the moved bar.
  * @param {Date} end - Last day of the moved bar.
  * @param {string} locale - BCP 47 language tag of the dates.
  *
- * @returns {string} Date range and inclusive day count, « 12 → 14 nov. · 3 j » in French.
+ * @returns {string} Date range and inclusive day count, “Nov 12 → Nov 14 · 3 d” in American English.
  */
 export function moveText(start: Date, end: Date, locale: string): string {
   const from: string = startText(start, end, locale);
-  return `${from} → ${dayMonth(end, locale)} · ${String(ɵdaysBetween(start, end) + 1)} j`;
+  return `${from} → ${dayMonth(end, locale)} · ${String(ɵdaysBetween(start, end) + 1)} d`;
 }

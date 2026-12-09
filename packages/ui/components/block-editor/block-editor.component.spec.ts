@@ -242,7 +242,7 @@ describe('CwBlockEditor', () => {
       fixture.autoDetectChanges();
       await fixture.whenStable();
       await settle();
-      return textbox(host, 'Contenu du document');
+      return textbox(host, 'Document content');
     }
 
     beforeEach(() => {
@@ -280,17 +280,15 @@ describe('CwBlockEditor', () => {
 
     it('toggles marks from the toolbar and writes underline as __text__', async () => {
       const surface: HTMLElement = await start('relire');
-      expect(host.querySelector('[role="toolbar"]')?.getAttribute('aria-label')).toBe(
-        'Mise en forme',
-      );
+      expect(host.querySelector('[role="toolbar"]')?.getAttribute('aria-label')).toBe('Formatting');
       press(surface, 'a', { ctrlKey: true });
-      button(host, 'Gras').click();
+      button(host, 'Bold').click();
       await fixture.whenStable();
       expect(component.text()).toBe('**relire**');
-      expect(button(host, 'Gras').getAttribute('aria-pressed')).toBe('true');
+      expect(button(host, 'Bold').getAttribute('aria-pressed')).toBe('true');
 
-      button(host, 'Gras').click();
-      button(host, 'Souligné').click();
+      button(host, 'Bold').click();
+      button(host, 'Underline').click();
       await fixture.whenStable();
       expect(component.text()).toBe('__relire__');
     });
@@ -313,7 +311,7 @@ describe('CwBlockEditor', () => {
       expect(listbox).not.toBeNull();
       expect(listbox?.getAttribute('aria-labelledby')).toBeTruthy();
       const titleId: string = listbox?.getAttribute('aria-labelledby') ?? '';
-      expect(host.querySelector(`[id="${titleId}"]`)?.textContent.trim()).toBe('Blocs');
+      expect(host.querySelector(`[id="${titleId}"]`)?.textContent.trim()).toBe('Blocks');
       const options: Element[] = Array.from(listbox?.querySelectorAll('[role="option"]') ?? []);
       expect(options.map((option) => option.textContent.trim().split(/\s+/)[0])).toHaveLength(10);
       expect(surface.getAttribute('aria-activedescendant')).toBe(options[0].id);
@@ -334,16 +332,16 @@ describe('CwBlockEditor', () => {
 
     it('filters the block menu with the typed query', async () => {
       const surface: HTMLElement = await start('');
-      typeText(surface, '/cit');
+      typeText(surface, '/quo');
       await fixture.whenStable();
       await settle();
       const options: Element[] = Array.from(host.querySelectorAll('[role="option"]'));
-      expect(options.map((option) => option.textContent.trim())).toEqual(['Citation>']);
+      expect(options.map((option) => option.textContent.trim())).toEqual(['Quote>']);
     });
 
     it('inserts the selected block when Enter is pressed on its option', async () => {
       const surface: HTMLElement = await start('');
-      typeText(surface, '/cit');
+      typeText(surface, '/quo');
       await fixture.whenStable();
       await settle();
       const option: HTMLElement | null = host.querySelector<HTMLElement>('[role="option"]');
@@ -387,7 +385,7 @@ describe('CwBlockEditor', () => {
       expect(editor.mentions()).toEqual(['u-2']);
     });
 
-    it('emits ctrlEnter on Ctrl + Entrée without adding a line', async () => {
+    it('emits ctrlEnter on Ctrl + Enter without adding a line', async () => {
       const surface: HTMLElement = await start('Prêt');
       press(surface, 'Enter', { ctrlKey: true });
       await fixture.whenStable();
@@ -401,7 +399,7 @@ describe('CwBlockEditor', () => {
       await fixture.whenStable();
       expect(surface.getAttribute('contenteditable')).toBe('false');
       expect(surface.getAttribute('aria-disabled')).toBe('true');
-      expect(button(host, 'Gras').disabled).toBe(true);
+      expect(button(host, 'Bold').disabled).toBe(true);
     });
   });
 
@@ -575,13 +573,13 @@ describe('provideCwLocale', () => {
   });
 
   it('uses Turkish case mapping when filtering slash menu options', async () => {
-    for (const query of ['LISTE', 'liste']) {
+    for (const query of ['LIST', 'list']) {
       const fixture: ComponentFixture<ModelHost> = TestBed.createComponent(ModelHost);
       fixture.autoDetectChanges();
       await fixture.whenStable();
       await settle();
       const host: HTMLElement = fixture.nativeElement as HTMLElement;
-      const surface: HTMLElement = textbox(host, 'Contenu du document');
+      const surface: HTMLElement = textbox(host, 'Document content');
       typeText(surface, `/${query}`);
       await fixture.whenStable();
       await settle();
@@ -589,7 +587,7 @@ describe('provideCwLocale', () => {
       const options: string[] = Array.from(host.querySelectorAll('[role="option"]')).map((option) =>
         option.textContent.trim(),
       );
-      expect(options.some((option) => option.startsWith('Liste'))).toBe(query === 'liste');
+      expect(options.some((option) => option.includes('list'))).toBe(query === 'list');
       fixture.destroy();
     }
   });
@@ -600,27 +598,27 @@ describe('provideCwLocale', () => {
     await fixture.whenStable();
     await settle();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
-    typeText(textbox(host, 'Contenu du document'), '/TİTRE');
+    typeText(textbox(host, 'Document content'), '/HEADİNG');
     await fixture.whenStable();
     await settle();
 
     const options: string[] = Array.from(host.querySelectorAll('[role="option"]')).map((option) =>
       option.textContent.trim(),
     );
-    expect(options.some((option) => option.startsWith('Titre 1'))).toBe(true);
+    expect(options.some((option) => option.startsWith('Heading 1'))).toBe(true);
   });
 });
 
 describe('provideCwBlockEditorLabels', () => {
   it('replaces the default text below the provider', async () => {
     TestBed.configureTestingModule({
-      providers: [provideCwBlockEditorLabels({ toolbar: 'Formatting' })],
+      providers: [provideCwBlockEditorLabels({ toolbar: 'Text tools' })],
     });
     const fixture: ComponentFixture<ModelHost> = TestBed.createComponent(ModelHost);
     fixture.autoDetectChanges();
     await fixture.whenStable();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
-    expect(host.querySelector('[role="toolbar"]')?.getAttribute('aria-label')).toBe('Formatting');
+    expect(host.querySelector('[role="toolbar"]')?.getAttribute('aria-label')).toBe('Text tools');
     fixture.destroy();
   });
 });
@@ -679,8 +677,8 @@ describe('block editor block type input', () => {
       { kind: 'p', label: 'Custom text' },
     ]);
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
-    expect(() => button(host, 'Type de bloc : Custom text')).toThrow();
-    const surface: HTMLElement = textbox(host, 'Contenu du document');
+    expect(() => button(host, 'Block type: Custom text')).toThrow();
+    const surface: HTMLElement = textbox(host, 'Document content');
     typeText(surface, '/');
     await fixture.whenStable();
     await settle();
@@ -694,7 +692,7 @@ describe('block editor block type input', () => {
     const fixture: ComponentFixture<BlockTypesHost> = await render([]);
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
     expect(host.querySelector('[role="toolbar"]')).not.toBeNull();
-    typeText(textbox(host, 'Contenu du document'), '/');
+    typeText(textbox(host, 'Document content'), '/');
     await fixture.whenStable();
     await settle();
     expect(host.querySelectorAll('[role="option"]')).toHaveLength(0);

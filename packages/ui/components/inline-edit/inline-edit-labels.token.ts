@@ -8,7 +8,7 @@ import type { CwInlineEditLabels } from './inline-edit.types';
  * Constant INLINE_EDIT_LABELS
  *
  * @description
- * Texts provided to this entry, falling back to the French defaults.
+ * Texts provided to this entry, falling back to the English defaults.
  *
  * @type {InjectionToken<CwInlineEditLabels>}
  */

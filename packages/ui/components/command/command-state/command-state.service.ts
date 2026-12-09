@@ -374,7 +374,7 @@ export class CommandState {
    * @constructor
    */
   public constructor() {
-    // The first result is highlighted at each keystroke (Command sheet, "Surligné"), and again when
+    // The first result is highlighted at each keystroke (Command sheet, highlighted state), and again when
     // the highlighted item stops matching.
     effect(() => {
       const search: string = this.search();
@@ -493,7 +493,7 @@ export class CommandState {
    * Method highlight
    *
    * @description
-   * Highlights an item under the pointer (Command sheet, "Surligné": ↑ ↓ and hover).
+   * Highlights an item under the pointer (Command sheet, highlighted state: ↑ ↓ and hover).
    *
    * @param {CommandOption} option - Command option involved in the operation.
    */

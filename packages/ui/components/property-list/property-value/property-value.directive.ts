@@ -95,7 +95,7 @@ const TARGET: string = 'button, input, textarea, a[href], [role="combobox"]';
  *
  * Put it on `cw-select`, `cw-combobox`, `cw-date-picker`, `cw-inline-edit`, or on a native
  * `button` or `a` (a trigger of the consumer's own popover, an URL). It names the control's
- * focusable trigger « Label value » (`aria-labelledby` = the property's label and the trigger),
+ * focusable trigger “Label value” (`aria-labelledby` = the property's label and the trigger),
  * links the property's `error` (`aria-invalid`, `aria-describedby`), takes a read-only value out of
  * the tab order, and tells the property whether the control is empty (its trigger shows its
  * placeholder, `data-placeholder`, or the inline edit is `data-empty`). The Cadenway controls draw

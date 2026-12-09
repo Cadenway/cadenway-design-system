@@ -17,8 +17,8 @@ import { CwKbd } from './kbd.directive';
   imports: [CwKbd, CwKbdGroup],
   template: `
     <p>
-      Appuyez sur <kbd cwKbd size="lg">?</kbd> pour afficher tous les raccourcis.
-      <kbd cwKbdGroup><kbd cwKbd>Ctrl</kbd><kbd cwKbd>Maj</kbd><kbd cwKbd>P</kbd></kbd>
+      Press <kbd cwKbd size="lg">?</kbd> to show all shortcuts.
+      <kbd cwKbdGroup><kbd cwKbd>Ctrl</kbd><kbd cwKbd>Shift</kbd><kbd cwKbd>P</kbd></kbd>
     </p>
   `,
 })
@@ -67,7 +67,7 @@ describe('CwKbd', () => {
       (fixture.nativeElement as HTMLElement).querySelectorAll('p kbd[cwKbd]'),
     );
 
-    expect(keys.map((key) => key.textContent)).toEqual(['?', 'Ctrl', 'Maj', 'P']);
+    expect(keys.map((key) => key.textContent)).toEqual(['?', 'Ctrl', 'Shift', 'P']);
     expect(keys[0].getAttribute('data-size')).toBe('lg');
     expect(keys[1].getAttribute('data-variant')).toBe('default');
   });

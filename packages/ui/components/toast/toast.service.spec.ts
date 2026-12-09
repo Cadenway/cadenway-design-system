@@ -70,12 +70,12 @@ describe('CwToastService', () => {
     expect(titles()).toEqual([]);
   });
 
-  it('turns undo into an « Annuler » action', () => {
+  it('turns undo into an “Undo” action', () => {
     const undo: () => void = vi.fn();
     service.success('Tâche déplacée vers Terminé', { undo });
 
     const action: CwToastAction | undefined = service.toasts()[0]?.action;
-    expect(action?.label).toBe('Annuler');
+    expect(action?.label).toBe('Undo');
     action?.run();
     expect(undo).toHaveBeenCalledOnce();
   });

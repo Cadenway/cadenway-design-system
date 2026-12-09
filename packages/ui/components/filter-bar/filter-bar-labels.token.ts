@@ -6,7 +6,7 @@ import type { CwFilterBarLabels } from './filter-bar.types';
  * Constant FILTER_BAR_LABELS
  *
  * @description
- * Texts provided below the injector, falling back to the French defaults.
+ * Texts provided below the injector, falling back to the English defaults.
  *
  * @type {InjectionToken<CwFilterBarLabels>}
  */

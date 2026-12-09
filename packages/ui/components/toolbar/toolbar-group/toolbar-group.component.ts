@@ -8,7 +8,7 @@ import { Component, ElementRef, inject, input, type InputSignal } from '@angular
  * A family of controls of a `cw-toolbar`, such as Filtrer, Trier, Grouper (Toolbar sheet of the
  * Design System artifact): `role="group"` named by `ariaLabel`, 4 px between its controls.
  *
- * The group hides itself when every control in it moved into the « Plus » menu.
+ * The group hides itself when every control in it moved into the “More” menu.
  */
 @Component({
   selector: 'cw-toolbar-group',

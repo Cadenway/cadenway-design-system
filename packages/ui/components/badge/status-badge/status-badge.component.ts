@@ -27,11 +27,11 @@ const STATUS_ICON_SIZES: Record<CwBadgeSize, CwStatusIconSize> = { default: '3',
  * @class CwStatusBadge
  *
  * @description
- * The status of a task as an `outline` badge: the animated status icon and its French word, always
+ * The status of a task as an `outline` badge: the animated status icon and its word, always
  * both (Badge sheet, "Compositions Cadenway", with the product keys of `@cadenway/ui/components/status-icon`).
  *
  * `status` is one of the ten `CwStatusKey`; an unknown key reads `todo`. `from` forwards a previous
- * status so the icon morphs after mounting. `label` replaces the word (« En cours » by default, from
+ * status so the icon morphs after mounting. `label` replaces the word (« In progress » by default, from
  * `CW_STATUS_LABELS`, or the word given by `provideCwStatusLabels`). The icon is `aria-hidden`: the word is the accessible text.
  */
 @Component({
@@ -76,7 +76,7 @@ export class CwStatusBadge {
    * @readonly
    *
    * @description
-   * Replacement text for the status; null or undefined uses the provided word (`provideCwStatusLabels`, French by default).
+   * Replacement text for the status; null or undefined uses the provided word (`provideCwStatusLabels`, English by default).
    *
    * @type {InputSignal<string | null | undefined>}
    * @default undefined
@@ -102,7 +102,7 @@ export class CwStatusBadge {
    * @readonly
    *
    * @description
-   * Status words given by `provideCwStatusLabels`, or the French defaults.
+   * Status words given by `provideCwStatusLabels`, or the English defaults.
    *
    * @type {CwStatusLabels}
    */
@@ -152,7 +152,7 @@ export class CwStatusBadge {
    * @readonly
    *
    * @description
-   * Custom label when supplied, otherwise the provided word (`provideCwStatusLabels`, French by
+   * Custom label when supplied, otherwise the provided word (`provideCwStatusLabels`, English by
    * default) for the validated status.
    *
    * @type {Signal<string>}

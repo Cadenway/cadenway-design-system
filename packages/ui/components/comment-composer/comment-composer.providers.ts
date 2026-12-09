@@ -9,7 +9,7 @@ import type { CwCommentComposerProvidedLabels } from './comment-composer.types';
  * Function provideCwCommentComposerLabels
  *
  * @description
- * Supplies texts for this entry below the injector, merged over parent values and French defaults.
+ * Supplies texts for this entry below the injector, merged over parent values and English defaults.
  * Individual inputs still override the provided values. A factory runs once in an injection context.
  *
  * @param {Partial<CwCommentComposerProvidedLabels> | (() => Partial<CwCommentComposerProvidedLabels>)} labels - Texts or a factory returning them.

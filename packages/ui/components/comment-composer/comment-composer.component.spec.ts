@@ -95,7 +95,7 @@ function byName(host: HTMLElement, selector: string, name: string): HTMLElement 
  * @returns {HTMLElement} Editor textbox.
  */
 function textbox(host: HTMLElement): HTMLElement {
-  return byName(host, '[role="textbox"]', 'Commentaire');
+  return byName(host, '[role="textbox"]', 'Comment');
 }
 
 /**
@@ -357,28 +357,26 @@ describe('CwCommentComposer', () => {
     fixture.destroy();
   });
 
-  it('shows the full toolbar and keeps Envoyer disabled while the text is empty', async () => {
+  it('shows the full toolbar and keeps Send disabled while the text is empty', async () => {
     await start();
     expect(textbox(host).getAttribute('aria-multiline')).toBe('true');
-    expect(host.querySelector('[role="toolbar"]')?.getAttribute('aria-label')).toBe(
-      'Mise en forme',
-    );
-    for (const name of ['Gras', 'Italique', 'Lien', 'Liste à puces', 'Code', 'Joindre un fichier'])
+    expect(host.querySelector('[role="toolbar"]')?.getAttribute('aria-label')).toBe('Formatting');
+    for (const name of ['Bold', 'Italic', 'Link', 'Bulleted list', 'Code', 'Attach a file'])
       expect(button(host, name)).toBeTruthy();
-    expect(() => button(host, 'Mentionner une personne')).toThrow();
-    expect(button(host, 'Envoyer').disabled).toBe(true);
+    expect(() => button(host, 'Mention someone')).toThrow();
+    expect(button(host, 'Send').disabled).toBe(true);
     expect(host.querySelector('cw-comment-composer')?.hasAttribute('data-empty')).toBe(true);
   });
 
-  it('sends the Markdown with Envoyer and with Ctrl + Entrée', async () => {
+  it('sends the Markdown with Send and with Ctrl + Enter', async () => {
     await start();
     paste(textbox(host), 'Correctif prêt');
     await fixture.whenStable();
     expect(component.draft()).toBe('Correctif prêt');
-    const sendButton: HTMLButtonElement = button(host, 'Envoyer');
+    const sendButton: HTMLButtonElement = button(host, 'Send');
     expect(sendButton.disabled).toBe(false);
     const keys: NodeListOf<HTMLElement> = sendButton.querySelectorAll('[aria-hidden="true"] kbd');
-    expect(Array.from(keys, (key: HTMLElement) => key.textContent)).toEqual(['Ctrl', 'Entrée']);
+    expect(Array.from(keys, (key: HTMLElement) => key.textContent)).toEqual(['Ctrl', 'Enter']);
 
     sendButton.click();
     press(textbox(host), 'Enter', { ctrlKey: true });
@@ -392,10 +390,10 @@ describe('CwCommentComposer', () => {
     component.draft.set('relire');
     await start();
     press(textbox(host), 'a', { ctrlKey: true });
-    button(host, 'Gras').click();
+    button(host, 'Bold').click();
     await fixture.whenStable();
     expect(component.draft()).toBe('**relire**');
-    expect(button(host, 'Gras').getAttribute('aria-pressed')).toBe('true');
+    expect(button(host, 'Bold').getAttribute('aria-pressed')).toBe('true');
   });
 
   it('reports the mentioned people on submit', async () => {
@@ -423,7 +421,7 @@ describe('CwCommentComposer', () => {
     ]);
     await start();
     expect(host.querySelectorAll('cw-attachment')).toHaveLength(2);
-    expect(button(host, 'Envoyer').disabled).toBe(true);
+    expect(button(host, 'Send').disabled).toBe(true);
 
     component.files.update((files: readonly CwAttachmentDraft[]) =>
       files.map((file: CwAttachmentDraft) =>
@@ -431,10 +429,10 @@ describe('CwCommentComposer', () => {
       ),
     );
     await fixture.whenStable();
-    button(host, 'Envoyer').click();
+    button(host, 'Send').click();
     expect(component.submitted[0].attachments).toEqual(['f1', 'f2']);
 
-    button(host, 'Retirer capture-excel.png').click();
+    button(host, 'Remove capture-excel.png').click();
     await fixture.whenStable();
     expect(component.removed).toEqual(['f1']);
     expect(component.files().map((file: CwAttachmentDraft) => file.id)).toEqual(['f2']);
@@ -447,20 +445,20 @@ describe('CwCommentComposer', () => {
     expect(component.added).toEqual([[file]]);
   });
 
-  it('saves or cancels in edit mode, Échap cancelling', async () => {
+  it('saves or cancels in edit mode, Escape cancelling', async () => {
     component.mode.set('edit');
     component.draft.set('L’export garde les accents.');
     await start();
-    expect(() => button(host, 'Envoyer')).toThrow();
-    button(host, 'Enregistrer').click();
+    expect(() => button(host, 'Send')).toThrow();
+    button(host, 'Save').click();
     expect(component.submitted[0].markdown).toBe('L’export garde les accents.');
 
-    button(host, 'Annuler').click();
+    button(host, 'Cancel').click();
     press(textbox(host), 'Escape');
     expect(component.cancelled).toBe(2);
   });
 
-  it('shows a send failure with Réessayer and keeps the text', async () => {
+  it('shows a send failure with Retry and keeps the text', async () => {
     component.draft.set('Peux-tu relire ?');
     component.error.set('Envoi impossible : connexion perdue. Votre texte est conservé.');
     await start();
@@ -470,16 +468,16 @@ describe('CwCommentComposer', () => {
     );
     expect(textbox(host).getAttribute('aria-invalid')).toBe('true');
     expect(textbox(host).getAttribute('aria-describedby')).toBe(alert?.id);
-    button(host, 'Réessayer').click();
+    button(host, 'Retry').click();
     expect(component.retried).toBe(1);
     expect(component.draft()).toBe('Peux-tu relire ?');
   });
 
-  it('shows the spinner of Envoyer while sending and refuses a second send', async () => {
+  it('shows the spinner of Send while sending and refuses a second send', async () => {
     component.draft.set('Envoi');
     component.sending.set(true);
     await start();
-    const send: HTMLButtonElement = button(host, 'Envoyer');
+    const send: HTMLButtonElement = button(host, 'Send');
     expect(send.getAttribute('aria-busy')).toBe('true');
     press(textbox(host), 'Enter', { ctrlKey: true });
     expect(component.submitted).toEqual([]);
@@ -489,8 +487,8 @@ describe('CwCommentComposer', () => {
     component.variant.set('compact');
     await start();
     expect(host.querySelector('[role="toolbar"]')).toBeNull();
-    expect(button(host, 'Joindre un fichier')).toBeTruthy();
-    expect(button(host, 'Envoyer').disabled).toBe(true);
+    expect(button(host, 'Attach a file')).toBeTruthy();
+    expect(button(host, 'Send').disabled).toBe(true);
 
     textbox(host).dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
     await fixture.whenStable();
@@ -502,7 +500,7 @@ describe('CwCommentComposer', () => {
     component.off.set(true);
     await start();
     expect(host.querySelector('[role="textbox"]')).toBeNull();
-    expect(host.textContent).toContain('Commentaires désactivés');
+    expect(host.textContent).toContain('Comments are turned off');
     expect(host.querySelector('cw-comment-composer')?.getAttribute('aria-disabled')).toBe('true');
   });
 
@@ -654,7 +652,7 @@ describe('CwCommentComposer', () => {
 
       reactive.componentInstance.control.disable();
       await reactive.whenStable();
-      expect(element.textContent).toContain('Commentaires désactivés');
+      expect(element.textContent).toContain('Comments are turned off');
       reactive.destroy();
     });
   });

@@ -128,7 +128,7 @@ export const TaskDetail: Story = {
         <section class="absolute inset-y-0 right-0 flex w-[400px] max-w-[calc(100%-3rem)] flex-col border-l bg-popover text-popover-foreground">
           ${DETAIL}
           <span class="absolute top-2.5 right-3 flex">
-            <button cwButton variant="ghost" size="icon-sm" class="text-muted-foreground" aria-label="Fermer">
+            <button cwButton variant="ghost" size="icon-sm" class="text-muted-foreground" aria-label="Close">
               <ng-icon name="phosphorXBold" aria-hidden="true" />
             </button>
           </span>
@@ -183,9 +183,7 @@ export const Keyboard: Story = {
     const sheet: HTMLElement = await within(document.body).findByRole('dialog', {
       name: "Corriger l'export CSV des tâches",
     });
-    await waitFor(() =>
-      expect(within(sheet).getByRole('button', { name: 'Fermer' })).toHaveFocus(),
-    );
+    await waitFor(() => expect(within(sheet).getByRole('button', { name: 'Close' })).toHaveFocus());
 
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(document.body.querySelector('[role="dialog"]')).toBeNull());
@@ -193,7 +191,7 @@ export const Keyboard: Story = {
   },
 };
 
-/** The bottom edge, opened: it rises with `animate-drawer-in`; « Fermer » closes it. */
+/** The bottom edge, opened: it rises with `animate-drawer-in`; “Close” closes it. */
 export const Bottom: Story = {
   render: () => ({
     template: `
@@ -204,7 +202,7 @@ export const Bottom: Story = {
           <p cwSheetDescription>Dans Produit › Sprint 14</p>
         </cw-sheet-header>
         <cw-sheet-footer>
-          <button cwButton variant="outline" cwSheetClose>Fermer</button>
+          <button cwButton variant="outline" cwSheetClose>Close</button>
           <button cwButton class="ml-auto" (click)="bulk.close()">Déplacer</button>
         </cw-sheet-footer>
       </cw-sheet>`,
@@ -216,7 +214,7 @@ export const Bottom: Story = {
     const sheet: HTMLElement = await within(document.body).findByRole('dialog', {
       name: '3 tâches sélectionnées',
     });
-    await userEvent.click(within(sheet).getByRole('button', { name: 'Fermer' }));
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Close' }));
     await waitFor(() => expect(document.body.querySelector('[role="dialog"]')).toBeNull());
   },
 };

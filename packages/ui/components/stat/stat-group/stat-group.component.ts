@@ -29,7 +29,7 @@ const LAYOUTS: Record<CwStatGroupLayout, string> = {
  * without shadow (Stat sheet of the Design System artifact, "Groupe").
  *
  * Project up to four `cw-stat` into it; each stat drops its own card inside a group. It is a
- * `role="group"` named by `ariaLabel` (« Semaine 46 »); put it in a titled section of the page.
+ * `role="group"` named by `ariaLabel` (“Week 46”); put it in a titled section of the page.
  * `layout="responsive"` lays the stats out two by two with inner borders below 1024 px and in one
  * row from 1024 px (home, dashboards and goals of the mockup). Style hook: `data-layout`.
  */

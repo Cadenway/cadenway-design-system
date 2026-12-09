@@ -69,7 +69,7 @@ type Story = StoryObj;
  * @returns {string} Date formatted for the example.
  */
 const absoluteTime: CwMessageTimeFormatter = (time: Date): string =>
-  new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' }).format(time);
+  new Intl.DateTimeFormat('en-US', { dateStyle: 'long' }).format(time);
 
 /** Message and reply dates formatted by the consumer. */
 export const CustomTime: Story = {
@@ -77,7 +77,7 @@ export const CustomTime: Story = {
     props: { time: new Date(2026, 10, 12), formatTime: absoluteTime },
     template: `
       <cw-message class="max-w-xl" author="Camille" [time]="time" [formatTime]="formatTime">
-        <cw-bubble>Un message daté.</cw-bubble>
+        <cw-bubble>A dated message.</cw-bubble>
         <cw-message-thread [count]="1" [lastReplyAt]="time" [formatTime]="formatTime" />
       </cw-message>`,
   }),
@@ -160,13 +160,13 @@ export const Variants: Story = {
       <cw-message-group class="max-w-xl">
         <cw-message author="Karim Benali" [time]="incoming">
           <cw-message-avatar><cw-avatar name="Karim Benali" /></cw-message-avatar>
-          <cw-bubble>J'ai reproduit le bug : Excel ouvre le CSV en Windows-1252.</cw-bubble>
+          <cw-bubble>I reproduced the bug: Excel opens the CSV as Windows-1252.</cw-bubble>
         </cw-message>
         <cw-message variant="outgoing" [time]="outgoing">
-          <cw-bubble>Merci, je relis dès que c'est en revue.</cw-bubble>
+          <cw-bubble>Thanks, I'll review it once it's in review.</cw-bubble>
         </cw-message>
-        <cw-message variant="system" icon="lightning" title="Automatisation « Terminé → archiver » active">
-          La tâche sera archivée 7 jours après son passage à Terminé.
+        <cw-message variant="system" icon="lightning" title="Automation “Done → archive” is on">
+          The task will be archived 7 days after it moves to Done.
         </cw-message>
       </cw-message-group>`,
   }),
@@ -180,12 +180,12 @@ export const Grouped: Story = {
       <cw-message-group class="max-w-xl">
         <cw-message author="Inès Duval" [time]="first" edited>
           <cw-message-avatar><cw-avatar name="Inès Duval" /></cw-message-avatar>
-          <cw-bubble>La maquette du Calendrier est prête.</cw-bubble>
+          <cw-bubble>The Calendar mockup is ready.</cw-bubble>
         </cw-message>
         <cw-message author="Inès Duval" [time]="second">
           <cw-message-avatar><cw-avatar name="Inès Duval" /></cw-message-avatar>
           <cw-bubble>
-            <a href="#karim">@Karim Benali</a> tu peux vérifier le glisser-déposer ?
+            <a href="#karim">@Karim Benali</a> can you check drag and drop?
             <cw-bubble-reactions>
               <button cwBubbleReaction icon="thumbs-up" label="D'accord" [count]="2" [(pressed)]="liked"></button>
               <button cwBubbleReaction icon="eyes" label="Je regarde" [count]="1"></button>
@@ -204,11 +204,11 @@ export const Assistant: Story = {
       <cw-message-group class="max-w-xl">
         <cw-message author="Assistant Cadenway" [time]="writing" busy>
           <cw-message-avatar icon="sparkle" />
-          <cw-bubble>Lecture des 48 commentaires…</cw-bubble>
+          <cw-bubble>Reading 48 comments…</cw-bubble>
         </cw-message>
         <cw-message author="Assistant Cadenway" [time]="answer">
           <cw-message-avatar icon="sparkle" />
-          <cw-bubble tone="warning" title="Réponse incomplète">La limite de contexte est atteinte : seuls les 40 derniers commentaires ont été lus.</cw-bubble>
+          <cw-bubble tone="warning" title="Incomplete answer">The context limit was reached: only the last 40 comments were read.</cw-bubble>
         </cw-message>
       </cw-message-group>`,
   }),
@@ -219,9 +219,9 @@ export const AttachmentsAndThread: Story = {
   render: () => ({
     props: { time: ago(70), lastReply: ago(65) },
     template: `
-      <cw-message class="max-w-xl" author="Karim Benali" [time]="time" tone="warning" title="1 pièce jointe bloquée : migrer.exe, type de fichier refusé.">
+      <cw-message class="max-w-xl" author="Karim Benali" [time]="time" tone="warning" title="1 attachment blocked: migrate.exe, file type not allowed.">
         <cw-message-avatar><cw-avatar name="Karim Benali" /></cw-message-avatar>
-        <cw-bubble>Avant et après le correctif :</cw-bubble>
+        <cw-bubble>Before and after the fix:</cw-bubble>
         <cw-attachment name="capture-excel.png" [fileSize]="319488" />
         <cw-attachment name="specs-export.pdf" [fileSize]="188416" />
         <cw-message-thread [count]="3" [lastReplyAt]="lastReply" [participants]="['Karim Benali', 'Inès Duval']" />
@@ -235,16 +235,16 @@ export const StateNotes: Story = {
     props: { time: ago(20) },
     template: `
       <div class="flex max-w-xl flex-col gap-4">
-        <cw-message variant="outgoing" [time]="time" tone="info" title="Modifié · visible par vous seul">
-          <cw-bubble>Je relis la PR après le déjeuner.</cw-bubble>
+        <cw-message variant="outgoing" [time]="time" tone="info" title="Edited · only visible to you">
+          <cw-bubble>I'll review the PR after lunch.</cw-bubble>
         </cw-message>
-        <cw-message variant="outgoing" [time]="time" tone="success" title="Converti en tâche CAD-493">
-          <cw-bubble>Ajouter un test sur les accents.</cw-bubble>
+        <cw-message variant="outgoing" [time]="time" tone="success" title="Converted to task CAD-493">
+          <cw-bubble>Add a test for accents.</cw-bubble>
         </cw-message>
         <cw-message author="Léa Martin" [time]="time">
           <cw-message-avatar><cw-avatar name="Léa Martin" /></cw-message-avatar>
           <cw-bubble>Maquettes ici : drive-partage.example/cal</cw-bubble>
-          <cw-message-note tone="warning">Lien externe signalé : domaine non approuvé par l'instance.</cw-message-note>
+          <cw-message-note tone="warning">External link flagged: domain not approved by the instance.</cw-message-note>
         </cw-message>
       </div>`,
   }),
@@ -261,14 +261,14 @@ export const StateNotes: Story = {
   },
 };
 
-/** Sending (« Envoi… ») and failed sending (Réessayer, Supprimer). */
+/** Sending (“Sending…”) and failed sending (Retry, Delete). */
 export const SendingAndFailed: Story = {
   render: () => ({
     props: { time: ago(0) },
     template: `
       <div class="flex max-w-xl flex-col gap-4">
         <cw-message variant="outgoing" [time]="time" status="sending">
-          <cw-bubble>Testé sur Excel 2019 : les accents passent.</cw-bubble>
+          <cw-bubble>Tested on Excel 2019: accents come through.</cw-bubble>
         </cw-message>
         <cw-message variant="outgoing" [time]="time" status="failed">
           <cw-bubble>Je fusionne ce soir.</cw-bubble>
@@ -277,15 +277,15 @@ export const SendingAndFailed: Story = {
   }),
 };
 
-/** System notices in every tone; the error one is an alert with Réessayer. */
+/** System notices in every tone; the error one is an alert with Retry. */
 export const SystemTones: Story = {
   render: () => ({
     template: `
       <div class="grid max-w-3xl grid-cols-2 gap-3">
-        <cw-message variant="system" tone="info" title="Ce fil est visible par toute l'équipe Produit.">12 personnes peuvent lire et répondre.</cw-message>
-        <cw-message variant="system" tone="success" title="Tâche fusionnée avec CAD-471.">Commentaires et pièces jointes sont regroupés ici.</cw-message>
-        <cw-message variant="system" tone="warning" action="Inviter" title="Ce commentaire mentionne une personne qui n'a pas accès à l'espace.">Samuel Roux ne recevra pas de notification.</cw-message>
-        <cw-message variant="system" tone="error" action="Réessayer" title="Impossible de charger les 12 messages précédents.">Vérifiez votre connexion, puis réessayez.</cw-message>
+        <cw-message variant="system" tone="info" title="This thread is visible to the whole Product team.">12 people can read and reply.</cw-message>
+        <cw-message variant="system" tone="success" title="Task merged with CAD-471.">Comments and attachments are gathered here.</cw-message>
+        <cw-message variant="system" tone="warning" action="Invite" title="This comment mentions someone without access to the space.">Samuel Roux will not be notified.</cw-message>
+        <cw-message variant="system" tone="error" action="Retry" title="Could not load the 12 previous messages.">Check your connection, then try again.</cw-message>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -308,20 +308,20 @@ export const Keyboard: Story = {
     template: `
       <cw-message class="max-w-xl" author="Karim Benali" [time]="time">
         <cw-message-avatar><cw-avatar name="Karim Benali" /></cw-message-avatar>
-        <cw-bubble>J'ai reproduit le bug.</cw-bubble>
+        <cw-bubble>I reproduced the bug.</cw-bubble>
       </cw-message>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: { getByRole: (role: string, options: { name: string }) => HTMLElement } = within(
       light(canvasElement),
     );
-    const toolbar: HTMLElement = scope.getByRole('toolbar', { name: 'Actions du message' });
+    const toolbar: HTMLElement = scope.getByRole('toolbar', { name: 'Message actions' });
 
     await userEvent.tab();
-    await expect(within(toolbar).getByRole('button', { name: 'Réagir' })).toHaveFocus();
+    await expect(within(toolbar).getByRole('button', { name: 'React' })).toHaveFocus();
     await userEvent.keyboard('{ArrowRight}');
-    await expect(within(toolbar).getByRole('button', { name: 'Répondre' })).toHaveFocus();
+    await expect(within(toolbar).getByRole('button', { name: 'Reply' })).toHaveFocus();
     await userEvent.keyboard('{End}');
-    await expect(within(toolbar).getByRole('button', { name: "Plus d'actions" })).toHaveFocus();
+    await expect(within(toolbar).getByRole('button', { name: 'More actions' })).toHaveFocus();
   },
 };

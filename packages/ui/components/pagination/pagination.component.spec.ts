@@ -17,28 +17,28 @@ import { CwPagination } from './pagination.component';
   imports: [CwPagination, CwPaginationLink],
   template: `
     <cw-pagination
-      ariaLabel="Journal d'audit"
+      ariaLabel="Audit log"
       [(page)]="page"
       [(pageSize)]="pageSize"
       [total]="total()"
       [pageSizes]="[]"
     />
     <cw-pagination
-      ariaLabel="Membres"
+      ariaLabel="Members"
       variant="simple"
       [(page)]="simplePage"
       [total]="60"
       [pageSizes]="[]"
     />
     <cw-pagination
-      ariaLabel="Sauvegardes"
+      ariaLabel="Backups"
       variant="simple"
       showRange
       [(page)]="tablePage"
       [(pageSize)]="tableSize"
       [total]="286"
     />
-    <nav aria-label="Pages routées">
+    <nav aria-label="Routed pages">
       <a cwPaginationLink href="?page=1" disabled (click)="routed.set(routed() + 1)">1</a>
     </nav>
   `,
@@ -203,52 +203,52 @@ describe('CwPagination', () => {
   });
 
   it('shows the first, the last and the neighbours of the current page', () => {
-    expect(listed(navigation(host, "Journal d'audit"))).toEqual([
-      'Première page',
-      'Précédent',
+    expect(listed(navigation(host, 'Audit log'))).toEqual([
+      'First page',
+      'Previous',
       'Page 1',
-      'Pages masquées',
+      'Hidden pages',
       'Page 5',
       'Page 6',
       'Page 7',
-      'Pages masquées',
+      'Hidden pages',
       'Page 12',
-      'Suivant',
-      'Dernière page',
+      'Next',
+      'Last page',
     ]);
-    expect(button(navigation(host, "Journal d'audit"), 'Page 6').getAttribute('aria-current')).toBe(
+    expect(button(navigation(host, 'Audit log'), 'Page 6').getAttribute('aria-current')).toBe(
       'page',
     );
   });
 
   it('goes to a page and announces it', async () => {
-    const nav: HTMLElement = navigation(host, "Journal d'audit");
+    const nav: HTMLElement = navigation(host, 'Audit log');
     button(nav, 'Page 7').click();
     await fixture.whenStable();
 
     expect(component.page()).toBe(7);
-    expect(announced).toEqual(['Page 7 sur 12']);
+    expect(announced).toEqual(['Page 7 of 12']);
     expect(button(nav, 'Page 7').getAttribute('aria-current')).toBe('page');
 
-    button(nav, 'Précédent').click();
-    button(nav, 'Dernière page').click();
+    button(nav, 'Previous').click();
+    button(nav, 'Last page').click();
     await fixture.whenStable();
     expect(component.page()).toBe(12);
   });
 
   it('disables the buttons out of bounds and keeps the focus on a button', async () => {
-    const nav: HTMLElement = navigation(host, "Journal d'audit");
+    const nav: HTMLElement = navigation(host, 'Audit log');
     component.page.set(11);
     await fixture.whenStable();
-    const next: HTMLButtonElement = button(nav, 'Suivant');
+    const next: HTMLButtonElement = button(nav, 'Next');
     next.focus();
 
     next.click();
     await fixture.whenStable();
 
     expect(next.disabled).toBe(true);
-    expect(button(nav, 'Dernière page').disabled).toBe(true);
-    expect(button(nav, 'Précédent').disabled).toBe(false);
+    expect(button(nav, 'Last page').disabled).toBe(true);
+    expect(button(nav, 'Previous').disabled).toBe(false);
     expect(document.activeElement).toBe(button(nav, 'Page 12'));
   });
 
@@ -257,11 +257,11 @@ describe('CwPagination', () => {
     component.total.set(225);
     await fixture.whenStable();
 
-    expect(listed(navigation(host, "Journal d'audit")).slice(2, -2)).toEqual([
+    expect(listed(navigation(host, 'Audit log')).slice(2, -2)).toEqual([
       'Page 1',
       'Page 2',
       'Page 3',
-      'Pages masquées',
+      'Hidden pages',
       'Page 9',
     ]);
   });
@@ -270,18 +270,18 @@ describe('CwPagination', () => {
     component.total.set(40);
     await fixture.whenStable();
 
-    const nav: HTMLElement = navigation(host, "Journal d'audit");
+    const nav: HTMLElement = navigation(host, 'Audit log');
     expect(button(nav, 'Page 2').getAttribute('aria-current')).toBe('page');
-    expect(button(nav, 'Suivant').disabled).toBe(true);
+    expect(button(nav, 'Next').disabled).toBe(true);
   });
 
-  it('reads « Page 1 sur 3 » between the labelled buttons of the simple variant', async () => {
-    const nav: HTMLElement = navigation(host, 'Membres');
+  it('reads “Page 1 of 3” between the labelled buttons of the simple variant', async () => {
+    const nav: HTMLElement = navigation(host, 'Members');
 
-    expect(listed(nav)).toEqual(['Précédent', 'Page 1 sur 3', 'Suivant']);
-    expect(button(nav, 'Précédent').disabled).toBe(true);
+    expect(listed(nav)).toEqual(['Previous', 'Page 1 of 3', 'Next']);
+    expect(button(nav, 'Previous').disabled).toBe(true);
 
-    button(nav, 'Suivant').click();
+    button(nav, 'Next').click();
     await fixture.whenStable();
     expect(component.simplePage()).toBe(2);
   });
@@ -289,18 +289,18 @@ describe('CwPagination', () => {
   it('shows the range, the page size and the status around the table bar', () => {
     const bar: HTMLElement = host.querySelectorAll<HTMLElement>('cw-pagination')[2];
 
-    expect(bar.textContent).toContain('51–75 sur 286');
-    expect(bar.textContent).toContain('Page 3 sur 12');
+    expect(bar.textContent).toContain('51–75 of 286');
+    expect(bar.textContent).toContain('Page 3 of 12');
     const select: HTMLElement | null = bar.querySelector<HTMLElement>('[role="combobox"]');
     expect(select?.id).toBeTruthy();
     expect(bar.querySelector(`label[for="${select?.id ?? ''}"]`)?.textContent.trim()).toBe(
-      'Lignes par page',
+      'Rows per page',
     );
-    expect(listed(navigation(host, 'Sauvegardes'))).toEqual([
-      'Première page',
-      'Page précédente',
-      'Page suivante',
-      'Dernière page',
+    expect(listed(navigation(host, 'Backups'))).toEqual([
+      'First page',
+      'Previous page',
+      'Next page',
+      'Last page',
     ]);
   });
 
@@ -316,14 +316,14 @@ describe('CwPagination', () => {
 
     expect(component.tableSize()).toBe(50);
     expect(component.tablePage()).toBe(1);
-    expect(bar.textContent).toContain('1–50 sur 286');
-    expect(announced).toEqual(['Page 1 sur 6']);
+    expect(bar.textContent).toContain('1–50 of 286');
+    expect(announced).toEqual(['Page 1 of 6']);
   });
 
   it('disables a routed link through aria-disabled and the tab order', () => {
     const link: HTMLAnchorElement | null = navigation(
       host,
-      'Pages routées',
+      'Routed pages',
     ).querySelector<HTMLAnchorElement>('a');
     link?.click();
 
@@ -337,20 +337,20 @@ describe('provideCwLocale', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        provideCwLocale('en-US'),
+        provideCwLocale('de-DE'),
         { provide: LiveAnnouncer, useValue: { announce: () => Promise.resolve() } },
       ],
     });
   });
 
-  it('formats the total in the range in English', () => {
+  it('formats the total in the range for the provided locale', () => {
     const fixture: ComponentFixture<CwPagination> = TestBed.createComponent(CwPagination);
-    fixture.componentRef.setInput('ariaLabel', "Journal d'audit");
+    fixture.componentRef.setInput('ariaLabel', 'Audit log');
     fixture.componentRef.setInput('total', 1240);
     fixture.componentRef.setInput('showRange', true);
     fixture.detectChanges();
 
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('1–25 sur 1,240');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('1–25 of 1.240');
   });
 });
 
@@ -358,11 +358,11 @@ describe('provideCwPaginationLabels', () => {
   it('uses supplied text in the hosted declarations', () => {
     TestBed.configureTestingModule({
       imports: [Host],
-      providers: [provideCwPaginationLabels({ previousText: 'Previous' })],
+      providers: [provideCwPaginationLabels({ previousText: 'Back' })],
     });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.detectChanges();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
-    expect(host.textContent).toContain('Previous');
+    expect(host.textContent).toContain('Back');
   });
 });

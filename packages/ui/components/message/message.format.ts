@@ -1,6 +1,6 @@
 /*
  * Message times in the provided locale, internal to the entry point. Mockup `App.dc.html`:
- * « à l'instant », « il y a 2 h », « hier »; Message sheet: « 10:42 », « hier 17:20 ».
+ * “just now”, “2 hr. ago”, “yesterday”; Message sheet: “10:42 AM”, “yesterday 5:20 PM” (in English).
  */
 
 import { ɵperLocale, ɵsameDay } from '@cadenway/ui/core';
@@ -37,7 +37,7 @@ interface MessageFormats {
    * Property clock
    *
    * @description
-   * Hours and minutes (« 10:42 » in French).
+   * Hours and minutes (“10:42 AM” in English).
    *
    * @type {Intl.DateTimeFormat}
    * @readonly
@@ -48,7 +48,7 @@ interface MessageFormats {
    * Property day
    *
    * @description
-   * Day and abbreviated month (« 12 nov. » in French).
+   * Day and abbreviated month (“Nov 12” in English).
    *
    * @type {Intl.DateTimeFormat}
    * @readonly
@@ -70,7 +70,7 @@ interface MessageFormats {
    * Property relative
    *
    * @description
-   * Short relative time for recent minutes (« il y a 5 min » in French).
+   * Short relative time for recent minutes (“5 min. ago” in English).
    *
    * @type {Intl.RelativeTimeFormat}
    * @readonly
@@ -81,7 +81,7 @@ interface MessageFormats {
    * Property relativeDay
    *
    * @description
-   * Relative time with calendar words (« hier » in French).
+   * Relative time with calendar words (“yesterday” in English).
    *
    * @type {Intl.RelativeTimeFormat}
    * @readonly
@@ -117,7 +117,7 @@ const FORMATS: (locale: string) => MessageFormats = ɵperLocale(
  * @param {Date} time - Message timestamp to format.
  * @param {string} locale - BCP 47 language tag of the time.
  *
- * @returns {string} Local time, for example « 10:42 » in French.
+ * @returns {string} Local time, for example “10:42 AM” in English.
  */
 export function clockTime(time: Date, locale: string): string {
   return FORMATS(locale).clock.format(time);
@@ -127,8 +127,8 @@ export function clockTime(time: Date, locale: string): string {
  * Function messageTime
  *
  * @description
- * The time shown in a message header: `justNow` under a minute, « il y a 5 min » under an hour,
- * « 10:42 » the same day, « hier 17:20 » the day before, « 12 nov. 10:42 » before that (with the
+ * The time shown in a message header: `justNow` under a minute, “5 min. ago” under an hour,
+ * “10:42 AM” the same day, “yesterday 5:20 PM” the day before, “Nov 12 10:42 AM” before that (with the
  * year when it differs); the words and formats are those of `locale`.
  *
  * @param {Date} time - Timestamp of the message.

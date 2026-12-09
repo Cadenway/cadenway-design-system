@@ -74,7 +74,7 @@ export type CwDialogCloseReason = 'escape' | 'overlay' | 'close' | 'action';
  * Interface CwDialogLabels
  *
  * @description
- * The texts of a dialog, French by default (`CW_DIALOG_LABELS`), replaced for an application or a
+ * The texts of a dialog, English by default (`CW_DIALOG_LABELS`), replaced for an application or a
  * subtree with `provideCwDialogLabels`.
  */
 export interface CwDialogLabels {

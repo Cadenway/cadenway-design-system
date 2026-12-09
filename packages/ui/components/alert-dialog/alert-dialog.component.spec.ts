@@ -436,7 +436,7 @@ describe('CwAlertDialog', () => {
     const action: HTMLButtonElement = button(dialog, "Supprimer l'espace");
 
     expect(document.querySelector(`label[for="${field.id}"]`)?.textContent.trim()).toBe(
-      'Pour confirmer, saisissez Marketing',
+      'To confirm, type Marketing',
     );
     expect(document.activeElement).toBe(field);
     expect(action.getAttribute('aria-disabled')).toBe('true');
@@ -460,7 +460,7 @@ describe('CwAlertDialog', () => {
     expect(alertDialog()).toBeNull();
   });
 
-  it('lists the first eight items, then « + n autres »', async () => {
+  it('lists the first eight items, then « + n more »', async () => {
     host.items.set(Array.from({ length: 10 }, (_, index) => `CAD-${String(400 + index)}`));
     const dialog: HTMLElement = await openFromTrigger();
 
@@ -469,7 +469,7 @@ describe('CwAlertDialog', () => {
     );
     expect(lines).toHaveLength(9);
     expect(lines[0]).toBe('CAD-400');
-    expect(lines[8]).toBe('+ 2 autres');
+    expect(lines[8]).toBe('+ 2 more');
   });
 
   it('lists nothing for a single item, already named in the title', async () => {
@@ -485,8 +485,8 @@ describe('provideCwAlertDialogLabels', () => {
     TestBed.configureTestingModule({
       providers: [
         provideCwAlertDialogLabels({
-          confirm: 'Type to confirm',
-          more: (count) => `+ ${String(count)} more`,
+          confirm: 'Type the name to confirm',
+          more: (count) => `and ${String(count)} others`,
         }),
       ],
     });
@@ -497,15 +497,15 @@ describe('provideCwAlertDialogLabels', () => {
     fixture.componentInstance.items.set(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
     button(fixture.nativeElement as HTMLElement, "Supprimer l'espace").click();
     await fixture.whenStable();
-    expect(alertDialog()?.textContent).toContain('Type to confirm');
-    expect(alertDialog()?.textContent).toContain('more');
-    expect(alertDialog()?.textContent).not.toContain('Pour confirmer, saisissez');
+    expect(alertDialog()?.textContent).toContain('Type the name to confirm');
+    expect(alertDialog()?.textContent).toContain('and 2 others');
+    expect(alertDialog()?.textContent).not.toContain('To confirm, type');
     fixture.destroy();
   });
 
   it('places the text inside a label holding the {text} placeholder', async () => {
     TestBed.configureTestingModule({
-      providers: [provideCwAlertDialogLabels({ confirm: 'Saisissez « {text} » pour confirmer' })],
+      providers: [provideCwAlertDialogLabels({ confirm: 'Type “{text}” to confirm' })],
     });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.autoDetectChanges();
@@ -517,7 +517,7 @@ describe('provideCwAlertDialogLabels', () => {
     if (!dialog) throw new Error('Alert dialog not open');
     const field: HTMLInputElement = textbox(dialog);
     expect(document.querySelector(`label[for="${field.id}"]`)?.textContent.trim()).toBe(
-      'Saisissez « Atelier Nord » pour confirmer',
+      'Type “Atelier Nord” to confirm',
     );
     fixture.destroy();
   });

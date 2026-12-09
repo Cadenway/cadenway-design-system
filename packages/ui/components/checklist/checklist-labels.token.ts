@@ -8,7 +8,7 @@ import type { CwChecklistProvidedLabels } from './checklist.types';
  * Constant CHECKLIST_LABELS
  *
  * @description
- * Texts provided to this entry, falling back to the French defaults.
+ * Texts provided to this entry, falling back to the English defaults.
  *
  * @type {InjectionToken<CwChecklistProvidedLabels>}
  */

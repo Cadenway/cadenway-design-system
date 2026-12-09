@@ -12,7 +12,7 @@ import type { CwPasswordStrengthLabels } from './password-strength.types';
  * Sets the texts of every `cw-password-strength` and `cw-password-strength-level` below the
  * injector it is provided in (the application, a route or a component subtree), for example the
  * English source copy of an application translated with `$localize`. The texts are merged over
- * those of the parent injector, then over the French defaults (`CW_PASSWORD_STRENGTH_LABELS`); a
+ * those of the parent injector, then over the English defaults (`CW_PASSWORD_STRENGTH_LABELS`); a
  * meter's `rules` input still replaces its rule texts. A function is called once, in an injection
  * context, when a meter first reads its texts.
  *

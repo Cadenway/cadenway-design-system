@@ -206,11 +206,11 @@ const COMMENT: RegExp = /^\s*(#|\/\/)/;
  * copy button (Code Block sheet of the Design System artifact). No syntax coloring: plain text.
  *
  * `code` is split on line breaks. With `diff`, a leading `+` or `-` marks an added or removed line:
- * the sign is drawn (never the color alone) with a hidden « ajouté » / « retiré », removed lines have
+ * the sign is drawn (never the color alone) with a hidden “added” / “removed”, removed lines have
  * no number, and the copy button copies the resulting code (removed lines dropped, signs stripped).
  * `highlight` lists the line numbers to put forward; in a `destructive` block they are the error
  * lines, in the error color. Numbers and signs are `aria-hidden` and not selectable, so a manual
- * copy takes the code only. The copy button (CDK `Clipboard`) turns into « Copié » for 2 s, is
+ * copy takes the code only. The copy button (CDK `Clipboard`) turns into “Copied” for 2 s, is
  * announced (CDK `LiveAnnouncer`) and emits `copied` with the copied text. The code area becomes
  * focusable when its lines overflow, for the arrow keys; `wrap` folds long lines instead.
  */

@@ -170,7 +170,7 @@ describe('CwDropzone', () => {
    */
   function browse(): HTMLButtonElement {
     const button: HTMLButtonElement | undefined = Array.from(host.querySelectorAll('button')).find(
-      (element) => element.getAttribute('aria-label')?.startsWith('parcourez les fichiers'),
+      (element) => element.getAttribute('aria-label')?.startsWith('browse files'),
     );
     if (!button) throw new Error('No browse button');
     return button;
@@ -200,8 +200,8 @@ describe('CwDropzone', () => {
 
     browse().click();
 
-    expect(browse().getAttribute('aria-label')).toBe('parcourez les fichiers (1 Mo max.)');
-    expect(browse().textContent.trim()).toBe('parcourez');
+    expect(browse().getAttribute('aria-label')).toBe('browse files (1 MB max.)');
+    expect(browse().textContent.trim()).toBe('browse');
     expect(click).toHaveBeenCalledOnce();
     expect(input.accept).toBe('.png,.pdf,image/*');
   });
@@ -241,8 +241,8 @@ describe('CwDropzone', () => {
     await fixture.whenStable();
 
     expect(zone.dataset['state']).toBe('over');
-    expect(zone.textContent).toContain('Relâchez pour joindre');
-    expect(zone.textContent).toContain('2 fichiers');
+    expect(zone.textContent).toContain('Release to attach');
+    expect(zone.textContent).toContain('2 files');
 
     const dropped: File = file('a.png', 1, 'image/png');
     const drop: Event = dragEvent('drop', [dropped]);
@@ -260,7 +260,7 @@ describe('CwDropzone', () => {
 
     expect(zone.dataset['state']).toBe('reject');
     expect(zone.getAttribute('role')).toBe('alert');
-    expect(zone.textContent).toContain('Type non accepté');
+    expect(zone.textContent).toContain('File type not accepted');
 
     zone.dispatchEvent(dragEvent('dragleave'));
     await fixture.whenStable();
@@ -285,7 +285,7 @@ describe('CwDropzone', () => {
     await fixture.whenStable();
 
     expect(zone.getAttribute('aria-disabled')).toBe('true');
-    expect(zone.textContent).toContain('Limite atteinte : 10 fichiers');
+    expect(zone.textContent).toContain('Limit reached: 10 files');
 
     zone.dispatchEvent(dragEvent('drop', [file('a.png', 1, 'image/png')]));
     await fixture.whenStable();
@@ -295,17 +295,17 @@ describe('CwDropzone', () => {
 
 describe('provideCwLocale', () => {
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideCwLocale('en-US')] });
+    TestBed.configureTestingModule({ providers: [provideCwLocale('de-DE')] });
   });
 
-  it('formats the default size limit in English', () => {
+  it('formats the default size limit in the provided locale', () => {
     const fixture: ComponentFixture<CwDropzone> = TestBed.createComponent(CwDropzone);
     fixture.detectChanges();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
 
     expect(host.textContent).toContain('50 MB max.');
     expect(host.querySelector('button')?.getAttribute('aria-label')).toBe(
-      'parcourez les fichiers (50 MB max.)',
+      'browse files (50 MB max.)',
     );
   });
 });
@@ -313,11 +313,11 @@ describe('provideCwLocale', () => {
 describe('provideCwDropzoneLabels', () => {
   it('replaces the zone title', async () => {
     TestBed.configureTestingModule({
-      providers: [provideCwDropzoneLabels({ title: 'Drop files' })],
+      providers: [provideCwDropzoneLabels({ title: 'Drag files here' })],
     });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.autoDetectChanges();
     await fixture.whenStable();
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Drop files');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Drag files here');
   });
 });

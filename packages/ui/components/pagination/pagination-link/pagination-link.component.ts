@@ -73,7 +73,7 @@ const REST: string = 'font-medium hover:bg-accent hover:text-accent-foreground';
  * builds a routed pagination by hand. `current` marks the page shown (`aria-current="page"`,
  * `bg-selected font-semibold`, no hover effect). `disabled` is native on `<button>`; on `<a>` it
  * sets `aria-disabled`, leaves the tab order and swallows clicks before the consumer's own
- * `(click)`. Name an icon-only link with `aria-label` (« Page suivante »), a number with « Page 6 ».
+ * `(click)`. Name an icon-only link with `aria-label` (“Next page”), a number with “Page 6”.
  * Every press draws the ripple (`CwRipple`), except under reduced motion.
  */
 @Component({

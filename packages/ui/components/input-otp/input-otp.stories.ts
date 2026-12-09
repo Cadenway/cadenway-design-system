@@ -83,9 +83,9 @@ export const States: Story = {
   render: () => ({
     template: `
       <div class="flex flex-col gap-4">
-        <cw-input-otp ariaLabel="Code à 6 chiffres (vide)">${SIX}</cw-input-otp>
-        <cw-input-otp ariaLabel="Code à 6 chiffres (en saisie)" value="482">${SIX}</cw-input-otp>
-        <cw-input-otp ariaLabel="Code à 6 chiffres (rempli)" value="482913">${SIX}</cw-input-otp>
+        <cw-input-otp ariaLabel="6-digit code (empty)">${SIX}</cw-input-otp>
+        <cw-input-otp ariaLabel="6-digit code (typing)" value="482">${SIX}</cw-input-otp>
+        <cw-input-otp ariaLabel="6-digit code (filled)" value="482913">${SIX}</cw-input-otp>
       </div>`,
   }),
 };
@@ -96,10 +96,10 @@ export const FullWidth: Story = {
     template: `
       <div class="grid gap-4">
         <div class="w-full max-w-sm">
-          <cw-input-otp fullWidth ariaLabel="Code de vérification">${SIX}</cw-input-otp>
+          <cw-input-otp fullWidth ariaLabel="Verification code">${SIX}</cw-input-otp>
         </div>
         <div class="w-full max-w-44">
-          <cw-input-otp fullWidth ariaLabel="Code de vérification (champ étroit)">
+          <cw-input-otp fullWidth ariaLabel="Verification code (narrow field)">
             <cw-input-otp-group>
               @for (index of [0, 1, 2, 3]; track index) {
                 <cw-input-otp-slot [index]="index" />
@@ -147,16 +147,16 @@ export const Invalid: Story = {
   render: () => ({
     template: `
       <div class="flex flex-col items-start gap-1.5">
-        <cw-input-otp ariaLabel="Code de vérification" value="482913" invalid touched>${SIX}</cw-input-otp>
+        <cw-input-otp ariaLabel="Verification code" value="482913" invalid touched>${SIX}</cw-input-otp>
         <p class="flex items-center gap-1 text-xs font-medium text-destructive">
           <ng-icon name="phosphorWarningCircleBold" size="0.875rem" aria-hidden="true" />
-          Code incorrect : il vous reste 2 essais.
+          Incorrect code: 2 attempts left.
         </p>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const code: HTMLElement = within(light(canvasElement)).getByRole('textbox', {
-      name: 'Code de vérification',
+      name: 'Verification code',
     });
     await expect(code).toHaveAttribute('aria-invalid', 'true');
   },
@@ -165,7 +165,7 @@ export const Invalid: Story = {
 /** Disabled, after too many attempts. */
 export const Disabled: Story = {
   render: () => ({
-    template: `<cw-input-otp ariaLabel="Code de vérification" value="482913" disabled>${SIX}</cw-input-otp>`,
+    template: `<cw-input-otp ariaLabel="Verification code" value="482913" disabled>${SIX}</cw-input-otp>`,
   }),
 };
 
@@ -173,7 +173,7 @@ export const Disabled: Story = {
 export const RecoveryCode: Story = {
   render: () => ({
     template: `
-      <cw-input-otp ariaLabel="Code de récupération" length="8" charset="alphanumeric" value="K7QM2XPA">
+      <cw-input-otp ariaLabel="Recovery code" length="8" charset="alphanumeric" value="K7QM2XPA">
         <cw-input-otp-group>
           <cw-input-otp-slot index="0" /><cw-input-otp-slot index="1" /><cw-input-otp-slot index="2" /><cw-input-otp-slot index="3" />
         </cw-input-otp-group>
@@ -191,23 +191,23 @@ export const Keyboard: Story = {
     props: { code: '', completed: '' },
     template: `
       <div class="grid w-fit gap-2">
-        <span class="text-sm leading-none font-medium">Code de vérification</span>
-        <cw-input-otp ariaLabel="Code de vérification" [(value)]="code" (complete)="completed = $event">${SIX}</cw-input-otp>
-        <p class="text-xs text-muted-foreground">Saisissez le code à 6 chiffres de votre application d'authentification.</p>
-        <p class="text-xs text-muted-foreground" role="status">{{ completed ? 'Code complet : ' + completed : '' }}</p>
+        <span class="text-sm leading-none font-medium">Verification code</span>
+        <cw-input-otp ariaLabel="Verification code" [(value)]="code" (complete)="completed = $event">${SIX}</cw-input-otp>
+        <p class="text-xs text-muted-foreground">Enter the 6-digit code from your authenticator app.</p>
+        <p class="text-xs text-muted-foreground" role="status">{{ completed ? 'Code complete: ' + completed : '' }}</p>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: { getByRole(role: string, options?: { name?: string }): HTMLElement } = within(
       light(canvasElement),
     );
-    const code: HTMLElement = scope.getByRole('textbox', { name: 'Code de vérification' });
+    const code: HTMLElement = scope.getByRole('textbox', { name: 'Verification code' });
 
     await userEvent.tab();
     await expect(code).toHaveFocus();
     await userEvent.keyboard('48a2913');
     await expect(code).toHaveValue('482913');
-    await expect(scope.getByRole('status')).toHaveTextContent('Code complet : 482913');
+    await expect(scope.getByRole('status')).toHaveTextContent('Code complete: 482913');
     await userEvent.keyboard('{Backspace}');
     await expect(code).toHaveValue('48291');
   },
@@ -219,11 +219,11 @@ export const Keyboard: Story = {
  */
 export const HostFocus: Story = {
   render: () => ({
-    template: `<cw-input-otp ariaLabel="Code de vérification" value="48">${SIX}</cw-input-otp>`,
+    template: `<cw-input-otp ariaLabel="Verification code" value="48">${SIX}</cw-input-otp>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const input: HTMLInputElement = within(light(canvasElement)).getByRole('textbox', {
-      name: 'Code de vérification',
+      name: 'Verification code',
     });
     input.closest<HTMLElement>('cw-input-otp')?.focus();
     await expect(input).toHaveFocus();

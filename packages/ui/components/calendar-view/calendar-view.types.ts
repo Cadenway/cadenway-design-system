@@ -27,8 +27,8 @@ export type CwCalendarViewVariant = 'default' | 'outlined';
  * Type CwCalendarViewToolbar
  *
  * @description
- * Layout of the header: `default` puts « Aujourd'hui », the arrows and the title first, the view
- * toggle at the end; `title` puts the title first as a heading (`h2`) and groups « Aujourd'hui »
+ * Layout of the header: `default` puts « Today », the arrows and the title first, the view
+ * toggle at the end; `title` puts the title first as a heading (`h2`) and groups « Today »
  * and the 28 px arrows at the end (mockup `App.dc.html`, the calendar view).
  *
  * @type {'default' | 'title'}
@@ -40,7 +40,7 @@ export type CwCalendarViewToolbar = 'default' | 'title';
  *
  * @description
  * First day of the week of the calendar view, any `CwWeekday` (0 Sunday … 6 Saturday): 1 for
- * Monday (the French week, the default), 0 for Sunday, 6 for Saturday.
+ * Monday (the ISO week, the default), 0 for Sunday, 6 for Saturday.
  *
  * @type {CwWeekday}
  */
@@ -113,7 +113,7 @@ export type CwCalendarKeyFn<T> = (item: T) => string;
  * Type CwCalendarSpanFn
  *
  * @description
- * Reads when an item happens; `null` leaves it out (no date: « Sans date »).
+ * Reads when an item happens; `null` leaves it out (no date: « Unscheduled »).
  *
  * @type {(item: T) => CwCalendarSpan | null}
  */
@@ -341,7 +341,7 @@ export interface CwCalendarItemContext<T> {
  * Interface CwCalendarViewLabels
  *
  * @description
- * The texts of the calendar view, French by default (Calendar View sheet of the Design System artifact). The braces are replaced: `{count}`, `{date}`, `{from}`, `{to}`, `{item}`.
+ * The texts of the calendar view, English by default (Calendar View sheet of the Design System artifact). The braces are replaced: `{count}`, `{date}`, `{from}`, `{to}`, `{item}`.
  */
 export interface CwCalendarViewLabels {
   // #region Properties
@@ -470,7 +470,7 @@ export interface CwCalendarViewLabels {
    * Property moreOne
    *
    * @description
-   * « +1 autre ».
+   * « +1 more ».
    *
    * @type {string}
    * @readonly
@@ -481,7 +481,7 @@ export interface CwCalendarViewLabels {
    * Property moreOther
    *
    * @description
-   * « +3 autres ».
+   * « +3 more ».
    *
    * @type {string}
    * @readonly
@@ -492,7 +492,7 @@ export interface CwCalendarViewLabels {
    * Property countOne
    *
    * @description
-   * Count of a day's items, after its name: « 1 tâche ».
+   * Count of a day's items, after its name: « 1 task ».
    *
    * @type {string}
    * @readonly
@@ -503,7 +503,7 @@ export interface CwCalendarViewLabels {
    * Property countOther
    *
    * @description
-   * « 4 tâches ».
+   * « 4 tasks ».
    *
    * @type {string}
    * @readonly
@@ -514,7 +514,7 @@ export interface CwCalendarViewLabels {
    * Property createOn
    *
    * @description
-   * Name of the « + » of a day: « Créer une tâche le mardi 3 novembre » (the weekday, then the date).
+   * Name of the « + » of a day: « Create a task on Tuesday, November 3 » (the weekday, then the date).
    *
    * @type {string}
    * @readonly
@@ -525,7 +525,7 @@ export interface CwCalendarViewLabels {
    * Property addOn
    *
    * @description
-   * Last row of the day popover: « Ajouter une tâche le 12 nov. ».
+   * Last row of the day popover: « Add a task on Nov 12 ».
    *
    * @type {string}
    * @readonly
@@ -547,9 +547,9 @@ export interface CwCalendarViewLabels {
    * Property weekGrid
    *
    * @description
-   * Name of the week grid: « Semaine du 9 au 15 novembre 2026 ». `{to}` is the last day with its
-   * month and year; `{from}` is the first day, with its month when the week crosses months
-   * (« Semaine du 28 novembre au 4 décembre 2026 ») and its year too when it crosses years.
+   * Name of the week grid: « Week of November 9 to November 15, 2026 ». `{to}` is the last day
+   * with its month and year; `{from}` is the first day with its month, and its year too when the
+   * week crosses years (« Week of December 26, 2026 to January 1, 2027 »).
    *
    * @type {string}
    * @readonly
@@ -560,7 +560,7 @@ export interface CwCalendarViewLabels {
    * Property range
    *
    * @description
-   * Title of a bar across days: « Maquetter la vue Calendrier, du 16 au 18 nov. ».
+   * Title of a bar across days: « Design the calendar view, Nov 16 to Nov 18 ».
    *
    * @type {string}
    * @readonly
@@ -582,7 +582,7 @@ export interface CwCalendarViewLabels {
    * Property moved
    *
    * @description
-   * Announced when an item is dropped: « … déplacée au mardi 24 novembre ».
+   * Announced when an item is dropped: « … moved to Tuesday, November 24 ».
    *
    * @type {string}
    * @readonly
@@ -628,7 +628,7 @@ export interface CwCalendarViewLabels {
    * Property navigation
    *
    * @description
-   * Accessible name of the group of « Aujourd’hui » and the arrows, in the `title` toolbar.
+   * Accessible name of the group of « Today » and the arrows, in the `title` toolbar.
    *
    * @type {string | undefined}
    * @readonly

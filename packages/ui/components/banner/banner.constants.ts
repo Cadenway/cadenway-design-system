@@ -9,5 +9,5 @@ import type { CwBannerLabels } from './banner.types';
  * @type {CwBannerLabels}
  */
 export const CW_BANNER_LABELS: CwBannerLabels = {
-  close: 'Masquer le bandeau',
+  close: 'Dismiss banner',
 };

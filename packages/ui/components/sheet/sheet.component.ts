@@ -96,7 +96,7 @@ const WIDTHS: Record<CwSheetSize, string> = {
  * part) and `cw-sheet-footer`. Open it with `[(open)]`, `show()` or a `[cwSheetTrigger]`. Built on
  * CDK Dialog: `role="dialog"`, `aria-modal`, focus trap, page scroll blocked, focus on the first
  * tabbable element (the close button at the top right, first in the tab order, or the header's
- * first control without it, Sheet sheet, "États") and back to the trigger at closing. Escape (`closeOnEscape`), a backdrop click
+ * first control without it, Sheet sheet, states) and back to the trigger at closing. Escape (`closeOnEscape`), a backdrop click
  * (`closeOnOverlayClick`), the close button (`showClose`, named `closeLabel`) and
  * `button[cwSheetClose]` close it; Escape first closes a popup open inside it. `closed` emits the
  * reason once the exit animation ends. Style hooks: `data-state`, `data-side`, `data-size`.
@@ -197,7 +197,7 @@ export class CwSheet implements CwSheetContext {
    *
    * @description
    * Accessible name of the close button; by default the `close` text of `provideCwSheetLabels`
-   * (« Fermer »).
+   * (“Close”).
    *
    * @type {InputSignal<string>}
    */

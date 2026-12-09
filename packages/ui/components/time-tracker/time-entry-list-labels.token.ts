@@ -6,7 +6,7 @@ import type { CwTimeEntryListLabels } from './time-tracker.types';
  * Constant TIME_ENTRY_LIST_LABELS
  *
  * @description
- * Texts provided below the injector, falling back to the French defaults.
+ * Texts provided below the injector, falling back to the English defaults.
  *
  * @type {InjectionToken<CwTimeEntryListLabels>}
  */

@@ -19,7 +19,7 @@ import type { CwSheetCloseReason, CwSheetSide } from './sheet.types';
  *
  * @description
  * The task detail of the Sheet sheet: a trigger, a header with the identifier, the title and a
- * description, a body and a footer with a « Fermer » button.
+ * description, a body and a footer with a “Close details” button.
  */
 @Component({
   imports: [
@@ -49,7 +49,7 @@ import type { CwSheetCloseReason, CwSheetSide } from './sheet.types';
       </cw-sheet-header>
       <cw-sheet-body><p>Description de la tâche.</p></cw-sheet-body>
       <cw-sheet-footer>
-        <button cwButton variant="outline" cwSheetClose>Fermer le détail</button>
+        <button cwButton variant="outline" cwSheetClose>Close details</button>
       </cw-sheet-footer>
     </cw-sheet>
   `,
@@ -220,12 +220,12 @@ describe('CwSheet', () => {
 
   it('closes from the close button and from cwSheetClose with the reason close', async () => {
     let window: HTMLElement = await openFromTrigger();
-    button(window, 'Fermer').click();
+    button(window, 'Close').click();
     await fixture.whenStable();
     expect(sheet()).toBeNull();
 
     window = await openFromTrigger();
-    button(window, 'Fermer le détail').click();
+    button(window, 'Close details').click();
     await fixture.whenStable();
 
     expect(sheet()).toBeNull();
@@ -317,7 +317,7 @@ describe('CwSheet', () => {
 
 describe('provideCwSheetLabels', () => {
   it('names the close button of the sheets below it', async () => {
-    TestBed.configureTestingModule({ providers: [provideCwSheetLabels({ close: 'Close' })] });
+    TestBed.configureTestingModule({ providers: [provideCwSheetLabels({ close: 'Dismiss' })] });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.autoDetectChanges();
     button(fixture.nativeElement as HTMLElement, 'Ouvrir CAD-482').click();
@@ -325,7 +325,7 @@ describe('provideCwSheetLabels', () => {
     const window: HTMLElement | null = sheet();
     if (!window) throw new Error('Sheet not open');
 
-    expect(button(window, 'Close')).toBeTruthy();
+    expect(button(window, 'Dismiss')).toBeTruthy();
     fixture.destroy();
   });
 });

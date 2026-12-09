@@ -49,7 +49,7 @@ export type CwSidebarBackdrop = 'viewport' | 'container';
  * @description
  * The hue of a space's icon or initial, given by the consumer: the space and label colors of the
  * mockup palette (`LOOK_COLORS` of `App.dc.html`), named after their tokens; `neutral` is the muted
- * ink (« Gris »).
+ * ink (“Gray”).
  *
  * @type {CwSidebarSpaceColor}
  */

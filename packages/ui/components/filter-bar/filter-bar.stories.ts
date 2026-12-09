@@ -274,7 +274,7 @@ function bar(attributes: string): string {
     </cw-filter-bar>`;
 }
 
-/** Active filters of the Sprint 14 list view, saved view modified: « Enregistrer la vue » shows. */
+/** Active filters of the Sprint 14 list view, saved view modified: “Save view” shows. */
 export const Active: Story = {
   render: () => ({
     props: { fields: FIELDS, filters: SPRINT, saved: SAVED, labels: LABELS },
@@ -282,7 +282,7 @@ export const Active: Story = {
   }),
 };
 
-/** No filter: « Ajouter un filtre » and the total of the view. */
+/** No filter: “Add a filter” and the total of the view. */
 export const Empty: Story = {
   render: () => ({
     props: { fields: FIELDS, filters: [], labels: LABELS },
@@ -314,7 +314,7 @@ export const Chips: Story = {
   }),
 };
 
-/** « + Filtre » opens the menu of the fields; choosing one adds its chip and opens its values. */
+/** “+ Filter” opens the menu of the fields; choosing one adds its chip and opens its values. */
 export const AddFilter: Story = {
   render: () => ({
     props: { fields: FIELDS, filters: [SPRINT[0]], labels: LABELS },
@@ -326,13 +326,13 @@ export const AddFilter: Story = {
       findByRole: (role: string, options?: { name?: string | RegExp }) => Promise<HTMLElement>;
       queryByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement | null;
     } = within(light(canvasElement));
-    await userEvent.click(scope.getByRole('button', { name: 'Filtre' }));
-    const fields: HTMLElement = await within(document.body).findByRole('menu', { name: 'Champs' });
+    await userEvent.click(scope.getByRole('button', { name: 'Filter' }));
+    const fields: HTMLElement = await within(document.body).findByRole('menu', { name: 'Fields' });
     await userEvent.click(within(fields).getByRole('menuitem', { name: 'Priorité' }));
 
-    const chip: HTMLElement = await scope.findByRole('group', { name: 'Filtre Priorité' });
+    const chip: HTMLElement = await scope.findByRole('group', { name: 'Priorité filter' });
     const values: HTMLElement = await within(document.body).findByRole('menu', {
-      name: 'Valeurs du filtre Priorité',
+      name: 'Priorité filter values',
     });
     await waitFor(() =>
       expect(within(values).getByRole('menuitemcheckbox', { name: 'Urgente' })).toHaveFocus(),
@@ -352,14 +352,14 @@ export const Values: Story = {
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const chip: HTMLElement = within(light(canvasElement)).getByRole('group', {
-      name: 'Filtre Statut',
+      name: 'Statut filter',
     });
     const value: HTMLElement = within(chip).getByRole('button', { name: 'En cours, Bloqué' });
     await userEvent.click(value);
     await expect(value).toHaveAttribute('aria-expanded', 'true');
 
     const menu: HTMLElement = await within(document.body).findByRole('menu', {
-      name: 'Valeurs du filtre Statut',
+      name: 'Statut filter values',
     });
     await userEvent.click(within(menu).getByRole('menuitemcheckbox', { name: 'À faire' }));
     await expect(value).toHaveAttribute('aria-expanded', 'true');
@@ -381,19 +381,19 @@ export const SavedFilters: Story = {
     } = within(light(canvasElement));
     await userEvent.click(scope.getByRole('button', { name: 'Mes tâches en retard' }));
     const menu: HTMLElement = await within(document.body).findByRole('menu', {
-      name: 'Filtres enregistrés',
+      name: 'Saved filters',
     });
     await expect(
       within(menu).getByRole('menuitem', { name: 'Mes tâches en retard' }),
     ).toHaveAttribute('aria-current', 'true');
     await userEvent.click(within(menu).getByRole('menuitem', { name: 'Revue du sprint' }));
     // The new chips enter with `animate-item-in`: present at once, visible once it ends.
-    await expect(await scope.findByRole('group', { name: 'Filtre Échéance' })).toBeInTheDocument();
+    await expect(await scope.findByRole('group', { name: 'Échéance filter' })).toBeInTheDocument();
     await expect(scope.getByRole('button', { name: 'Revue du sprint' })).toBeInTheDocument();
   },
 };
 
-/** Keyboard: Backspace on « retirer » removes the filter and the focus goes to the next chip. */
+/** Keyboard: Backspace on “remove” removes the filter and the focus goes to the next chip. */
 export const Keyboard: Story = {
   render: () => ({
     props: { fields: FIELDS, filters: SPRINT, labels: LABELS },
@@ -405,12 +405,12 @@ export const Keyboard: Story = {
       findByRole: (role: string, options?: { name?: string | RegExp }) => Promise<HTMLElement>;
       queryByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement | null;
     } = within(light(canvasElement));
-    scope.getByRole('button', { name: 'Retirer le filtre Statut' }).focus();
+    scope.getByRole('button', { name: 'Remove Statut filter' }).focus();
     await userEvent.keyboard('{Backspace}');
 
-    await waitFor(() => expect(scope.queryByRole('group', { name: 'Filtre Statut' })).toBeNull());
-    const people: HTMLElement = scope.getByRole('group', { name: 'Filtre Assigné' });
-    await expect(within(people).getByRole('button', { name: 'Opérateur : est' })).toHaveFocus();
+    await waitFor(() => expect(scope.queryByRole('group', { name: 'Statut filter' })).toBeNull());
+    const people: HTMLElement = scope.getByRole('group', { name: 'Assigné filter' });
+    await expect(within(people).getByRole('button', { name: 'Operator: est' })).toHaveFocus();
 
     await userEvent.keyboard('{Enter}');
     const operators: HTMLElement = await within(document.body).findByRole('menu');
@@ -418,6 +418,6 @@ export const Keyboard: Story = {
       expect(within(operators).getByRole('menuitem', { name: 'est' })).toHaveFocus(),
     );
     await userEvent.keyboard('{Escape}');
-    await expect(within(people).getByRole('button', { name: 'Opérateur : est' })).toHaveFocus();
+    await expect(within(people).getByRole('button', { name: 'Operator: est' })).toHaveFocus();
   },
 };

@@ -6,7 +6,7 @@ import type { CwRelationsLabels } from './relations.types';
  * Constant RELATIONS_LABELS
  *
  * @description
- * Texts provided below the injector, falling back to the French defaults.
+ * Texts provided below the injector, falling back to the English defaults.
  *
  * @type {InjectionToken<CwRelationsLabels>}
  */

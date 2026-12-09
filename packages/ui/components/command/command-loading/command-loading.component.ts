@@ -8,7 +8,7 @@ import { CommandState } from '../command-state/command-state.service';
  * Component CwCommandLoading
  *
  * @description
- * The waiting row of a command while it is `loading` (Command sheet of the Design System artifact): the Cadenway spinner and « Recherche… », or the projected text (« Recherche dans 1 284 tâches… »). The rows already known stay shown above it. Place it in `cw-command-list`.
+ * The waiting row of a command while it is `loading` (Command sheet of the Design System artifact): the Cadenway spinner and “Searching…”, or the projected text (“Searching 1,284 tasks…”). The rows already known stay shown above it. Place it in `cw-command-list`.
  */
 @Component({
   selector: 'cw-command-loading',

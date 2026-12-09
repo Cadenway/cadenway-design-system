@@ -41,7 +41,7 @@ import type {
  * Component CwQuestionnaireQuestion
  *
  * @description
- * One question of a questionnaire: a `legend`, an optional description, the choices and the error (Questionnaire sheet of the Design System artifact). Put it on a native `<fieldset>`, with a `legend[cwQuestionnaireTitle]`, an optional `cw-questionnaire-description` and `label[cwQuestionnaireChoice]`s. `type="single"` draws radios (value: the chosen value or `null`), `multiple` checkboxes (value: the ticked values); `[(value)]` is a model, the question is a Signal Forms value control (`[formField]`) and the value accessor of a Reactive or template-driven control. A `required` question without answer shows `errorText` once checked by « Suivant » (or touched and invalid in a form), with `aria-invalid` and `aria-describedby`, announces it and focuses its first choice. Inside a questionnaire only the current question shows; on its own (an assistant question) the letter keys work while the focus is inside it. Its key in the answers is `name`, else the form control name, else its index.
+ * One question of a questionnaire: a `legend`, an optional description, the choices and the error (Questionnaire sheet of the Design System artifact). Put it on a native `<fieldset>`, with a `legend[cwQuestionnaireTitle]`, an optional `cw-questionnaire-description` and `label[cwQuestionnaireChoice]`s. `type="single"` draws radios (value: the chosen value or `null`), `multiple` checkboxes (value: the ticked values); `[(value)]` is a model, the question is a Signal Forms value control (`[formField]`) and the value accessor of a Reactive or template-driven control. A `required` question without answer shows `errorText` once checked by “Next” (or touched and invalid in a form), with `aria-invalid` and `aria-describedby`, announces it and focuses its first choice. Inside a questionnaire only the current question shows; on its own (an assistant question) the letter keys work while the focus is inside it. Its key in the answers is `name`, else the form control name, else its index.
  */
 @Component({
   selector: 'fieldset[cwQuestionnaireQuestion]',
@@ -79,7 +79,7 @@ export class CwQuestionnaireQuestion
    * Property required
    *
    * @description
-   * Blocks « Suivant » without an answer; otherwise « Passer » is offered.
+   * Blocks “Next” without an answer; otherwise “Skip” is offered.
    *
    * @type {InputSignalWithTransform<boolean, unknown>}
    * @readonly
@@ -464,7 +464,7 @@ export class CwQuestionnaireQuestion
    * Method letterOf
    *
    * @description
-   * Letter of a choice (« A »), or empty without shortcuts or past Z.
+   * Letter of a choice (“A”), or empty without shortcuts or past Z.
    *
    * @param {ChoiceRef} choice - Choice involved in the operation.
    * @returns {string} Shortcut letter, or an empty string when unavailable.
@@ -545,7 +545,7 @@ export class CwQuestionnaireQuestion
    * Method answer
    *
    * @description
-   * The answer, « Autre » replaced by its typed text.
+   * The answer, “Other” replaced by its typed text.
    * @returns {string | string[] | null} Answer value, or null when unanswered.
    */
   public answer(): string | string[] | null {

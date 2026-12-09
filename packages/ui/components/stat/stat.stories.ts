@@ -78,19 +78,19 @@ function light(canvasElement: HTMLElement): HTMLElement {
 export const Group: Story = {
   render: () => ({
     template: `
-      <cw-stat-group ariaLabel="Semaine 46" class="w-full">
-        <cw-stat label="Terminées cette semaine" value="21" delta="+7" trend="up" sentiment="positive" comparison="par rapport à S45" />
-        <cw-stat label="En retard" value="3" delta="+1" trend="up" sentiment="negative" comparison="depuis hier" />
-        <cw-stat label="Temps de cycle" value="3,2 j" delta="−0,8 j" trend="down" sentiment="positive" comparison="par rapport à S45" />
-        <cw-stat label="Tâches ouvertes" value="18" delta="Stable" comparison="depuis lundi" />
+      <cw-stat-group ariaLabel="Week 46" class="w-full">
+        <cw-stat label="Done this week" value="21" delta="+7" trend="up" sentiment="positive" comparison="vs. W45" />
+        <cw-stat label="Overdue" value="3" delta="+1" trend="up" sentiment="negative" comparison="since yesterday" />
+        <cw-stat label="Cycle time" value="3.2 d" delta="−0.8 d" trend="down" sentiment="positive" comparison="vs. W45" />
+        <cw-stat label="Open tasks" value="18" delta="Unchanged" comparison="since Monday" />
       </cw-stat-group>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const group: HTMLElement = within(light(canvasElement)).getByRole('group', {
-      name: 'Semaine 46',
+      name: 'Week 46',
     });
-    await expect(group).toHaveTextContent('en hausse : +7');
-    await expect(group).toHaveTextContent('en baisse : −0,8 j');
+    await expect(group).toHaveTextContent('up: +7');
+    await expect(group).toHaveTextContent('down: −0.8 d');
   },
 };
 
@@ -114,7 +114,7 @@ export const WithBars: Story = {
   }),
 };
 
-/** With a goal: a `track` and `jade` progress bar, « 34 sur 50 engagés · 68 % ». */
+/** With a goal: a `track` and `jade` progress bar, “34 of 50 engagés · 68%”. */
 export const WithGoal: Story = {
   render: () => ({
     template: `<cw-stat class="w-64" label="Points livrés" value="34" [goal]="{ value: 34, max: 50, unit: 'engagés' }" />`,
@@ -156,7 +156,7 @@ export const Refreshing: Story = {
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     await expect(
-      within(light(canvasElement)).getByRole('status', { name: 'Actualisation' }),
+      within(light(canvasElement)).getByRole('status', { name: 'Refreshing' }),
     ).toBeVisible();
   },
 };

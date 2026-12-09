@@ -10,7 +10,7 @@ import type { CwStepperProvidedLabels } from './stepper.types';
  *
  * @description
  * Provides texts to stepper declarations in an application, route or component subtree.
- * Values merge over the parent and French defaults; explicit inputs still take precedence. A
+ * Values merge over the parent and English defaults; explicit inputs still take precedence. A
  * factory runs once in an injection context when the labels are first read.
  *
  * @param {Partial<CwStepperProvidedLabels> | (() => Partial<CwStepperProvidedLabels>)} labels - Texts or a factory returning them.

@@ -406,14 +406,14 @@ describe('CwTimeline', () => {
       'Timeline de Produit',
     );
     expect(bar("Corriger l'export CSV").getAttribute('aria-label')).toBe(
-      "Corriger l'export CSV, 40 %, En cours, du 10 au 13 nov.",
+      "Corriger l'export CSV, 40%, In progress, Nov 10 to Nov 13",
     );
     expect(bar('Migrer vers S3').getAttribute('aria-label')).toBe(
-      'Migrer vers S3, 30 %, Bloqué, du 9 au 11 nov., en retard de 1 jour',
+      'Migrer vers S3, 30%, Blocked, Nov 9 to Nov 11, 1 day late',
     );
     expect(bar('Migrer vers S3').dataset['late']).toBe('');
     expect(
-      host.querySelector('[role="img"][aria-label="Jalon Revue de sprint 14, 20 nov."]'),
+      host.querySelector('[role="img"][aria-label="Milestone Revue de sprint 14, Nov 20"]'),
     ).not.toBeNull();
     expect(host.querySelector('[aria-current="date"]')?.textContent).toContain('12');
   });
@@ -534,11 +534,13 @@ describe('CwTimeline', () => {
       expect(connector?.classList.contains(stroke)).toBe(true);
       expect(arrow?.classList.contains(stroke)).toBe(true);
       expect(successor.hasAttribute('data-conflict')).toBe(checksOverlap);
-      expect(successor.getAttribute('aria-label')?.includes('commence avant')).toBe(checksOverlap);
+      expect(successor.getAttribute('aria-label')?.includes('starts before')).toBe(checksOverlap);
       expect(component.conflicts).toEqual(checksOverlap ? [{ dependency, overlapDays: 1 }] : []);
       expect(announce).toHaveBeenCalledTimes(3);
       expect(announce).toHaveBeenLastCalledWith(
-        checksOverlap ? expect.stringContaining('Conflit') : expect.not.stringContaining('Conflit'),
+        checksOverlap
+          ? expect.stringContaining('Conflict')
+          : expect.not.stringContaining('Conflict'),
         'polite',
       );
     },
@@ -582,7 +584,7 @@ describe('CwTimeline', () => {
 
   it('schedules an undated item for today on Enter', () => {
     const undated: HTMLElement = row('Raccourcis de la Liste');
-    expect(undated.textContent).toContain('Sans date');
+    expect(undated.textContent).toContain('No date');
 
     key(undated, 'Enter');
 
@@ -625,23 +627,23 @@ describe('CwTimeline', () => {
 
 describe('provideCwLocale', () => {
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideCwLocale('en-US')] });
+    TestBed.configureTestingModule({ providers: [provideCwLocale('en-GB')] });
   });
 
-  it('names milestones and bar dates in English', () => {
+  it('names milestones and bar dates in the provided locale', () => {
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.detectChanges();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
 
     expect(
-      host.querySelector('[role="img"][aria-label="Jalon Revue de sprint 14, Nov 20"]'),
+      host.querySelector('[role="img"][aria-label="Milestone Revue de sprint 14, 20 Nov"]'),
     ).not.toBeNull();
     const bar: HTMLElement | undefined = Array.from(
       host.querySelectorAll<HTMLElement>('[role="button"]'),
     ).find(
       (element) =>
         element.getAttribute('aria-label') ===
-        "Corriger l'export CSV, 40 %, En cours, du Nov 10 au Nov 13",
+        "Corriger l'export CSV, 40%, In progress, 10 to 13 Nov",
     );
     expect(bar).toBeDefined();
   });
@@ -650,12 +652,14 @@ describe('provideCwLocale', () => {
 describe('provideCwTimelineLabels', () => {
   it('renders the provided text', async () => {
     TestBed.configureTestingModule({
-      providers: [provideCwTimelineLabels({ nameHeader: 'Task', range: () => 'custom range' })],
+      providers: [
+        provideCwTimelineLabels({ nameHeader: 'Work item', range: () => 'custom range' }),
+      ],
     });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     await fixture.whenStable();
     const element: HTMLElement = fixture.nativeElement as HTMLElement;
-    expect(element.textContent).toContain('Task');
+    expect(element.textContent).toContain('Work item');
     expect(element.querySelector('[aria-label*="custom range"]')).toBeTruthy();
   });
 });
@@ -819,16 +823,16 @@ describe('CwTimeline planning', () => {
   }
 
   it('draws the name template and the duration column', () => {
-    expect(host.querySelector('[role="columnheader"]')?.textContent).toContain('Durée');
+    expect(host.querySelector('[role="columnheader"]')?.textContent).toContain('Duration');
     const csv: HTMLElement = nameCell("Corriger l'export CSV");
     expect(csv.textContent).toContain('csv');
-    expect(csv.textContent).toContain('4 j');
+    expect(csv.textContent).toContain('4 d');
     expect(nameCell('Raccourcis de la Liste').textContent).toContain('—');
   });
 
   it('draws milestones as lines with a named marker in the ruler, not as rows', () => {
     expect(
-      host.querySelector('[role="img"][aria-label="Jalon Revue de sprint 14, 20 nov."]'),
+      host.querySelector('[role="img"][aria-label="Milestone Revue de sprint 14, Nov 20"]'),
     ).not.toBeNull();
     expect(host.querySelector('svg line[stroke-dasharray]')).not.toBeNull();
     expect(
@@ -840,15 +844,15 @@ describe('CwTimeline planning', () => {
 
   it('marks a bar outside the window with a chip that brings it into view', async () => {
     const chip: HTMLButtonElement | null = host.querySelector<HTMLButtonElement>(
-      'button[aria-label^="Afficher Préparer la version"]',
+      'button[aria-label^="Show Préparer la version"]',
     );
-    expect(chip?.textContent).toContain('30 nov.');
+    expect(chip?.textContent).toContain('Nov 30');
 
     chip?.click();
     await fixture.whenStable();
 
     expect(component.range()).toEqual({ start: day(19), end: day(32) });
-    expect(host.querySelector('button[aria-label^="Afficher Préparer la version"]')).toBeNull();
+    expect(host.querySelector('button[aria-label^="Show Préparer la version"]')).toBeNull();
   });
 
   it('reveals an off-window bar with Enter on its row', async () => {
@@ -871,7 +875,7 @@ describe('CwTimeline planning', () => {
 
     expect(component.scale()).toBe('week');
     expect(component.range()?.start).toEqual(day(2));
-    expect(announce).toHaveBeenLastCalledWith('Vue ajustée aux 3 tâches datées', 'polite');
+    expect(announce).toHaveBeenLastCalledWith('View fitted to 3 dated tasks', 'polite');
   });
 
   it('does not fit without a dated item', () => {
@@ -886,7 +890,7 @@ describe('CwTimeline planning', () => {
     component.loading.set(true);
     await fixture.whenStable();
     const status: HTMLElement | null = host.querySelector('[role="status"]');
-    expect(status?.getAttribute('aria-label')).toBe('Chargement du diagramme de Gantt');
+    expect(status?.getAttribute('aria-label')).toBe('Loading Gantt chart');
     expect(status?.getAttribute('aria-busy')).toBe('true');
     expect(host.querySelector('[role="treegrid"]')).toBeNull();
 
@@ -895,7 +899,7 @@ describe('CwTimeline planning', () => {
     await fixture.whenStable();
     const grid: HTMLElement | null = host.querySelector('[role="treegrid"]');
     expect(host.querySelector('[role="status"]')?.textContent.trim()).toBe(
-      'Aucune tâche ne correspond à la recherche ou aux filtres.',
+      'No tasks match the search or filters.',
     );
     expect(grid?.tabIndex).toBe(0);
 
@@ -1086,9 +1090,9 @@ describe('CwTimeline subtasks, milestones and bar labels', () => {
   }
 
   it('calls a milestone a milestone and marks an undated item in the duration column', () => {
-    expect(rowOf("Corriger l'export CSV").textContent).toContain('4 j');
-    expect(rowOf('Mise en production').textContent).toContain('Jalon');
-    expect(rowOf('Mise en production').textContent).not.toContain('1 j');
+    expect(rowOf("Corriger l'export CSV").textContent).toContain('4 d');
+    expect(rowOf('Mise en production').textContent).toContain('Milestone');
+    expect(rowOf('Mise en production').textContent).not.toContain('1 d');
     expect(rowOf('Raccourcis de la Liste').textContent).toContain('—');
   });
 
@@ -1365,7 +1369,7 @@ describe('CwTimeline fillWidth', () => {
   it('keeps the window as given without fillWidth', async () => {
     await fixture.whenStable();
     expect(ruler().style.width).toBe('152px');
-    expect(ruler().textContent).not.toContain('déc.');
+    expect(ruler().textContent).not.toContain('Dec');
   });
 
   it('adds weeks after the window up to the right edge, the bars kept in place', async () => {
@@ -1378,8 +1382,8 @@ describe('CwTimeline fillWidth', () => {
 
     // Ten weeks of 76 px cover the 712 px: 16 November to 24 January.
     expect(ruler().style.width).toBe('760px');
-    expect(ruler().textContent).toContain('janv.');
-    expect(ruler().textContent).toContain('S3');
+    expect(ruler().textContent).toContain('Jan');
+    expect(ruler().textContent).toContain('W3');
     expect(host.querySelector<HTMLElement>('[role="button"]')?.style.left).toBe(left);
   });
 
@@ -1416,8 +1420,8 @@ describe('CwTimeline fillWidth', () => {
     key(bar, 'j');
     await fixture.whenStable();
 
-    expect(ruler().textContent).toContain('Semaine 52');
-    expect(ruler().textContent).not.toContain('Semaine 47');
+    expect(ruler().textContent).toContain('Week 52');
+    expect(ruler().textContent).not.toContain('Week 47');
     expect(grid.scrollLeft).toBe(0);
   });
 

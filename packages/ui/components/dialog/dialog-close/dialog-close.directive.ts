@@ -6,7 +6,7 @@ import { CW_DIALOG, type CwDialogContext } from '../dialog.token';
  * Directive CwDialogClose
  *
  * @description
- * Closes the `cw-dialog` around it with the reason `close`: « Annuler » or « Fermer » in the
+ * Closes the `cw-dialog` around it with the reason `close`: “Cancel” or “Close” in the
  * footer.
  *
  * While the dialog is `pending` the button is `aria-disabled` (dimmed by `cwButton`, still

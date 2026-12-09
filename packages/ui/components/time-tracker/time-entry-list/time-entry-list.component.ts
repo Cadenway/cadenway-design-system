@@ -90,7 +90,7 @@ const REVEAL: string =
  *
  * @description
  * Formatters of a locale, built once per locale: the day and month of an older entry
- * (« 10 nov. » in French) and the start time of a running one (« 14:05 »).
+ * (“Nov 10” in American English) and the start time of a running one (“02:05 PM”).
  *
  * @type {(locale: string) => { day: Intl.DateTimeFormat; time: Intl.DateTimeFormat }}
  */
@@ -104,7 +104,7 @@ const FORMATS: (locale: string) => { day: Intl.DateTimeFormat; time: Intl.DateTi
  * Component CwTimeEntryList
  *
  * @description
- * The time entries of an item: who, when, the note, billable or not, how long; a click edits an entry, its menu duplicates or removes it (Time Tracker sheet of the Design System artifact). Renders a header row and a list named « Entrées de temps » of 36 px rows, each with a full-row button « Modifier l'entrée de Léa Martin, Hier, 1 h 30 » (`entryEdit`) and a menu revealed on hover and focus (Modifier, Dupliquer, Supprimer: `entryEdit`, `entryDuplicate`, `entryRemove`). A running entry shows the jade dot, « En cours » and its duration as a clock. The footer sums the total and the billable part. Dates read « Aujourd'hui », « Hier » or « 10 nov. » (`formatDate` replaces the rule); an empty list reads « Aucun temps saisi ». `readonly` removes the buttons and menus. Style hooks on the rows: `data-running`, `data-billable`.
+ * The time entries of an item: who, when, the note, billable or not, how long; a click edits an entry, its menu duplicates or removes it (Time Tracker sheet of the Design System artifact). Renders a header row and a list named “Time entries” of 36 px rows, each with a full-row button “Edit entry by Léa Martin, Yesterday, 1 h 30” (`entryEdit`) and a menu revealed on hover and focus (Edit, Duplicate, Delete: `entryEdit`, `entryDuplicate`, `entryRemove`). A running entry shows the jade dot, “Running” and its duration as a clock. The footer sums the total and the billable part. Dates read “Today”, “Yesterday” or “Nov 10” (`formatDate` replaces the rule); an empty list reads “No time logged”. `readonly` removes the buttons and menus. Style hooks on the rows: `data-running`, `data-billable`.
  */
 @Component({
   selector: 'cw-time-entry-list',
@@ -138,7 +138,7 @@ export class CwTimeEntryList {
    * Property formatDate
    *
    * @description
-   * Writes an entry's date; « Aujourd'hui », « Hier », else « 10 nov. » by default.
+   * Writes an entry's date; “Today”, “Yesterday”, else “Nov 10” by default.
    *
    * @type {InputSignal<((date: Date) => string) | null>}
    * @readonly
@@ -151,7 +151,7 @@ export class CwTimeEntryList {
    * Property formats
    *
    * @description
-   * Default date and time formatters, in the locale given by `provideCwLocale` (`fr-FR` by
+   * Default date and time formatters, in the locale given by `provideCwLocale` (`en-US` by
    * default).
    *
    * @type {{ day: Intl.DateTimeFormat; time: Intl.DateTimeFormat }}
@@ -191,7 +191,7 @@ export class CwTimeEntryList {
    * Property entryEdit
    *
    * @description
-   * Emits the entry to edit: a click on its row, or « Modifier ».
+   * Emits the entry to edit: a click on its row, or “Edit”.
    *
    * @type {OutputEmitterRef<CwTimeEntry>}
    * @readonly
@@ -359,7 +359,7 @@ export class CwTimeEntryList {
     const yesterday: Date = new Date(today);
     yesterday.setDate(today.getDate() - 1);
     if (ɵsameDay(entry.date, today)) {
-      // Preview: a running entry also gives its start time (« Aujourd'hui · 14:05 »).
+      // Preview: a running entry also gives its start time (“Today · 02:05 PM”).
       return entry.running
         ? `${this.text().today} · ${this.formats.time.format(entry.date)}`
         : this.text().today;

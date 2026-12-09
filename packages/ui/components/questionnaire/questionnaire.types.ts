@@ -32,7 +32,7 @@ export type CwQuestionValue = string | readonly string[] | null;
  * Type CwQuestionnaireAnswers
  *
  * @description
- * The answers sent by `submitted`, keyed by question name; « Autre » carries its typed text.
+ * The answers sent by `submitted`, keyed by question name; “Other” carries its typed text.
  *
  * @type {Record<string, string | string[]>}
  */
@@ -42,7 +42,7 @@ export type CwQuestionnaireAnswers = Record<string, string | string[]>;
  * Interface CwQuestionnaireSummaryItem
  *
  * @description
- * One line of the recap of the confirmation screen (« Type : Nouvelle fonctionnalité »).
+ * One line of the recap of the confirmation screen (“Type: New feature”).
  */
 export interface CwQuestionnaireSummaryItem {
   // #region Properties

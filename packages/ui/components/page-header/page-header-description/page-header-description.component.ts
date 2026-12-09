@@ -7,8 +7,8 @@ import { CwPageHeader } from '../page-header.component';
  * @class CwPageHeaderDescription
  *
  * @description
- * The one-line, figured summary under the title of a `cw-page-header` (« 12 – 26 nov. · 18 tâches
- * ouvertes · 68 % terminé »).
+ * The one-line, figured summary under the title of a `cw-page-header` (“Nov 12 – 26 · 18 open
+ * tasks · 68% done”).
  *
  * Rendered as a muted paragraph; hidden on a `compact` header, whose single row has no summary (Page
  * Header sheet, "Variantes").

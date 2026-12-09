@@ -38,7 +38,7 @@ import { CwToolbar } from './toolbar.component';
  * @description
  * Toolbar (Toolbar sheet of the Design System artifact), in the light and the dark theme: the
  * view bar of the mockup's Liste screen (`App.dc.html`, « Outils de la vue »), in both sizes, then
- * narrowed so that the movable controls go into the « Plus » menu. Copy from the mockup and the
+ * narrowed so that the movable controls go into the “More” menu. Copy from the mockup and the
  * sheet's preview.
  *
  * @type {Meta}
@@ -222,7 +222,7 @@ export const Disabled: Story = {
   },
 };
 
-/** Narrow width (500 px): Grouper, Exporter and the search go into « Plus » ; Filtrer and Créer une
+/** Narrow width (500 px): Grouper, Exporter and the search go into “More” ; Filtrer and Créer une
  *  tâche are pinned. The menu opens aligned on the button's right edge. */
 export const Overflow: Story = {
   render: () => ({
@@ -245,14 +245,14 @@ export const Overflow: Story = {
         <button cwButton variant="outline" cwToolbarItem overflowIcon="phosphorDownloadSimpleBold" overflowLabel="Exporter en CSV"><ng-icon name="phosphorDownloadSimpleBold" /> Exporter</button>
         ${CREATE('default')}
       </cw-toolbar>
-      <p class="text-xs text-muted-foreground">{{ count }} élément(s) dans « Plus »</p>`,
+      <p class="text-xs text-muted-foreground">{{ count }} item(s) in “More”</p>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: {
       getByRole(role: string, options?: { name?: string }): HTMLElement;
       findByRole(role: string, options?: { name?: string }): Promise<HTMLElement>;
     } = within(light(canvasElement));
-    const more: HTMLElement = await scope.findByRole('button', { name: 'Plus d’options' });
+    const more: HTMLElement = await scope.findByRole('button', { name: 'More options' });
     await waitFor(() => expect(more).toBeVisible());
     await expect(scope.getByRole('toolbar')).toHaveAttribute('data-overflowing');
     await expect(scope.getByRole('button', { name: 'Filtrer' })).toBeVisible();
@@ -260,7 +260,7 @@ export const Overflow: Story = {
     await userEvent.click(more);
     await expect(more).toHaveAttribute('aria-expanded', 'true');
     const menu: HTMLElement = await within(document.body).findByRole('menu', {
-      name: 'Plus d’options',
+      name: 'More options',
     });
     await expect(
       within(menu).getByRole('menuitem', { name: 'Exporter en CSV' }),
@@ -270,7 +270,7 @@ export const Overflow: Story = {
   },
 };
 
-/** `wrap`: the controls wrap onto new rows instead of moving into « Plus » (mockup `App.dc.html`,
+/** `wrap`: the controls wrap onto new rows instead of moving into “More” (mockup `App.dc.html`,
  *  the list view row, `flex-wrap`); a group wider than the bar wraps its own controls. */
 export const Wrap: Story = {
   render: () => ({
@@ -288,7 +288,7 @@ export const Wrap: Story = {
     const scope: HTMLElement = light(canvasElement);
     await expect(within(scope).getByRole('toolbar')).not.toHaveAttribute('data-overflowing');
     await expect(within(scope).getByRole('button', { name: 'Exporter' })).toBeVisible();
-    await expect(within(scope).queryByRole('button', { name: 'Plus d’options' })).toBeNull();
+    await expect(within(scope).queryByRole('button', { name: 'More options' })).toBeNull();
     // The group, wider than the bar, wraps inside it instead of running off its edge.
     const bar: DOMRect = within(scope).getByRole('toolbar').getBoundingClientRect();
     const group: DOMRect = within(scope)

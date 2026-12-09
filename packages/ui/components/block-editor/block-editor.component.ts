@@ -338,7 +338,7 @@ function connected(above: boolean): ConnectedPosition {
  * Component CwBlockEditor
  *
  * @description
- * Rich text editing stored as Markdown: a document, a task description, the field of a comment (mockup App.dc.html, document editor and description; the CommentComposer sheet builds on it). `[(value)]` is the Markdown (the grammar `cw-markdown` reads: `**gras**`, `*italique*`, `__souligné__`, `~~barré~~`, `` `code` ``, links, headings, lists, tasks, quotes, code blocks, separators, `@[Nom](id)` mentions). The editor works with Signal Forms (`[formField]`, it is a `FormValueControl<string>`) and with Reactive or template-driven forms (it is the control's value accessor); `aria-invalid` is set when the control is invalid and touched. The surface is `role="textbox" aria-multiline="true"`, named by `ariaLabel`. Typing Markdown shorthands converts the block (`# `, `- `, `1. `, `[ ] `, `> `, ` ``` `, `---`). « / » at the start of a line opens the block menu (`blockTypes`, the ten types of the mockup by default); « @ » opens the people menu when `mentionSearch` is given. Both are listboxes the surface points to with `aria-activedescendant`: ↑ ↓ choose, Entrée or Tab insert, Échap closes and keeps the text; the number of results is announced. Ctrl + B, I, U, E and Ctrl + Maj + X toggle the marks; Ctrl + K opens the link panel; Ctrl + Entrée emits `ctrlEnter` (no line break). With `toolbar`, a formatting toolbar sits above the text (`role="toolbar"`, one Tab stop, ← →): block type menu, the five marks with `aria-pressed`, link, lists, task, quote, code, separator. Without it, a host drives the editor through `toggleMark`, `setBlock`, `openLink`, `startMention` and reads `activeMarks`, `activeBlock`, `linkActive`, `mentions`. The engine (Tiptap) is created after the first render in the browser and destroyed with the component; nothing outside this entry point loads it.
+ * Rich text editing stored as Markdown: a document, a task description, the field of a comment (mockup App.dc.html, document editor and description; the CommentComposer sheet builds on it). `[(value)]` is the Markdown (the grammar `cw-markdown` reads: `**bold**`, `*italic*`, `__underline__`, `~~strike~~`, `` `code` ``, links, headings, lists, tasks, quotes, code blocks, separators, `@[Name](id)` mentions). The editor works with Signal Forms (`[formField]`, it is a `FormValueControl<string>`) and with Reactive or template-driven forms (it is the control's value accessor); `aria-invalid` is set when the control is invalid and touched. The surface is `role="textbox" aria-multiline="true"`, named by `ariaLabel`. Typing Markdown shorthands converts the block (`# `, `- `, `1. `, `[ ] `, `> `, ` ``` `, `---`). « / » at the start of a line opens the block menu (`blockTypes`, the ten types of the mockup by default); « @ » opens the people menu when `mentionSearch` is given. Both are listboxes the surface points to with `aria-activedescendant`: ↑ ↓ choose, Enter or Tab insert, Esc closes and keeps the text; the number of results is announced. Ctrl + B, I, U, E and Ctrl + Shift + X toggle the marks; Ctrl + K opens the link panel; Ctrl + Enter emits `ctrlEnter` (no line break). With `toolbar`, a formatting toolbar sits above the text (`role="toolbar"`, one Tab stop, ← →): block type menu, the five marks with `aria-pressed`, link, lists, task, quote, code, separator. Without it, a host drives the editor through `toggleMark`, `setBlock`, `openLink`, `startMention` and reads `activeMarks`, `activeBlock`, `linkActive`, `mentions`. The engine (Tiptap) is created after the first render in the browser and destroyed with the component; nothing outside this entry point loads it.
  */
 @Component({
   selector: 'cw-block-editor',
@@ -584,7 +584,7 @@ export class CwBlockEditor implements FormValueControl<string>, ControlValueAcce
    * Property ctrlEnter
    *
    * @description
-   * Emitted on Ctrl + Entrée (⌘ + Entrée): send or save.
+   * Emitted on Ctrl + Enter (⌘ + Enter): send or save.
    *
    * @type {OutputEmitterRef<void>}
    * @readonly
@@ -629,7 +629,7 @@ export class CwBlockEditor implements FormValueControl<string>, ControlValueAcce
    *
    * @description
    * Locale of the case mapping used to match mentions and block types, given by
-   * `provideCwLocale` (`fr-FR` by default).
+   * `provideCwLocale` (`en-US` by default).
    *
    * @type {string}
    * @readonly
@@ -1191,7 +1191,7 @@ export class CwBlockEditor implements FormValueControl<string>, ControlValueAcce
    * Method toggleMark
    *
    * @description
-   * Toggles an inline mark on the selection (Ctrl + B, I, U, E, Maj + X).
+   * Toggles an inline mark on the selection (Ctrl + B, I, U, E, Shift + X).
    *
    * @param {CwInlineMark} mark - Inline mark to toggle or inspect.
    */

@@ -8,7 +8,7 @@ import type { CwDatePickerLabels } from './date-picker.types';
  * Function provideCwDatePickerLabels
  *
  * @description
- * Replaces text defaults below this injector, merged over parent and French defaults. Individual
+ * Replaces text defaults below this injector, merged over parent and English defaults. Individual
  * component inputs still override the provided texts. A factory runs once in an injection context.
  *
  * @param {Partial<CwDatePickerLabels> | (() => Partial<CwDatePickerLabels>)} labels - Texts or a factory returning them.

@@ -8,7 +8,7 @@ import type { CwAlertDialogLabels } from './alert-dialog.types';
  * Constant ALERT_DIALOG_LABELS
  *
  * @description
- * Injector-scoped texts with French defaults.
+ * Injector-scoped texts with English defaults.
  *
  * @type {InjectionToken<CwAlertDialogLabels>}
  */

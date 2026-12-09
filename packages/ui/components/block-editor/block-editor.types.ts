@@ -33,7 +33,7 @@ export interface CwBlockType {
    * Property label
    *
    * @description
-   * Visible label (« Titre 1 »); the menu filters on it.
+   * Visible label (« Heading 1 »); the menu filters on it.
    *
    * @type {string}
    * @readonly
@@ -97,7 +97,7 @@ export interface CwInlineMarkButton {
    * Property label
    *
    * @description
-   * Accessible name and tooltip (« Gras »).
+   * Accessible name and tooltip (« Bold »).
    *
    * @type {string}
    * @readonly
@@ -206,7 +206,7 @@ export type CwBlockEditorVariant = 'document' | 'field' | 'line';
  * Interface CwBlockEditorLabels
  *
  * @description
- * French texts of the editor, all overridable through `labels`.
+ * English default texts of the editor, all overridable through `labels`.
  */
 export interface CwBlockEditorLabels {
   // #region Properties

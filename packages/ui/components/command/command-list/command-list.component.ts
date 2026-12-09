@@ -20,7 +20,7 @@ const ENTRANCE: string =
  * Component CwCommandList
  *
  * @description
- * The scrolling results of a command: a `role="listbox"` of `cw-command-group` and `cw-command-item` (Command sheet of the Design System artifact), at most `min(400px, 60vh)` high. `cw-command-loading` and `cw-command-empty` placed in it render under the listbox, outside its options. Name it with `ariaLabel` (« Résultats »).
+ * The scrolling results of a command: a `role="listbox"` of `cw-command-group` and `cw-command-item` (Command sheet of the Design System artifact), at most `min(400px, 60vh)` high. `cw-command-loading` and `cw-command-empty` placed in it render under the listbox, outside its options. Name it with `ariaLabel` (“Results”).
  */
 @Component({
   selector: 'cw-command-list',

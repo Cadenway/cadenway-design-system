@@ -10,9 +10,9 @@ import type { CwBubbleLabels } from './bubble.types';
  */
 export const CW_BUBBLE_LABELS: CwBubbleLabels = {
   info: 'Information',
-  success: 'Succès',
-  warning: 'Avertissement',
-  error: 'Erreur',
-  addReaction: 'Ajouter une réaction',
-  you: 'dont vous',
+  success: 'Success',
+  warning: 'Warning',
+  error: 'Error',
+  addReaction: 'Add reaction',
+  you: 'including you',
 };

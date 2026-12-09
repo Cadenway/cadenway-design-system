@@ -57,7 +57,7 @@ const MORE: Record<CwAvatarSize, string> = {
  *
  * Project `cw-avatar` children (and a `button[cwAvatarAdd]` when nobody is assigned); each takes the
  * group's `size`. The group is a `role="group"` named by `ariaLabel`. The « +N » disc is hidden from
- * assistive technologies and replaced by « et Samuel Roux » in a hidden text; its `title` names the
+ * assistive technologies and replaced by « and Samuel Roux » in a hidden text; its `title` names the
  * hidden people too. One size per stack.
  */
 @Component({

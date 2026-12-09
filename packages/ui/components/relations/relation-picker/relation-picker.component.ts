@@ -36,7 +36,7 @@ import type {
  * Component CwRelationPicker
  *
  * @description
- * The picker that adds a relation: the relation type, then a search among the consumer's items (Relations sheet of the Design System artifact). `cw-relations` opens it in a popover under « Ajouter »; it also works alone. The « Type » row is a small `cw-select` of `types` (`defaultType`, else the first one, at the start). The search is a `cw-combobox`: its panel holds the search field (« Nom ou identifiant »), the results (`results`, with the `cwRelationLeading` glyph, the reference, the title and the path), the result count announced, ↑ ↓ and Enter; it emits `search` at each keystroke for the consumer's search, and `loading` shows the spinner. An item of `linkedIds` is disabled with « Déjà liée ». Choosing a result emits `add` with the type and the item, announces « Relation ajoutée : Bloque CAD-482 » and clears the search.
+ * The picker that adds a relation: the relation type, then a search among the consumer's items (Relations sheet of the Design System artifact). `cw-relations` opens it in a popover under “Add”; it also works alone. The “Type” row is a small `cw-select` of `types` (`defaultType`, else the first one, at the start). The search is a `cw-combobox`: its panel holds the search field (“Name or ID”), the results (`results`, with the `cwRelationLeading` glyph, the reference, the title and the path), the result count announced, ↑ ↓ and Enter; it emits `search` at each keystroke for the consumer's search, and `loading` shows the spinner. An item of `linkedIds` is disabled with “Already linked”. Choosing a result emits `add` with the type and the item, announces “Relation added: Blocks CAD-482” and clears the search.
  */
 @Component({
   selector: 'cw-relation-picker',
@@ -86,7 +86,7 @@ export class CwRelationPicker {
    * Property linkedIds
    *
    * @description
-   * Ids of the items already related: listed, disabled, « Déjà liée ».
+   * Ids of the items already related: listed, disabled, “Already linked”.
    *
    * @type {InputSignal<readonly string[]>}
    * @readonly

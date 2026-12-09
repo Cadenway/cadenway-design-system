@@ -18,7 +18,7 @@ import { QUESTIONNAIRE, type QuestionnaireRef } from '../questionnaire.token';
  * Component CwQuestionnaireActions
  *
  * @description
- * The buttons under the current question: Précédent on the left, Passer (optional questions) and Suivant or Envoyer on the right (Questionnaire sheet of the Design System artifact, « Actions »). Put it in a `form[cwQuestionnaire]`. Précédent shows from the second question; Envoyer replaces Suivant on the last one; Suivant and Envoyer check the required answer. Project your own `button[cwButton]`s to replace the defaults. Hidden on the confirmation screen.
+ * The buttons under the current question: Back on the left, Skip (optional questions) and Next or Submit on the right (Questionnaire sheet of the Design System artifact, “Actions”). Put it in a `form[cwQuestionnaire]`. Back shows from the second question; Submit replaces Next on the last one; Next and Submit check the required answer. Project your own `button[cwButton]`s to replace the defaults. Hidden on the confirmation screen.
  */
 @Component({
   selector: 'cw-questionnaire-actions',

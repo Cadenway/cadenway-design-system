@@ -10,13 +10,13 @@ import type { CwAvatarProvidedLabels } from './avatar.types';
  * @type {Required<CwAvatarProvidedLabels>}
  */
 export const CW_AVATAR_LABELS: Required<CwAvatarProvidedLabels> = {
-  unknown: 'Utilisateur inconnu',
-  online: 'en ligne',
-  away: 'absent',
-  dnd: 'ne pas déranger',
+  unknown: 'Unknown user',
+  online: 'online',
+  away: 'away',
+  dnd: 'do not disturb',
   invisible: 'invisible',
-  disabled: 'désactivé',
-  group: 'Assignés',
-  othersPrefix: 'et',
-  add: 'Assigner',
+  disabled: 'deactivated',
+  group: 'Assignees',
+  othersPrefix: 'and',
+  add: 'Assign',
 };

@@ -255,9 +255,9 @@ describe('CwRelations', () => {
   });
 
   it('changes the type and removes from the row menu', async () => {
-    named(host, 'button', 'Actions de la relation CAD-471').click();
+    named(host, 'button', 'Actions for relation CAD-471').click();
     await fixture.whenStable();
-    named(document.body, '[role="menuitem"]', 'Changer le type').click();
+    named(document.body, '[role="menuitem"]', 'Change type').click();
     await fixture.whenStable();
     named(document.body, '[role="menuitem"]', 'Bloque').click();
     await fixture.whenStable();
@@ -266,12 +266,12 @@ describe('CwRelations', () => {
   });
 
   it('adds a relation from the picker: a type, then a search result', async () => {
-    named(host, 'button', 'Ajouter').click();
+    named(host, 'button', 'Add').click();
     await fixture.whenStable();
     const dialog: Element | null = document.body.querySelector('[role="dialog"]');
-    expect(dialog?.getAttribute('aria-label')).toBe('Ajouter une relation');
+    expect(dialog?.getAttribute('aria-label')).toBe('Add relation');
 
-    const search: HTMLElement = named(document.body, '[role="combobox"]', 'Rechercher une tâche');
+    const search: HTMLElement = named(document.body, '[role="combobox"]', 'Search tasks');
     search.click();
     await fixture.whenStable();
     const options: HTMLElement[] = Array.from(
@@ -281,7 +281,7 @@ describe('CwRelations', () => {
       option.textContent.includes('Migrer'),
     );
     expect(linked?.getAttribute('aria-disabled')).toBe('true');
-    expect(linked?.textContent).toContain('Déjà liée');
+    expect(linked?.textContent).toContain('Already linked');
     options.find((option: HTMLElement) => option.textContent.includes('Importer'))?.click();
     await fixture.whenStable();
 
@@ -291,8 +291,8 @@ describe('CwRelations', () => {
   it('writes the empty state and hides the addition when read-only', async () => {
     component.relations.set([]);
     await fixture.whenStable();
-    expect(host.textContent).toContain('Aucune relation.');
-    expect(named(host, 'button', 'Ajouter une relation')).toBeTruthy();
+    expect(host.textContent).toContain('No relations.');
+    expect(named(host, 'button', 'Add relation')).toBeTruthy();
 
     component.readonly.set(true);
     await fixture.whenStable();

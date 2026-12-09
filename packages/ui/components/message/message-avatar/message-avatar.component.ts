@@ -10,7 +10,7 @@ import { MESSAGE, type MessageRef } from '../message.token';
  *
  * @description
  * The avatar column of an incoming message, 32 px wide, aligned on the first bubble under the
- * header (Message sheet of the Design System artifact, « Avatar »).
+ * header (Message sheet of the Design System artifact, “Avatar”).
  *
  * Project a `cw-avatar` into it, or set `icon` (a Phosphor name in kebab case, `sparkle` for the
  * assistant, provided) for a neutral icon disc. In a grouped message the column keeps its width,

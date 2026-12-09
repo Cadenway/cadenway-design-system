@@ -105,11 +105,7 @@ function paste(input: HTMLInputElement, text: string): void {
 @Component({
   imports: IMPORTS,
   template: `
-    <cw-input-otp
-      ariaLabel="Code de vérification"
-      [(value)]="code"
-      (complete)="completed.set($event)"
-    >
+    <cw-input-otp ariaLabel="Verification code" [(value)]="code" (complete)="completed.set($event)">
       <cw-input-otp-group>
         @for (index of [0, 1, 2]; track index) {
           <cw-input-otp-slot [index]="index" />
@@ -122,12 +118,7 @@ function paste(input: HTMLInputElement, text: string): void {
         }
       </cw-input-otp-group>
     </cw-input-otp>
-    <cw-input-otp
-      ariaLabel="Code de récupération"
-      length="8"
-      charset="alphanumeric"
-      [(value)]="recovery"
-    >
+    <cw-input-otp ariaLabel="Recovery code" length="8" charset="alphanumeric" [(value)]="recovery">
       <cw-input-otp-group>
         @for (index of [0, 1, 2, 3]; track index) {
           <cw-input-otp-slot [index]="index" />
@@ -193,7 +184,7 @@ describe('CwInputOtp', () => {
     });
 
     it('is one native one-time-code input named by its label', () => {
-      const code: HTMLInputElement = field(host, 'Code de vérification');
+      const code: HTMLInputElement = field(host, 'Verification code');
 
       expect(host.querySelectorAll('input')).toHaveLength(2);
       expect(code.getAttribute('autocomplete')).toBe('one-time-code');
@@ -202,7 +193,7 @@ describe('CwInputOtp', () => {
     });
 
     it('keeps digits only, shows them in the boxes and emits complete once full', async () => {
-      const code: HTMLInputElement = field(host, 'Code de vérification');
+      const code: HTMLInputElement = field(host, 'Verification code');
 
       type(code, '4a8');
       await fixture.whenStable();
@@ -218,7 +209,7 @@ describe('CwInputOtp', () => {
     });
 
     it('pastes a whole code, ignoring refused characters', async () => {
-      const code: HTMLInputElement = field(host, 'Code de vérification');
+      const code: HTMLInputElement = field(host, 'Verification code');
 
       paste(code, '482 913');
       await fixture.whenStable();
@@ -228,7 +219,7 @@ describe('CwInputOtp', () => {
     });
 
     it('replaces the character under the caret instead of inserting before it', async () => {
-      const code: HTMLInputElement = field(host, 'Code de vérification');
+      const code: HTMLInputElement = field(host, 'Verification code');
       component.code.set('482913');
       await fixture.whenStable();
 
@@ -242,7 +233,7 @@ describe('CwInputOtp', () => {
     });
 
     it('moves a focus given to the host to the input, on the first empty box', async () => {
-      const code: HTMLInputElement = field(host, 'Code de vérification');
+      const code: HTMLInputElement = field(host, 'Verification code');
       component.code.set('48');
       await fixture.whenStable();
       const otp: HTMLElement | null = code.closest('cw-input-otp');
@@ -256,7 +247,7 @@ describe('CwInputOtp', () => {
     });
 
     it('upper-cases an alphanumeric recovery code', async () => {
-      const recovery: HTMLInputElement = field(host, 'Code de récupération');
+      const recovery: HTMLInputElement = field(host, 'Recovery code');
 
       type(recovery, 'k7q-m2xpa');
       await fixture.whenStable();
@@ -407,13 +398,13 @@ class OtpHost {}
 describe('provideCwInputOtpLabels', () => {
   it('renders provided text', () => {
     TestBed.configureTestingModule({
-      providers: [provideCwInputOtpLabels({ ariaLabel: 'One-time code' })],
+      providers: [provideCwInputOtpLabels({ ariaLabel: 'Sign-in code' })],
     });
     const fixture: ComponentFixture<OtpHost> = TestBed.createComponent(OtpHost);
     fixture.detectChanges();
     expect(
       (fixture.nativeElement as HTMLElement).querySelector('input')?.getAttribute('aria-label'),
-    ).toBe('One-time code');
+    ).toBe('Sign-in code');
     fixture.destroy();
   });
 });

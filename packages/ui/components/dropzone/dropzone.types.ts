@@ -73,7 +73,7 @@ export interface CwDropzoneLabels {
    * @readonly
    *
    * @description
-   * Joins the title and the browse button (« Déposez des fichiers ou parcourez »).
+   * Joins the title and the browse button (“Drop files or browse”).
    *
    * @type {string}
    */
@@ -117,7 +117,7 @@ export interface CwDropzoneLabels {
    * @readonly
    *
    * @description
-   * Start of the text shown when `maxFiles` is reached (« Limite atteinte : 10 fichiers »).
+   * Start of the text shown when `maxFiles` is reached (“Limit reached: 10 files”).
    *
    * @type {string}
    */
@@ -181,7 +181,7 @@ export interface CwDropzoneFileLabels {
    * @readonly
    *
    * @description
-   * Joins the sent and total sizes (« 312 Ko sur 488 Ko »).
+   * Joins the sent and total sizes (“312 KB of 488 KB”).
    *
    * @type {string}
    */

@@ -101,7 +101,7 @@ const ACTIONS: Record<CwKanbanDensity, string> = {
    side of the card content, in both densities, at rest too so nothing shifts when the button shows
    on hover. It does not depend on the card template's markup: whatever starts the template (an
    element, text, an empty or short first row), nothing can run under the button. Like the
-   mockup's list rows, where the « … » button has its own cell, it never sits over a field. */
+   mockup's list rows, where the “…” button has its own cell, it never sits over a field. */
 /**
  * Constant ACTIONS_ROOM
  *

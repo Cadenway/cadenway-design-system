@@ -68,8 +68,8 @@ export type CwStatDeltaVariant = 'inline' | 'pill';
  * Interface CwStatGoal
  *
  * @description
- * A goal the value moves toward, drawn as a jade track under the value (« 34 sur 50 · 68 % »).
- * `unit` is appended to the maximum (« 34 sur 50 engagés »).
+ * A goal the value moves toward, drawn as a jade track under the value (“34 of 50 · 68%”).
+ * `unit` is appended to the maximum (“34 of 50 committed”).
  */
 export interface CwStatGoal {
   // #region Properties

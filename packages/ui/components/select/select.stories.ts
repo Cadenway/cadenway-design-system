@@ -187,7 +187,7 @@ export const Descriptions: Story = {
   },
 };
 
-/** Open without options: the projected message (« Aucun sprint planifié. »). */
+/** Open without options: the projected message (“Aucun sprint planifié.”). */
 export const EmptyList: Story = {
   render: () => ({
     template: `

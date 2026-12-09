@@ -82,8 +82,8 @@ export const Full: Story = {
       'aria-current',
       'page',
     );
-    await userEvent.click(within(nav).getByRole('button', { name: 'Dernière page' }));
-    await expect(within(nav).getByRole('button', { name: 'Suivant' })).toBeDisabled();
+    await userEvent.click(within(nav).getByRole('button', { name: 'Last page' }));
+    await expect(within(nav).getByRole('button', { name: 'Next' })).toBeDisabled();
     await expect(within(nav).getByRole('button', { name: 'Page 12' })).toHaveFocus();
   },
 };
@@ -98,7 +98,7 @@ export const WithRangeAndPageSize: Story = {
   }),
 };
 
-/** The table bar of the sheet: range, page size, « Page 3 sur 12 » and icon buttons. */
+/** The table bar of the sheet: range, page size, “Page 3 of 12” and icon buttons. */
 export const TableBar: Story = {
   render: () => ({
     props: { page: 3, pageSize: 25 },
@@ -111,14 +111,14 @@ export const TableBar: Story = {
       getByText(text: string): HTMLElement;
       getByRole(role: string, options?: { name?: string }): HTMLElement;
     } = within(light(canvasElement));
-    await expect(scope.getByText('51–75 sur 286')).toBeVisible();
-    await expect(scope.getByText('Page 3 sur 12')).toBeVisible();
+    await expect(scope.getByText('51–75 of 286')).toBeVisible();
+    await expect(scope.getByText('Page 3 of 12')).toBeVisible();
 
-    await userEvent.click(scope.getByRole('combobox', { name: 'Lignes par page' }));
+    await userEvent.click(scope.getByRole('combobox', { name: 'Rows per page' }));
     const listbox: HTMLElement = await within(document.body).findByRole('listbox');
     await userEvent.click(within(listbox).getByRole('option', { name: '50' }));
-    await expect(scope.getByText('1–50 sur 286')).toBeVisible();
-    await expect(scope.getByText('Page 1 sur 6')).toBeVisible();
+    await expect(scope.getByText('1–50 of 286')).toBeVisible();
+    await expect(scope.getByText('Page 1 of 6')).toBeVisible();
 
     const triggers: HTMLElement[] = Array.from(
       canvasElement.querySelectorAll<HTMLElement>('cw-select button[role="combobox"]'),
@@ -151,7 +151,7 @@ export const TableBar: Story = {
   },
 };
 
-/** « Précédent », « Page 3 sur 12 », « Suivant », for the search and on mobile. */
+/** “Previous”, “Page 3 of 12”, “Next”, for the search and on mobile. */
 export const Simple: Story = {
   render: () => ({
     props: { page: 3 },
@@ -164,9 +164,9 @@ export const Simple: Story = {
       name: 'Pagination light',
     });
     await userEvent.tab();
-    await expect(within(nav).getByRole('button', { name: 'Précédent' })).toHaveFocus();
+    await expect(within(nav).getByRole('button', { name: 'Previous' })).toHaveFocus();
     await userEvent.keyboard('{Enter}');
-    await expect(nav).toHaveTextContent('Page 2 sur 12');
+    await expect(nav).toHaveTextContent('Page 2 of 12');
   },
 };
 
@@ -184,8 +184,8 @@ export const Small: Story = {
 export const Bounds: Story = {
   render: () => ({
     template: `
-      <cw-pagination ariaLabel="Première page {{ cwTheme }}" [total]="50" [pageSizes]="[]" [page]="1" />
-      <cw-pagination ariaLabel="Dernière page {{ cwTheme }}" [total]="300" [pageSizes]="[]" [page]="12" />`,
+      <cw-pagination ariaLabel="First page {{ cwTheme }}" [total]="50" [pageSizes]="[]" [page]="1" />
+      <cw-pagination ariaLabel="Last page {{ cwTheme }}" [total]="300" [pageSizes]="[]" [page]="12" />`,
   }),
 };
 
@@ -195,12 +195,12 @@ export const Links: Story = {
     template: `
       <nav aria-label="Pages {{ cwTheme }}">
         <ul class="flex items-center gap-1">
-          <li><a cwPaginationLink href="#" aria-label="Page précédente" disabled><ng-icon name="phosphorCaretLeftBold" aria-hidden="true" /></a></li>
+          <li><a cwPaginationLink href="#" aria-label="Previous page" disabled><ng-icon name="phosphorCaretLeftBold" aria-hidden="true" /></a></li>
           <li><a cwPaginationLink href="#" aria-label="Page 1" current>1</a></li>
           <li><a cwPaginationLink href="#" aria-label="Page 2">2</a></li>
           <li><cw-pagination-ellipsis /></li>
           <li><a cwPaginationLink href="#" aria-label="Page 9">9</a></li>
-          <li><a cwPaginationLink href="#" aria-label="Page suivante"><ng-icon name="phosphorCaretRightBold" aria-hidden="true" /></a></li>
+          <li><a cwPaginationLink href="#" aria-label="Next page"><ng-icon name="phosphorCaretRightBold" aria-hidden="true" /></a></li>
         </ul>
       </nav>`,
   }),

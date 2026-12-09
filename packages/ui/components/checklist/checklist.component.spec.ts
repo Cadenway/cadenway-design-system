@@ -252,15 +252,15 @@ describe('CwChecklist', () => {
 
   it('counts the ticked items in the header and the progress bar', async () => {
     const progress: Element | null = host.querySelector('[role="progressbar"]');
-    expect(progress?.getAttribute('aria-label')).toBe("Avancement de « Critères d'acceptation »");
-    expect(progress?.getAttribute('aria-valuetext')).toBe('2 sur 4');
+    expect(progress?.getAttribute('aria-label')).toBe("Progress of “Critères d'acceptation”");
+    expect(progress?.getAttribute('aria-valuetext')).toBe('2 of 4');
     expect(host.textContent).toContain('2 / 4');
 
     byName(host, '[role="checkbox"]', 'Tester 10 000 lignes').click();
     await fixture.whenStable();
 
     expect(component.items()[1]?.done).toBe(true);
-    expect(progress?.getAttribute('aria-valuetext')).toBe('3 sur 4');
+    expect(progress?.getAttribute('aria-valuetext')).toBe('3 of 4');
   });
 
   it('names the list by its title and nests the sub-items in a list of their own', () => {
@@ -286,7 +286,7 @@ describe('CwChecklist', () => {
   });
 
   it('hides the ticked items and offers to show them back', async () => {
-    const toggle: HTMLElement = byName(host, 'button', 'Masquer les éléments terminés');
+    const toggle: HTMLElement = byName(host, 'button', 'Hide completed items');
     toggle.click();
     await fixture.whenStable();
 
@@ -294,19 +294,15 @@ describe('CwChecklist', () => {
     const hidden: Element[] = Array.from(host.querySelectorAll('[role="listitem"][hidden]'));
     expect(hidden).toHaveLength(2);
 
-    byName(host, 'button', 'Afficher les 2 éléments terminés').click();
+    byName(host, 'button', 'Show 2 completed items').click();
     await fixture.whenStable();
     expect(component.hideDone()).toBe(false);
   });
 
   it('adds an item with Enter and keeps the field open', async () => {
-    byName(host, 'button', 'Ajouter un élément').click();
+    byName(host, 'button', 'Add an item').click();
     await fixture.whenStable();
-    const field: HTMLInputElement = byName(
-      host,
-      'input',
-      'Nouvel élément de checklist',
-    ) as HTMLInputElement;
+    const field: HTMLInputElement = byName(host, 'input', 'New checklist item') as HTMLInputElement;
     expect(document.activeElement).toBe(field);
 
     field.value = 'Documenter le format dans l’aide';
@@ -321,7 +317,7 @@ describe('CwChecklist', () => {
   it('edits a label from F2 on its box and emits the new label', async () => {
     key(byName(host, '[role="checkbox"]', 'Prévenir les clients concernés'), 'F2');
     await fixture.whenStable();
-    const field: HTMLInputElement = byName(host, 'input', "Modifier l'élément") as HTMLInputElement;
+    const field: HTMLInputElement = byName(host, 'input', 'Edit item') as HTMLInputElement;
     expect(document.activeElement).toBe(field);
 
     field.value = 'Prévenir les clients';
@@ -333,11 +329,7 @@ describe('CwChecklist', () => {
   });
 
   it('moves an item with the keyboard from its handle, and nests it', async () => {
-    const handle: HTMLElement = byName(
-      host,
-      'button',
-      'Déplacer « Prévenir les clients concernés »',
-    );
+    const handle: HTMLElement = byName(host, 'button', 'Move “Prévenir les clients concernés”');
     key(handle, ' ');
     key(handle, 'ArrowUp');
     await fixture.whenStable();
@@ -353,8 +345,8 @@ describe('CwChecklist', () => {
     component.readonly.set(true);
     await fixture.whenStable();
 
-    expect(host.querySelectorAll('[aria-label^="Déplacer"]')).toHaveLength(0);
-    expect(host.querySelectorAll('[aria-label^="Actions de"]')).toHaveLength(0);
+    expect(host.querySelectorAll('[aria-label^="Move"]')).toHaveLength(0);
+    expect(host.querySelectorAll('[aria-label^="Actions for"]')).toHaveLength(0);
     expect(host.querySelector('cw-checklist-add')?.hasAttribute('hidden')).toBe(true);
   });
 
@@ -365,8 +357,8 @@ describe('CwChecklist', () => {
     });
 
     it('shows no handle nor item menu', () => {
-      expect(host.querySelectorAll('[aria-label^="Déplacer"]')).toHaveLength(0);
-      expect(host.querySelectorAll('[aria-label^="Actions de"]')).toHaveLength(0);
+      expect(host.querySelectorAll('[aria-label^="Move"]')).toHaveLength(0);
+      expect(host.querySelectorAll('[aria-label^="Actions for"]')).toHaveLength(0);
       expect(host.querySelectorAll('[role="menu"], [role="menuitem"]')).toHaveLength(0);
     });
 
@@ -377,7 +369,7 @@ describe('CwChecklist', () => {
       byName(host, 'span', 'Prévenir les clients concernés').click();
       await fixture.whenStable();
 
-      expect(host.querySelectorAll('input[aria-label="Modifier l\'élément"]')).toHaveLength(0);
+      expect(host.querySelectorAll('input[aria-label="Edit item"]')).toHaveLength(0);
       expect(host.querySelector('[data-editing]')).toBeNull();
       expect(component.renamed()).toBeNull();
     });
@@ -390,17 +382,17 @@ describe('CwChecklist', () => {
       expect(component.items()[2]?.done).toBe(true);
       expect(component.items()[1]?.children[0]?.done).toBe(false);
       expect(host.querySelector('[role="progressbar"]')?.getAttribute('aria-valuetext')).toBe(
-        '2 sur 4',
+        '2 of 4',
       );
     });
 
     it('still adds items with Enter', async () => {
-      byName(host, 'button', 'Ajouter un élément').click();
+      byName(host, 'button', 'Add an item').click();
       await fixture.whenStable();
       const field: HTMLInputElement = byName(
         host,
         'input',
-        'Nouvel élément de checklist',
+        'New checklist item',
       ) as HTMLInputElement;
       field.value = 'Documenter le format dans l’aide';
       key(field, 'Enter');
@@ -464,7 +456,7 @@ describe('CwChecklist tick-and-add mode with a custom menu', () => {
 
     fixture.componentInstance.editing.set(true);
     await fixture.whenStable();
-    key(byName(host, 'input', "Modifier l'élément"), 'Tab');
+    key(byName(host, 'input', 'Edit item'), 'Tab');
     await fixture.whenStable();
     expect(fixture.componentInstance.moves).toEqual([]);
   });
