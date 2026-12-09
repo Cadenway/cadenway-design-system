@@ -60,7 +60,7 @@ const NOW: Date = new Date(2026, 10, 12, 13, 0);
         (reply)="events.set([...events(), 'reply'])"
       >
         <cw-message-avatar>KB</cw-message-avatar>
-        <cw-bubble>J'ai reproduit le bug.</cw-bubble>
+        <cw-bubble>I reproduced the bug.</cw-bubble>
         <cw-message-thread
           [count]="3"
           [lastReplyAt]="lastReply"
@@ -71,7 +71,7 @@ const NOW: Date = new Date(2026, 10, 12, 13, 0);
       </cw-message>
       <cw-message author="Karim Benali" [time]="second">
         <cw-message-avatar>KB</cw-message-avatar>
-        <cw-bubble>Excel ouvre le CSV en Windows-1252.</cw-bubble>
+        <cw-bubble>Excel opens the CSV as Windows-1252.</cw-bubble>
       </cw-message>
       <cw-message
         variant="outgoing"
@@ -80,22 +80,22 @@ const NOW: Date = new Date(2026, 10, 12, 13, 0);
         (retry)="events.set([...events(), 'retry'])"
         (remove)="events.set([...events(), 'remove'])"
       >
-        <cw-bubble>Je fusionne ce soir.</cw-bubble>
+        <cw-bubble>I'll merge tonight.</cw-bubble>
       </cw-message>
     </cw-message-group>
     <cw-message
       variant="system"
       tone="warning"
-      title="Ce commentaire mentionne une personne qui n'a pas accès à l'espace."
-      action="Inviter"
+      title="This comment mentions someone without access to the space."
+      action="Invite"
       (actionClick)="events.set([...events(), 'invite'])"
-      >Samuel Roux ne recevra pas de notification.</cw-message
+      >Samuel Roux will not be notified.</cw-message
     >
     <cw-message
       variant="system"
       tone="error"
-      title="Impossible de charger les 12 messages précédents."
-      action="Réessayer"
+      title="Could not load the 12 previous messages."
+      action="Reload"
       (retry)="events.set([...events(), 'reload'])"
     />
   `,
@@ -240,9 +240,9 @@ describe('CwMessage', () => {
   it('is an article named by its author and time, with a header and a time element', () => {
     const [first]: HTMLElement[] = articles(host);
 
-    expect(first.getAttribute('aria-label')).toBe('Karim Benali, 10:42, modifié');
+    expect(first.getAttribute('aria-label')).toBe('Karim Benali, 10:42 AM, edited');
     const time: HTMLTimeElement | null = first.querySelector('time');
-    expect(time?.textContent.trim()).toBe('10:42');
+    expect(time?.textContent.trim()).toBe('10:42 AM');
     expect(time?.getAttribute('datetime')).toBe(component.first.toISOString());
   });
 
@@ -259,7 +259,7 @@ describe('CwMessage', () => {
       component.first.toISOString(),
     );
     expect(first.querySelector('cw-message-thread')?.textContent).toContain(
-      'Dernière Recorded 11h (2026)',
+      'Last reply Recorded 11h (2026)',
     );
     expect(first.getAttribute('aria-label')).toContain('Recorded 10h');
   });
@@ -284,45 +284,45 @@ describe('CwMessage', () => {
     expect(outgoing.dataset['variant']).toBe('outgoing');
     expect(bubble?.dataset['variant']).toBe('secondary');
     expect(bubble?.dataset['align']).toBe('end');
-    expect(outgoing.querySelector('time')?.textContent.trim()).toBe("à l'instant");
+    expect(outgoing.querySelector('time')?.textContent.trim()).toBe('just now');
   });
 
-  it('says « Envoi… » while sending and offers retry and delete when the sending failed', async () => {
+  it('says “Sending…” while sending and offers retry and delete when the sending failed', async () => {
     component.status.set('sending');
     await fixture.whenStable();
     const outgoing: HTMLElement = articles(host)[2];
-    expect(outgoing.querySelector('[role="status"]')?.textContent).toContain('Envoi…');
+    expect(outgoing.querySelector('[role="status"]')?.textContent).toContain('Sending…');
 
     component.status.set('failed');
     await fixture.whenStable();
     const alert: HTMLElement | null = outgoing.querySelector<HTMLElement>('[role="alert"]');
-    expect(alert?.textContent).toContain("Erreur : Échec de l'envoi");
-    buttonNamed(required(alert), 'Réessayer').click();
-    buttonNamed(required(alert), 'Supprimer').click();
+    expect(alert?.textContent).toContain('Error: Failed to send');
+    buttonNamed(required(alert), 'Retry').click();
+    buttonNamed(required(alert), 'Delete').click();
     expect(component.events()).toEqual(['retry', 'remove']);
   });
 
   it('offers a toolbar of actions that the arrow keys move through', () => {
     const [first]: HTMLElement[] = articles(host);
     const toolbar: HTMLElement = required(first.querySelector<HTMLElement>('[role="toolbar"]'));
-    expect(toolbar.getAttribute('aria-label')).toBe('Actions du message');
+    expect(toolbar.getAttribute('aria-label')).toBe('Message actions');
 
-    const react: HTMLButtonElement = buttonNamed(toolbar, 'Réagir');
+    const react: HTMLButtonElement = buttonNamed(toolbar, 'React');
     react.focus();
     react.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
-    expect(document.activeElement).toBe(buttonNamed(toolbar, 'Répondre'));
+    expect(document.activeElement).toBe(buttonNamed(toolbar, 'Reply'));
 
-    buttonNamed(toolbar, 'Répondre').click();
+    buttonNamed(toolbar, 'Reply').click();
     expect(component.events()).toEqual(['reply']);
   });
 
   it('summarizes the thread and opens it', () => {
     const thread: HTMLButtonElement | undefined = Array.from(host.querySelectorAll('button')).find(
-      (element) => element.textContent.includes('3 réponses'),
+      (element) => element.textContent.includes('3 replies'),
     );
     // The avatars of the participants are hidden: the summary is named by its texts.
     expect(thread?.querySelector('[aria-hidden="true"]')?.textContent).toContain('KB');
-    expect(thread?.textContent).toContain('Dernière à 11:05');
+    expect(thread?.textContent).toContain('Last reply at 11:05 AM');
 
     thread?.click();
 
@@ -334,15 +334,15 @@ describe('CwMessage', () => {
       'cw-message[data-tone="warning"]',
     );
     expect(notice?.getAttribute('role')).toBe('status');
-    expect(notice?.textContent).toContain('Avertissement :');
-    expect(notice?.textContent).toContain('Samuel Roux ne recevra pas de notification.');
-    buttonNamed(required(notice), 'Inviter').click();
+    expect(notice?.textContent).toContain('Warning:');
+    expect(notice?.textContent).toContain('Samuel Roux will not be notified.');
+    buttonNamed(required(notice), 'Invite').click();
 
     const error: HTMLElement | null = host.querySelector<HTMLElement>(
       'cw-message[data-tone="error"]',
     );
     expect(error?.getAttribute('role')).toBe('alert');
-    buttonNamed(required(error), 'Réessayer').click();
+    buttonNamed(required(error), 'Reload').click();
 
     expect(component.events()).toEqual(['invite', 'reload']);
   });
@@ -350,7 +350,7 @@ describe('CwMessage', () => {
 
 describe('provideCwLocale', () => {
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideCwLocale('en-US')] });
+    TestBed.configureTestingModule({ providers: [provideCwLocale('de-DE')] });
   });
 
   beforeEach(() => {
@@ -362,15 +362,15 @@ describe('provideCwLocale', () => {
     vi.useRealTimers();
   });
 
-  it('formats yesterday and the last reply time in English', () => {
+  it('formats yesterday and the last reply time in the provided locale', () => {
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.detectChanges();
     const [first]: HTMLElement[] = articles(fixture.nativeElement as HTMLElement);
 
-    expect(first.querySelector('time')?.textContent.trim()).toBe('yesterday 10:42 AM');
-    expect(first.getAttribute('aria-label')).toBe('Karim Benali, yesterday 10:42 AM, modifié');
+    expect(first.querySelector('time')?.textContent.trim()).toBe('gestern 10:42');
+    expect(first.getAttribute('aria-label')).toBe('Karim Benali, gestern 10:42, edited');
     expect(first.querySelector('cw-message-thread')?.textContent).toContain(
-      'Dernière yesterday 11:05 AM',
+      'Last reply gestern 11:05',
     );
   });
 });
@@ -379,17 +379,17 @@ describe('message label providers', () => {
   it('replaces message, thread and tone text', async () => {
     TestBed.configureTestingModule({
       providers: [
-        provideCwMessageLabels({ edited: 'edited' }),
-        provideCwMessageThreadLabels({ replies: 'replies' }),
-        provideCwMessageToneLabels({ warning: 'Warning' }),
+        provideCwMessageLabels({ edited: 'revised' }),
+        provideCwMessageThreadLabels({ replies: 'comments' }),
+        provideCwMessageToneLabels({ warning: 'Heads-up' }),
       ],
     });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.autoDetectChanges();
     await fixture.whenStable();
     const text: string = (fixture.nativeElement as HTMLElement).textContent;
-    expect(text).toContain('edited');
-    expect(text).toContain('3 replies');
-    expect(text).toContain('Warning');
+    expect(text).toContain('revised');
+    expect(text).toContain('3 comments');
+    expect(text).toContain('Heads-up');
   });
 });

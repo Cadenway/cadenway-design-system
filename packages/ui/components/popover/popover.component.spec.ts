@@ -15,49 +15,39 @@ import { CwPopover } from './popover.component';
 @Component({
   imports: [CwPopover, CwPopoverTrigger, CwPopoverClose],
   template: `
-    <button type="button" [cwPopoverTrigger]="share">Partager</button>
-    <cw-popover
-      #share
-      align="start"
-      size="lg"
-      ariaLabel="Partager « Sprint 14 »"
-      [(open)]="shareOpen"
-    >
-      <input
-        aria-label="Lien de partage"
-        value="https://cadenway.exemple.fr/l/sprint-14"
-        readonly
-      />
-      <button type="button" cwPopoverClose>Fermer</button>
+    <button type="button" [cwPopoverTrigger]="share">Share</button>
+    <cw-popover #share align="start" size="lg" ariaLabel="Share “Sprint 14”" [(open)]="shareOpen">
+      <input aria-label="Share link" value="https://cadenway.example.com/l/sprint-14" readonly />
+      <button type="button" cwPopoverClose>Close</button>
     </cw-popover>
 
     <button type="button" [cwPopoverTrigger]="estimate">5 points</button>
-    <cw-popover #estimate arrow size="sm" ariaLabel="Estimation" [closeOnOutsideClick]="false">
-      <button type="button" cwPopoverClose>Annuler</button>
+    <cw-popover #estimate arrow size="sm" ariaLabel="Estimate" [closeOnOutsideClick]="false">
+      <button type="button" cwPopoverClose>Cancel</button>
     </cw-popover>
 
-    <button type="button" [cwPopoverTrigger]="help">Aide</button>
-    <cw-popover #help modal side="right" ariaLabel="Aide">
-      <a href="#aide">En savoir plus</a>
+    <button type="button" [cwPopoverTrigger]="help">Help</button>
+    <cw-popover #help modal side="right" ariaLabel="Help">
+      <a href="#help">Learn more</a>
     </cw-popover>
 
-    <button type="button" [cwPopoverTrigger]="inbox">Boîte de réception</button>
-    <cw-popover #inbox size="xl" padding="none" ariaLabel="Boîte de réception">
-      <p>Boîte de réception</p>
-      <button type="button" cwPopoverClose>Tout afficher dans l’accueil</button>
+    <button type="button" [cwPopoverTrigger]="inbox">Inbox</button>
+    <cw-popover #inbox size="xl" padding="none" ariaLabel="Inbox">
+      <p>Inbox</p>
+      <button type="button" cwPopoverClose>View all in Home</button>
     </cw-popover>
 
-    <button type="button" [cwPopoverTrigger]="reminder">Rappel</button>
-    <cw-popover #reminder width="content" ariaLabel="Rappel">
-      <p>Aujourd’hui, 11 h</p>
+    <button type="button" [cwPopoverTrigger]="reminder">Reminder</button>
+    <cw-popover #reminder width="content" ariaLabel="Reminder">
+      <p>Today, 11 a.m.</p>
     </cw-popover>
 
-    <button type="button" [cwPopoverTrigger]="wide">Filtres</button>
-    <cw-popover #wide width="content" size="xl" ariaLabel="Filtres">
-      <p>Aujourd’hui, 11 h</p>
+    <button type="button" [cwPopoverTrigger]="wide">Filters</button>
+    <cw-popover #wide width="content" size="xl" ariaLabel="Filters">
+      <p>Today, 11 a.m.</p>
     </cw-popover>
 
-    <button type="button">Ailleurs</button>
+    <button type="button">Elsewhere</button>
   `,
 })
 class Host {
@@ -153,7 +143,7 @@ describe('CwPopover', () => {
   });
 
   it('opens a named non-modal dialog from its trigger and moves the focus into it', async () => {
-    const trigger: HTMLButtonElement = button(host, 'Partager');
+    const trigger: HTMLButtonElement = button(host, 'Share');
     expect(trigger.getAttribute('aria-haspopup')).toBe('dialog');
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
     expect(trigger.hasAttribute('aria-controls')).toBe(false);
@@ -161,7 +151,7 @@ describe('CwPopover', () => {
     trigger.click();
     await fixture.whenStable();
 
-    const panel: HTMLElement = within('Partager « Sprint 14 »');
+    const panel: HTMLElement = within('Share “Sprint 14”');
     expect(panel.hasAttribute('aria-modal')).toBe(false);
     expect(panel.dataset['state']).toBe('open');
     expect(panel.dataset['side']).toBe('bottom');
@@ -174,53 +164,53 @@ describe('CwPopover', () => {
   });
 
   it('closes on Escape and gives the focus back to the trigger', async () => {
-    const trigger: HTMLButtonElement = button(host, 'Partager');
+    const trigger: HTMLButtonElement = button(host, 'Share');
     trigger.click();
     await fixture.whenStable();
 
     press('Escape');
     await fixture.whenStable();
 
-    expect(dialog('Partager « Sprint 14 »')).toBeUndefined();
+    expect(dialog('Share “Sprint 14”')).toBeUndefined();
     expect(document.activeElement).toBe(trigger);
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
     expect(fixture.componentInstance.shareOpen()).toBe(false);
   });
 
   it('closes on a new click of its trigger and on an outside click', async () => {
-    const trigger: HTMLButtonElement = button(host, 'Partager');
+    const trigger: HTMLButtonElement = button(host, 'Share');
     trigger.click();
     await fixture.whenStable();
     trigger.click();
     await fixture.whenStable();
-    expect(dialog('Partager « Sprint 14 »')).toBeUndefined();
+    expect(dialog('Share “Sprint 14”')).toBeUndefined();
 
     trigger.click();
     await fixture.whenStable();
-    button(host, 'Ailleurs').click();
+    button(host, 'Elsewhere').click();
     await fixture.whenStable();
-    expect(dialog('Partager « Sprint 14 »')).toBeUndefined();
+    expect(dialog('Share “Sprint 14”')).toBeUndefined();
   });
 
   it('stays open on an outside click when closeOnOutsideClick is false', async () => {
     button(host, '5 points').click();
     await fixture.whenStable();
 
-    button(host, 'Ailleurs').click();
+    button(host, 'Elsewhere').click();
     await fixture.whenStable();
-    expect(dialog('Estimation')).toBeDefined();
+    expect(dialog('Estimate')).toBeDefined();
   });
 
   it('closes when the focus tabs out of the panel', async () => {
-    button(host, 'Partager').click();
+    button(host, 'Share').click();
     await fixture.whenStable();
 
-    const elsewhere: HTMLButtonElement = button(host, 'Ailleurs');
-    within('Partager « Sprint 14 »').dispatchEvent(
+    const elsewhere: HTMLButtonElement = button(host, 'Elsewhere');
+    within('Share “Sprint 14”').dispatchEvent(
       new FocusEvent('focusout', { bubbles: true, relatedTarget: elsewhere }),
     );
     await fixture.whenStable();
-    expect(dialog('Partager « Sprint 14 »')).toBeUndefined();
+    expect(dialog('Share “Sprint 14”')).toBeUndefined();
   });
 
   it('closes from a cwPopoverClose button and gives the focus back', async () => {
@@ -229,13 +219,13 @@ describe('CwPopover', () => {
     await fixture.whenStable();
 
     const cancel: HTMLButtonElement | undefined = Array.from(
-      within('Estimation').querySelectorAll('button'),
-    ).find((element) => element.textContent.trim() === 'Annuler');
+      within('Estimate').querySelectorAll('button'),
+    ).find((element) => element.textContent.trim() === 'Cancel');
     cancel?.focus();
     cancel?.click();
     await fixture.whenStable();
 
-    expect(dialog('Estimation')).toBeUndefined();
+    expect(dialog('Estimate')).toBeUndefined();
     expect(document.activeElement).toBe(trigger);
   });
 
@@ -243,27 +233,27 @@ describe('CwPopover', () => {
     button(host, '5 points').click();
     await fixture.whenStable();
 
-    expect(
-      within('Estimation').querySelector('cw-popover-arrow')?.getAttribute('aria-hidden'),
-    ).toBe('true');
+    expect(within('Estimate').querySelector('cw-popover-arrow')?.getAttribute('aria-hidden')).toBe(
+      'true',
+    );
   });
 
   it('follows its open model', async () => {
     fixture.componentInstance.shareOpen.set(true);
     await fixture.whenStable();
-    expect(dialog('Partager « Sprint 14 »')).toBeDefined();
-    expect(button(host, 'Partager').getAttribute('aria-expanded')).toBe('true');
+    expect(dialog('Share “Sprint 14”')).toBeDefined();
+    expect(button(host, 'Share').getAttribute('aria-expanded')).toBe('true');
 
     fixture.componentInstance.shareOpen.set(false);
     await fixture.whenStable();
-    expect(dialog('Partager « Sprint 14 »')).toBeUndefined();
+    expect(dialog('Share “Sprint 14”')).toBeUndefined();
   });
 
   it('opens a 384 px panel whose content is laid out edge to edge', async () => {
-    button(host, 'Boîte de réception').click();
+    button(host, 'Inbox').click();
     await fixture.whenStable();
 
-    const panel: HTMLElement = within('Boîte de réception');
+    const panel: HTMLElement = within('Inbox');
     const content: Element | null = panel.lastElementChild;
     expect(panel.classList).toContain('w-96');
     expect(content?.classList).toContain('flex-col');
@@ -272,22 +262,22 @@ describe('CwPopover', () => {
   });
 
   it('follows its content from the width of its size with width="content"', async () => {
-    button(host, 'Rappel').click();
+    button(host, 'Reminder').click();
     await fixture.whenStable();
 
-    const panel: HTMLElement = within('Rappel');
+    const panel: HTMLElement = within('Reminder');
     expect(panel.classList).toContain('w-max');
     expect(panel.classList).toContain('min-w-[min(18rem,calc(100vw-1rem))]');
     expect(panel.classList).not.toContain('w-72');
   });
 
   it('keeps the minimum width of a content-width panel within a phone viewport', async () => {
-    button(host, 'Filtres').click();
+    button(host, 'Filters').click();
     await fixture.whenStable();
 
     // Without provideCwPhoneSheets the panel stays a panel: its 384 px minimum yields to the
     // viewport less 16 px, and so does its maximum.
-    const panel: HTMLElement = within('Filtres');
+    const panel: HTMLElement = within('Filters');
     expect(panel.closest('[data-presentation]')).toBeNull();
     expect(panel.classList).toContain('min-w-[min(24rem,calc(100vw-1rem))]');
     expect(panel.classList).toContain('max-w-[calc(100vw-1rem)]');
@@ -295,28 +285,28 @@ describe('CwPopover', () => {
   });
 
   it('pads the content by default', async () => {
-    button(host, 'Partager').click();
+    button(host, 'Share').click();
     await fixture.whenStable();
 
-    const content: Element | null = within('Partager « Sprint 14 »').lastElementChild;
+    const content: Element | null = within('Share “Sprint 14”').lastElementChild;
     expect(content?.classList).toContain('p-4');
     expect(content?.classList).toContain('gap-3');
   });
 
   it('marks a modal panel and keeps the focus inside it', async () => {
-    button(host, 'Aide').click();
+    button(host, 'Help').click();
     await fixture.whenStable();
 
-    const panel: HTMLElement = within('Aide');
+    const panel: HTMLElement = within('Help');
     expect(panel.getAttribute('aria-modal')).toBe('true');
     expect(panel.dataset['side']).toBe('right');
     expect(panel.contains(document.activeElement)).toBe(true);
 
     panel.dispatchEvent(
-      new FocusEvent('focusout', { bubbles: true, relatedTarget: button(host, 'Ailleurs') }),
+      new FocusEvent('focusout', { bubbles: true, relatedTarget: button(host, 'Elsewhere') }),
     );
     await fixture.whenStable();
-    expect(dialog('Aide')).toBeDefined();
+    expect(dialog('Help')).toBeDefined();
   });
 });
 
@@ -346,9 +336,9 @@ describe('CwPopover on a phone', () => {
     TestBed.configureTestingModule({ providers: [provideCwPhoneSheets()] });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     await fixture.whenStable();
-    button(fixture.nativeElement as HTMLElement, 'Partager').click();
+    button(fixture.nativeElement as HTMLElement, 'Share').click();
     await fixture.whenStable();
-    const panel: HTMLElement = within('Partager « Sprint 14 »');
+    const panel: HTMLElement = within('Share “Sprint 14”');
     const pane: HTMLElement | null = panel.closest<HTMLElement>('[data-presentation]');
 
     expect(pane?.getAttribute('data-presentation')).toBe('sheet');

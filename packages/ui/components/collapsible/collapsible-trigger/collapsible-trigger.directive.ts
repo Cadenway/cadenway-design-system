@@ -39,10 +39,10 @@ const VARIANTS: Record<CwCollapsibleTriggerVariant, string> = {
  * artifact): on click, Enter and Space, since it goes on a native `<button>`.
  *
  * `bare` (default) adds no style: combine it with `cwButton` (`ghost` `icon-sm` for a block header,
- * `ghost` `sm` for « Afficher N de plus »). `row` draws the 36 px group row of the List view. Add a
+ * `ghost` `sm` for “Show N more”). `row` draws the 36 px group row of the List view. Add a
  * `cw-collapsible-chevron` inside for the arrow. It carries `aria-expanded`, `aria-controls` (the
  * content) and `data-state`; on a disabled block it is `aria-disabled` and ignores clicks. An
- * icon-only trigger needs an `aria-label` (« Replier les sous-tâches »).
+ * icon-only trigger needs an `aria-label` (“Collapse subtasks”).
  */
 @Directive({
   selector: '[cwCollapsibleTrigger]',

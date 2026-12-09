@@ -36,7 +36,7 @@ export type CwAvatarRing = 'background' | 'canvas' | 'popover' | 'card' | 'sideb
  * Interface CwAvatarLabels
  *
  * @description
- * Accessible avatar text, supplied in French by default.
+ * Accessible avatar text, supplied in English by default.
  */
 export interface CwAvatarLabels {
   // #region Properties

@@ -8,7 +8,7 @@ import type { CwTimelineLabels } from './timeline.types';
  * Function provideCwTimelineLabels
  *
  * @description
- * Sets timeline texts below the injector over parent texts and French defaults. The nameHeader,
+ * Sets timeline texts below the injector over parent texts and English defaults. The nameHeader,
  * undatedLabel and scheduleLabel inputs override the provided values. A factory runs once in an
  * injection context when first read.
  *

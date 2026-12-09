@@ -133,7 +133,7 @@ class SignalHost {
  */
 function note(host: HTMLElement): HTMLInputElement {
   const element: HTMLInputElement | null = host.querySelector(
-    'input[placeholder="Note (facultatif)"]',
+    'input[placeholder="Note (optional)"]',
   );
   if (!element) throw new Error('Note input missing');
   return element;
@@ -211,7 +211,7 @@ describe('CwTimeEntryForm Angular form compatibility', () => {
     expect(input.disabled).toBe(true);
     const cancel: HTMLButtonElement | null =
       Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button')).find(
-        (button) => button.textContent.trim() === 'Annuler',
+        (button) => button.textContent.trim() === 'Cancel',
       ) ?? null;
     expect(cancel?.disabled).toBe(true);
     fixture.destroy();

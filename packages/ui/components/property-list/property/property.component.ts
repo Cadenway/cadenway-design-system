@@ -98,11 +98,11 @@ const OPENING_KEYS: Set<string> = new Set<string>(['Enter', ' ', 'ArrowDown', 'A
  * Project the control marked `[cwPropertyValue]` (`cw-select`, `cw-combobox`, `cw-date-picker`,
  * `cw-inline-edit`, a `cw-checkbox` alone, a native button or link); the value changes come from
  * that control. `icon` is an ng-icons name the consumer has provided (`phosphorTimerBold`).
- * Without a value control, the projected content is shown as is, or `emptyText` (« Vide ») when
+ * Without a value control, the projected content is shown as is, or `emptyText` (“Empty”) when
  * `empty` is set. `empty` is otherwise deduced from the control (its placeholder is showing), and
  * `hideEmpty` on the list folds the empty rows away. `error` writes the message under the value and
  * marks the control invalid. `readonly` (or the list's) shows the value as text with a lock
- * (« Lecture seule »): no hover, out of the tab order, clicks and opening keys ignored. Style hooks
+ * (“Read-only”): no hover, out of the tab order, clicks and opening keys ignored. Style hooks
  * on the host: `data-empty`, `data-readonly`, `data-hidden`. Only valid inside `cw-property-list`
  * or `cw-property-group`.
  */

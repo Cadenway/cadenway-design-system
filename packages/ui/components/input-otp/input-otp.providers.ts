@@ -8,7 +8,7 @@ import type { CwInputOtpLabels } from './input-otp.types';
  * Function provideCwInputOtpLabels
  *
  * @description
- * Replaces text defaults below this injector, merged over parent and French defaults. Individual
+ * Replaces text defaults below this injector, merged over parent and English defaults. Individual
  * component inputs still override the provided texts. A factory runs once in an injection context.
  *
  * @param {Partial<CwInputOtpLabels> | (() => Partial<CwInputOtpLabels>)} labels - Texts or a factory returning them.

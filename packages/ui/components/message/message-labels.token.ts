@@ -9,7 +9,7 @@ import type { CwMessageLabels } from './message.types';
  *
  * @description
  * Texts of every message below the injector: the ones given by `provideCwMessageLabels`, over the
- * French defaults (`CW_MESSAGE_LABELS`) when nothing is provided.
+ * English defaults (`CW_MESSAGE_LABELS`) when nothing is provided.
  *
  * @type {InjectionToken<CwMessageLabels>}
  */

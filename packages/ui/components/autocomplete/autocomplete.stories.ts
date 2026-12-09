@@ -152,9 +152,9 @@ interface Task {
  * @type {readonly Task[]}
  */
 const TASKS: readonly Task[] = [
-  { id: 'CAD-482', title: "Corriger l'export CSV des tâches", status: 'progress', archived: false },
-  { id: 'CAD-493', title: 'Exporter les sprints au format iCal', status: 'todo', archived: false },
-  { id: 'CAD-301', title: 'Export Trello (archivée)', status: 'done', archived: true },
+  { id: 'CAD-482', title: 'Fix the CSV export of tasks', status: 'progress', archived: false },
+  { id: 'CAD-493', title: 'Export sprints to iCal', status: 'todo', archived: false },
+  { id: 'CAD-301', title: 'Trello export (archived)', status: 'done', archived: true },
 ];
 
 /**
@@ -166,7 +166,7 @@ const TASKS: readonly Task[] = [
  * @type {{ id: string; name: string; team: string }[]}
  */
 const LISTS: { id: string; name: string; team: string }[] = [
-  { id: 'exports', name: 'Exports et rapports', team: 'Produit' },
+  { id: 'exports', name: 'Exports and reports', team: 'Product' },
 ];
 
 /**
@@ -178,9 +178,9 @@ const LISTS: { id: string; name: string; team: string }[] = [
  * @type {{ id: string; name: string; team: string }[]}
  */
 const PEOPLE: { id: string; name: string; team: string }[] = [
-  { id: 'lea', name: 'Léa Martin', team: 'Produit' },
+  { id: 'lea', name: 'Léa Martin', team: 'Product' },
   { id: 'leo', name: 'Léo Garnier', team: 'Marketing' },
-  { id: 'ines', name: 'Inès Duval', team: 'Produit' },
+  { id: 'ines', name: 'Inès Duval', team: 'Product' },
 ];
 
 /**
@@ -205,17 +205,17 @@ export const States: Story = {
   render: () => ({
     template: `
       <div class="grid w-60 gap-3">
-        <input cwInput [cwAutocomplete]="rest" placeholder="Rechercher une tâche…" aria-label="Recherche" />
+        <input cwInput [cwAutocomplete]="rest" placeholder="Search for a task…" aria-label="Search" />
         <cw-autocomplete #rest />
-        <input cwInput [cwAutocomplete]="free" value="Revue du sprint 14" aria-label="Nom du sprint" />
+        <input cwInput [cwAutocomplete]="free" value="Review of sprint 14" aria-label="Sprint name" />
         <cw-autocomplete #free />
-        <input cwInput [cwAutocomplete]="off" value="Sprint 15" disabled aria-label="Nom du sprint (désactivé)" />
+        <input cwInput [cwAutocomplete]="off" value="Sprint 15" disabled aria-label="Sprint name (disabled)" />
         <cw-autocomplete #off />
         <cw-field invalid>
           <label cwFieldLabel>Mention</label>
           <input cwInput [cwAutocomplete]="error" trigger="@" value="@zoé" />
           <cw-autocomplete #error />
-          <cw-field-error>Aucune personne « zoé » ici.</cw-field-error>
+          <cw-field-error>No one named “zoé” here.</cw-field-error>
         </cw-field>
       </div>`,
   }),
@@ -226,11 +226,11 @@ export const Sizes: Story = {
   render: () => ({
     template: `
       <div class="flex flex-wrap items-end gap-6">
-        <input cwInput size="sm" class="w-56" [cwAutocomplete]="small" placeholder="Rechercher une tâche…" aria-label="Recherche (sm)" />
+        <input cwInput size="sm" class="w-56" [cwAutocomplete]="small" placeholder="Search for a task…" aria-label="Search (sm)" />
         <cw-autocomplete #small />
-        <input cwInput class="w-56" [cwAutocomplete]="medium" placeholder="Rechercher une tâche…" aria-label="Recherche (default)" />
+        <input cwInput class="w-56" [cwAutocomplete]="medium" placeholder="Search for a task…" aria-label="Search (default)" />
         <cw-autocomplete #medium />
-        <input cwInput size="lg" class="w-56" [cwAutocomplete]="large" placeholder="Rechercher une tâche…" aria-label="Recherche (lg)" />
+        <input cwInput size="lg" class="w-56" [cwAutocomplete]="large" placeholder="Search for a task…" aria-label="Search (lg)" />
         <cw-autocomplete #large />
       </div>`,
   }),
@@ -248,10 +248,10 @@ export const Grouped: Story = {
       },
       template: `
         <div class="h-72 w-88">
-          <input cwInput [cwAutocomplete]="search" placeholder="Rechercher une tâche…" aria-label="Recherche" />
+          <input cwInput [cwAutocomplete]="search" placeholder="Search for a task…" aria-label="Search" />
           <cw-autocomplete #search (query)="query.set($event)">
             @if (tasks().length) {
-              <cw-autocomplete-group label="Tâches">
+              <cw-autocomplete-group label="Tasks">
                 @for (task of tasks(); track task.id) {
                   <cw-autocomplete-option [value]="task.id" [label]="task.title" [disabled]="task.archived">
                     <cw-status-icon [status]="task.status" /> {{ task.title }}
@@ -261,7 +261,7 @@ export const Grouped: Story = {
               </cw-autocomplete-group>
             }
             @if (lists().length) {
-              <cw-autocomplete-group label="Listes">
+              <cw-autocomplete-group label="Lists">
                 @for (list of lists(); track list.id) {
                   <cw-autocomplete-option [value]="list.id" [label]="list.name">
                     {{ list.name }}
@@ -276,7 +276,7 @@ export const Grouped: Story = {
   },
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const field: HTMLElement = within(light(canvasElement)).getByRole('combobox', {
-      name: 'Recherche',
+      name: 'Search',
     });
     await userEvent.click(field);
     await expect(field).toHaveAttribute('aria-expanded', 'false');
@@ -289,7 +289,7 @@ export const Grouped: Story = {
   },
 };
 
-/** Mentions: the panel opens after « @ », and choosing replaces the mention only. */
+/** Mentions: the panel opens after “@”, and choosing replaces the mention only. */
 export const Mention: Story = {
   render: () => {
     const query: WritableSignal<string> = signal('');
@@ -297,8 +297,8 @@ export const Mention: Story = {
       props: { query, people: () => matching(PEOPLE, (person) => person.name, query()) },
       template: `
         <div class="h-48 w-64">
-          <input cwInput [cwAutocomplete]="mentions" trigger="@" aria-label="Commentaire" />
-          <cw-autocomplete #mentions ariaLabel="Personnes" (query)="query.set($event)">
+          <input cwInput [cwAutocomplete]="mentions" trigger="@" aria-label="Comment" />
+          <cw-autocomplete #mentions ariaLabel="People" (query)="query.set($event)">
             @for (person of people(); track person.id) {
               <cw-autocomplete-option [value]="person.id" [label]="person.name">
                 <cw-avatar [name]="person.name" size="xs" /> {{ person.name }}
@@ -311,34 +311,34 @@ export const Mention: Story = {
   },
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const field: HTMLElement = within(light(canvasElement)).getByRole('combobox', {
-      name: 'Commentaire',
+      name: 'Comment',
     });
     await userEvent.click(field);
-    await userEvent.keyboard('Merci @Lé');
+    await userEvent.keyboard('Thanks @Lé');
     await expect(field).toHaveAttribute('aria-expanded', 'true');
     await userEvent.keyboard('{ArrowDown}{Enter}');
-    await waitFor(() => expect(field).toHaveValue('Merci @Léa Martin '));
+    await waitFor(() => expect(field).toHaveValue('Thanks @Léa Martin '));
     await expect(field).toHaveAttribute('aria-expanded', 'false');
   },
 };
 
-/** A server search in progress: the spinner and « Recherche… ». */
+/** A server search in progress: the spinner and “Searching…”. */
 export const Loading: Story = {
   render: () => ({
     template: `
       <div class="h-24 w-60">
-        <input cwInput [cwAutocomplete]="search" placeholder="Rechercher une tâche…" aria-label="Recherche" />
+        <input cwInput [cwAutocomplete]="search" placeholder="Search for a task…" aria-label="Search" />
         <cw-autocomplete #search loading />
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: HTMLElement = light(canvasElement);
-    await userEvent.type(within(scope).getByRole('combobox', { name: 'Recherche' }), 'rev');
+    await userEvent.type(within(scope).getByRole('combobox', { name: 'Search' }), 'rev');
     // The panel is a popover inserted after its field, so it is queried in the story's scope: the
     // CDK live announcer, appended to <body> about 100 ms after the panel opens, says the same
-    // « Recherche… » and a query over the whole page would find both.
+    // “Searching…” and a query over the whole page would find both.
     // The panel fades in for 300 ms (`animate-menu-in`): it starts at opacity 0.
-    await waitFor(() => expect(within(scope).getByText('Recherche…')).toBeVisible());
+    await waitFor(() => expect(within(scope).getByText('Searching…')).toBeVisible());
   },
 };
 
@@ -347,22 +347,20 @@ export const NoSuggestion: Story = {
   render: () => ({
     template: `
       <div class="h-24 w-60">
-        <input cwInput [cwAutocomplete]="sprints" aria-label="Nom du sprint" />
+        <input cwInput [cwAutocomplete]="sprints" aria-label="Sprint name" />
         <cw-autocomplete #sprints />
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: HTMLElement = light(canvasElement);
-    const field: HTMLElement = within(scope).getByRole('combobox', { name: 'Nom du sprint' });
-    await userEvent.type(field, 'Revue Q4');
+    const field: HTMLElement = within(scope).getByRole('combobox', { name: 'Sprint name' });
+    await userEvent.type(field, 'Q4 review');
     // In the story's scope, not the page: the live announcer says the same message (see Loading).
     await waitFor(() =>
-      expect(
-        within(scope).getByText('Aucune suggestion : Entrée garde « Revue Q4 ».'),
-      ).toBeVisible(),
+      expect(within(scope).getByText('No suggestions: Enter keeps “Q4 review”.')).toBeVisible(),
     );
     await userEvent.keyboard('{Enter}');
-    await expect(field).toHaveValue('Revue Q4');
+    await expect(field).toHaveValue('Q4 review');
   },
 };
 
@@ -374,7 +372,7 @@ export const NoSuggestion: Story = {
  *
  * @type {readonly string[]}
  */
-const PRESETS: readonly string[] = ['En réunion', 'En déplacement', 'Malade', 'En congés'];
+const PRESETS: readonly string[] = ['In a meeting', 'Traveling', 'Sick', 'On vacation'];
 
 /** Presets: an empty field opens on focus with every suggestion, aligned to its input group. */
 export const OpenOnFocus: Story = {
@@ -394,7 +392,7 @@ export const OpenOnFocus: Story = {
                 [cwAutocompleteMinLength]="0"
                 [cwAutocompleteOrigin]="group"
                 maxlength="80"
-                aria-label="Statut"
+                aria-label="Status"
               />
               <cw-input-group-addon align="inline-end"><cw-input-group-text>0/80</cw-input-group-text></cw-input-group-addon>
             </cw-input-group>
@@ -409,7 +407,7 @@ export const OpenOnFocus: Story = {
   },
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: HTMLElement = light(canvasElement);
-    const field: HTMLElement = within(scope).getByRole('combobox', { name: 'Statut' });
+    const field: HTMLElement = within(scope).getByRole('combobox', { name: 'Status' });
     await userEvent.click(field);
     await expect(field).toHaveAttribute('aria-expanded', 'true');
     await expect(field).not.toHaveAttribute('aria-activedescendant');
@@ -435,10 +433,10 @@ export const OpenOnFocus: Story = {
     await userEvent.keyboard('{ArrowDown}');
     await expect(field).toHaveAttribute('aria-expanded', 'true');
     await userEvent.keyboard('{ArrowDown}');
-    const first: HTMLElement = within(scope).getByRole('option', { name: 'En réunion' });
+    const first: HTMLElement = within(scope).getByRole('option', { name: 'In a meeting' });
     await expect(field).toHaveAttribute('aria-activedescendant', first.id);
     await userEvent.keyboard('{Enter}');
-    await waitFor(() => expect(field).toHaveValue('En réunion'));
+    await waitFor(() => expect(field).toHaveValue('In a meeting'));
     await expect(field).toHaveAttribute('aria-expanded', 'false');
   },
 };
@@ -451,8 +449,8 @@ export const SharedPanel: Story = {
       props: { query, matches: () => matching(PRESETS, (preset) => preset, query()) },
       template: `
         <div class="grid h-80 w-60 content-start gap-6">
-          <input cwInput [cwAutocomplete]="shared" cwAutocompleteOpenOnFocus aria-label="Statut du matin" />
-          <input cwInput [cwAutocomplete]="shared" cwAutocompleteOpenOnFocus aria-label="Statut du soir" />
+          <input cwInput [cwAutocomplete]="shared" cwAutocompleteOpenOnFocus aria-label="Morning status" />
+          <input cwInput [cwAutocomplete]="shared" cwAutocompleteOpenOnFocus aria-label="Evening status" />
           <cw-autocomplete #shared (query)="query.set($event)">
             @for (preset of matches(); track preset) {
               <cw-autocomplete-option [value]="preset">{{ preset }}</cw-autocomplete-option>
@@ -463,8 +461,8 @@ export const SharedPanel: Story = {
   },
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: HTMLElement = light(canvasElement);
-    const morning: HTMLElement = within(scope).getByRole('combobox', { name: 'Statut du matin' });
-    const evening: HTMLElement = within(scope).getByRole('combobox', { name: 'Statut du soir' });
+    const morning: HTMLElement = within(scope).getByRole('combobox', { name: 'Morning status' });
+    const evening: HTMLElement = within(scope).getByRole('combobox', { name: 'Evening status' });
     await userEvent.click(morning);
     await expect(morning).toHaveAttribute('aria-expanded', 'true');
 
@@ -481,12 +479,12 @@ export const SharedPanel: Story = {
     );
 
     // A press in the second field is no outside press: with text typed it keeps the panel open.
-    await userEvent.keyboard('En');
+    await userEvent.keyboard('In');
     await userEvent.click(evening);
     await expect(evening).toHaveAttribute('aria-expanded', 'true');
 
     await userEvent.keyboard('{ArrowDown}{Enter}');
-    await waitFor(() => expect(evening).toHaveValue('En réunion'));
+    await waitFor(() => expect(evening).toHaveValue('In a meeting'));
     await expect(morning).toHaveValue('');
   },
 };
@@ -506,11 +504,11 @@ export const OriginChange: Story = {
                 [cwAutocomplete]="statuses"
                 cwAutocompleteOpenOnFocus
                 [cwAutocompleteOrigin]="wide() ? group : null"
-                aria-label="Statut"
+                aria-label="Status"
               />
             </div>
           </div>
-          <button type="button" data-testid="widen" (mousedown)="$event.preventDefault()" (click)="wide.set(true)">Groupe</button>
+          <button type="button" data-testid="widen" (mousedown)="$event.preventDefault()" (click)="wide.set(true)">Group</button>
           <cw-autocomplete #statuses>
             @for (preset of presets; track preset) {
               <cw-autocomplete-option [value]="preset">{{ preset }}</cw-autocomplete-option>
@@ -521,7 +519,7 @@ export const OriginChange: Story = {
   },
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: HTMLElement = light(canvasElement);
-    const field: HTMLElement = within(scope).getByRole('combobox', { name: 'Statut' });
+    const field: HTMLElement = within(scope).getByRole('combobox', { name: 'Status' });
     await userEvent.click(field);
     await expect(field).toHaveAttribute('aria-expanded', 'true');
     const narrow: number = Math.round(field.getBoundingClientRect().width);

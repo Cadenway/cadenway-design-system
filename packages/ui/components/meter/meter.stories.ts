@@ -11,7 +11,7 @@ import type { CwMeterFormat, CwMeterZone } from './meter.types';
  *
  * @description
  * Meter, every state of its sheet in the Design System artifact, in the light and the dark theme.
- * Copy from the sheet's "Dans Cadenway" section; the password strength from the mockup
+ * Copy from the sheet's section on uses in Cadenway; the password strength from the mockup
  * (`Inscription.dc.html`).
  *
  * @type {Meta}
@@ -90,13 +90,13 @@ function colorOf(element: Element | null): string {
  * Function decimal
  *
  * @description
- * Formats an amount in French with at most one decimal place.
+ * Formats an amount in American English with at most one decimal place.
  *
  * @param {number} value - Amount to format.
  * @returns {string} Localized amount.
  */
 const decimal: (value: number) => string = (value: number): string =>
-  new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(value);
+  new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 }).format(value);
 /**
  * Function gigabytes
  *
@@ -108,7 +108,7 @@ const decimal: (value: number) => string = (value: number): string =>
  * @returns {string} Formatted storage usage.
  */
 const gigabytes: CwMeterFormat = (value: number, max: number): string =>
-  `${decimal(value)} Go sur ${decimal(max)} Go`;
+  `${decimal(value)} GB of ${decimal(max)} GB`;
 /**
  * Function seats
  *
@@ -120,7 +120,7 @@ const gigabytes: CwMeterFormat = (value: number, max: number): string =>
  * @returns {string} Formatted seat usage.
  */
 const seats: CwMeterFormat = (value: number, max: number): string =>
-  `${String(value)} sur ${String(max)}`;
+  `${String(value)} of ${String(max)}`;
 /**
  * Function points
  *
@@ -138,18 +138,18 @@ export const Variants: Story = {
     props: {
       gigabytes,
       seats,
-      amount: (value: number) => `${decimal(value)} Go`,
+      amount: (value: number) => `${decimal(value)} GB`,
       series: [
-        { label: 'Pièces jointes', value: 4.1 },
+        { label: 'Attachments', value: 4.1 },
         { label: 'Documents', value: 2.3 },
-        { label: 'Autres', value: 0.8 },
+        { label: 'Other', value: 0.8 },
       ],
     },
     template: `
       <div class="grid w-full max-w-4xl gap-8 lg:grid-cols-3">
-        <cw-meter label="Stockage de l'instance" [value]="6.4" [max]="10" [format]="gigabytes" note="Barre — une valeur dans une plage" />
-        <cw-meter label="Sièges" variant="segmented" [segments]="10" [value]="7" [max]="10" [format]="seats" />
-        <cw-meter label="Stockage par type" variant="stacked" [value]="7.2" [max]="10" [format]="gigabytes" [formatAmount]="amount" [series]="series" />
+        <cw-meter label="Instance storage" [value]="6.4" [max]="10" [format]="gigabytes" note="Bar: one value in a range" />
+        <cw-meter label="Seats" variant="segmented" [segments]="10" [value]="7" [max]="10" [format]="seats" />
+        <cw-meter label="Storage by type" variant="stacked" [value]="7.2" [max]="10" [format]="gigabytes" [formatAmount]="amount" [series]="series" />
       </div>`,
   }),
 };
@@ -160,10 +160,10 @@ export const Zones: Story = {
     props: { points: (value: number, max: number) => `${String(value)} / ${String(max)} pts` },
     template: `
       <div class="grid w-full max-w-4xl gap-8 sm:grid-cols-2 lg:grid-cols-4">
-        <cw-meter label="Appels à l'API" [value]="42" note="4 200 sur 10 000 ce mois-ci" />
-        <cw-meter label="Stockage" [value]="82" note="Bientôt plein" />
-        <cw-meter label="Membres invités" [value]="97" note="Limite presque atteinte" />
-        <cw-meter label="Charge du sprint" [value]="40" [max]="45" [low]="30" [high]="45" [optimum]="40" [format]="points" note="Charge idéale" />
+        <cw-meter label="API requests" [value]="42" note="4,200 of 10,000 this month" />
+        <cw-meter label="Storage" [value]="82" note="Almost full" />
+        <cw-meter label="Invited members" [value]="97" note="Limit almost reached" />
+        <cw-meter label="Sprint load" [value]="40" [max]="45" [low]="30" [high]="45" [optimum]="40" [format]="points" note="Ideal load" />
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -178,13 +178,13 @@ export const Zones: Story = {
   },
 };
 
-/** A capacity below the scale: the mark, the overrun in grenat and « +7 » in the header. */
+/** A capacity below the scale: the mark, the overrun in grenat and “+7” in the header. */
 export const ThresholdAndOverrun: Story = {
   render: () => ({
     props: { points, amount: (value: number) => (value === 60 ? '60 pts' : String(value)) },
     template: `
       <div class="w-full max-w-md">
-        <cw-meter label="Charge du sprint 14" [value]="52" [max]="60" [threshold]="45" [format]="points" [formatAmount]="amount" />
+        <cw-meter label="Sprint 14 load" [value]="52" [max]="60" [threshold]="45" [format]="points" [formatAmount]="amount" />
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -201,14 +201,14 @@ export const Marker: Story = {
   render: () => ({
     template: `
       <div class="flex w-full max-w-md flex-col gap-5 rounded-xl border bg-card p-4">
-        <p class="flex items-center gap-1.5 text-xs text-muted-foreground"><span class="h-3.5 w-0.5 bg-foreground" aria-hidden="true"></span>seuil d'alerte à 80 %</p>
-        <cw-meter label="Membres" [value]="14" [max]="20" [marker]="16" />
-        <cw-meter label="Stockage" [value]="9" [max]="10" [marker]="8" />
+        <p class="flex items-center gap-1.5 text-xs text-muted-foreground"><span class="h-3.5 w-0.5 bg-foreground" aria-hidden="true"></span>alert threshold at 80%</p>
+        <cw-meter label="Members" [value]="14" [max]="20" [marker]="16" />
+        <cw-meter label="Storage" [value]="9" [max]="10" [marker]="8" />
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const members: HTMLElement = within(light(canvasElement)).getByRole('meter', {
-      name: 'Membres',
+      name: 'Members',
     });
     const mark: HTMLElement | null | undefined =
       members.parentElement?.querySelector<HTMLElement>('[data-marker]');
@@ -221,9 +221,9 @@ export const Sizes: Story = {
   render: () => ({
     template: `
       <div class="grid w-full max-w-md grid-cols-[5.5rem_1fr] items-center gap-x-3 gap-y-4 text-xs text-muted-foreground">
-        <span>sm · 4 px</span><cw-meter size="sm" ariaLabel="Exemple sm" [value]="58" />
-        <span>défaut · 6 px</span><cw-meter ariaLabel="Exemple défaut" [value]="58" />
-        <span>lg · 10 px</span><cw-meter size="lg" ariaLabel="Exemple lg" [value]="58" />
+        <span>sm · 4 px</span><cw-meter size="sm" ariaLabel="Small example" [value]="58" />
+        <span>default · 6 px</span><cw-meter ariaLabel="Default example" [value]="58" />
+        <span>lg · 10 px</span><cw-meter size="lg" ariaLabel="Large example" [value]="58" />
       </div>`,
   }),
 };
@@ -243,8 +243,8 @@ export const InTable: Story = {
       <table class="w-full max-w-sm text-sm">
         <thead>
           <tr class="border-b text-left text-xs text-muted-foreground">
-            <th scope="col" class="pb-1.5 font-medium">Membre</th>
-            <th scope="col" class="pb-1.5 font-medium">Charge du sprint</th>
+            <th scope="col" class="pb-1.5 font-medium">Member</th>
+            <th scope="col" class="pb-1.5 font-medium">Sprint load</th>
           </tr>
         </thead>
         <tbody>
@@ -253,7 +253,7 @@ export const InTable: Story = {
               <td class="py-1.5">{{ row.name }}</td>
               <td class="py-1.5">
                 <div class="flex items-center gap-2">
-                  <cw-meter class="w-20" size="sm" [value]="row.load" [max]="20" [ariaLabel]="'Charge de ' + row.name" />
+                  <cw-meter class="w-20" size="sm" [value]="row.load" [max]="20" [ariaLabel]="'Workload of ' + row.name" />
                   <span class="w-12 text-right text-xs tabular-nums" [class.text-destructive]="row.load > 20" [class.text-muted-foreground]="row.load <= 20">{{ row.load }}/20</span>
                 </div>
               </td>
@@ -270,13 +270,13 @@ export const InTable: Story = {
  * @description
  * Password strength labels ordered by the number of matched rules.
  *
- * @type {readonly ['Trop court', 'Faible', 'Moyen', 'Bon', 'Excellent']}
+ * @type {readonly ['Too short', 'Weak', 'Fair', 'Good', 'Excellent']}
  */
-const levels: readonly ['Trop court', 'Faible', 'Moyen', 'Bon', 'Excellent'] = [
-  'Trop court',
-  'Faible',
-  'Moyen',
-  'Bon',
+const levels: readonly ['Too short', 'Weak', 'Fair', 'Good', 'Excellent'] = [
+  'Too short',
+  'Weak',
+  'Fair',
+  'Good',
   'Excellent',
 ] as const;
 
@@ -333,21 +333,21 @@ export const PasswordStrength: Story = {
         <div class="grid grid-cols-[4.5rem_1fr] items-center gap-x-3 gap-y-3 text-xs">
           @for (row of fixed; track row.points) {
             <span class="text-muted-foreground">{{ row.format() }}</span>
-            <cw-meter variant="segmented" size="sm" [segments]="4" [max]="4" [value]="row.points" [zone]="row.zone" [format]="row.format" ariaLabel="Robustesse du mot de passe" />
+            <cw-meter variant="segmented" size="sm" [segments]="4" [max]="4" [value]="row.points" [zone]="row.zone" [format]="row.format" ariaLabel="Password strength" />
           }
         </div>
         <label class="grid gap-2">
           <span class="flex h-4 items-center justify-between gap-3">
-            <span class="text-sm leading-none font-medium">Mot de passe</span>
+            <span class="text-sm leading-none font-medium">Password</span>
             @if (password) {
               <span class="text-xs font-medium" [class.text-destructive]="score(password) <= 1" [class.text-muted-foreground]="score(password) === 2" [class.text-jade-text]="score(password) >= 3">{{ level(password) }}</span>
             }
           </span>
-          <input type="password" autocomplete="new-password" placeholder="12 caractères minimum"
+          <input type="password" autocomplete="new-password" placeholder="At least 12 characters"
                  class="h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20"
                  [value]="password" (input)="password = $any($event.target).value" />
         </label>
-        <cw-meter variant="segmented" size="sm" [segments]="4" [max]="4" [value]="notches(password)" [zone]="zone(password)" [format]="formatFor(password)" ariaLabel="Robustesse du mot de passe" />
+        <cw-meter variant="segmented" size="sm" [segments]="4" [max]="4" [value]="notches(password)" [zone]="zone(password)" [format]="formatFor(password)" ariaLabel="Password strength" />
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -355,14 +355,14 @@ export const PasswordStrength: Story = {
       getByLabelText(label: string): HTMLElement;
       getAllByRole(role: string, options?: { name?: string }): HTMLElement[];
     } = within(light(canvasElement));
-    const field: HTMLElement = scope.getByLabelText('Mot de passe');
+    const field: HTMLElement = scope.getByLabelText('Password');
     const meters: HTMLElement[] = scope.getAllByRole('meter', {
-      name: 'Robustesse du mot de passe',
+      name: 'Password strength',
     });
     const live: HTMLElement | undefined = meters.at(-1);
 
     await userEvent.type(field, 'cadenway');
-    await expect(live).toHaveAttribute('aria-valuetext', 'Trop court');
+    await expect(live).toHaveAttribute('aria-valuetext', 'Too short');
     await expect(live).toHaveAttribute('aria-valuenow', '1');
     await userEvent.type(field, 'Durable2026!');
     await expect(live).toHaveAttribute('aria-valuetext', 'Excellent');
@@ -370,22 +370,22 @@ export const PasswordStrength: Story = {
   },
 };
 
-/** Loading (skeletons, `aria-busy`) and not measured (« — », « Aucune mesure »). */
+/** Loading (skeletons, `aria-busy`) and not measured (“—”, “Not measured”). */
 export const States: Story = {
   render: () => ({
     template: `
       <div class="grid w-full max-w-sm gap-6">
-        <cw-meter label="Chargement" [value]="null" loading />
-        <cw-meter label="Non mesuré" [value]="null" note="Aucune donnée pour cette période" />
+        <cw-meter label="Loading" [value]="null" loading />
+        <cw-meter label="Unmeasured" [value]="null" note="No data for this period" />
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: { getByRole(role: string, options?: { name?: string }): HTMLElement } = within(
       light(canvasElement),
     );
-    await expect(scope.getByRole('meter', { name: 'Non mesuré' })).toHaveAttribute(
+    await expect(scope.getByRole('meter', { name: 'Unmeasured' })).toHaveAttribute(
       'aria-valuetext',
-      'Aucune mesure',
+      'Not measured',
     );
   },
 };
@@ -393,7 +393,7 @@ export const States: Story = {
 /**
  * The dashboards' workload of the mockup: an avatar before each name (`ng-template[cwMeterLeading]`), the note
  * beside the name (`notePlacement="header"`), and an overloaded person whose `aria-valuenow` stays
- * at the maximum while the value text reads « 7 / 6 ».
+ * at the maximum while the value text reads “7 / 6”.
  */
 export const Workload: Story = {
   render: () => ({
@@ -406,10 +406,10 @@ export const Workload: Story = {
         <cw-meter label="Camille Martin" [value]="3" [max]="6" [high]="5" [critical]="6.5" [format]="ratio">
           <ng-template cwMeterLeading><cw-avatar size="xs" name="Camille Martin" aria-hidden="true" /></ng-template>
         </cw-meter>
-        <cw-meter label="Inès Roux" [value]="5" [max]="6" [high]="5" [critical]="6.5" [format]="ratio" note="Charge élevée" notePlacement="header">
+        <cw-meter label="Inès Roux" [value]="5" [max]="6" [high]="5" [critical]="6.5" [format]="ratio" note="High load" notePlacement="header">
           <ng-template cwMeterLeading><cw-avatar size="xs" name="Inès Roux" aria-hidden="true" /></ng-template>
         </cw-meter>
-        <cw-meter label="Hugo Durand" [value]="7" [max]="6" [high]="5" [critical]="6.5" [format]="ratio" note="Surchargé" notePlacement="header">
+        <cw-meter label="Hugo Durand" [value]="7" [max]="6" [high]="5" [critical]="6.5" [format]="ratio" note="Overloaded" notePlacement="header">
           <ng-template cwMeterLeading><cw-avatar size="xs" name="Hugo Durand" aria-hidden="true" /></ng-template>
         </cw-meter>
       </section>`,
@@ -435,7 +435,7 @@ export const Tones: Story = {
         <cw-meter label="Inès Roux" [value]="27" tone="chart-2" />
         <cw-meter label="Hugo Durand" [value]="21" tone="chart-3" />
         <cw-meter
-          label="Temps par personne"
+          label="Time by person"
           variant="stacked"
           [value]="null"
           [max]="40"

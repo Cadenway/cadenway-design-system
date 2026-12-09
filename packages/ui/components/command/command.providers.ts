@@ -9,7 +9,7 @@ import type { CwCommandLabels } from './command.types';
  * Function provideCwCommandLabels
  *
  * @description
- * Replaces texts below this injector, merged over parent texts and French defaults. `ariaLabel`, `emptyText`, `navigateLabel`, `runLabel`, `closeLabel` and `label` inputs still override the corresponding texts.
+ * Replaces texts below this injector, merged over parent texts and English defaults. `ariaLabel`, `emptyText`, `navigateLabel`, `runLabel`, `closeLabel` and `label` inputs still override the corresponding texts.
  * A factory runs once in an injection context on first use.
  *
  * @param {Partial<CwCommandLabels> | (() => Partial<CwCommandLabels>)} labels - Texts or a factory returning them.

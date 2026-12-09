@@ -8,7 +8,7 @@ import type { CwAlertLabels } from './alert.types';
  * Constant ALERT_LABELS
  *
  * @description
- * Injector-scoped texts with French defaults.
+ * Injector-scoped texts with English defaults.
  *
  * @type {InjectionToken<CwAlertLabels>}
  */

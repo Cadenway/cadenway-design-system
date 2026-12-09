@@ -120,16 +120,16 @@ function press(target: HTMLElement, key: string): KeyboardEvent {
   imports: [CwTabs, CwTabsList, CwTab, CwTabPanel],
   template: `
     <cw-tabs variant="bar" [activation]="activation()" [(value)]="section">
-      <cw-tabs-list ariaLabel="Sections de la tâche">
-        <button cwTab value="details">Détails</button>
-        <button cwTab value="sous-taches" [count]="5">Sous-tâches</button>
-        <button cwTab value="temps" disabled>Temps passé</button>
-        <button cwTab value="activite">Activité</button>
+      <cw-tabs-list ariaLabel="Task sections">
+        <button cwTab value="details">Details</button>
+        <button cwTab value="subtasks" [count]="5">Subtasks</button>
+        <button cwTab value="time" disabled>Time spent</button>
+        <button cwTab value="activity">Activity</button>
       </cw-tabs-list>
-      <cw-tab-panel value="details">Description de la tâche</cw-tab-panel>
-      <cw-tab-panel value="sous-taches">Liste des sous-tâches</cw-tab-panel>
-      <cw-tab-panel value="temps">Temps</cw-tab-panel>
-      <cw-tab-panel value="activite">Historique</cw-tab-panel>
+      <cw-tab-panel value="details">Task description</cw-tab-panel>
+      <cw-tab-panel value="subtasks">Subtask list</cw-tab-panel>
+      <cw-tab-panel value="time">Time</cw-tab-panel>
+      <cw-tab-panel value="activity">History</cw-tab-panel>
     </cw-tabs>
   `,
 })
@@ -170,17 +170,17 @@ class SectionsHost {
   imports: [CwTabs, CwTabsList, CwTab],
   template: `
     <cw-tabs [(value)]="period">
-      <cw-tabs-list ariaLabel="Période">
-        <button cwTab value="jour">Jour</button>
-        <button cwTab value="semaine">Semaine</button>
-        <button cwTab value="mois">Mois</button>
+      <cw-tabs-list ariaLabel="Period">
+        <button cwTab value="day">Day</button>
+        <button cwTab value="week">Week</button>
+        <button cwTab value="month">Month</button>
       </cw-tabs-list>
     </cw-tabs>
     <cw-tabs variant="bar" orientation="vertical">
-      <cw-tabs-list ariaLabel="Réglages">
-        <button cwTab value="profil" disabled>Profil</button>
+      <cw-tabs-list ariaLabel="Settings">
+        <button cwTab value="profile" disabled>Profile</button>
         <button cwTab value="notifications">Notifications</button>
-        <button cwTab value="securite">Sécurité</button>
+        <button cwTab value="security">Security</button>
       </cw-tabs-list>
     </cw-tabs>
   `,
@@ -210,9 +210,9 @@ class DefaultsHost {
   imports: [CwTabs, CwTabsList, CwTab],
   template: `
     <cw-tabs variant="bar" [(value)]="view">
-      <cw-tabs-list ariaLabel="Vues">
-        <a cwTab value="liste" href="#liste" [active]="route() === 'liste'">Liste</a>
-        <a cwTab value="tableau" href="#tableau" [active]="route() === 'tableau'">Tableau</a>
+      <cw-tabs-list ariaLabel="Views">
+        <a cwTab value="list" href="#list" [active]="route() === 'list'">List</a>
+        <a cwTab value="board" href="#board" [active]="route() === 'board'">Board</a>
         <a cwTab value="gantt" href="#gantt" disabled (click)="followed.set(true)">Gantt</a>
       </cw-tabs-list>
     </cw-tabs>
@@ -240,7 +240,7 @@ class LinksHost {
    *
    * @type {WritableSignal<string>}
    */
-  public readonly route: WritableSignal<string> = signal('tableau');
+  public readonly route: WritableSignal<string> = signal('board');
 
   /**
    * Property followed
@@ -266,13 +266,13 @@ class LinksHost {
   providers: [provideCwTabs({ variant: 'bar', size: 'sm' })],
   template: `
     <cw-tabs>
-      <cw-tabs-list ariaLabel="Vues">
-        <button cwTab value="liste">Liste</button>
+      <cw-tabs-list ariaLabel="Views">
+        <button cwTab value="list">List</button>
       </cw-tabs-list>
     </cw-tabs>
     <cw-tabs variant="segmented">
-      <cw-tabs-list ariaLabel="Vue">
-        <button cwTab value="liste">Liste</button>
+      <cw-tabs-list ariaLabel="View">
+        <button cwTab value="list">List</button>
       </cw-tabs-list>
     </cw-tabs>
   `,
@@ -290,15 +290,15 @@ class ProvidedHost {}
   imports: [CwTabs, CwTabsList, CwTab, CwTabPanel],
   template: `
     <cw-tabs variant="bar" [(value)]="view">
-      <cw-tabs-list ariaLabel="Vues enregistrées">
-        <button cwTab value="liste">Liste</button>
+      <cw-tabs-list ariaLabel="Saved views">
+        <button cwTab value="list">List</button>
         @for (saved of views(); track saved) {
           <button cwTab [value]="saved">{{ saved }}</button>
         }
       </cw-tabs-list>
-      <cw-tab-panel value="liste">Toutes les tâches</cw-tab-panel>
+      <cw-tab-panel value="list">All tasks</cw-tab-panel>
       @for (saved of views(); track saved) {
-        <cw-tab-panel [value]="saved">Tâches de {{ saved }}</cw-tab-panel>
+        <cw-tab-panel [value]="saved">Tasks of {{ saved }}</cw-tab-panel>
       }
     </cw-tabs>
   `,
@@ -314,7 +314,7 @@ class CreatedHost {
    *
    * @type {WritableSignal<string>}
    */
-  public readonly view: WritableSignal<string> = signal('liste');
+  public readonly view: WritableSignal<string> = signal('list');
 
   /**
    * Property views
@@ -341,23 +341,23 @@ describe('CwTabs', () => {
     });
 
     it('wires the tab list, the tabs and the panels', () => {
-      const list: HTMLElement = byRole(host, 'tablist', 'Sections de la tâche');
+      const list: HTMLElement = byRole(host, 'tablist', 'Task sections');
       expect(list.getAttribute('aria-orientation')).toBe('horizontal');
-      const details: HTMLElement = byRole(list, 'tab', 'Détails');
+      const details: HTMLElement = byRole(list, 'tab', 'Details');
       expect(details.getAttribute('type')).toBe('button');
       expect(details.getAttribute('aria-selected')).toBe('true');
       expect(details.getAttribute('data-state')).toBe('active');
-      expect(byRole(list, 'tab', 'Activité').getAttribute('aria-selected')).toBe('false');
+      expect(byRole(list, 'tab', 'Activity').getAttribute('aria-selected')).toBe('false');
 
-      const panel: HTMLElement = byRole(host, 'tabpanel', 'Détails');
+      const panel: HTMLElement = byRole(host, 'tabpanel', 'Details');
       expect(details.getAttribute('aria-controls')).toBe(panel.id);
       expect(panel.getAttribute('tabindex')).toBe('0');
       expect(panel.hidden).toBe(false);
-      expect(byRole(host, 'tabpanel', 'Activité').hidden).toBe(true);
+      expect(byRole(host, 'tabpanel', 'Activity').hidden).toBe(true);
     });
 
     it('reads the counter with the label', () => {
-      expect(byRole(host, 'tab', 'Sous-tâches, 5')).toBeTruthy();
+      expect(byRole(host, 'tab', 'Subtasks, 5')).toBeTruthy();
     });
 
     it('keeps one Tab stop, on the active tab', () => {
@@ -366,40 +366,40 @@ describe('CwTabs', () => {
     });
 
     it('activates a tab on click and updates the model', async () => {
-      byRole(host, 'tab', 'Activité').click();
+      byRole(host, 'tab', 'Activity').click();
       await fixture.whenStable();
-      expect(fixture.componentInstance.section()).toBe('activite');
-      expect(byRole(host, 'tab', 'Activité').getAttribute('aria-selected')).toBe('true');
-      expect(byRole(host, 'tabpanel', 'Activité').hidden).toBe(false);
-      expect(byRole(host, 'tabpanel', 'Détails').hidden).toBe(true);
+      expect(fixture.componentInstance.section()).toBe('activity');
+      expect(byRole(host, 'tab', 'Activity').getAttribute('aria-selected')).toBe('true');
+      expect(byRole(host, 'tabpanel', 'Activity').hidden).toBe(false);
+      expect(byRole(host, 'tabpanel', 'Details').hidden).toBe(true);
     });
 
     it('follows the model', async () => {
-      fixture.componentInstance.section.set('sous-taches');
+      fixture.componentInstance.section.set('subtasks');
       await fixture.whenStable();
-      expect(byRole(host, 'tab', 'Sous-tâches, 5').getAttribute('aria-selected')).toBe('true');
+      expect(byRole(host, 'tab', 'Subtasks, 5').getAttribute('aria-selected')).toBe('true');
     });
 
     it('disables a tab natively', () => {
-      const time: HTMLButtonElement = byRole(host, 'tab', 'Temps passé') as HTMLButtonElement;
+      const time: HTMLButtonElement = byRole(host, 'tab', 'Time spent') as HTMLButtonElement;
       expect(time.disabled).toBe(true);
     });
 
     it('moves and activates with the arrows, skipping disabled tabs and wrapping', async () => {
-      const details: HTMLElement = byRole(host, 'tab', 'Détails');
+      const details: HTMLElement = byRole(host, 'tab', 'Details');
       details.focus();
 
       expect(press(details, 'ArrowRight').defaultPrevented).toBe(true);
       await fixture.whenStable();
-      const subtasks: HTMLElement = byRole(host, 'tab', 'Sous-tâches, 5');
+      const subtasks: HTMLElement = byRole(host, 'tab', 'Subtasks, 5');
       expect(document.activeElement).toBe(subtasks);
-      expect(fixture.componentInstance.section()).toBe('sous-taches');
+      expect(fixture.componentInstance.section()).toBe('subtasks');
 
       press(subtasks, 'ArrowRight');
       await fixture.whenStable();
-      const activity: HTMLElement = byRole(host, 'tab', 'Activité');
+      const activity: HTMLElement = byRole(host, 'tab', 'Activity');
       expect(document.activeElement).toBe(activity);
-      expect(fixture.componentInstance.section()).toBe('activite');
+      expect(fixture.componentInstance.section()).toBe('activity');
 
       press(activity, 'ArrowRight');
       await fixture.whenStable();
@@ -412,11 +412,11 @@ describe('CwTabs', () => {
     });
 
     it('reaches the ends with Home and End', async () => {
-      const details: HTMLElement = byRole(host, 'tab', 'Détails');
+      const details: HTMLElement = byRole(host, 'tab', 'Details');
       details.focus();
       press(details, 'End');
       await fixture.whenStable();
-      const activity: HTMLElement = byRole(host, 'tab', 'Activité');
+      const activity: HTMLElement = byRole(host, 'tab', 'Activity');
       expect(document.activeElement).toBe(activity);
       press(activity, 'Home');
       await fixture.whenStable();
@@ -424,7 +424,7 @@ describe('CwTabs', () => {
     });
 
     it('ignores the vertical arrows in a horizontal list', () => {
-      const details: HTMLElement = byRole(host, 'tab', 'Détails');
+      const details: HTMLElement = byRole(host, 'tab', 'Details');
       details.focus();
       expect(press(details, 'ArrowDown').defaultPrevented).toBe(false);
       expect(document.activeElement).toBe(details);
@@ -433,18 +433,18 @@ describe('CwTabs', () => {
     it('only moves the focus with manual activation', async () => {
       fixture.componentInstance.activation.set('manual');
       await fixture.whenStable();
-      const details: HTMLElement = byRole(host, 'tab', 'Détails');
+      const details: HTMLElement = byRole(host, 'tab', 'Details');
       details.focus();
       press(details, 'ArrowRight');
       await fixture.whenStable();
-      const subtasks: HTMLElement = byRole(host, 'tab', 'Sous-tâches, 5');
+      const subtasks: HTMLElement = byRole(host, 'tab', 'Subtasks, 5');
       expect(document.activeElement).toBe(subtasks);
       expect(fixture.componentInstance.section()).toBe('details');
 
       // Enter and Space click the focused button natively.
       subtasks.click();
       await fixture.whenStable();
-      expect(fixture.componentInstance.section()).toBe('sous-taches');
+      expect(fixture.componentInstance.section()).toBe('subtasks');
     });
   });
 
@@ -459,20 +459,20 @@ describe('CwTabs', () => {
     });
 
     it('activates the first enabled tab when the value is empty', () => {
-      expect(byRole(host, 'tab', 'Jour').getAttribute('aria-selected')).toBe('true');
+      expect(byRole(host, 'tab', 'Day').getAttribute('aria-selected')).toBe('true');
       expect(byRole(host, 'tab', 'Notifications').getAttribute('aria-selected')).toBe('true');
-      expect(byRole(host, 'tab', 'Profil').getAttribute('aria-selected')).toBe('false');
+      expect(byRole(host, 'tab', 'Profile').getAttribute('aria-selected')).toBe('false');
       expect(fixture.componentInstance.period()).toBe('');
     });
 
     it('is segmented by default', () => {
-      const root: Element | null = byRole(host, 'tablist', 'Période').closest('cw-tabs');
+      const root: Element | null = byRole(host, 'tablist', 'Period').closest('cw-tabs');
       expect(root?.getAttribute('data-variant')).toBe('segmented');
       expect(root?.getAttribute('data-size')).toBe('default');
     });
 
     it('moves with up and down in a vertical bar list', async () => {
-      const list: HTMLElement = byRole(host, 'tablist', 'Réglages');
+      const list: HTMLElement = byRole(host, 'tablist', 'Settings');
       expect(list.getAttribute('aria-orientation')).toBe('vertical');
       expect(list.getAttribute('data-orientation')).toBe('vertical');
       const notifications: HTMLElement = byRole(list, 'tab', 'Notifications');
@@ -480,7 +480,7 @@ describe('CwTabs', () => {
       expect(press(notifications, 'ArrowRight').defaultPrevented).toBe(false);
       press(notifications, 'ArrowDown');
       await fixture.whenStable();
-      const security: HTMLElement = byRole(list, 'tab', 'Sécurité');
+      const security: HTMLElement = byRole(list, 'tab', 'Security');
       expect(document.activeElement).toBe(security);
       expect(security.getAttribute('aria-selected')).toBe('true');
       press(security, 'ArrowDown');
@@ -500,27 +500,27 @@ describe('CwTabs', () => {
     });
 
     it('is a navigation of links, the active one marked as the current page', () => {
-      const nav: HTMLElement = byRole(host, 'navigation', 'Vues');
+      const nav: HTMLElement = byRole(host, 'navigation', 'Views');
       expect(nav.querySelector('[role="tab"]')).toBeNull();
       expect(nav.hasAttribute('aria-orientation')).toBe(false);
-      const table: HTMLAnchorElement = link(nav, 'Tableau');
+      const table: HTMLAnchorElement = link(nav, 'Board');
       expect(table.getAttribute('aria-current')).toBe('page');
       expect(table.getAttribute('data-state')).toBe('active');
       expect(table.getAttribute('tabindex')).toBe('0');
-      expect(link(nav, 'Liste').hasAttribute('aria-current')).toBe(false);
-      expect(link(nav, 'Liste').getAttribute('tabindex')).toBe('-1');
+      expect(link(nav, 'List').hasAttribute('aria-current')).toBe(false);
+      expect(link(nav, 'List').getAttribute('tabindex')).toBe('-1');
     });
 
     it('takes the active state from the consumer', async () => {
-      fixture.componentInstance.route.set('liste');
+      fixture.componentInstance.route.set('list');
       await fixture.whenStable();
-      expect(link(host, 'Liste').getAttribute('aria-current')).toBe('page');
-      expect(link(host, 'Tableau').hasAttribute('aria-current')).toBe(false);
+      expect(link(host, 'List').getAttribute('aria-current')).toBe('page');
+      expect(link(host, 'Board').hasAttribute('aria-current')).toBe(false);
     });
 
     it('follows the link reached by an arrow key', async () => {
-      const list: HTMLAnchorElement = link(host, 'Liste');
-      const table: HTMLAnchorElement = link(host, 'Tableau');
+      const list: HTMLAnchorElement = link(host, 'List');
+      const table: HTMLAnchorElement = link(host, 'Board');
       const followed: Mock<(event: Event) => void> = vi.fn((event: Event) => {
         event.preventDefault();
       });
@@ -530,7 +530,7 @@ describe('CwTabs', () => {
       await fixture.whenStable();
       expect(document.activeElement).toBe(list);
       expect(followed).toHaveBeenCalledTimes(1);
-      expect(fixture.componentInstance.view()).toBe('liste');
+      expect(fixture.componentInstance.view()).toBe('list');
     });
 
     it('cancels the click of a disabled link', () => {
@@ -549,28 +549,28 @@ describe('CwTabs', () => {
     await fixture.whenStable();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
 
-    fixture.componentInstance.views.set(['Urgences']);
-    fixture.componentInstance.view.set('Urgences');
+    fixture.componentInstance.views.set(['Urgent']);
+    fixture.componentInstance.view.set('Urgent');
     await fixture.whenStable();
 
-    const created: HTMLElement = byRole(host, 'tab', 'Urgences');
+    const created: HTMLElement = byRole(host, 'tab', 'Urgent');
     expect(created.getAttribute('aria-selected')).toBe('true');
     expect(created.getAttribute('tabindex')).toBe('0');
-    expect(byRole(host, 'tab', 'Liste').getAttribute('tabindex')).toBe('-1');
-    const panel: HTMLElement = byRole(host, 'tabpanel', 'Urgences');
+    expect(byRole(host, 'tab', 'List').getAttribute('tabindex')).toBe('-1');
+    const panel: HTMLElement = byRole(host, 'tabpanel', 'Urgent');
     expect(created.getAttribute('aria-controls')).toBe(panel.id);
     expect(panel.hidden).toBe(false);
-    expect(byRole(host, 'tabpanel', 'Liste').hidden).toBe(true);
+    expect(byRole(host, 'tabpanel', 'List').hidden).toBe(true);
   });
 
   it('takes its default variant and size from provideCwTabs', async () => {
     const fixture: ComponentFixture<ProvidedHost> = TestBed.createComponent(ProvidedHost);
     await fixture.whenStable();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
-    const provided: Element | null = byRole(host, 'tablist', 'Vues').closest('cw-tabs');
+    const provided: Element | null = byRole(host, 'tablist', 'Views').closest('cw-tabs');
     expect(provided?.getAttribute('data-variant')).toBe('bar');
     expect(provided?.getAttribute('data-size')).toBe('sm');
-    const bound: Element | null = byRole(host, 'tablist', 'Vue').closest('cw-tabs');
+    const bound: Element | null = byRole(host, 'tablist', 'View').closest('cw-tabs');
     expect(bound?.getAttribute('data-variant')).toBe('segmented');
   });
 });
@@ -584,10 +584,10 @@ describe('CwTabs', () => {
 @Component({
   imports: [CwTabs, CwTabsList, CwTab],
   template: `
-    <cw-tabs variant="bar" value="pieces">
-      <cw-tabs-list ariaLabel="Sections de la tâche">
-        <button cwTab value="pieces" [count]="2" countLabel="2 pièces jointes">
-          Pièces jointes
+    <cw-tabs variant="bar" value="attachments">
+      <cw-tabs-list ariaLabel="Task sections">
+        <button cwTab value="attachments" [count]="2" countLabel="2 attachments">
+          Attachments
         </button>
       </cw-tabs-list>
     </cw-tabs>
@@ -614,6 +614,6 @@ describe('CwTab countLabel', () => {
       .trim();
 
     expect(hidden?.textContent).toBe('2');
-    expect(spoken).toBe('Pièces jointes, 2 pièces jointes');
+    expect(spoken).toBe('Attachments, 2 attachments');
   });
 });

@@ -6,7 +6,7 @@ import type { CwActivityEntry, CwActivityEntryContext } from '../activity-feed.t
  * Directive CwActivitySummaryDef
  *
  * @description
- * Replaces the drawing of the `summary` segments of each entry, after the actor's name: `<ng-template cwActivitySummary let-entry let-data="data">` inside a `cw-activity-feed`, for content that is more than text (mockup `App.dc.html`, list activity: « from A to B » with status icons). The template renders inline in the summary line, which wraps. `cwActivitySummaryOf` only types the context from the feed's entries; it renders nothing.
+ * Replaces the drawing of the `summary` segments of each entry, after the actor's name: `<ng-template cwActivitySummary let-entry let-data="data">` inside a `cw-activity-feed`, for content that is more than text (mockup `App.dc.html`, list activity: “from A to B” with status icons). The template renders inline in the summary line, which wraps. `cwActivitySummaryOf` only types the context from the feed's entries; it renders nothing.
  */
 @Directive({ selector: 'ng-template[cwActivitySummary]' })
 export class CwActivitySummaryDef<T> {

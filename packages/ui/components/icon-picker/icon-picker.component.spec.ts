@@ -30,12 +30,12 @@ import type { CwIconPickerOption } from './icon-picker.types';
  */
 const ICONS: readonly CwIconPickerOption[] = [
   { value: 'phosphorChatCircleBold', label: 'Message' },
-  { value: 'phosphorUsersThreeBold', label: 'Réunion' },
-  { value: 'phosphorAirplaneBold', label: 'Voyage' },
-  { value: 'phosphorCarBold', label: 'Trajet' },
+  { value: 'phosphorUsersThreeBold', label: 'Meeting' },
+  { value: 'phosphorAirplaneBold', label: 'Travel' },
+  { value: 'phosphorCarBold', label: 'Commute' },
   { value: 'phosphorTrainBold', label: 'Train' },
-  { value: 'phosphorHouseBold', label: 'Télétravail' },
-  { value: 'phosphorHeadphonesBold', label: 'Concentration' },
+  { value: 'phosphorHouseBold', label: 'Remote work' },
+  { value: 'phosphorHeadphonesBold', label: 'Focus' },
   { value: 'phosphorCoffeeBold', label: 'Pause' },
 ];
 
@@ -49,9 +49,9 @@ const ICONS: readonly CwIconPickerOption[] = [
  * @type {readonly CwIconPickerOption[]}
  */
 const LOOKS: readonly CwIconPickerOption[] = [
-  { value: null, label: 'Initiale', text: 'P' },
-  { value: 'rocket', label: 'Fusée', icon: 'phosphorRocketBold' },
-  { value: 'house', label: 'Maison', icon: 'phosphorHouseBold' },
+  { value: null, label: 'Initial', text: 'P' },
+  { value: 'rocket', label: 'Rocket', icon: 'phosphorRocketBold' },
+  { value: 'house', label: 'Home', icon: 'phosphorHouseBold' },
 ];
 
 /**
@@ -105,7 +105,7 @@ function byName(root: ParentNode, role: string, name: string): HTMLElement {
  * Function field
  *
  * @description
- * Finds the text field placed after the picker, named « Message ».
+ * Finds the text field placed after the picker, named “Message”.
  *
  * @param {HTMLElement} root - Fixture containing the field.
  * @returns {HTMLInputElement} The field.
@@ -167,7 +167,7 @@ function focusedName(): string | null {
   providers: [ICON_PROVIDERS],
   template: `
     <cw-icon-picker
-      ariaLabel="Icône du message"
+      ariaLabel="Message icon"
       [options]="options()"
       [disabled]="disabled()"
       [(value)]="value"
@@ -248,7 +248,7 @@ class Host {
   imports: [CwIconPicker],
   providers: [ICON_PROVIDERS],
   template: `
-    <span id="space-icon">Icône</span>
+    <span id="space-icon">Icon</span>
     <cw-icon-picker
       variant="inline"
       ariaLabelledBy="space-icon"
@@ -298,54 +298,54 @@ describe('CwIconPicker', () => {
   });
 
   it('names the trigger after the grid and the current option, and announces a listbox', () => {
-    const trigger: HTMLElement = byName(host, 'button', 'Icône du message : Message. Changer');
-    expect(trigger.getAttribute('title')).toBe('Choisir l’icône');
+    const trigger: HTMLElement = byName(host, 'button', 'Message icon: Message. Change');
+    expect(trigger.getAttribute('title')).toBe('Choose icon');
     expect(trigger.getAttribute('aria-haspopup')).toBe('listbox');
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
     expect(listbox()).toBeNull();
   });
 
   it('opens on a click with the focus on the current option, picks one and gives the focus back', async () => {
-    const trigger: HTMLElement = byName(host, 'button', 'Icône du message : Message. Changer');
+    const trigger: HTMLElement = byName(host, 'button', 'Message icon: Message. Change');
     trigger.click();
     await fixture.whenStable();
 
     const grid: HTMLElement | null = listbox();
     if (!grid) throw new Error('No grid');
-    expect(grid.getAttribute('aria-label')).toBe('Icône du message');
+    expect(grid.getAttribute('aria-label')).toBe('Message icon');
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
     expect(trigger.getAttribute('aria-controls')).toBe(grid.id);
     expect(component.open()).toBe(true);
     expect(focusedName()).toBe('Message');
     expect(byName(grid, 'option', 'Message').getAttribute('aria-selected')).toBe('true');
-    expect(byName(grid, 'option', 'Voyage').getAttribute('aria-selected')).toBe('false');
+    expect(byName(grid, 'option', 'Travel').getAttribute('aria-selected')).toBe('false');
 
-    byName(grid, 'option', 'Voyage').click();
+    byName(grid, 'option', 'Travel').click();
     await fixture.whenStable();
 
     expect(component.value()).toBe('phosphorAirplaneBold');
     expect(component.open()).toBe(false);
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
     expect(document.activeElement).toBe(trigger);
-    expect(trigger.getAttribute('aria-label')).toBe('Icône du message : Voyage. Changer');
+    expect(trigger.getAttribute('aria-label')).toBe('Message icon: Travel. Change');
   });
 
   it('moves in two dimensions and picks with Enter', async () => {
-    const trigger: HTMLElement = byName(host, 'button', 'Icône du message : Message. Changer');
+    const trigger: HTMLElement = byName(host, 'button', 'Message icon: Message. Change');
     trigger.focus();
     press('ArrowDown');
     await fixture.whenStable();
     expect(focusedName()).toBe('Message');
 
     press('ArrowRight');
-    expect(focusedName()).toBe('Réunion');
+    expect(focusedName()).toBe('Meeting');
     press('ArrowDown');
     expect(focusedName()).toBe('Pause');
     // No wrap: past the last row the focus stays.
     press('ArrowDown');
     expect(focusedName()).toBe('Pause');
     press('ArrowUp');
-    expect(focusedName()).toBe('Réunion');
+    expect(focusedName()).toBe('Meeting');
     press('End');
     expect(focusedName()).toBe('Pause');
     press('Home');
@@ -365,7 +365,7 @@ describe('CwIconPicker', () => {
   });
 
   it('picks with Space', async () => {
-    byName(host, 'button', 'Icône du message : Message. Changer').click();
+    byName(host, 'button', 'Message icon: Message. Change').click();
     await fixture.whenStable();
     press('End');
     press(' ');
@@ -375,7 +375,7 @@ describe('CwIconPicker', () => {
   });
 
   it('closes on Escape without a change and gives the focus back to the trigger', async () => {
-    const trigger: HTMLElement = byName(host, 'button', 'Icône du message : Message. Changer');
+    const trigger: HTMLElement = byName(host, 'button', 'Message icon: Message. Change');
     trigger.click();
     await fixture.whenStable();
     press('ArrowRight');
@@ -389,7 +389,7 @@ describe('CwIconPicker', () => {
   });
 
   it('closes when the trigger is clicked again or the focus tabs out', async () => {
-    const trigger: HTMLElement = byName(host, 'button', 'Icône du message : Message. Changer');
+    const trigger: HTMLElement = byName(host, 'button', 'Message icon: Message. Change');
     trigger.click();
     await fixture.whenStable();
     trigger.click();
@@ -417,7 +417,7 @@ describe('CwIconPicker', () => {
     const trigger: HTMLButtonElement = byName(
       host,
       'button',
-      'Icône du message : Message. Changer',
+      'Message icon: Message. Change',
     ) as HTMLButtonElement;
     expect(trigger.disabled).toBe(true);
     trigger.click();
@@ -428,13 +428,13 @@ describe('CwIconPicker', () => {
   it('asks to choose while no option matches the value', async () => {
     component.value.set(null);
     await fixture.whenStable();
-    expect(byName(host, 'button', 'Choisir l’icône')).toBeTruthy();
+    expect(byName(host, 'button', 'Choose icon')).toBeTruthy();
   });
 
   it('keeps one Tab stop and the focus when the options shrink under the focused option', async () => {
     component.value.set(null);
     await fixture.whenStable();
-    byName(host, 'button', 'Choisir l’icône').click();
+    byName(host, 'button', 'Choose icon').click();
     await fixture.whenStable();
     expect(focusedName()).toBe('Message');
     press('End');
@@ -451,13 +451,13 @@ describe('CwIconPicker', () => {
     expect(stops).toEqual(['Message']);
     expect(focusedName()).toBe('Message');
     press('ArrowRight');
-    expect(focusedName()).toBe('Réunion');
+    expect(focusedName()).toBe('Meeting');
     press('End');
-    expect(focusedName()).toBe('Trajet');
+    expect(focusedName()).toBe('Commute');
   });
 
   it('reports touch when focus moves outside the picker', async () => {
-    byName(host, 'button', 'Icône du message : Message. Changer').click();
+    byName(host, 'button', 'Message icon: Message. Change').click();
     await fixture.whenStable();
     field(host).focus();
     await new Promise<void>((resolve) => setTimeout(resolve));
@@ -465,7 +465,7 @@ describe('CwIconPicker', () => {
   });
 
   it('follows the focused option to its new position, and falls back to the selected one', async () => {
-    byName(host, 'button', 'Icône du message : Message. Changer').click();
+    byName(host, 'button', 'Message icon: Message. Change').click();
     await fixture.whenStable();
     press('End');
     expect(focusedName()).toBe('Pause');
@@ -474,7 +474,7 @@ describe('CwIconPicker', () => {
     await fixture.whenStable();
     expect(focusedName()).toBe('Pause');
     press('ArrowLeft');
-    expect(focusedName()).toBe('Concentration');
+    expect(focusedName()).toBe('Focus');
 
     component.options.set([ICONS[1], ICONS[0], ICONS[2]]);
     await fixture.whenStable();
@@ -483,11 +483,11 @@ describe('CwIconPicker', () => {
     if (!grid) throw new Error('No grid');
     expect(byName(grid, 'option', 'Message').getAttribute('tabindex')).toBe('0');
     press('ArrowLeft');
-    expect(focusedName()).toBe('Réunion');
+    expect(focusedName()).toBe('Meeting');
   });
 
   it('closes the open grid when the disabled input turns on', async () => {
-    const trigger: HTMLElement = byName(host, 'button', 'Icône du message : Message. Changer');
+    const trigger: HTMLElement = byName(host, 'button', 'Message icon: Message. Change');
     trigger.click();
     await fixture.whenStable();
     expect(listbox()).not.toBeNull();
@@ -512,28 +512,28 @@ describe('CwIconPicker inline', () => {
   });
 
   it('shows the grid named by its label, with one Tab stop on the picked option', () => {
-    const grid: HTMLElement = byName(host, 'listbox', 'Icône');
-    const initial: HTMLElement = byName(grid, 'option', 'Initiale');
+    const grid: HTMLElement = byName(host, 'listbox', 'Icon');
+    const initial: HTMLElement = byName(grid, 'option', 'Initial');
     expect(initial.getAttribute('aria-selected')).toBe('true');
     expect(initial.textContent.trim()).toBe('P');
     expect(initial.getAttribute('tabindex')).toBe('0');
-    expect(byName(grid, 'option', 'Fusée').getAttribute('tabindex')).toBe('-1');
+    expect(byName(grid, 'option', 'Rocket').getAttribute('tabindex')).toBe('-1');
     expect(host.querySelector('button')).toBeNull();
   });
 
   it('picks as the arrows move, and with a click', async () => {
-    const grid: HTMLElement = byName(host, 'listbox', 'Icône');
-    byName(grid, 'option', 'Initiale').focus();
+    const grid: HTMLElement = byName(host, 'listbox', 'Icon');
+    byName(grid, 'option', 'Initial').focus();
     press('ArrowRight');
     await fixture.whenStable();
-    expect(focusedName()).toBe('Fusée');
+    expect(focusedName()).toBe('Rocket');
     expect(fixture.componentInstance.value()).toBe('rocket');
-    expect(byName(grid, 'option', 'Fusée').getAttribute('tabindex')).toBe('0');
+    expect(byName(grid, 'option', 'Rocket').getAttribute('tabindex')).toBe('0');
 
-    byName(grid, 'option', 'Initiale').click();
+    byName(grid, 'option', 'Initial').click();
     await fixture.whenStable();
     expect(fixture.componentInstance.value()).toBeNull();
-    expect(byName(grid, 'option', 'Initiale').getAttribute('aria-selected')).toBe('true');
+    expect(byName(grid, 'option', 'Initial').getAttribute('aria-selected')).toBe('true');
   });
 });
 
@@ -550,9 +550,9 @@ describe('CwIconPicker texts and forms', () => {
       providers: [
         ICON_PROVIDERS,
         provideCwIconPickerLabels({
-          name: 'Icon',
-          choose: 'Choose the icon',
-          current: (name: string, option: string): string => `${name}: ${option}. Change`,
+          name: 'Pictogram',
+          choose: 'Pick a pictogram',
+          current: (name: string, option: string): string => `${name} — ${option}. Switch`,
         }),
       ],
       template: `<cw-icon-picker [options]="options" value="phosphorCarBold" />`,
@@ -578,12 +578,12 @@ describe('CwIconPicker texts and forms', () => {
     const trigger: HTMLElement = byName(
       fixture.nativeElement as HTMLElement,
       'button',
-      'Icon: Trajet. Change',
+      'Pictogram — Commute. Switch',
     );
-    expect(trigger.getAttribute('title')).toBe('Choose the icon');
+    expect(trigger.getAttribute('title')).toBe('Pick a pictogram');
     trigger.click();
     await fixture.whenStable();
-    expect(listbox()?.getAttribute('aria-label')).toBe('Icon');
+    expect(listbox()?.getAttribute('aria-label')).toBe('Pictogram');
     press('Escape');
     await fixture.whenStable();
   });
@@ -603,11 +603,11 @@ describe('CwIconPicker texts and forms', () => {
         template: `
           <cw-icon-picker
             variant="inline"
-            ariaLabel="Icône"
+            ariaLabel="Icon"
             [options]="options"
             [formControl]="icon"
           />
-          <button type="submit" (click)="submitted = icon.value">Envoyer</button>
+          <button type="submit" (click)="submitted = icon.value">Send</button>
         `,
       })
       class BlurSubmitHost {
@@ -657,7 +657,7 @@ describe('CwIconPicker texts and forms', () => {
       press('ArrowRight');
       expect(formFixture.componentInstance.icon.value).toBe('phosphorChatCircleBold');
       const submit: HTMLElement = Array.from(formHost.querySelectorAll('button')).find(
-        (button) => button.textContent.trim() === 'Envoyer',
+        (button) => button.textContent.trim() === 'Send',
       ) as HTMLElement;
       if (departure === 'null target') {
         document.body.addEventListener(
@@ -689,7 +689,7 @@ describe('CwIconPicker texts and forms', () => {
     @Component({
       imports: [CwIconPicker, ReactiveFormsModule],
       providers: [ICON_PROVIDERS],
-      template: `<cw-icon-picker ariaLabel="Icône" [options]="options" [formControl]="icon" />`,
+      template: `<cw-icon-picker ariaLabel="Icon" [options]="options" [formControl]="icon" />`,
     })
     class ReactiveHost {
       // #region Properties
@@ -723,7 +723,7 @@ describe('CwIconPicker texts and forms', () => {
     fixture.autoDetectChanges();
     await fixture.whenStable();
     const element: HTMLElement = fixture.nativeElement as HTMLElement;
-    byName(element, 'button', 'Icône : Train. Changer').click();
+    byName(element, 'button', 'Icon: Train. Change').click();
     await fixture.whenStable();
     const grid: HTMLElement | null = listbox();
     if (!grid) throw new Error('No grid');
@@ -733,9 +733,9 @@ describe('CwIconPicker texts and forms', () => {
 
     fixture.componentInstance.icon.disable();
     await fixture.whenStable();
-    expect(
-      (byName(element, 'button', 'Icône : Pause. Changer') as HTMLButtonElement).disabled,
-    ).toBe(true);
+    expect((byName(element, 'button', 'Icon: Pause. Change') as HTMLButtonElement).disabled).toBe(
+      true,
+    );
   });
 
   it('is a Signal Forms value control', async () => {
@@ -748,11 +748,7 @@ describe('CwIconPicker texts and forms', () => {
     @Component({
       imports: [CwIconPicker, FormField],
       providers: [ICON_PROVIDERS],
-      template: `<cw-icon-picker
-        ariaLabel="Icône"
-        [options]="options"
-        [formField]="status.icon"
-      />`,
+      template: `<cw-icon-picker ariaLabel="Icon" [options]="options" [formField]="status.icon" />`,
     })
     class SignalHost {
       // #region Properties
@@ -797,7 +793,7 @@ describe('CwIconPicker texts and forms', () => {
     fixture.autoDetectChanges();
     await fixture.whenStable();
     const element: HTMLElement = fixture.nativeElement as HTMLElement;
-    const trigger: HTMLElement = byName(element, 'button', 'Icône : Télétravail. Changer');
+    const trigger: HTMLElement = byName(element, 'button', 'Icon: Remote work. Change');
     trigger.click();
     await fixture.whenStable();
     press('Home');
@@ -823,7 +819,7 @@ describe('CwIconPicker texts and forms', () => {
       imports: [CwIconPicker, FormField],
       providers: [ICON_PROVIDERS],
       template: `<cw-icon-picker
-        ariaLabel="Icône"
+        ariaLabel="Icon"
         [options]="options"
         [formField]="status.icon"
         [(open)]="open"
@@ -899,7 +895,7 @@ describe('CwIconPicker texts and forms', () => {
     const trigger: HTMLButtonElement = byName(
       element,
       'button',
-      'Icône : Train. Changer',
+      'Icon: Train. Change',
     ) as HTMLButtonElement;
     trigger.click();
     await fixture.whenStable();

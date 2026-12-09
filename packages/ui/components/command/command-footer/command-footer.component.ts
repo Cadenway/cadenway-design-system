@@ -7,7 +7,7 @@ import { COMMAND_LABELS } from '../command-labels.token';
  * Component CwCommandFooter
  *
  * @description
- * The keyboard help under a palette (Command sheet of the Design System artifact): « ↑ ↓ naviguer », « Entrée ouvrir », « Échap fermer » in `kbd` keys, unless other content is projected. The inline variant goes without it.
+ * The keyboard help under a palette (Command sheet of the Design System artifact): “↑ ↓ navigate”, “Enter open”, “Esc close” in `kbd` keys, unless other content is projected. The inline variant goes without it.
  */
 @Component({
   selector: 'cw-command-footer',

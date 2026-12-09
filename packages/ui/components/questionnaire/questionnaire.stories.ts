@@ -16,7 +16,7 @@ import type { CwQuestionnaireSummaryItem } from './questionnaire.types';
  * Constant meta
  *
  * @description
- * Questionnaire states in light and dark themes from the « Signaler un bug » example.
+ * Questionnaire states in light and dark themes from the “Report a bug” example.
  *
  * @type {Meta}
  */
@@ -76,35 +76,35 @@ function light(canvasElement: HTMLElement): HTMLElement {
  * @type {string}
  */
 const FORM: string = `
-  <form cwQuestionnaire class="max-w-sm" title="Signaler un bug" [(step)]="step" [shortcuts]="shortcuts">
+  <form cwQuestionnaire class="max-w-sm" title="Report a bug" [(step)]="step" [shortcuts]="shortcuts">
     <cw-questionnaire-progress />
     <fieldset cwQuestionnaireQuestion name="type" required [(value)]="type">
-      <legend cwQuestionnaireTitle>Quel type de demande ?</legend>
-      <cw-questionnaire-description>Elle devient une tâche dans l'espace Produit.</cw-questionnaire-description>
-      <label cwQuestionnaireChoice value="bug" description="Quelque chose ne fonctionne pas.">Bug</label>
-      <label cwQuestionnaireChoice value="feature" description="Une idée pour améliorer Cadenway.">Nouvelle fonctionnalité</label>
-      <label cwQuestionnaireChoice value="question" description="Besoin d'aide pour utiliser Cadenway.">Question</label>
-      <label cwQuestionnaireChoice value="access" description="Réservé aux administrateurs." disabled>Demande d'accès</label>
+      <legend cwQuestionnaireTitle>What kind of request?</legend>
+      <cw-questionnaire-description>It becomes a task in the Product space.</cw-questionnaire-description>
+      <label cwQuestionnaireChoice value="bug" description="Something is not working.">Bug</label>
+      <label cwQuestionnaireChoice value="feature" description="An idea to improve Cadenway.">New feature</label>
+      <label cwQuestionnaireChoice value="question" description="Help using Cadenway.">Question</label>
+      <label cwQuestionnaireChoice value="access" description="Admins only." disabled>Access request</label>
     </fieldset>
     <fieldset cwQuestionnaireQuestion name="views" type="multiple" [(value)]="views">
-      <legend cwQuestionnaireTitle>Quelles vues sont concernées ?</legend>
-      <cw-questionnaire-description>Plusieurs réponses possibles · facultative.</cw-questionnaire-description>
-      <label cwQuestionnaireChoice value="list">Liste</label>
-      <label cwQuestionnaireChoice value="board">Tableau</label>
-      <label cwQuestionnaireChoice value="calendar">Calendrier</label>
-      <label cwQuestionnaireChoice value="other" other [(otherText)]="otherView">Autre</label>
+      <legend cwQuestionnaireTitle>Which views are affected?</legend>
+      <cw-questionnaire-description>Several answers allowed · optional.</cw-questionnaire-description>
+      <label cwQuestionnaireChoice value="list">List</label>
+      <label cwQuestionnaireChoice value="board">Board</label>
+      <label cwQuestionnaireChoice value="calendar">Calendar</label>
+      <label cwQuestionnaireChoice value="other" other [(otherText)]="otherView">Other</label>
     </fieldset>
     <fieldset cwQuestionnaireQuestion name="severity" required>
-      <legend cwQuestionnaireTitle>Quelle gravité ?</legend>
-      <cw-questionnaire-description>Obligatoire.</cw-questionnaire-description>
-      <label cwQuestionnaireChoice value="blocking">Bloquant</label>
-      <label cwQuestionnaireChoice value="annoying">Gênant</label>
-      <label cwQuestionnaireChoice value="minor">Mineur</label>
+      <legend cwQuestionnaireTitle>How severe?</legend>
+      <cw-questionnaire-description>Required.</cw-questionnaire-description>
+      <label cwQuestionnaireChoice value="blocking">Blocking</label>
+      <label cwQuestionnaireChoice value="annoying">Annoying</label>
+      <label cwQuestionnaireChoice value="minor">Minor</label>
     </fieldset>
     <cw-questionnaire-actions />
     <cw-questionnaire-done [summary]="summary">
-      Elle devient la tâche <span class="font-mono text-foreground">CAD-491</span> dans Produit.
-      <button cwButton variant="outline" size="sm" type="button">Voir la tâche</button>
+      It becomes task <span class="font-mono text-foreground">CAD-491</span> in Product.
+      <button cwButton variant="outline" size="sm" type="button">View task</button>
     </cw-questionnaire-done>
   </form>`;
 
@@ -117,9 +117,9 @@ const FORM: string = `
  * @type {CwQuestionnaireSummaryItem[]}
  */
 const SUMMARY: CwQuestionnaireSummaryItem[] = [
-  { label: 'Type', value: 'Nouvelle fonctionnalité' },
-  { label: 'Vues', value: 'Liste, Calendrier, Vue Gantt' },
-  { label: 'Gravité', value: 'Gênant' },
+  { label: 'Type', value: 'New feature' },
+  { label: 'Views', value: 'List, Calendar, Gantt view' },
+  { label: 'Severity', value: 'Annoying' },
 ];
 
 /** Single choice with the letter keys A, B, C; D is disabled. */
@@ -137,7 +137,7 @@ export const SingleChoice: Story = {
   }),
 };
 
-/** Multiple choice with « Autre » and its field; « Passer » for an optional question. */
+/** Multiple choice with “Other” and its field; “Skip” for an optional question. */
 export const MultipleWithOther: Story = {
   render: () => ({
     props: {
@@ -145,14 +145,14 @@ export const MultipleWithOther: Story = {
       shortcuts: 'letters',
       type: 'feature',
       views: ['list', 'calendar', 'other'],
-      otherView: 'Vue Gantt',
+      otherView: 'Gantt view',
       summary: SUMMARY,
     },
     template: FORM,
   }),
 };
 
-/** A required answer missing on « Envoyer », without letter keys. */
+/** A required answer missing on “Submit”, without letter keys. */
 export const RequiredError: Story = {
   render: () => ({
     props: {
@@ -170,9 +170,9 @@ export const RequiredError: Story = {
       getByRole: (role: string, options: { name: string | RegExp }) => HTMLElement;
       getByText: (text: string) => HTMLElement;
     } = within(light(canvasElement));
-    await userEvent.click(scope.getByRole('button', { name: 'Envoyer' }));
-    await expect(scope.getByText('Choisissez une réponse pour continuer.')).toBeInTheDocument();
-    await expect(scope.getByRole('radio', { name: /Bloquant/ })).toHaveFocus();
+    await userEvent.click(scope.getByRole('button', { name: 'Submit' }));
+    await expect(scope.getByText('Choose an answer to continue.')).toBeInTheDocument();
+    await expect(scope.getByRole('radio', { name: /Blocking/ })).toHaveFocus();
   },
 };
 
@@ -196,12 +196,12 @@ export const Keyboard: Story = {
     } = within(light(canvasElement));
     await userEvent.tab();
     await userEvent.keyboard('b');
-    await expect(scope.getByRole('radio', { name: /^B, Nouvelle fonctionnalité/ })).toBeChecked();
+    await expect(scope.getByRole('radio', { name: /^B, New feature/ })).toBeChecked();
     await userEvent.keyboard('{Enter}');
-    await expect(scope.getByText('Quelles vues sont concernées ?')).toHaveFocus();
-    await userEvent.click(scope.getByRole('button', { name: 'Passer' }));
-    await userEvent.click(scope.getByRole('radio', { name: /^B, Gênant/ }));
-    await userEvent.click(scope.getByRole('button', { name: 'Envoyer' }));
-    await expect(scope.getByRole('status')).toHaveTextContent('Demande envoyée');
+    await expect(scope.getByText('Which views are affected?')).toHaveFocus();
+    await userEvent.click(scope.getByRole('button', { name: 'Skip' }));
+    await userEvent.click(scope.getByRole('radio', { name: /^B, Annoying/ }));
+    await userEvent.click(scope.getByRole('button', { name: 'Submit' }));
+    await expect(scope.getByRole('status')).toHaveTextContent('Request sent');
   },
 };

@@ -168,7 +168,7 @@ class Host {
   public readonly caption: WritableSignal<'label' | 'dropdown'> = signal<'label' | 'dropdown'>(
     'label',
   );
-  // Mockup "Réglages de l'instance": 1 and 11 November are public holidays.
+  // Mockup "Instance settings": 1 and 11 November are public holidays.
   /**
    * Property holidays
    *
@@ -196,19 +196,19 @@ describe('CwCalendar', () => {
     await fixture.whenStable();
   });
 
-  it('draws a French month grid that starts on Monday', () => {
-    expect(grid(host).getAttribute('aria-label')).toBe('novembre 2026');
+  it('draws a month grid that starts on Monday', () => {
+    expect(grid(host).getAttribute('aria-label')).toBe('November 2026');
     const headers: string[] = Array.from(host.querySelectorAll('th')).map(
       (th: HTMLTableCellElement) => th.textContent.trim(),
     );
-    expect(headers).toEqual(['lu', 'ma', 'me', 'je', 've', 'sa', 'di']);
+    expect(headers).toEqual(['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']);
     // 1 November 2026 is a Sunday: the grid opens on Monday 26 October.
-    expect(host.querySelector('tbody button')?.getAttribute('aria-label')).toBe('26 octobre 2026');
+    expect(host.querySelector('tbody button')?.getAttribute('aria-label')).toBe('October 26, 2026');
     expect(host.querySelectorAll('tbody tr')).toHaveLength(6);
   });
 
   it('selects one day in single mode and makes it the tab stop', async () => {
-    const target: HTMLButtonElement = day(host, '18 novembre 2026');
+    const target: HTMLButtonElement = day(host, 'November 18, 2026');
     target.click();
     await fixture.whenStable();
 
@@ -216,27 +216,29 @@ describe('CwCalendar', () => {
     expect(selected instanceof Date && selected.getDate()).toBe(18);
     expect(target.closest('td')?.getAttribute('aria-selected')).toBe('true');
     expect(target.getAttribute('tabindex')).toBe('0');
-    expect(day(host, '17 novembre 2026').getAttribute('tabindex')).toBe('-1');
+    expect(day(host, 'November 17, 2026').getAttribute('tabindex')).toBe('-1');
   });
 
   it('selects a range: start, then end, the days between are selected too', async () => {
     component.mode.set('range');
     await fixture.whenStable();
 
-    day(host, '27 novembre 2026').click();
+    day(host, 'November 27, 2026').click();
     await fixture.whenStable();
     expect(component.selected()).toEqual({ start: new Date(2026, 10, 27), end: null });
 
     // An earlier second pick becomes the start.
-    day(host, '16 novembre 2026').click();
+    day(host, 'November 16, 2026').click();
     await fixture.whenStable();
     expect(component.selected()).toEqual({
       start: new Date(2026, 10, 16),
       end: new Date(2026, 10, 27),
     });
-    expect(day(host, '20 novembre 2026').closest('td')?.getAttribute('aria-selected')).toBe('true');
-    expect(day(host, '20 novembre 2026').hasAttribute('data-range-middle')).toBe(true);
-    expect(day(host, '28 novembre 2026').closest('td')?.getAttribute('aria-selected')).toBe(
+    expect(day(host, 'November 20, 2026').closest('td')?.getAttribute('aria-selected')).toBe(
+      'true',
+    );
+    expect(day(host, 'November 20, 2026').hasAttribute('data-range-middle')).toBe(true);
+    expect(day(host, 'November 28, 2026').closest('td')?.getAttribute('aria-selected')).toBe(
       'false',
     );
   });
@@ -245,54 +247,54 @@ describe('CwCalendar', () => {
     component.min.set(new Date(2026, 10, 5));
     await fixture.whenStable();
 
-    expect(day(host, '11 novembre 2026').disabled).toBe(true);
-    expect(day(host, '4 novembre 2026').disabled).toBe(true);
-    expect(day(host, '5 novembre 2026').disabled).toBe(false);
-    expect(button(host, 'Mois précédent').disabled).toBe(true);
+    expect(day(host, 'November 11, 2026').disabled).toBe(true);
+    expect(day(host, 'November 4, 2026').disabled).toBe(true);
+    expect(day(host, 'November 5, 2026').disabled).toBe(false);
+    expect(button(host, 'Previous month').disabled).toBe(true);
   });
 
   it('moves between months with the header buttons', async () => {
-    button(host, 'Mois suivant').click();
+    button(host, 'Next month').click();
     await fixture.whenStable();
 
     expect(component.month()?.getMonth()).toBe(11);
-    expect(grid(host).getAttribute('aria-label')).toBe('décembre 2026');
+    expect(grid(host).getAttribute('aria-label')).toBe('December 2026');
   });
 
   it('moves the focus with the arrows, Home, End and the page keys', async () => {
-    day(host, '18 novembre 2026').click();
+    day(host, 'November 18, 2026').click();
     await fixture.whenStable();
-    day(host, '18 novembre 2026').focus();
+    day(host, 'November 18, 2026').focus();
 
     press(document.activeElement as HTMLElement, 'ArrowRight');
     await fixture.whenStable();
-    expect(document.activeElement?.getAttribute('aria-label')).toBe('19 novembre 2026');
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('November 19, 2026');
 
     press(document.activeElement as HTMLElement, 'ArrowUp');
     await fixture.whenStable();
-    expect(document.activeElement?.getAttribute('aria-label')).toBe('12 novembre 2026');
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('November 12, 2026');
 
     // The arrows skip the disabled 11 November.
     press(document.activeElement as HTMLElement, 'ArrowLeft');
     await fixture.whenStable();
-    expect(document.activeElement?.getAttribute('aria-label')).toBe('10 novembre 2026');
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('November 10, 2026');
 
     press(document.activeElement as HTMLElement, 'Home');
     await fixture.whenStable();
-    expect(document.activeElement?.getAttribute('aria-label')).toBe('9 novembre 2026');
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('November 9, 2026');
 
     press(document.activeElement as HTMLElement, 'End');
     await fixture.whenStable();
-    expect(document.activeElement?.getAttribute('aria-label')).toBe('15 novembre 2026');
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('November 15, 2026');
 
     press(document.activeElement as HTMLElement, 'PageDown');
     await fixture.whenStable();
-    expect(grid(host).getAttribute('aria-label')).toBe('décembre 2026');
-    expect(document.activeElement?.getAttribute('aria-label')).toBe('15 décembre 2026');
+    expect(grid(host).getAttribute('aria-label')).toBe('December 2026');
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('December 15, 2026');
 
     press(document.activeElement as HTMLElement, 'PageUp', true);
     await fixture.whenStable();
-    expect(grid(host).getAttribute('aria-label')).toBe('décembre 2025');
+    expect(grid(host).getAttribute('aria-label')).toBe('December 2025');
   });
 
   it('shows ISO week numbers and the month and year lists', async () => {
@@ -306,13 +308,13 @@ describe('CwCalendar', () => {
     expect(weeks).toEqual(['44', '45', '46', '47', '48', '49']);
 
     const year: HTMLSelectElement | null = host.querySelector<HTMLSelectElement>(
-      'select[aria-label="Année"]',
+      'select[aria-label="Year"]',
     );
     if (!year) throw new Error('No year list');
     year.value = '2027';
     year.dispatchEvent(new Event('change'));
     await fixture.whenStable();
-    expect(grid(host).getAttribute('aria-label')).toBe('novembre 2027');
+    expect(grid(host).getAttribute('aria-label')).toBe('November 2027');
   });
 
   it('is the value accessor of a reactive form control', async () => {
@@ -348,16 +350,16 @@ describe('CwCalendar', () => {
     await reactive.whenStable();
     const element: HTMLElement = reactive.nativeElement as HTMLElement;
 
-    expect(day(element, '18 novembre 2026').closest('td')?.getAttribute('aria-selected')).toBe(
+    expect(day(element, 'November 18, 2026').closest('td')?.getAttribute('aria-selected')).toBe(
       'true',
     );
-    day(element, '20 novembre 2026').click();
+    day(element, 'November 20, 2026').click();
     await reactive.whenStable();
     expect(reactive.componentInstance.due.value?.getDate()).toBe(20);
 
     reactive.componentInstance.due.disable();
     await reactive.whenStable();
-    expect(day(element, '20 novembre 2026').disabled).toBe(true);
+    expect(day(element, 'November 20, 2026').disabled).toBe(true);
   });
 
   it('is a Signal Forms value control', async () => {
@@ -406,10 +408,10 @@ describe('CwCalendar', () => {
     await signalFixture.whenStable();
     const element: HTMLElement = signalFixture.nativeElement as HTMLElement;
 
-    expect(day(element, '16 novembre 2026').closest('td')?.getAttribute('aria-selected')).toBe(
+    expect(day(element, 'November 16, 2026').closest('td')?.getAttribute('aria-selected')).toBe(
       'true',
     );
-    day(element, '23 novembre 2026').click();
+    day(element, 'November 23, 2026').click();
     await signalFixture.whenStable();
     const start: CwCalendarSelection = signalFixture.componentInstance.model().start;
     expect(start instanceof Date && start.getDate()).toBe(23);
@@ -418,30 +420,28 @@ describe('CwCalendar', () => {
 
 describe('provideCwLocale', () => {
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideCwLocale('en-US')] });
+    TestBed.configureTestingModule({ providers: [provideCwLocale('de-DE')] });
   });
 
-  it('formats the calendar grid, days and weekdays in English', () => {
+  it('formats the calendar grid, days and weekdays in the provided locale', () => {
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.detectChanges();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
 
     expect(grid(host).getAttribute('aria-label')).toBe('November 2026');
-    expect(day(host, 'November 18, 2026')).toBeTruthy();
+    expect(day(host, '18. November 2026')).toBeTruthy();
     expect(
       Array.from(grid(host).querySelectorAll('th')).map((header) => header.textContent.trim()),
-    ).toEqual(['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']);
+    ).toEqual(['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']);
   });
 
   it('gives the explicit locale input precedence over the provider', () => {
     const fixture: ComponentFixture<CwCalendar> = TestBed.createComponent(CwCalendar);
-    fixture.componentRef.setInput('locale', 'fr');
+    fixture.componentRef.setInput('locale', 'en-US');
     fixture.componentRef.setInput('month', new Date(2026, 10, 1));
     fixture.detectChanges();
 
-    expect(grid(fixture.nativeElement as HTMLElement).getAttribute('aria-label')).toBe(
-      'novembre 2026',
-    );
+    expect(day(fixture.nativeElement as HTMLElement, 'November 18, 2026')).toBeTruthy();
   });
 });
 
@@ -503,21 +503,21 @@ describe('CwCalendar weekStartsOn', () => {
     const fixture: ComponentFixture<CwCalendar> = await startingOn(6, new Date(2026, 10, 1));
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
 
-    expect(headers(host)).toEqual(['sa', 'di', 'lu', 'ma', 'me', 'je', 've']);
+    expect(headers(host)).toEqual(['Sa', 'Su', 'Mo', 'Tu', 'We', 'Th', 'Fr']);
     // 1 November 2026 is a Sunday: one leading day, Saturday 31 October; six rows end on a Friday.
-    expect(visibleDays(host)).toEqual(['31 octobre 2026', '11 décembre 2026']);
+    expect(visibleDays(host)).toEqual(['October 31, 2026', 'December 11, 2026']);
     expect(grid(host).querySelectorAll('tbody tr')).toHaveLength(6);
     const firstRow: (string | null)[] = Array.from(
       grid(host).querySelectorAll('tbody tr:first-child button'),
     ).map((button: Element) => button.getAttribute('aria-label'));
     expect(firstRow).toEqual([
-      '31 octobre 2026',
-      '1 novembre 2026',
-      '2 novembre 2026',
-      '3 novembre 2026',
-      '4 novembre 2026',
-      '5 novembre 2026',
-      '6 novembre 2026',
+      'October 31, 2026',
+      'November 1, 2026',
+      'November 2, 2026',
+      'November 3, 2026',
+      'November 4, 2026',
+      'November 5, 2026',
+      'November 6, 2026',
     ]);
   });
 
@@ -525,14 +525,14 @@ describe('CwCalendar weekStartsOn', () => {
     // 1 August 2026 is a Saturday: no leading day with a Saturday start, five with Monday.
     const saturday: ComponentFixture<CwCalendar> = await startingOn(6, new Date(2026, 7, 1));
     expect(visibleDays(saturday.nativeElement as HTMLElement)).toEqual([
-      '1 août 2026',
-      '11 septembre 2026',
+      'August 1, 2026',
+      'September 11, 2026',
     ]);
 
     const monday: ComponentFixture<CwCalendar> = await startingOn(1, new Date(2026, 7, 1));
     expect(visibleDays(monday.nativeElement as HTMLElement)).toEqual([
-      '27 juillet 2026',
-      '6 septembre 2026',
+      'July 27, 2026',
+      'September 6, 2026',
     ]);
   });
 
@@ -540,8 +540,8 @@ describe('CwCalendar weekStartsOn', () => {
     const fixture: ComponentFixture<CwCalendar> = await startingOn(0, new Date(2026, 10, 1));
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
 
-    expect(headers(host)).toEqual(['di', 'lu', 'ma', 'me', 'je', 've', 'sa']);
-    expect(visibleDays(host)).toEqual(['1 novembre 2026', '12 décembre 2026']);
+    expect(headers(host)).toEqual(['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']);
+    expect(visibleDays(host)).toEqual(['November 1, 2026', 'December 12, 2026']);
   });
 
   it('names each row by the ISO week holding most of its days', async () => {
@@ -567,48 +567,48 @@ describe('CwCalendar weekStartsOn', () => {
   it('moves the keyboard focus through Saturday-first weeks and across months', async () => {
     const fixture: ComponentFixture<CwCalendar> = await startingOn(6, new Date(2026, 10, 1));
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
-    day(host, '18 novembre 2026').click();
+    day(host, 'November 18, 2026').click();
     await fixture.whenStable();
-    day(host, '18 novembre 2026').focus();
+    day(host, 'November 18, 2026').focus();
     const focused: () => string | null | undefined = () =>
       document.activeElement?.getAttribute('aria-label');
 
     press(document.activeElement as HTMLElement, 'Home');
     await fixture.whenStable();
-    expect(focused()).toBe('14 novembre 2026');
+    expect(focused()).toBe('November 14, 2026');
 
     press(document.activeElement as HTMLElement, 'End');
     await fixture.whenStable();
-    expect(focused()).toBe('20 novembre 2026');
+    expect(focused()).toBe('November 20, 2026');
 
     press(document.activeElement as HTMLElement, 'ArrowDown');
     await fixture.whenStable();
-    expect(focused()).toBe('27 novembre 2026');
+    expect(focused()).toBe('November 27, 2026');
 
     press(document.activeElement as HTMLElement, 'ArrowDown');
     await fixture.whenStable();
-    expect(focused()).toBe('4 décembre 2026');
-    expect(grid(host).getAttribute('aria-label')).toBe('décembre 2026');
+    expect(focused()).toBe('December 4, 2026');
+    expect(grid(host).getAttribute('aria-label')).toBe('December 2026');
     // 1 December 2026 is a Tuesday: the grid opens on Saturday 28 November.
-    expect(visibleDays(host)[0]).toBe('28 novembre 2026');
+    expect(visibleDays(host)[0]).toBe('November 28, 2026');
 
     press(document.activeElement as HTMLElement, 'ArrowUp');
     await fixture.whenStable();
-    expect(focused()).toBe('27 novembre 2026');
-    expect(grid(host).getAttribute('aria-label')).toBe('novembre 2026');
+    expect(focused()).toBe('November 27, 2026');
+    expect(grid(host).getAttribute('aria-label')).toBe('November 2026');
   });
 });
 
 describe('provideCwCalendarLabels', () => {
   it('replaces the default texts below its injector', async () => {
     TestBed.configureTestingModule({
-      providers: [provideCwCalendarLabels({ previousMonth: 'Previous month' })],
+      providers: [provideCwCalendarLabels({ previousMonth: 'Earlier month' })],
     });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.autoDetectChanges();
     await fixture.whenStable();
-    expect(button(fixture.nativeElement as HTMLElement, 'Previous month')).toBeTruthy();
-    expect(() => button(fixture.nativeElement as HTMLElement, 'Mois précédent')).toThrow();
+    expect(button(fixture.nativeElement as HTMLElement, 'Earlier month')).toBeTruthy();
+    expect(() => button(fixture.nativeElement as HTMLElement, 'Previous month')).toThrow();
     fixture.destroy();
   });
 });
@@ -639,7 +639,7 @@ describe('CwCalendar initialFocus', () => {
 
     fixture.componentRef.setInput('initialFocus', true);
     await fixture.whenStable();
-    expect(marked(fixture)).toEqual(['18 novembre 2026']);
+    expect(marked(fixture)).toEqual(['November 18, 2026']);
 
     fixture.componentRef.setInput('selected', null);
     await fixture.whenStable();

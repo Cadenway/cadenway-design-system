@@ -9,5 +9,5 @@ import type { CwToolbarLabels } from './toolbar.types';
  * @type {CwToolbarLabels}
  */
 export const CW_TOOLBAR_LABELS: CwToolbarLabels = {
-  overflow: 'Plus d’options',
+  overflow: 'More options',
 };

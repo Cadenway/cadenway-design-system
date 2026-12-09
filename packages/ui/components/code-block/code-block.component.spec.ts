@@ -16,7 +16,7 @@ import { CwCodeBlock } from './code-block.component';
  * @type {string}
  */
 const COMPOSE: string = [
-  '# Cadenway — instance de production',
+  '# Cadenway — production instance',
   'services:',
   '  cadenway:',
   '-    image: ghcr.io/cadenway/cadenway:1.3.2',
@@ -119,8 +119,7 @@ function area(host: HTMLElement, name: string): HTMLElement {
  */
 function copyButton(host: HTMLElement): HTMLButtonElement {
   const found: HTMLButtonElement | undefined = Array.from(host.querySelectorAll('button')).find(
-    (element) =>
-      (element.getAttribute('aria-label') ?? element.textContent.trim()) === 'Copier le code',
+    (element) => (element.getAttribute('aria-label') ?? element.textContent.trim()) === 'Copy code',
   );
   if (!found) throw new Error('No copy button');
   return found;
@@ -154,27 +153,27 @@ describe('CwCodeBlock', () => {
   });
 
   it('names the code area by its file and line count', () => {
-    expect(area(host, 'docker-compose.yml, 7 lignes')).toBeTruthy();
-    expect(area(host, 'bash, 1 ligne')).toBeTruthy();
+    expect(area(host, 'docker-compose.yml, 7 lines')).toBeTruthy();
+    expect(area(host, 'bash, 1 line')).toBeTruthy();
   });
 
   it('marks diff lines with a sign and a hidden word, and numbers the resulting file', () => {
     const lines: HTMLElement[] = Array.from(
-      area(host, 'docker-compose.yml, 7 lignes').querySelectorAll<HTMLElement>('code > span'),
+      area(host, 'docker-compose.yml, 7 lines').querySelectorAll<HTMLElement>('code > span'),
     );
     const removed: HTMLElement | undefined = lines.at(3);
     const added: HTMLElement | undefined = lines.at(4);
 
     expect(removed?.dataset['line']).toBe('removed');
-    expect(removed?.textContent).toContain('retiré');
+    expect(removed?.textContent).toContain('removed');
     expect(removed?.textContent).not.toMatch(/^\d/);
     expect(added?.dataset['line']).toBe('added');
-    expect(added?.textContent).toContain('ajouté');
+    expect(added?.textContent).toContain('added');
     expect(added?.textContent).toMatch(/^4/);
     expect(lines.at(5)?.dataset['line']).toBe('highlighted');
   });
 
-  it('copies the resulting code, announces and shows « Copié » for 2 s', () => {
+  it('copies the resulting code, announces and shows “Copied” for 2 s', () => {
     const button: HTMLButtonElement = copyButton(host);
     button.click();
     fixture.detectChanges();
@@ -185,15 +184,15 @@ describe('CwCodeBlock', () => {
       .join('\n');
     expect(copy).toHaveBeenCalledWith(expected);
     expect(component.copies()).toEqual([expected]);
-    expect(announce).toHaveBeenCalledWith('Copié', 'polite');
+    expect(announce).toHaveBeenCalledWith('Copied', 'polite');
     expect(button.dataset['state']).toBe('copied');
-    expect(button.textContent.trim()).toBe('Copié');
+    expect(button.textContent.trim()).toBe('Copied');
     expect(button.hasAttribute('aria-label')).toBe(false);
 
     vi.advanceTimersByTime(2000);
     fixture.detectChanges();
     expect(button.dataset['state']).toBe('idle');
-    expect(button.getAttribute('aria-label')).toBe('Copier le code');
+    expect(button.getAttribute('aria-label')).toBe('Copy code');
   });
 
   it('emits nothing when the clipboard refuses the copy', () => {
@@ -206,7 +205,7 @@ describe('CwCodeBlock', () => {
   });
 
   it('hides line numbers from assistive technologies', () => {
-    const number: Element | null = area(host, 'docker-compose.yml, 7 lignes').querySelector(
+    const number: Element | null = area(host, 'docker-compose.yml, 7 lines').querySelector(
       '[aria-hidden="true"]',
     );
     expect(number?.textContent).toBe('1');
@@ -216,7 +215,7 @@ describe('CwCodeBlock', () => {
     component.copyable.set(false);
     fixture.detectChanges();
 
-    expect(area(host, 'bash, 1 ligne').parentElement?.querySelectorAll('button')).toHaveLength(0);
+    expect(area(host, 'bash, 1 line').parentElement?.querySelectorAll('button')).toHaveLength(0);
   });
 });
 

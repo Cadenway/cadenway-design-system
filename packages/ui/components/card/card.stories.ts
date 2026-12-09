@@ -77,8 +77,8 @@ export const Simple: Story = {
     template: `
       <cw-card class="w-80">
         <cw-card-content class="grid gap-1">
-          <div class="text-sm font-medium">Espace Produit</div>
-          <p class="text-sm text-muted-foreground">23 tâches ouvertes · 4 membres · sprint 14 en cours jusqu'au 20 nov.</p>
+          <div class="text-sm font-medium">Product space</div>
+          <p class="text-sm text-muted-foreground">23 open tasks · 4 members · sprint 14 running until Nov 20.</p>
         </cw-card-content>
       </cw-card>`,
   }),
@@ -98,7 +98,7 @@ export const ConsumerSpacing: Story = {
     template: `
       <cw-card class="w-80 gap-2" aria-label="Notifications">
         <cw-card-content><div class="text-sm font-medium">Notifications</div></cw-card-content>
-        <cw-card-content><p class="text-sm text-muted-foreground">Choisissez où vous êtes prévenu.</p></cw-card-content>
+        <cw-card-content><p class="text-sm text-muted-foreground">Choose where you are notified.</p></cw-card-content>
       </cw-card>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -110,42 +110,42 @@ export const ConsumerSpacing: Story = {
   },
 };
 
-/** Header with an action, content and a footer link: Réglages › Membres de l'espace. */
+/** Header with an action, content and a footer link: Settings › Space members. */
 export const HeaderActionFooter: Story = {
   render: () => ({
     template: `
       <cw-card class="w-96">
         <cw-card-header>
-          <cw-card-title>Membres de l'espace</cw-card-title>
-          <cw-card-description>4 personnes ont accès à Produit.</cw-card-description>
-          <cw-card-action><button cwButton variant="outline" size="sm">Inviter</button></cw-card-action>
+          <cw-card-title>Space members</cw-card-title>
+          <cw-card-description>4 people have access to Product.</cw-card-description>
+          <cw-card-action><button cwButton variant="outline" size="sm">Invite</button></cw-card-action>
         </cw-card-header>
         <cw-card-content class="grid gap-2.5 text-sm">
           <div class="flex items-center gap-2.5"><span class="font-medium">Léa Martin</span><span class="ml-auto text-xs text-muted-foreground">Admin</span></div>
-          <div class="flex items-center gap-2.5"><span class="font-medium">Karim Benali</span><span class="ml-auto text-xs text-muted-foreground">Membre</span></div>
+          <div class="flex items-center gap-2.5"><span class="font-medium">Karim Benali</span><span class="ml-auto text-xs text-muted-foreground">Member</span></div>
         </cw-card-content>
-        <cw-card-footer><a cwButton variant="link" href="#acces">Gérer les accès</a></cw-card-footer>
+        <cw-card-footer><a cwButton variant="link" href="#access">Manage access</a></cw-card-footer>
       </cw-card>`,
   }),
 };
 
-/** Footer of actions: a block of settings saved as a whole, Annuler and Enregistrer on the right. */
+/** Footer of actions: a block of settings saved as a whole, Cancel and Save on the right. */
 export const ActionsFooter: Story = {
   render: () => ({
     template: `
       <cw-card class="w-96">
         <cw-card-header>
-          <cw-card-title>Notifications par e-mail</cw-card-title>
-          <cw-card-description>Envoyées à lea.martin&#64;exemple.fr.</cw-card-description>
+          <cw-card-title>Email notifications</cw-card-title>
+          <cw-card-description>Sent to lea.martin&#64;example.com.</cw-card-description>
         </cw-card-header>
         <cw-card-content class="grid gap-2.5 text-sm">
-          <label class="flex items-center gap-2.5"><cw-checkbox [checked]="true" /> Une tâche m'est assignée</label>
-          <label class="flex items-center gap-2.5"><cw-checkbox [checked]="true" /> On me mentionne</label>
-          <label class="flex items-center gap-2.5"><cw-checkbox /> Une échéance approche</label>
+          <label class="flex items-center gap-2.5"><cw-checkbox [checked]="true" /> A task is assigned to me</label>
+          <label class="flex items-center gap-2.5"><cw-checkbox [checked]="true" /> Someone mentions me</label>
+          <label class="flex items-center gap-2.5"><cw-checkbox /> A due date is near</label>
         </cw-card-content>
         <cw-card-footer class="justify-end">
-          <button cwButton variant="outline" size="sm">Annuler</button>
-          <button cwButton size="sm">Enregistrer</button>
+          <button cwButton variant="outline" size="sm">Cancel</button>
+          <button cwButton size="sm">Save</button>
         </cw-card-footer>
       </cw-card>`,
   }),
@@ -170,9 +170,9 @@ export const Interactive: Story = {
       <div class="grid gap-2 rounded-xl bg-canvas p-2">
         <cw-card size="sm" interactive class="w-64" (click)="opened = opened + 1" (keydown.enter)="opened = opened + 1">
           <span class="font-mono text-xs text-muted-foreground">CAD-479</span>
-          <p class="line-clamp-2 text-sm font-medium">Maquetter la vue Calendrier</p>
+          <p class="line-clamp-2 text-sm font-medium">Mock up the Calendar view</p>
         </cw-card>
-        <span class="text-xs text-muted-foreground" role="status">{{ opened }} ouverture(s)</span>
+        <span class="text-xs text-muted-foreground" role="status">{{ opened }} opening(s)</span>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -181,10 +181,10 @@ export const Interactive: Story = {
       getByRole(role: string): HTMLElement;
     } = within(light(canvasElement));
     await userEvent.tab();
-    const card: Element | null = scope.getByText('Maquetter la vue Calendrier').closest('cw-card');
+    const card: Element | null = scope.getByText('Mock up the Calendar view').closest('cw-card');
     await expect(card).toHaveFocus();
     await userEvent.keyboard('{Enter}');
-    await expect(scope.getByRole('status')).toHaveTextContent('1 ouverture(s)');
+    await expect(scope.getByRole('status')).toHaveTextContent('1 opening(s)');
   },
 };
 
@@ -192,14 +192,14 @@ export const Interactive: Story = {
 export const Selected: Story = {
   render: () => ({
     template: `
-      <div role="listbox" aria-label="Espaces" class="grid w-64 gap-2 rounded-xl bg-canvas p-2">
-        <cw-card role="option" size="sm" interactive>Espace Design</cw-card>
-        <cw-card role="option" size="sm" interactive selected>Espace Produit</cw-card>
+      <div role="listbox" aria-label="Spaces" class="grid w-64 gap-2 rounded-xl bg-canvas p-2">
+        <cw-card role="option" size="sm" interactive>Design space</cw-card>
+        <cw-card role="option" size="sm" interactive selected>Product space</cw-card>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const option: HTMLElement = within(light(canvasElement)).getByRole('option', {
-      name: 'Espace Produit',
+      name: 'Product space',
     });
     await expect(option).toHaveAttribute('aria-selected', 'true');
   },

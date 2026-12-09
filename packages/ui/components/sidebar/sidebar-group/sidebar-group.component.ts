@@ -7,7 +7,7 @@ import { CwSidebar } from '../sidebar.component';
  * Component CwSidebarGroup
  *
  * @description
- * A section of a `cw-sidebar`: shortcuts, favorites, spaces (Sidebar sheet of the Design System artifact). A `role="group"` named by its `label` (« Espaces »), shown as a 32 px muted heading with an optional action projected with the `cwSidebarGroupAction` attribute (« Créer un espace », a `ghost` `icon-xs` button). In the icon rail the heading is only read, the action is hidden and a short rule parts the sections.
+ * A section of a `cw-sidebar`: shortcuts, favorites, spaces (Sidebar sheet of the Design System artifact). A `role="group"` named by its `label` (“Spaces”), shown as a 32 px muted heading with an optional action projected with the `cwSidebarGroupAction` attribute (“Create space”, a `ghost` `icon-xs` button). In the icon rail the heading is only read, the action is hidden and a short rule parts the sections.
  */
 @Component({
   selector: 'cw-sidebar-group',

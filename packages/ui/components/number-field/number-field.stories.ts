@@ -8,8 +8,8 @@ import { CwNumberField } from './number-field.component';
  *
  * @description
  * Number Field in the light and the dark theme. The brick has no sheet in the Design System
- * artifact; copy and behavior from the « Gérer les sièges » dialog of `Organisation.dc.html`
- * (« Sièges », « Retirer un siège », « Ajouter un siège »).
+ * artifact; behavior from the seat management dialog of `Organisation.dc.html`
+ * (“Seats”, “Remove a seat”, “Add a seat”).
  *
  * @type {Meta}
  */
@@ -82,11 +82,11 @@ function light(canvasElement: HTMLElement): HTMLElement {
  */
 const SEATS: string = `
   <div class="flex w-72 items-center justify-between gap-4">
-    <span class="text-sm font-medium" aria-hidden="true">Sièges</span>
+    <span class="text-sm font-medium" aria-hidden="true">Seats</span>
     <cw-number-field
-      ariaLabel="Sièges"
-      decrementLabel="Retirer un siège"
-      incrementLabel="Ajouter un siège"
+      ariaLabel="Seats"
+      decrementLabel="Remove a seat"
+      incrementLabel="Add a seat"
       min="18"
       max="500"
       [(value)]="seats"
@@ -103,9 +103,9 @@ export const Sizes: Story = {
   render: () => ({
     template: `
       <div class="flex flex-wrap items-end gap-6">
-        <cw-number-field ariaLabel="Quantité (petit)" size="sm" [value]="3" />
-        <cw-number-field ariaLabel="Quantité" [value]="3" />
-        <cw-number-field ariaLabel="Quantité (grand)" size="lg" [value]="3" />
+        <cw-number-field ariaLabel="Quantity (small)" size="sm" [value]="3" />
+        <cw-number-field ariaLabel="Quantity" [value]="3" />
+        <cw-number-field ariaLabel="Quantity (large)" size="lg" [value]="3" />
       </div>`,
   }),
 };
@@ -115,9 +115,9 @@ export const Bounds: Story = {
   render: () => ({
     template: `
       <div class="flex flex-wrap items-center gap-6">
-        <cw-number-field ariaLabel="Sièges (minimum)" min="18" max="500" [value]="18" />
-        <cw-number-field ariaLabel="Sièges (maximum)" min="18" max="500" [value]="500" />
-        <cw-number-field ariaLabel="Sièges (vide)" min="18" max="500" />
+        <cw-number-field ariaLabel="Seats (minimum)" min="18" max="500" [value]="18" />
+        <cw-number-field ariaLabel="Seats (maximum)" min="18" max="500" [value]="500" />
+        <cw-number-field ariaLabel="Seats (empty)" min="18" max="500" />
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -138,27 +138,27 @@ export const States: Story = {
   render: () => ({
     template: `
       <div class="flex flex-wrap items-center gap-6">
-        <cw-number-field ariaLabel="Sièges (désactivé)" [value]="25" disabled />
-        <cw-number-field ariaLabel="Sièges (lecture seule)" [value]="25" readonly />
-        <cw-number-field ariaLabel="Sièges (invalide)" [value]="12" invalid touched />
+        <cw-number-field ariaLabel="Seats (disabled)" [value]="25" disabled />
+        <cw-number-field ariaLabel="Seats (read-only)" [value]="25" readonly />
+        <cw-number-field ariaLabel="Seats (invalid)" [value]="12" invalid touched />
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: Scope = within(light(canvasElement));
-    await expect(scope.getByRole('spinbutton', { name: 'Sièges (invalide)' })).toHaveAttribute(
+    await expect(scope.getByRole('spinbutton', { name: 'Seats (invalid)' })).toHaveAttribute(
       'aria-invalid',
       'true',
     );
-    await expect(scope.getByRole('spinbutton', { name: 'Sièges (lecture seule)' })).toHaveAttribute(
+    await expect(scope.getByRole('spinbutton', { name: 'Seats (read-only)' })).toHaveAttribute(
       'readonly',
     );
   },
 };
 
-/** Fractional step: 0,5 h increments, written with the locale's decimal comma. */
+/** Fractional step: 0.5 h increments, written with the locale's decimal separator. */
 export const Fractional: Story = {
   render: () => ({
-    template: `<cw-number-field ariaLabel="Estimation (heures)" min="0" step="0.5" [value]="1.5" />`,
+    template: `<cw-number-field ariaLabel="Estimate (hours)" min="0" step="0.5" [value]="1.5" />`,
   }),
 };
 
@@ -170,7 +170,7 @@ export const Keyboard: Story = {
   render: () => ({ props: { seats: 25 }, template: SEATS }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: Scope = within(light(canvasElement));
-    const seats: HTMLElement = scope.getByRole('spinbutton', { name: 'Sièges' });
+    const seats: HTMLElement = scope.getByRole('spinbutton', { name: 'Seats' });
 
     await userEvent.tab();
     await expect(seats).toHaveFocus();
@@ -178,7 +178,7 @@ export const Keyboard: Story = {
     await expect(seats).toHaveAttribute('aria-valuenow', '26');
     await userEvent.keyboard('{PageDown}');
     await expect(seats).toHaveAttribute('aria-valuenow', '18');
-    await expect(scope.getByRole('button', { name: 'Retirer un siège' })).toBeDisabled();
+    await expect(scope.getByRole('button', { name: 'Remove a seat' })).toBeDisabled();
     await userEvent.keyboard('{End}');
     await expect(seats).toHaveAttribute('aria-valuenow', '500');
     await userEvent.keyboard('{Home}');
@@ -198,15 +198,15 @@ export const Buttons: Story = {
   render: () => ({ props: { seats: 499 }, template: SEATS }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: Scope = within(light(canvasElement));
-    const seats: HTMLElement = scope.getByRole('spinbutton', { name: 'Sièges' });
-    const add: HTMLElement = scope.getByRole('button', { name: 'Ajouter un siège' });
+    const seats: HTMLElement = scope.getByRole('spinbutton', { name: 'Seats' });
+    const add: HTMLElement = scope.getByRole('button', { name: 'Add a seat' });
 
     await userEvent.click(seats);
     await userEvent.click(add);
     await expect(seats).toHaveAttribute('aria-valuenow', '500');
     await expect(seats).toHaveFocus();
     await expect(add).toBeDisabled();
-    await userEvent.click(scope.getByRole('button', { name: 'Retirer un siège' }));
+    await userEvent.click(scope.getByRole('button', { name: 'Remove a seat' }));
     await expect(seats).toHaveValue('499');
   },
 };

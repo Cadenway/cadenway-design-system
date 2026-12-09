@@ -12,7 +12,7 @@ export type CwActivityEmphasis = 'strong' | 'code';
  * Interface CwActivityPart
  *
  * @description
- * An emphasized part of an entry's summary (« Ana », « Done »).
+ * An emphasized part of an entry's summary (“Ana”, “Done”).
  */
 export interface CwActivityPart {
   // #region Properties
@@ -44,7 +44,7 @@ export interface CwActivityPart {
  * Type CwActivitySegment
  *
  * @description
- * One piece of a summary: plain text, drawn muted (the verb: « changed the status to »), or an emphasized part.
+ * One piece of a summary: plain text, drawn muted (the verb: “changed the status to”), or an emphasized part.
  *
  * @type {string | CwActivityPart}
  */
@@ -246,7 +246,7 @@ export interface CwActivityFeedLabels {
    * Property count
    *
    * @description
-   * Count written after a group heading (« · 3 »).
+   * Count written after a group heading (“· 3”).
    *
    * @type {(count: number) => string}
    * @readonly

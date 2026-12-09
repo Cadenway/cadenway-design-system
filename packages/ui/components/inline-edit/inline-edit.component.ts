@@ -119,7 +119,7 @@ function optionalLength(value: unknown): number | undefined {
  * A text that turns into a field on click, at the same place and the same size: a task title, a
  * list name, a short description (Inline Edit sheet of the Design System artifact).
  *
- * Reading, it is a `button` named by its text and described by « Cliquer pour modifier », with a
+ * Reading, it is a `button` named by its text and described by “Click to edit”, with a
  * pencil shown on hover and focus; an empty value shows `placeholder` in muted ink. A click, Enter
  * or F2 opens an `input` (a `textarea` with `multiline`) holding the text, selected. Enter
  * validates (Ctrl + Enter in `multiline`), Escape cancels, Tab and a click outside validate
@@ -127,7 +127,7 @@ function optionalLength(value: unknown): number | undefined {
  * empty value and keeps the field open with a message; `maxLength` caps the field.
  *
  * A valid change updates `[(value)]`, emits `save` and gives the focus back to the text; the parent
- * then sets `saving` (spinner, « Enregistrement… », `aria-busy`, not clickable) and, on a server
+ * then sets `saving` (spinner, “Saving…”, `aria-busy`, not clickable) and, on a server
  * refusal, `error`: the field reopens with the typed text and the message under it
  * (`aria-invalid`). Escape emits `cancel`. `[(editing)]` drives the mode from outside. `readonly`
  * shows the bare text with a lock. The successful save and the errors are announced.
@@ -677,7 +677,7 @@ export class CwInlineEdit implements FormValueControl<string>, ControlValueAcces
     // rather than through NG_VALUE_ACCESSOR, so it can read the control's validity.
     if (this.ngControl) this.ngControl.valueAccessor = this;
 
-    // A server refusal arrives after `save`: the field reopens with the typed text (sheet, "Règles":
+    // A server refusal arrives after `save`: the field reopens with the typed text (sheet, "Rules":
     // never lose the input on a server error) and the message is announced.
     effect(() => {
       const error: string | null = this.error();
@@ -688,7 +688,7 @@ export class CwInlineEdit implements FormValueControl<string>, ControlValueAcces
       });
     });
 
-    // The end of `saving` without an error is the confirmation of the save (sheet, "Accessibilité").
+    // The end of `saving` without an error is the confirmation of the save (sheet, "Accessibility").
     let wasSaving: boolean = false;
     effect(() => {
       const saving: boolean = this.saving();

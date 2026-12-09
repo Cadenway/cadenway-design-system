@@ -11,7 +11,7 @@ import { CwStepper } from './stepper.component';
  *
  * @description
  * Stepper, every state of its sheet in the Design System artifact, in the light and the dark
- * theme. Copy from the sheet ("Dans Cadenway": first installation, JSON import).
+ * theme. Copy from the sheet's usage examples: first setup, JSON import.
  *
  * @type {Meta}
  */
@@ -54,17 +54,17 @@ export const Horizontal: Story = {
   render: () => ({
     props: { step: 2 },
     template: `
-      <cw-stepper #setup class="w-full" ariaLabel="Première installation" [(selected)]="step">
+      <cw-stepper #setup class="w-full" ariaLabel="First setup" [(selected)]="step">
         <cw-step label="Instance" completed />
-        <cw-step label="Compte administrateur" completed />
-        <cw-step label="Équipe" description="invitez les personnes avec qui vous travaillez.">
+        <cw-step label="Administrator account" completed />
+        <cw-step label="Team" description="invite the people you work with.">
           <div class="flex items-center gap-2">
-            <button cwButton (click)="setup.next()">Continuer</button>
-            <button cwButton variant="ghost" (click)="setup.previous()">Retour</button>
+            <button cwButton (click)="setup.next()">Continue</button>
+            <button cwButton variant="ghost" (click)="setup.previous()">Back</button>
           </div>
         </cw-step>
-        <cw-step label="Serveur e-mail" optional />
-        <cw-step label="Premier espace" />
+        <cw-step label="Email server" optional />
+        <cw-step label="First space" />
       </cw-stepper>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -72,12 +72,12 @@ export const Horizontal: Story = {
       getByRole(role: string, options?: { name?: string }): HTMLElement;
       getByText(text: RegExp): HTMLElement;
     } = within(light(canvasElement));
-    const list: HTMLElement = scope.getByRole('list', { name: 'Première installation' });
+    const list: HTMLElement = scope.getByRole('list', { name: 'First setup' });
     await expect(within(list).getAllByRole('button')).toHaveLength(2);
-    await expect(scope.getByText(/Étape 3 sur 5/)).toBeVisible();
+    await expect(scope.getByText(/Step 3 of 5/)).toBeVisible();
 
-    await userEvent.click(scope.getByRole('button', { name: 'Continuer' }));
-    await expect(scope.getByText(/Étape 4 sur 5/)).toBeVisible();
+    await userEvent.click(scope.getByRole('button', { name: 'Continue' }));
+    await expect(scope.getByText(/Step 4 of 5/)).toBeVisible();
     await expect(within(list).getAllByRole('button')).toHaveLength(3);
   },
 };
@@ -86,11 +86,11 @@ export const Horizontal: Story = {
 export const WithError: Story = {
   render: () => ({
     template: `
-      <cw-stepper class="w-full" ariaLabel="Import JSON" [selected]="1">
-        <cw-step label="Fichier" completed />
-        <cw-step label="Correspondance des champs"
-                 error="Deux colonnes n'ont pas de champ correspondant : Sprint et Points." />
-        <cw-step label="Vérification" />
+      <cw-stepper class="w-full" ariaLabel="JSON import" [selected]="1">
+        <cw-step label="File" completed />
+        <cw-step label="Field mapping"
+                 error="Two columns have no matching field: Sprint and Points." />
+        <cw-step label="Review" />
         <cw-step label="Import" />
       </cw-stepper>`,
   }),
@@ -100,22 +100,22 @@ export const WithError: Story = {
 export const Vertical: Story = {
   render: () => ({
     template: `
-      <cw-stepper orientation="vertical" ariaLabel="Première installation" [selected]="2">
-        <cw-step label="Instance" description="cadenway.exemple.fr · version 1.5.0" completed />
-        <cw-step label="Serveur e-mail" optional
-                 error="Connexion SMTP refusée : vérifiez l'hôte et le port, ou passez cette étape." />
-        <cw-step label="Équipe" description="Invitez les personnes avec qui vous travaillez.">
+      <cw-stepper orientation="vertical" ariaLabel="First setup" [selected]="2">
+        <cw-step label="Instance" description="cadenway.example.com · version 1.5.0" completed />
+        <cw-step label="Email server" optional
+                 error="SMTP connection refused: check the host and the port, or skip this step." />
+        <cw-step label="Team" description="Invite the people you work with.">
           <div class="flex items-center gap-2">
-            <input cwInput class="w-60" placeholder="karim.benali@exemple.fr" aria-label="Adresse e-mail" />
-            <button cwButton variant="outline">Inviter</button>
+            <input cwInput class="w-60" placeholder="karim.benali@example.com" aria-label="Email address" />
+            <button cwButton variant="outline">Invite</button>
           </div>
           <div class="flex items-center gap-2">
-            <button cwButton>Continuer</button>
-            <button cwButton variant="ghost">Passer</button>
+            <button cwButton>Continue</button>
+            <button cwButton variant="ghost">Skip</button>
           </div>
         </cw-step>
-        <cw-step label="Premier espace" description="Un espace regroupe des listes et des tableaux." />
-        <cw-step label="Importer des tâches" description="Depuis un export JSON ou CSV." optional />
+        <cw-step label="First space" description="A space groups lists and boards." />
+        <cw-step label="Import tasks" description="From a JSON or CSV export." optional />
       </cw-stepper>`,
   }),
 };
@@ -124,10 +124,10 @@ export const Vertical: Story = {
 export const Small: Story = {
   render: () => ({
     template: `
-      <cw-stepper size="sm" class="w-full max-w-md" ariaLabel="Import JSON" [selected]="1">
-        <cw-step label="Fichier" completed />
-        <cw-step label="Correspondance" />
-        <cw-step label="Vérification" />
+      <cw-stepper size="sm" class="w-full max-w-md" ariaLabel="JSON import" [selected]="1">
+        <cw-step label="File" completed />
+        <cw-step label="Mapping" />
+        <cw-step label="Review" />
         <cw-step label="Import" />
       </cw-stepper>`,
   }),
@@ -138,11 +138,11 @@ export const Keyboard: Story = {
   render: () => ({
     props: { step: 2 },
     template: `
-      <cw-stepper class="w-full" ariaLabel="Création d'un espace" [(selected)]="step">
-        <cw-step label="Nom" completed />
-        <cw-step label="Membres" completed />
-        <cw-step label="Listes"><h2 class="text-base font-semibold">Listes de l'espace</h2></cw-step>
-        <cw-step label="Résumé" />
+      <cw-stepper class="w-full" ariaLabel="New space" [(selected)]="step">
+        <cw-step label="Name" completed />
+        <cw-step label="Members" completed />
+        <cw-step label="Lists"><h2 class="text-base font-semibold">Lists of the space</h2></cw-step>
+        <cw-step label="Summary" />
       </cw-stepper>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -150,7 +150,7 @@ export const Keyboard: Story = {
       getByRole(role: string, options?: { name?: string }): HTMLElement;
       getByText(text: RegExp): HTMLElement;
     } = within(light(canvasElement));
-    const list: HTMLElement = scope.getByRole('list', { name: "Création d'un espace" });
+    const list: HTMLElement = scope.getByRole('list', { name: 'New space' });
     const [name, members]: HTMLElement[] = within(list).getAllByRole('button');
 
     await userEvent.tab();
@@ -160,7 +160,7 @@ export const Keyboard: Story = {
     await userEvent.keyboard('{Home}');
     await expect(name).toHaveFocus();
     await userEvent.keyboard('{Enter}');
-    await expect(scope.getByText(/Étape 1 sur 4/)).toBeVisible();
+    await expect(scope.getByText(/Step 1 of 4/)).toBeVisible();
   },
 };
 
@@ -185,8 +185,7 @@ export const SegmentsPrimary: Story = {
 /**
  * Segmented bar (`variant="segments"`), the onboarding assistant of the mockup (`App.dc.html`): one
  * bar per step, filled up to the current one, the labels below, no step clickable and no position
- * line; the consumer writes « Step 2 of 4 » and moves with its own buttons. English source copy, as
- * the webapp writes it.
+ * line; the consumer writes “Step 2 of 4” and moves with its own buttons.
  */
 export const Segments: Story = {
   render: () => ({

@@ -184,7 +184,7 @@ export class CwToastService {
    * Method show
    *
    * @description
-   * A neutral toast (« Lien copié »); returns its id.
+   * A neutral toast (“Link copied”); returns its id.
    *
    * @param {string} title - Text displayed as the toast title.
    * @param {CwToastOptions} options - Optional content and behavior for the toast.
@@ -198,7 +198,7 @@ export class CwToastService {
    * Method success
    *
    * @description
-   * A successful action, often with `undo` (« Tâche déplacée vers Terminé »); returns its id.
+   * A successful action, often with `undo` (“Task moved to Done”); returns its id.
    *
    * @param {string} title - Text displayed as the toast title.
    * @param {CwToastOptions} options - Optional content and behavior for the toast.
@@ -212,7 +212,7 @@ export class CwToastService {
    * Method info
    *
    * @description
-   * An information (« Synchronisation reprise »); returns its id.
+   * An information (“Sync resumed”); returns its id.
    *
    * @param {string} title - Text displayed as the toast title.
    * @param {CwToastOptions} options - Optional content and behavior for the toast.
@@ -226,7 +226,7 @@ export class CwToastService {
    * Method warning
    *
    * @description
-   * A warning (« Connexion instable »); returns its id.
+   * A warning (“Unstable connection”); returns its id.
    *
    * @param {string} title - Text displayed as the toast title.
    * @param {CwToastOptions} options - Optional content and behavior for the toast.
@@ -240,7 +240,7 @@ export class CwToastService {
    * Method error
    *
    * @description
-   * A failure, `role="alert"`, kept until closed (« Impossible d'enregistrer »); returns its id.
+   * A failure, `role="alert"`, kept until closed (“Couldn’t save”); returns its id.
    *
    * @param {string} title - Text displayed as the toast title.
    * @param {CwToastOptions} options - Optional content and behavior for the toast.
@@ -268,7 +268,7 @@ export class CwToastService {
    * Method promise
    *
    * @description
-   * Follows a promise in one toast: `loading` while it runs, then `success` or `error` in place (« Export de 120 tâches… » → « Export prêt »). Returns the toast's id.
+   * Follows a promise in one toast: `loading` while it runs, then `success` or `error` in place (“Exporting 120 tasks…” → “Export ready”). Returns the toast's id.
    *
    * @param {Promise<T>} promise - Operation whose state is reflected in the toast.
    * @param {CwToastPromiseMessages<T>} messages - Titles for the pending, fulfilled and rejected states.

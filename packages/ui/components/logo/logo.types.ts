@@ -3,7 +3,7 @@
  *
  * @description
  * Form of the logo: the `mark` alone, or the horizontal `lockup` (the mark followed by the
- * « Cadenway » wordmark, mockup `Main.dc.html`). The stacked lockup comes once its logotype is
+ * “Cadenway” wordmark, mockup `Main.dc.html`). The stacked lockup comes once its logotype is
  * redrawn, and will widen this type.
  *
  * @type {'mark' | 'lockup'}

@@ -1,6 +1,6 @@
 /*
  * Text matching shared by the default filter and `cw-command-highlight`. Internal to the entry
- * point. Accents and case are ignored (« equipe » finds « Équipe »); decomposing then dropping the
+ * point. Accents and case are ignored (“cafe” finds “Café”); decomposing then dropping the
  * marks normalizes the search; grapheme boundaries map matches back to the original label.
  */
 

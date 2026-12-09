@@ -1,7 +1,7 @@
 /*
- * The French copy of `cw-timeline` that no input overrides: accessible names, announcements and
- * small marks, word for word from the Timeline sheet of the Design System artifact. One place, so a
- * later `@angular/localize` extraction is mechanical (.claude/rules/language.md). Internal.
+ * The default English copy of `cw-timeline`: accessible names, announcements and small marks,
+ * after the Timeline sheet of the Design System artifact. Consumers replace any of it, the date
+ * wording of `range` and `move` included, through `provideCwTimelineLabels`. Internal.
  */
 
 import { moveText, rangeText } from './timeline.dates';
@@ -11,31 +11,31 @@ import type { CwTimelineLabels, CwTimelineScale } from './timeline.types';
  * Constant SCALES
  *
  * @description
- * French labels for timeline axis scales.
+ * English names of the timeline scales, for the scale announcement.
  *
  * @type {Record<CwTimelineScale, string>}
  */
-const SCALES: Record<CwTimelineScale, string> = { day: 'jour', week: 'semaine', month: 'mois' };
+const SCALES: Record<CwTimelineScale, string> = { day: 'day', week: 'week', month: 'month' };
 
 /**
  * Function days
  *
  * @description
- * Formats a day count with its French singular or plural unit.
+ * Formats a day count with its English singular or plural unit.
  *
  * @param {number} count - Number of days.
  *
- * @returns {string} French day count with the appropriate unit.
+ * @returns {string} Day count with the appropriate unit.
  */
 function days(count: number): string {
-  return `${String(count)} ${count > 1 ? 'jours' : 'jour'}`;
+  return `${String(count)} ${count === 1 ? 'day' : 'days'}`;
 }
 
 /**
  * Constant CW_TIMELINE_LABELS
  *
  * @description
- * French ruler labels and accessible announcements from the Timeline sheet and the Gantt of the
+ * English ruler labels and accessible announcements from the Timeline sheet and the Gantt of the
  * mockup (`App.dc.html`); every text is defined, the optional ones included.
  *
  * @type {Required<CwTimelineLabels>}
@@ -43,50 +43,50 @@ function days(count: number): string {
 export const CW_TIMELINE_LABELS: Required<CwTimelineLabels> = {
   range: rangeText,
   move: moveText,
-  nameHeader: 'Tâche',
-  undatedLabel: 'Sans date',
-  scheduleLabel: 'Planifier',
-  /** Ruler, day scale: « Semaine 46 ». */
-  week: (week: number): string => `Semaine ${String(week)}`,
-  /** Ruler, week scale: « S46 ». */
-  weekShort: (week: number): string => `S${String(week)}`,
-  /** Mark right of a late bar: « En retard de 1 j ». */
-  late: (count: number): string => `En retard de ${String(count)} j`,
-  /** Accessible name part of a late bar: « en retard de 1 jour ». */
-  lateLong: (count: number): string => `en retard de ${days(count)}`,
-  /** Accessible name part of a bar in conflict: « commence avant la fin de CAD-479 ». */
-  conflict: (predecessor: string): string => `commence avant la fin de ${predecessor}`,
+  nameHeader: 'Task',
+  undatedLabel: 'No date',
+  scheduleLabel: 'Schedule',
+  /** Ruler, day scale: “Week 46”. */
+  week: (week: number): string => `Week ${String(week)}`,
+  /** Ruler, week scale: “W46”. */
+  weekShort: (week: number): string => `W${String(week)}`,
+  /** Mark right of a late bar: “1 d late”. */
+  late: (count: number): string => `${String(count)} d late`,
+  /** Accessible name part of a late bar: “1 day late”. */
+  lateLong: (count: number): string => `${days(count)} late`,
+  /** Accessible name part of a bar in conflict: “starts before CAD-479 ends”. */
+  conflict: (predecessor: string): string => `starts before ${predecessor} ends`,
   /** Announcement of a new conflict. */
   conflictAnnounce: (successor: string, predecessor: string): string =>
-    `Conflit : ${successor} commence avant la fin de ${predecessor}`,
-  /** Accessible name of a milestone: « Jalon Revue de sprint 14, 20 nov. ». */
-  milestone: (label: string, date: string): string => `Jalon ${label}, ${date}`,
-  /** Announcement after a move: « CAD-485 : du 24 au 26 nov. ». */
-  moved: (name: string, range: string): string => `${name} : ${range}`,
-  /** Announcement of a scale change: « Échelle : semaine ». */
-  scale: (scale: CwTimelineScale): string => `Échelle : ${SCALES[scale]}`,
-  /** Announcement of a zoom change within a scale: « Zoom : 150 % ». */
-  zoom: (percent: number): string => `Zoom : ${String(percent)} %`,
-  /** Percentage of a bar: « 60 % ». */
-  percent: (value: number): string => `${String(value)} %`,
-  /** Header of the duration column, from the mockup's Gantt: « Durée ». */
-  durationHeader: 'Durée',
-  /** Duration column, from the mockup's Gantt: « 3 j ». */
-  duration: (days: number): string => `${String(days)} j`,
-  /** Duration column of a milestone, from the mockup's Gantt: « Jalon ». */
-  milestoneDuration: 'Jalon',
-  /** Duration column of an undated task, from the mockup's Gantt: « — ». */
+    `Conflict: ${successor} starts before ${predecessor} ends`,
+  /** Accessible name of a milestone: “Milestone Sprint 14 review, Nov 20”. */
+  milestone: (label: string, date: string): string => `Milestone ${label}, ${date}`,
+  /** Announcement after a move: “CAD-485: Nov 24 to Nov 26”. */
+  moved: (name: string, range: string): string => `${name}: ${range}`,
+  /** Announcement of a scale change: “Scale: week”. */
+  scale: (scale: CwTimelineScale): string => `Scale: ${SCALES[scale]}`,
+  /** Announcement of a zoom change within a scale: “Zoom: 150%”. */
+  zoom: (percent: number): string => `Zoom: ${String(percent)}%`,
+  /** Percentage of a bar: “60%”. */
+  percent: (value: number): string => `${String(value)}%`,
+  /** Header of the duration column, from the mockup's Gantt: “Duration”. */
+  durationHeader: 'Duration',
+  /** Duration column, from the mockup's Gantt: “3 d”. */
+  duration: (days: number): string => `${String(days)} d`,
+  /** Duration column of a milestone, from the mockup's Gantt: “Milestone”. */
+  milestoneDuration: 'Milestone',
+  /** Duration column of an undated task, from the mockup's Gantt: “—”. */
   undatedDuration: '—',
-  /** Chip of an item outside the window, from the mockup's Gantt: « Afficher CAD-485 (du 24 au 26 nov.) ». */
-  reveal: (name: string, range: string): string => `Afficher ${name} (${range})`,
+  /** Chip of an item outside the window, from the mockup's Gantt: “Show CAD-485 (Nov 24 to Nov 26)”. */
+  reveal: (name: string, range: string): string => `Show ${name} (${range})`,
   /**
-   * Announcement after `fit()`, written after the mockup's « Ajuster aux 7 tâches datées »:
-   * « Vue ajustée aux 7 tâches datées ».
+   * Announcement after `fit()`, written after the mockup's fit action: “View fitted to 7 dated
+   * tasks”.
    */
   fitted: (count: number): string =>
-    count > 1 ? `Vue ajustée aux ${String(count)} tâches datées` : 'Vue ajustée à la tâche datée',
+    count === 1 ? 'View fitted to the dated task' : `View fitted to ${String(count)} dated tasks`,
   /** The mockup's Gantt skeleton `aria-label`. */
-  loading: 'Chargement du diagramme de Gantt',
+  loading: 'Loading Gantt chart',
   /** The mockup's empty Gantt. */
-  empty: 'Aucune tâche ne correspond à la recherche ou aux filtres.',
+  empty: 'No tasks match the search or filters.',
 };

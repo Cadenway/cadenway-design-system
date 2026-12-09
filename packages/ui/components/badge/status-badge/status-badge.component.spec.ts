@@ -59,17 +59,17 @@ describe('CwStatusBadge', () => {
     return Array.from(host.querySelectorAll<HTMLElement>('cw-status-badge'));
   }
 
-  it('writes the French word of the status next to its hidden icon', async () => {
+  it('writes the word of the status next to its hidden icon', async () => {
     const [badge]: HTMLElement[] = statusBadges();
 
-    expect(badge.textContent.trim()).toBe('En cours');
+    expect(badge.textContent.trim()).toBe('In progress');
     expect(badge.querySelector('cw-status-icon')?.getAttribute('data-status')).toBe('progress');
     expect(badge.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
 
     component.status.set('done');
     await fixture.whenStable();
 
-    expect(badge.textContent.trim()).toBe('Terminé');
+    expect(badge.textContent.trim()).toBe('Done');
     expect(badge.querySelector('cw-status-icon')?.getAttribute('data-status')).toBe('done');
   });
 

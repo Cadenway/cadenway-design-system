@@ -21,7 +21,7 @@ import { ɵprefersReducedMotion } from '../a11y/reduced-motion';
  * The host must be `relative isolate overflow-hidden` (the Button sheet adds them). The pill is
  * `absolute -z-10`, its diameter is twice the host's longest side, and it removes itself when its
  * animation ends. Nothing is drawn when `cwRippleDisabled` is set, when the host is disabled or
- * busy, or under `prefers-reduced-motion` (artifact README, "Règles des composants").
+ * busy, or under `prefers-reduced-motion` (artifact README, "Component rules").
  */
 @Directive({
   selector: '[cwRipple]',

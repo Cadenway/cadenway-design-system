@@ -1,5 +1,5 @@
 /* @cadenway/tokens: animations and keyframes (imported by theme.css). Ease-out without bounce, menus
-   revealed by a mask, items entering one by one out of a blur (artifact README, "Mouvement"). */
+   revealed by a mask, items entering one by one out of a blur (artifact README, "Motion"). */
 
 @theme static {
   /* The collapsible timing applies to grouped and nested rows in the virtual table. */

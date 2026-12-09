@@ -1,6 +1,6 @@
 /*
  * The three keyboard focus styles of Cadenway, always on `focus-visible`, solid amethyst (artifact
- * README, "États d'interaction"). Shared across the entry points of `@cadenway/ui`; not public API
+ * README, "Interaction states"). Shared across the entry points of `@cadenway/ui`; not public API
  * (`ɵ` prefix). Literal strings, so Tailwind finds the classes in the compiled bricks.
  */
 

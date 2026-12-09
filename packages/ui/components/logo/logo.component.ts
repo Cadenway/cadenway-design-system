@@ -121,14 +121,14 @@ const TONES: Record<CwLogoTone, string> = {
  * `size` is the height of the mark in px (28 by default, 12 at least); under 32 px the small drawing
  * is used. One brand color, the violet `primary` (`tone="auto"`), or the ink color (`tone="mono"`)
  * for print and busy backgrounds; never a second color, a gradient or a shadow. It is an image named
- * « Cadenway »; with `decorative` it is hidden, when the name is written next to it. In a link to
- * the home page, name the link (« Cadenway — accueil ») and set `decorative`. Keep a clear space of
+ * “Cadenway”; with `decorative` it is hidden, when the name is written next to it. In a link to
+ * the home page, name the link (“Cadenway — home”) and set `decorative`. Keep a clear space of
  * one dot diameter around it.
  *
- * `variant="lockup"` writes the « Cadenway » wordmark after the mark, in the ink color, bold, with
+ * `variant="lockup"` writes the “Cadenway” wordmark after the mark, in the ink color, bold, with
  * the mockup's `-0.035em` tracking; the wordmark and the gap scale with `size` (mockup `Main.dc.html`:
  * a 24 px mark, an 8 px gap and a 16 px wordmark; `Emails.dc.html`: 20 px and 14 px). The whole
- * lockup is then one image named « Cadenway ».
+ * lockup is then one image named “Cadenway”.
  */
 @Component({
   selector: 'cw-logo',

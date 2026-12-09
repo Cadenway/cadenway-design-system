@@ -78,18 +78,18 @@ function light(canvasElement: HTMLElement): HTMLElement {
  * @type {string}
  */
 const STATUS_OPTIONS: string = `
-  <cw-select-group label="Pas commencé">
-    <cw-select-option value="todo"><cw-status-icon status="todo" /> À faire</cw-select-option>
-    <cw-select-option value="waiting" disabled><cw-status-icon status="waiting" /> En attente</cw-select-option>
+  <cw-select-group label="Not started">
+    <cw-select-option value="todo"><cw-status-icon status="todo" /> To do</cw-select-option>
+    <cw-select-option value="waiting" disabled><cw-status-icon status="waiting" /> Waiting</cw-select-option>
   </cw-select-group>
   <cw-select-separator />
-  <cw-select-group label="Actif">
-    <cw-select-option value="progress"><cw-status-icon status="progress" /> En cours</cw-select-option>
-    <cw-select-option value="blocked"><cw-status-icon status="blocked" /> Bloqué</cw-select-option>
+  <cw-select-group label="Active">
+    <cw-select-option value="progress"><cw-status-icon status="progress" /> In progress</cw-select-option>
+    <cw-select-option value="blocked"><cw-status-icon status="blocked" /> Blocked</cw-select-option>
   </cw-select-group>
   <cw-select-separator />
-  <cw-select-group label="Fermé">
-    <cw-select-option value="done"><cw-status-icon status="done" /> Terminé</cw-select-option>
+  <cw-select-group label="Closed">
+    <cw-select-option value="done"><cw-status-icon status="done" /> Done</cw-select-option>
   </cw-select-group>`;
 
 /**
@@ -101,25 +101,25 @@ const STATUS_OPTIONS: string = `
  * @type {string}
  */
 const PRIORITY_OPTIONS: string = `
-  <cw-select-option value="urgente"><cw-priority-icon priority="urgente" /> Urgente</cw-select-option>
-  <cw-select-option value="haute"><cw-priority-icon priority="haute" /> Haute</cw-select-option>
-  <cw-select-option value="moyenne"><cw-priority-icon priority="moyenne" /> Moyenne</cw-select-option>
-  <cw-select-option value="basse"><cw-priority-icon priority="basse" /> Basse</cw-select-option>`;
+  <cw-select-option value="urgente"><cw-priority-icon priority="urgente" /> Urgent</cw-select-option>
+  <cw-select-option value="haute"><cw-priority-icon priority="haute" /> High</cw-select-option>
+  <cw-select-option value="moyenne"><cw-priority-icon priority="moyenne" /> Medium</cw-select-option>
+  <cw-select-option value="basse"><cw-priority-icon priority="basse" /> Low</cw-select-option>`;
 
 /** Closed: empty (placeholder), filled (glyph and word), disabled, and in error inside a field. */
 export const States: Story = {
   render: () => ({
     template: `
       <div class="grid w-full max-w-md grid-cols-2 gap-x-4 gap-y-3">
-        <cw-select placeholder="Choisir un statut" ariaLabel="Statut vide">${STATUS_OPTIONS}</cw-select>
-        <cw-select value="progress" ariaLabel="Statut rempli">${STATUS_OPTIONS}</cw-select>
-        <cw-select value="done" disabled ariaLabel="Statut indisponible">${STATUS_OPTIONS}</cw-select>
+        <cw-select placeholder="Choose a status" ariaLabel="Empty status">${STATUS_OPTIONS}</cw-select>
+        <cw-select value="progress" ariaLabel="Filled status">${STATUS_OPTIONS}</cw-select>
+        <cw-select value="done" disabled ariaLabel="Unavailable status">${STATUS_OPTIONS}</cw-select>
         <cw-field invalid>
-          <label cwFieldLabel>Liste</label>
-          <cw-select placeholder="Choisir une liste">
+          <label cwFieldLabel>List</label>
+          <cw-select placeholder="Choose a list">
             <cw-select-option value="backlog">Backlog</cw-select-option>
           </cw-select>
-          <cw-field-error>Choisissez une liste.</cw-field-error>
+          <cw-field-error>Choose a list.</cw-field-error>
         </cw-field>
       </div>`,
   }),
@@ -130,9 +130,9 @@ export const Sizes: Story = {
   render: () => ({
     template: `
       <div class="flex items-end gap-3">
-        <cw-select class="w-32" size="sm" value="haute" ariaLabel="Priorité (sm)">${PRIORITY_OPTIONS}</cw-select>
-        <cw-select class="w-32" value="haute" ariaLabel="Priorité (default)">${PRIORITY_OPTIONS}</cw-select>
-        <cw-select class="w-32" size="lg" value="haute" ariaLabel="Priorité (lg)">${PRIORITY_OPTIONS}</cw-select>
+        <cw-select class="w-32" size="sm" value="haute" ariaLabel="Priority (sm)">${PRIORITY_OPTIONS}</cw-select>
+        <cw-select class="w-32" value="haute" ariaLabel="Priority (default)">${PRIORITY_OPTIONS}</cw-select>
+        <cw-select class="w-32" size="lg" value="haute" ariaLabel="Priority (lg)">${PRIORITY_OPTIONS}</cw-select>
       </div>`,
   }),
 };
@@ -142,7 +142,7 @@ export const Grouped: Story = {
   render: () => ({
     template: `
       <div class="h-80 w-52">
-        <cw-select value="progress" [open]="true" ariaLabel="Statut">${STATUS_OPTIONS}</cw-select>
+        <cw-select value="progress" [open]="true" ariaLabel="Status">${STATUS_OPTIONS}</cw-select>
       </div>`,
   }),
 };
@@ -152,7 +152,7 @@ export const Priority: Story = {
   render: () => ({
     template: `
       <div class="h-56 w-44">
-        <cw-select value="haute" [open]="true" ariaLabel="Priorité">${PRIORITY_OPTIONS}</cw-select>
+        <cw-select value="haute" [open]="true" ariaLabel="Priority">${PRIORITY_OPTIONS}</cw-select>
       </div>`,
   }),
 };
@@ -162,38 +162,38 @@ export const Descriptions: Story = {
   render: () => ({
     template: `
       <div class="h-72 w-52">
-        <cw-select value="member" ariaLabel="Rôle">
-          <cw-select-option value="member" description="Accès aux espaces partagés">Membre</cw-select-option>
-          <cw-select-option value="admin" description="Gère membres et réglages">Administrateur</cw-select-option>
-          <cw-select-option value="guest" description="Accès à des listes précises, gratuit">Invité</cw-select-option>
+        <cw-select value="member" ariaLabel="Role">
+          <cw-select-option value="member" description="Access to shared spaces">Member</cw-select-option>
+          <cw-select-option value="admin" description="Manages members and settings">Admin</cw-select-option>
+          <cw-select-option value="guest" description="Access to specific lists, free">Guest</cw-select-option>
         </cw-select>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const trigger: HTMLElement = within(light(canvasElement)).getByRole('combobox', {
-      name: 'Rôle',
+      name: 'Role',
     });
-    await expect(trigger).toHaveTextContent(/^Membre$/);
+    await expect(trigger).toHaveTextContent(/^Member$/);
     await userEvent.click(trigger);
-    const listbox: HTMLElement = within(document.body).getByRole('listbox', { name: 'Rôle' });
-    const guest: HTMLElement = within(listbox).getByRole('option', { name: 'Invité' });
-    await expect(guest).toHaveAccessibleDescription('Accès à des listes précises, gratuit');
-    await expect(guest).toHaveTextContent('Accès à des listes précises, gratuit');
+    const listbox: HTMLElement = within(document.body).getByRole('listbox', { name: 'Role' });
+    const guest: HTMLElement = within(listbox).getByRole('option', { name: 'Guest' });
+    await expect(guest).toHaveAccessibleDescription('Access to specific lists, free');
+    await expect(guest).toHaveTextContent('Access to specific lists, free');
     await userEvent.keyboard('{End}{Enter}');
-    await waitFor(() => expect(trigger).toHaveTextContent(/^Invité$/));
+    await waitFor(() => expect(trigger).toHaveTextContent(/^Guest$/));
     await userEvent.keyboard('{ArrowDown}');
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
     await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
   },
 };
 
-/** Open without options: the projected message (« Aucun sprint planifié. »). */
+/** Open without options: the projected message (“No sprint planned.”). */
 export const EmptyList: Story = {
   render: () => ({
     template: `
       <div class="h-32 w-52">
-        <cw-select placeholder="Choisir un sprint" [open]="true" ariaLabel="Sprint">
-          <cw-select-empty>Aucun sprint planifié.</cw-select-empty>
+        <cw-select placeholder="Choose a sprint" [open]="true" ariaLabel="Sprint">
+          <cw-select-empty>No sprint planned.</cw-select-empty>
         </cw-select>
       </div>`,
   }),
@@ -204,12 +204,12 @@ export const Keyboard: Story = {
   render: () => ({
     template: `
       <div class="h-80 w-52">
-        <cw-select value="todo" ariaLabel="Statut">${STATUS_OPTIONS}</cw-select>
+        <cw-select value="todo" ariaLabel="Status">${STATUS_OPTIONS}</cw-select>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const trigger: HTMLElement = within(light(canvasElement)).getByRole('combobox', {
-      name: 'Statut',
+      name: 'Status',
     });
     await userEvent.click(trigger);
     await userEvent.keyboard('{Escape}');
@@ -217,17 +217,17 @@ export const Keyboard: Story = {
 
     await userEvent.keyboard('{ArrowDown}');
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-    const listbox: HTMLElement = within(document.body).getByRole('listbox', { name: 'Statut' });
-    const todo: HTMLElement = within(listbox).getByRole('option', { name: 'À faire' });
+    const listbox: HTMLElement = within(document.body).getByRole('listbox', { name: 'Status' });
+    const todo: HTMLElement = within(listbox).getByRole('option', { name: 'To do' });
     await expect(trigger).toHaveAttribute('aria-activedescendant', todo.id);
 
     await userEvent.keyboard('{ArrowDown}');
-    const progress: HTMLElement = within(listbox).getByRole('option', { name: 'En cours' });
+    const progress: HTMLElement = within(listbox).getByRole('option', { name: 'In progress' });
     await expect(trigger).toHaveAttribute('aria-activedescendant', progress.id);
 
     await userEvent.keyboard('{Enter}');
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
-    await waitFor(() => expect(trigger).toHaveTextContent('En cours'));
+    await waitFor(() => expect(trigger).toHaveTextContent('In progress'));
     await expect(trigger).toHaveFocus();
     // The accessibility check runs after the play function: let the label swap (CwSwap, 280 ms
     // fade) and the panel exit finish, or axe measures the label's contrast mid-fade.

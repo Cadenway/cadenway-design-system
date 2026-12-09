@@ -53,7 +53,7 @@ import type {
 
 /* The frame (CommentComposer sheet, anatomy 1, and preview): input border, amethyst border and
    20 % halo on focus (`FOCUS_WITHIN`), `destructive/60` border when the text is invalid. The
-   compact variant at rest is one 36 px row. `@container` lets the Ctrl Entrée help hide under
+   compact variant at rest is one 36 px row. `@container` lets the Ctrl Enter help hide under
    420 px. */
 /**
  * Constant FRAME
@@ -97,7 +97,7 @@ const TOOL: 'text-muted-foreground hover:text-foreground aria-pressed:bg-selecte
  * Component CwCommentComposer
  *
  * @description
- * The comment editor of a task: formatted text, « @ » mentions, « / » blocks, attachments, sent with Ctrl + Entrée (CommentComposer sheet of the Design System artifact; mockup App.dc.html, comment box of the task panel). Built on `cw-block-editor`: `[(value)]` is the Markdown of the comment. It works with Signal Forms (`FormValueControl<string>`) and Reactive or template-driven forms (value accessor). `variant="full"` shows the toolbar (Gras, Italique, Lien, Liste à puces, Code │ Mention, Joindre), and Envoyer, with keyboard keys inside the button when the frame is at least 420 px wide; `compact` is one 36 px line (Joindre, Envoyer) that grows into the editor with a shorter bar when the text gets the focus and stays grown while it has text or files. `mode="edit"` shows Annuler and Enregistrer, and Échap cancels; in a compact empty composer, Échap gives the focus back and the line shrinks. Envoyer (or Enregistrer, or Ctrl + Entrée) emits `submit` only when the text is not empty, not `sending`, and no file is still uploading. `attachments` (model) shows each file as a compact `cw-attachment`; Joindre, a paste or a drop of files emits `filesAdded` (the host uploads and updates `attachments`); Retirer or Annuler l'envoi removes the file and emits `attachmentRemove`. `sending` puts Envoyer in its loading state. `error` sets `aria-invalid` on the text, shows the message under the frame (`role="alert"`, linked by `aria-describedby`) with Réessayer (`retry`); the text is kept. `disabled` shows `disabledText` with a lock instead of the editor.
+ * The comment editor of a task: formatted text, “@” mentions, “/” blocks, attachments, sent with Ctrl + Enter (CommentComposer sheet of the Design System artifact; mockup App.dc.html, comment box of the task panel). Built on `cw-block-editor`: `[(value)]` is the Markdown of the comment. It works with Signal Forms (`FormValueControl<string>`) and Reactive or template-driven forms (value accessor). `variant="full"` shows the toolbar (Bold, Italic, Link, Bulleted list, Code │ Mention, Attach), and Send, with keyboard keys inside the button when the frame is at least 420 px wide; `compact` is one 36 px line (Attach, Send) that grows into the editor with a shorter bar when the text gets the focus and stays grown while it has text or files. `mode="edit"` shows Cancel and Save, and Escape cancels; in a compact empty composer, Escape gives the focus back and the line shrinks. Send (or Save, or Ctrl + Enter) emits `submit` only when the text is not empty, not `sending`, and no file is still uploading. `attachments` (model) shows each file as a compact `cw-attachment`; Attach, a paste or a drop of files emits `filesAdded` (the host uploads and updates `attachments`); Remove or Cancel upload removes the file and emits `attachmentRemove`. `sending` puts Send in its loading state. `error` sets `aria-invalid` on the text, shows the message under the frame (`role="alert"`, linked by `aria-describedby`) with Retry (`retry`); the text is kept. `disabled` shows `disabledText` with a lock instead of the editor.
  */
 @Component({
   selector: 'cw-comment-composer',
@@ -178,7 +178,7 @@ export class CwCommentComposer implements FormValueControl<string>, ControlValue
    * Property mode
    *
    * @description
-   * Envoyer, or Annuler and Enregistrer.
+   * Send, or Cancel and Save.
    *
    * @type {InputSignal<CwCommentComposerMode>}
    * @readonly
@@ -211,7 +211,7 @@ export class CwCommentComposer implements FormValueControl<string>, ControlValue
    * Property mentionSearch
    *
    * @description
-   * People offered after « @ »; without it there is no Mention button.
+   * People offered after “@”; without it there is no Mention button.
    *
    * @type {InputSignal<CwMentionSearch | null>}
    * @readonly
@@ -223,7 +223,7 @@ export class CwCommentComposer implements FormValueControl<string>, ControlValue
    * Property commands
    *
    * @description
-   * Blocks offered after « / » at the start of a line.
+   * Blocks offered after “/” at the start of a line.
    *
    * @type {InputSignal<readonly CwComposerCommand[]>}
    * @readonly
@@ -275,7 +275,7 @@ export class CwCommentComposer implements FormValueControl<string>, ControlValue
    * Property sending
    *
    * @description
-   * The comment is being sent: Envoyer shows its spinner.
+   * The comment is being sent: Send shows its spinner.
    *
    * @type {InputSignalWithTransform<boolean, unknown>}
    * @readonly
@@ -312,7 +312,7 @@ export class CwCommentComposer implements FormValueControl<string>, ControlValue
    * Property submit
    *
    * @description
-   * Envoyer, Enregistrer or Ctrl + Entrée, with a non-empty text and every file uploaded.
+   * Send, Save or Ctrl + Enter, with a non-empty text and every file uploaded.
    *
    * @type {OutputEmitterRef<CwCommentSubmit>}
    * @readonly
@@ -323,7 +323,7 @@ export class CwCommentComposer implements FormValueControl<string>, ControlValue
    * Property cancel
    *
    * @description
-   * Annuler, or Échap in edit mode.
+   * Cancel, or Escape in edit mode.
    *
    * @type {OutputEmitterRef<void>}
    * @readonly
@@ -367,7 +367,7 @@ export class CwCommentComposer implements FormValueControl<string>, ControlValue
    * Property retry
    *
    * @description
-   * « Réessayer » under a send failure.
+   * “Retry” under a send failure.
    *
    * @type {OutputEmitterRef<void>}
    * @readonly
@@ -874,7 +874,7 @@ export class CwCommentComposer implements FormValueControl<string>, ControlValue
    * @param {FocusEvent} event - Browser event associated with the interaction.
    */
   protected onFocusIn(event: FocusEvent): void {
-    // Only the text grows the compact line: Joindre and Envoyer of the line keep their click.
+    // Only the text grows the compact line: Attach and Send of the line keep their click.
     const editor: HTMLElement | undefined = this.editorElement()?.nativeElement;
     if (this.expanded() || (event.target instanceof Node && editor?.contains(event.target)))
       this.focusedWithin.set(true);

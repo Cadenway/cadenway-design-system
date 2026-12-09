@@ -10,9 +10,8 @@ import { STATUS_LABELS } from './status-labels.token';
  *
  * @description
  * Sets the status words below the injector it is provided in (the application, a route or a
- * component subtree), for example the English source copy of an application translated with
- * `$localize`. `cw-status-badge`, `cw-timeline` and every reader of `injectCwStatusLabels` use them.
- * The words are merged over those of the parent injector, then over the French defaults
+ * component subtree), for example the copy of an application translated with `$localize`. `cw-status-badge`, `cw-timeline` and every reader of `injectCwStatusLabels` use them.
+ * The words are merged over those of the parent injector, then over the English defaults
  * (`CW_STATUS_LABELS`); a badge's `label` input still overrides them. A function is called once, in
  * an injection context, when the words are first read.
  *
@@ -32,7 +31,7 @@ export function provideCwStatusLabels(
  *
  * @description
  * Returns the status words in effect for the current injector (`provideCwStatusLabels`, or the
- * French defaults), so a brick or a consumer writes the same word next to a status icon. Call it in
+ * English defaults), so a brick or a consumer writes the same word next to a status icon. Call it in
  * an injection context, such as a field initializer.
  *
  * @returns {CwStatusLabels} The word of each status key.

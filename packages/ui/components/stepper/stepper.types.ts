@@ -57,7 +57,7 @@ export type CwStepState = 'done' | 'current' | 'todo' | 'error';
  * Interface CwStepperLabels
  *
  * @description
- * The texts of a stepper, French by default (Stepper sheet of the Design System artifact).
+ * The texts of a stepper, English by default (Stepper sheet of the Design System artifact).
  */
 export interface CwStepperLabels {
   // #region Properties
@@ -66,7 +66,7 @@ export interface CwStepperLabels {
    * @readonly
    *
    * @description
-   * Word of the hidden state after a label: « — étape 2, terminée ».
+   * Word of the hidden state after a label: “— step 2, done”.
    *
    * @type {string}
    */
@@ -132,7 +132,7 @@ export interface CwStepperLabels {
    * @readonly
    *
    * @description
-   * First word of the position: « Étape 3 sur 5 ».
+   * First word of the position: “Step 3 of 5”.
    *
    * @type {string}
    */
@@ -143,7 +143,7 @@ export interface CwStepperLabels {
    * @readonly
    *
    * @description
-   * Word between the position and the count: « Étape 3 sur 5 ».
+   * Word between the position and the count: “Step 3 of 5”.
    *
    * @type {string}
    */

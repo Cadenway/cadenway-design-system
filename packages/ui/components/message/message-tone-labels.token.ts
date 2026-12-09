@@ -9,7 +9,7 @@ import type { CwMessageToneLabels } from './message.types';
  *
  * @description
  * Texts of every message below the injector: the ones given by `provideCwMessageToneLabels`, over the
- * French defaults (`CW_MESSAGE_TONE_LABELS`) when nothing is provided.
+ * English defaults (`CW_MESSAGE_TONE_LABELS`) when nothing is provided.
  *
  * @type {InjectionToken<CwMessageToneLabels>}
  */

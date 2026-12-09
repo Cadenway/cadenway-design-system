@@ -6,9 +6,9 @@ import { ɵperLocale } from '../locale/locale';
  * Constant FRENCH_UNITS
  *
  * @description
- * French byte-unit labels in increasing binary magnitude, capped at gigabytes: « octet » gives
- * « o », « Ko », « Mo », « Go » (mockup). `Intl` unit formatting writes « ko » instead, so the units
- * stay explicit.
+ * Byte-unit symbols of the French locales in increasing binary magnitude, capped at gigabytes, as
+ * the mockup writes them (locale formatting data, not copy). `Intl` unit formatting writes a
+ * lowercase kilo prefix instead, so the units stay explicit.
  *
  * @type {readonly ['o', 'Ko', 'Mo', 'Go']}
  */
@@ -19,8 +19,8 @@ const FRENCH_UNITS: readonly ['o', 'Ko', 'Mo', 'Go'] = ['o', 'Ko', 'Mo', 'Go'];
  *
  * @description
  * Byte-unit labels of every language other than French, in the same magnitudes. `Intl` unit
- * formatting is not used: it writes « 512 byte » and « 312 kB » in English, where file managers
- * write « 512 B » and « 312 KB ».
+ * formatting is not used: it writes `512 byte` and `312 kB` in English, where file managers
+ * write `512 B` and `312 KB`.
  *
  * @type {readonly ['B', 'KB', 'MB', 'GB']}
  */
@@ -87,9 +87,10 @@ const FILE_SIZE: (locale: string) => FileSizeFormats = ɵperLocale((locale: stri
  * Function ɵformatFileSizeIn
  *
  * @description
- * A byte count in binary units, written in `locale`: « 312 Ko », « 2,4 Mo », « 50 Mo » in French
- * (1 Mo = 1 048 576 octets, mockup), « 312 KB », « 2.4 MB » in English. Bytes and kilobytes are
- * whole, larger units keep one decimal; a negative count reads as zero.
+ * A byte count in binary units (1 MB = 1,048,576 bytes, mockup), written in `locale`: `312 KB`,
+ * `2.4 MB` in English; a French locale takes the symbols of `FRENCH_UNITS` and its own decimal
+ * separator. Bytes and kilobytes are whole, larger units keep one decimal; a negative count reads
+ * as zero.
  *
  * Shared across the entry points of `@cadenway/ui`; not public API (`ɵ` prefix).
  *
@@ -114,18 +115,18 @@ export function ɵformatFileSizeIn(bytes: number, locale: string): string {
  * Function ɵformatFileSize
  *
  * @description
- * A byte count in French binary units: `ɵformatFileSizeIn(bytes, 'fr-FR')`. The bricks call
- * `ɵformatFileSizeIn` with the provided locale; this keeps its released signature, which the
- * packaging contract check pins.
+ * A byte count in the binary units of the default locale: `ɵformatFileSizeIn(bytes, 'en-US')`.
+ * The bricks call `ɵformatFileSizeIn` with the provided locale; this keeps its released signature,
+ * which the packaging contract check pins.
  *
  * Shared across the entry points of `@cadenway/ui`; not public API (`ɵ` prefix).
  *
  * @param {number} bytes - File size in bytes; negative values are displayed as zero.
  *
- * @returns {string} Formatted count and French unit, capped at Go.
+ * @returns {string} Formatted count and English unit, capped at GB.
  */
 export function ɵformatFileSize(bytes: number): string {
-  return ɵformatFileSizeIn(bytes, 'fr-FR');
+  return ɵformatFileSizeIn(bytes, 'en-US');
 }
 
 /**

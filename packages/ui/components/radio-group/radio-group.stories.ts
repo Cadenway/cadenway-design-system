@@ -116,27 +116,27 @@ export const Vertical: Story = {
   render: () => ({
     template: `
       <fieldset class="w-80">
-        <legend class="mb-3 text-sm font-medium">Fréquence des notifications</legend>
+        <legend class="mb-3 text-sm font-medium">Notification frequency</legend>
         <cw-radio-group value="daily">
           <div class="flex items-start gap-2">
             <cw-radio-group-item #now value="now" class="mt-0.5" />
             <div class="grid gap-0.5">
-              <label class="text-sm leading-5 font-medium" [for]="now.id()">Immédiatement</label>
-              <p class="text-xs text-muted-foreground">Un e-mail par événement.</p>
+              <label class="text-sm leading-5 font-medium" [for]="now.id()">Immediately</label>
+              <p class="text-xs text-muted-foreground">One email per event.</p>
             </div>
           </div>
           <div class="flex items-start gap-2">
             <cw-radio-group-item #daily value="daily" class="mt-0.5" />
             <div class="grid gap-0.5">
-              <label class="text-sm leading-5 font-medium" [for]="daily.id()">Résumé quotidien</label>
-              <p class="text-xs text-muted-foreground">À 8 h, les jours ouvrés.</p>
+              <label class="text-sm leading-5 font-medium" [for]="daily.id()">Daily digest</label>
+              <p class="text-xs text-muted-foreground">At 8 a.m. on working days.</p>
             </div>
           </div>
           <div class="flex items-start gap-2">
             <cw-radio-group-item #weekly value="weekly" class="mt-0.5" disabled />
             <div class="grid gap-0.5">
-              <label class="text-sm leading-5 font-medium opacity-50" [for]="weekly.id()">Résumé hebdomadaire</label>
-              <p class="text-xs text-muted-foreground">Réservé aux administrateurs.</p>
+              <label class="text-sm leading-5 font-medium opacity-50" [for]="weekly.id()">Weekly digest</label>
+              <p class="text-xs text-muted-foreground">Admins only.</p>
             </div>
           </div>
         </cw-radio-group>
@@ -149,19 +149,19 @@ export const Horizontal: Story = {
   render: () => ({
     template: `
       <fieldset>
-        <legend class="mb-3 text-sm font-medium">Vue par défaut</legend>
+        <legend class="mb-3 text-sm font-medium">Default view</legend>
         <cw-radio-group orientation="horizontal" value="list">
           <div class="flex items-center gap-2">
             <cw-radio-group-item #list value="list" />
-            <label class="text-sm leading-none font-medium select-none" [for]="list.id()">Liste</label>
+            <label class="text-sm leading-none font-medium select-none" [for]="list.id()">List</label>
           </div>
           <div class="flex items-center gap-2">
             <cw-radio-group-item #board value="board" />
-            <label class="text-sm leading-none font-medium select-none" [for]="board.id()">Tableau</label>
+            <label class="text-sm leading-none font-medium select-none" [for]="board.id()">Board</label>
           </div>
           <div class="flex items-center gap-2">
             <cw-radio-group-item #calendar value="calendar" />
-            <label class="text-sm leading-none font-medium select-none" [for]="calendar.id()">Calendrier</label>
+            <label class="text-sm leading-none font-medium select-none" [for]="calendar.id()">Calendar</label>
           </div>
         </cw-radio-group>
       </fieldset>`,
@@ -173,7 +173,7 @@ export const Invalid: Story = {
   render: () => ({
     template: `
       <cw-field invalid class="w-80">
-        <label cwFieldLabel>Visibilité</label>
+        <label cwFieldLabel>Visibility</label>
         <cw-radio-group orientation="horizontal" required invalid touched>
           <div class="flex items-center gap-2">
             <cw-radio-group-item #everyone value="public" />
@@ -181,19 +181,19 @@ export const Invalid: Story = {
           </div>
           <div class="flex items-center gap-2">
             <cw-radio-group-item #members value="private" />
-            <label class="text-sm leading-none font-medium select-none" [for]="members.id()">Privé</label>
+            <label class="text-sm leading-none font-medium select-none" [for]="members.id()">Private</label>
           </div>
         </cw-radio-group>
-        <cw-field-error>Choisissez une visibilité.</cw-field-error>
+        <cw-field-error>Choose a visibility.</cw-field-error>
       </cw-field>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const group: HTMLElement = within(light(canvasElement)).getByRole('radiogroup', {
-      name: 'Visibilité',
+      name: 'Visibility',
     });
 
     await expect(group).toHaveAttribute('aria-invalid', 'true');
-    await expect(group).toHaveAccessibleDescription('Choisissez une visibilité.');
+    await expect(group).toHaveAccessibleDescription('Choose a visibility.');
   },
 };
 
@@ -202,18 +202,18 @@ export const Invalid: Story = {
 export const ChoiceCards: Story = {
   render: () => ({
     template: `
-      <cw-radio-group ariaLabel="Visibilité de l'espace" value="private" class="w-96">
+      <cw-radio-group ariaLabel="Space visibility" value="private" class="w-96">
         <cw-radio-group-item variant="card" value="public">
           <span class="flex items-center gap-1.5 text-sm leading-5 font-medium">
             <ng-icon name="phosphorGlobeBold" size="1rem" class="[--ng-icon__color:var(--muted-foreground)]" aria-hidden="true" />Public
           </span>
-          <span class="text-xs text-muted-foreground">Tous les membres de l'instance.</span>
+          <span class="text-xs text-muted-foreground">Every member of the instance.</span>
         </cw-radio-group-item>
         <cw-radio-group-item variant="card" value="private">
           <span class="flex items-center gap-1.5 text-sm leading-5 font-medium">
-            <ng-icon name="phosphorLockBold" size="1rem" class="[--ng-icon__color:var(--muted-foreground)]" aria-hidden="true" />Privé
+            <ng-icon name="phosphorLockBold" size="1rem" class="[--ng-icon__color:var(--muted-foreground)]" aria-hidden="true" />Private
           </span>
-          <span class="text-xs text-muted-foreground">Membres invités uniquement.</span>
+          <span class="text-xs text-muted-foreground">Invited members only.</span>
         </cw-radio-group-item>
       </cw-radio-group>`,
   }),
@@ -226,7 +226,7 @@ export const ChoiceCards: Story = {
 
     // The default position is unchanged: the radio opens the card, on its start edge.
     await expect(cornerGap(publicSpace, 'left').side).toBeLessThanOrEqual(1);
-    await userEvent.click(scope.getByText("Tous les membres de l'instance."));
+    await userEvent.click(scope.getByText('Every member of the instance.'));
     await expect(publicSpace).toHaveAttribute('aria-checked', 'true');
   },
 };
@@ -234,8 +234,7 @@ export const ChoiceCards: Story = {
 /**
  * Choice cards with the radio in their top end corner (`indicatorPosition="end"` on the group): the
  * content takes the full width, an icon row stays top left, in line with the radio. With and
- * without icons, and right to left, where the radio moves to the top left corner. English source
- * copy, as the webapp writes it.
+ * without icons, and right to left, where the radio moves to the top left corner.
  */
 export const CardIndicatorEnd: Story = {
   render: () => ({
@@ -326,7 +325,7 @@ export const CardIndicatorEnd: Story = {
 /**
  * Choice cards without dot (`[indicator]="false"`), the onboarding templates of the mockup
  * (`App.dc.html`): the selected card is shown by its fill and border alone, and the card draws the
- * focus ring and the disabled dimming. English source copy, as the webapp writes it.
+ * focus ring and the disabled dimming.
  */
 export const CardsWithoutIndicator: Story = {
   render: () => ({
@@ -367,11 +366,11 @@ export const CardsWithoutIndicator: Story = {
 export const Keyboard: Story = {
   render: () => ({
     template: `
-      <cw-radio-group ariaLabel="Vue par défaut" orientation="horizontal" value="board">
-        <cw-radio-group-item value="list" variant="card">Liste</cw-radio-group-item>
-        <cw-radio-group-item value="board" variant="card">Tableau</cw-radio-group-item>
+      <cw-radio-group ariaLabel="Default view" orientation="horizontal" value="board">
+        <cw-radio-group-item value="list" variant="card">List</cw-radio-group-item>
+        <cw-radio-group-item value="board" variant="card">Board</cw-radio-group-item>
         <cw-radio-group-item value="gantt" variant="card" disabled>Gantt</cw-radio-group-item>
-        <cw-radio-group-item value="calendar" variant="card">Calendrier</cw-radio-group-item>
+        <cw-radio-group-item value="calendar" variant="card">Calendar</cw-radio-group-item>
       </cw-radio-group>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -380,20 +379,20 @@ export const Keyboard: Story = {
     );
 
     await userEvent.tab();
-    await expect(scope.getByRole('radio', { name: 'Tableau' })).toHaveFocus();
+    await expect(scope.getByRole('radio', { name: 'Board' })).toHaveFocus();
     await userEvent.keyboard('{ArrowRight}');
-    await expect(scope.getByRole('radio', { name: 'Calendrier' })).toHaveFocus();
-    await expect(scope.getByRole('radio', { name: 'Calendrier' })).toBeChecked();
+    await expect(scope.getByRole('radio', { name: 'Calendar' })).toHaveFocus();
+    await expect(scope.getByRole('radio', { name: 'Calendar' })).toBeChecked();
     await userEvent.keyboard('{ArrowDown}');
-    await expect(scope.getByRole('radio', { name: 'Liste' })).toBeChecked();
+    await expect(scope.getByRole('radio', { name: 'List' })).toBeChecked();
     await userEvent.keyboard('{ArrowUp}');
-    await expect(scope.getByRole('radio', { name: 'Calendrier' })).toBeChecked();
+    await expect(scope.getByRole('radio', { name: 'Calendar' })).toBeChecked();
   },
 };
 
 /**
  * Choice cards from a `@for`, the checked card rendered third of four: the group renders (no
- * NG0950) and Tab enters on that card. English source copy, as the webapp writes it.
+ * NG0950) and Tab enters on that card.
  */
 export const FromLoop: Story = {
   render: () => ({

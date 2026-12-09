@@ -1198,7 +1198,7 @@ export class CwCombobox<T = unknown>
     });
 
     // The number of results, or the empty message, is announced after a keystroke (sheet,
-    // "Accessibilité": « 3 résultats »).
+    // accessibility rules: “3 results”).
     effect(() => {
       const query: string = this.query();
       if (!this.open() || this.loading() || query === '') return;
@@ -1654,7 +1654,7 @@ export class CwCombobox<T = unknown>
       },
       phoneSheet: true,
     });
-    // The search field takes the focus once the panel is in the page (sheet, "Anatomie"), also
+    // The search field takes the focus once the panel is in the page (sheet, "Anatomy"), also
     // when the panel reopens during its closing animation and was never removed.
     afterNextRender(
       () => {

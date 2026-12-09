@@ -19,22 +19,20 @@ import { CwAlert } from './alert.component';
   imports: [CwAlert, CwAlertTitle, CwAlertDescription, CwAlertActions, CwButton],
   template: `
     <cw-alert>
-      <cw-alert-title>Sauvegarde planifiée</cw-alert-title>
-      <cw-alert-description
-        >La prochaine sauvegarde a lieu cette nuit à 02:00.</cw-alert-description
-      >
+      <cw-alert-title>Backup scheduled</cw-alert-title>
+      <cw-alert-description>The next backup runs tonight at 02:00.</cw-alert-description>
     </cw-alert>
     <cw-alert variant="destructive" dismissible (dismissed)="dismissals.set(dismissals() + 1)">
-      <cw-alert-title>Envoi des e-mails interrompu</cw-alert-title>
-      <cw-alert-description>Le serveur SMTP refuse la connexion.</cw-alert-description>
+      <cw-alert-title>Email delivery interrupted</cw-alert-title>
+      <cw-alert-description>The SMTP server refuses the connection.</cw-alert-description>
       <cw-alert-actions>
-        <button cwButton variant="outline" size="sm">Ouvrir les réglages</button>
+        <button cwButton variant="outline" size="sm">Open settings</button>
       </cw-alert-actions>
     </cw-alert>
     <cw-alert variant="warning" size="compact" [icon]="null">
-      <cw-alert-title>Le certificat TLS expire dans 12 jours.</cw-alert-title>
+      <cw-alert-title>The TLS certificate expires in 12 days.</cw-alert-title>
     </cw-alert>
-    <button type="button">Après</button>
+    <button type="button">Next</button>
   `,
 })
 class Host {
@@ -113,46 +111,46 @@ describe('CwAlert', () => {
   });
 
   it('is a polite status for information and an alert for errors and warnings', () => {
-    expect(alertTitled(host, 'Sauvegarde planifiée').getAttribute('role')).toBe('status');
-    expect(alertTitled(host, 'Envoi des e-mails interrompu').getAttribute('role')).toBe('alert');
-    expect(alertTitled(host, 'Le certificat TLS expire dans 12 jours.').getAttribute('role')).toBe(
+    expect(alertTitled(host, 'Backup scheduled').getAttribute('role')).toBe('status');
+    expect(alertTitled(host, 'Email delivery interrupted').getAttribute('role')).toBe('alert');
+    expect(alertTitled(host, 'The TLS certificate expires in 12 days.').getAttribute('role')).toBe(
       'alert',
     );
   });
 
   it('shows the tone icon, hidden from assistive technologies, unless removed', () => {
-    const info: HTMLElement = alertTitled(host, 'Sauvegarde planifiée');
+    const info: HTMLElement = alertTitled(host, 'Backup scheduled');
     expect(info.querySelector('ng-icon')?.getAttribute('aria-hidden')).toBe('true');
     expect(
-      alertTitled(host, 'Le certificat TLS expire dans 12 jours.').querySelector('ng-icon'),
+      alertTitled(host, 'The TLS certificate expires in 12 days.').querySelector('ng-icon'),
     ).toBeNull();
   });
 
-  it('offers « Fermer » only when dismissible', () => {
-    expect(alertTitled(host, 'Sauvegarde planifiée').querySelector('button')).toBeNull();
-    expect(buttonNamed(host, 'Fermer')).toBeTruthy();
+  it('offers “Close” only when dismissible', () => {
+    expect(alertTitled(host, 'Backup scheduled').querySelector('button')).toBeNull();
+    expect(buttonNamed(host, 'Close')).toBeTruthy();
   });
 
-  it('hides itself and emits dismissed on « Fermer »', async () => {
-    buttonNamed(host, 'Fermer').click();
+  it('hides itself and emits dismissed on “Close”', async () => {
+    buttonNamed(host, 'Close').click();
     await fixture.whenStable();
 
     expect(component.dismissals()).toBe(1);
-    expect(alertTitled(host, 'Envoi des e-mails interrompu').hasAttribute('hidden')).toBe(true);
+    expect(alertTitled(host, 'Email delivery interrupted').hasAttribute('hidden')).toBe(true);
   });
 
   it('closes on Escape and moves the focus to the next element', async () => {
-    const action: HTMLButtonElement = buttonNamed(host, 'Ouvrir les réglages');
+    const action: HTMLButtonElement = buttonNamed(host, 'Open settings');
     action.focus();
     action.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await fixture.whenStable();
 
     expect(component.dismissals()).toBe(1);
-    expect(document.activeElement).toBe(buttonNamed(host, 'Après'));
+    expect(document.activeElement).toBe(buttonNamed(host, 'Next'));
   });
 
   it('ignores Escape when it cannot be closed', async () => {
-    const info: HTMLElement = alertTitled(host, 'Sauvegarde planifiée');
+    const info: HTMLElement = alertTitled(host, 'Backup scheduled');
     info.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await fixture.whenStable();
 
@@ -162,12 +160,12 @@ describe('CwAlert', () => {
 
 describe('provideCwAlertLabels', () => {
   it('replaces the default texts below its injector', async () => {
-    TestBed.configureTestingModule({ providers: [provideCwAlertLabels({ close: 'Close' })] });
+    TestBed.configureTestingModule({ providers: [provideCwAlertLabels({ close: 'Dismiss' })] });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.autoDetectChanges();
     await fixture.whenStable();
-    expect(buttonNamed(fixture.nativeElement as HTMLElement, 'Close')).toBeTruthy();
-    expect(() => buttonNamed(fixture.nativeElement as HTMLElement, 'Fermer')).toThrow();
+    expect(buttonNamed(fixture.nativeElement as HTMLElement, 'Dismiss')).toBeTruthy();
+    expect(() => buttonNamed(fixture.nativeElement as HTMLElement, 'Close')).toThrow();
     fixture.destroy();
   });
 });

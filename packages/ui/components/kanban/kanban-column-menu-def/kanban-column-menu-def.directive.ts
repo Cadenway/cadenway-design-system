@@ -8,7 +8,7 @@ import type { CwKanbanColumnMenuContext } from '../kanban.types';
  *
  * @description
  * The menu slot of an open column header of a `cw-kanban`: `<ng-template cwKanbanColumnMenu
- * let-column let-count="count">`. It is drawn after the count, before « + » and the fold button,
+ * let-column let-count="count">`. It is drawn after the count, before “+” and the fold button,
  * typically a ghost icon button with `[cwMenuTriggerFor]` opening the column actions (mockup
  * `App.dc.html`, column context menu: new task in the column, fold, hide). It receives the column
  * and its card count; it is not drawn on a folded band. It registers with the enclosing board, so

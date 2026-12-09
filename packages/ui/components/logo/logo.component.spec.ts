@@ -16,10 +16,10 @@ import { CwLogo } from './logo.component';
     <cw-logo [size]="size()" />
     <a href="/">
       <cw-logo [size]="20" tone="mono" decorative />
-      <span class="sr-only">Cadenway — accueil</span>
+      <span class="sr-only">Cadenway — home</span>
     </a>
     <cw-logo variant="lockup" [size]="lockupSize()" data-testid="lockup" />
-    <a href="/" aria-label="Cadenway, page de connexion">
+    <a href="/" aria-label="Cadenway, sign-in page">
       <cw-logo variant="lockup" [size]="24" decorative />
     </a>
   `,
@@ -90,7 +90,7 @@ describe('CwLogo', () => {
 
     expect(link?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
     expect(link?.querySelector('[role="img"]')).toBeNull();
-    expect(link?.textContent.trim()).toBe('Cadenway — accueil');
+    expect(link?.textContent.trim()).toBe('Cadenway — home');
   });
 
   it('writes the wordmark after the mark in the lockup, as one image named Cadenway', () => {
@@ -132,7 +132,7 @@ describe('CwLogo', () => {
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.detectChanges();
     const link: HTMLAnchorElement | null = (fixture.nativeElement as HTMLElement).querySelector(
-      'a[aria-label="Cadenway, page de connexion"]',
+      'a[aria-label="Cadenway, sign-in page"]',
     );
     const lockup: Element | null | undefined = link?.querySelector('cw-logo');
 

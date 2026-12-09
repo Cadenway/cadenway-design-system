@@ -85,7 +85,7 @@ function type(target: HTMLInputElement | HTMLTextAreaElement, text: string): voi
       [(value)]="title"
       [(editing)]="editing"
       required
-      ariaLabel="Titre de la tâche"
+      ariaLabel="Task title"
       [saving]="saving()"
       [error]="error()"
       (save)="saved.set($event)"
@@ -94,10 +94,10 @@ function type(target: HTMLInputElement | HTMLTextAreaElement, text: string): voi
     <cw-inline-edit
       [(value)]="description"
       multiline
-      placeholder="Ajouter une description…"
+      placeholder="Add a description…"
       ariaLabel="Description"
     />
-    <cw-inline-edit value="Rédiger la doc d'installation Docker" readonly />
+    <cw-inline-edit value="Write the Docker install guide" readonly />
   `,
 })
 class Host {
@@ -111,7 +111,7 @@ class Host {
    *
    * @type {WritableSignal<string>}
    */
-  public readonly title: WritableSignal<string> = signal("Corriger l'export CSV des tâches");
+  public readonly title: WritableSignal<string> = signal('Fix the task CSV export');
 
   /**
    * Property description
@@ -194,44 +194,44 @@ describe('CwInlineEdit', () => {
   });
 
   it('opens the field on click with the text selected, and saves with Enter', async () => {
-    button(host, "Corriger l'export CSV des tâches").click();
+    button(host, 'Fix the task CSV export').click();
     await fixture.whenStable();
 
-    const input: HTMLInputElement | HTMLTextAreaElement = field(host, 'Titre de la tâche');
+    const input: HTMLInputElement | HTMLTextAreaElement = field(host, 'Task title');
     expect(component.editing()).toBe(true);
     expect(document.activeElement).toBe(input);
     expect(input.selectionStart).toBe(0);
     expect(input.selectionEnd).toBe(input.value.length);
 
-    type(input, "  Corriger l'export CSV des tâches (UTF-8) ");
+    type(input, '  Fix the task CSV export (UTF-8) ');
     key(input, 'Enter');
     await fixture.whenStable();
 
-    expect(component.title()).toBe("Corriger l'export CSV des tâches (UTF-8)");
-    expect(component.saved()).toBe("Corriger l'export CSV des tâches (UTF-8)");
+    expect(component.title()).toBe('Fix the task CSV export (UTF-8)');
+    expect(component.saved()).toBe('Fix the task CSV export (UTF-8)');
     expect(component.editing()).toBe(false);
-    expect(document.activeElement).toBe(button(host, "Corriger l'export CSV des tâches (UTF-8)"));
+    expect(document.activeElement).toBe(button(host, 'Fix the task CSV export (UTF-8)'));
   });
 
   it('cancels with Escape and keeps the value', async () => {
-    const read: HTMLButtonElement = button(host, "Corriger l'export CSV des tâches");
+    const read: HTMLButtonElement = button(host, 'Fix the task CSV export');
     key(read, 'F2');
     await fixture.whenStable();
-    const input: HTMLInputElement | HTMLTextAreaElement = field(host, 'Titre de la tâche');
+    const input: HTMLInputElement | HTMLTextAreaElement = field(host, 'Task title');
 
-    type(input, 'Autre titre');
+    type(input, 'Another title');
     key(input, 'Escape');
     await fixture.whenStable();
 
-    expect(component.title()).toBe("Corriger l'export CSV des tâches");
+    expect(component.title()).toBe('Fix the task CSV export');
     expect(component.cancelled()).toBe(1);
     expect(component.saved()).toBeNull();
   });
 
   it('refuses an empty required value and keeps the field open', async () => {
-    button(host, "Corriger l'export CSV des tâches").click();
+    button(host, 'Fix the task CSV export').click();
     await fixture.whenStable();
-    const input: HTMLInputElement | HTMLTextAreaElement = field(host, 'Titre de la tâche');
+    const input: HTMLInputElement | HTMLTextAreaElement = field(host, 'Task title');
 
     type(input, '   ');
     key(input, 'Enter');
@@ -242,13 +242,13 @@ describe('CwInlineEdit', () => {
     const message: Element | null = host.querySelector(
       `#${input.getAttribute('aria-describedby') ?? ''}`,
     );
-    expect(message?.textContent.trim()).toBe('Ce champ ne peut pas être vide.');
+    expect(message?.textContent.trim()).toBe('This field cannot be empty.');
   });
 
   it('validates on blur and treats an unchanged value as a cancel', async () => {
-    button(host, "Corriger l'export CSV des tâches").click();
+    button(host, 'Fix the task CSV export').click();
     await fixture.whenStable();
-    field(host, 'Titre de la tâche').dispatchEvent(new FocusEvent('blur'));
+    field(host, 'Task title').dispatchEvent(new FocusEvent('blur'));
     await fixture.whenStable();
 
     expect(component.editing()).toBe(false);
@@ -257,42 +257,42 @@ describe('CwInlineEdit', () => {
   });
 
   it('shows the saving state, then reopens the field with the typed text on a server error', async () => {
-    button(host, "Corriger l'export CSV des tâches").click();
+    button(host, 'Fix the task CSV export').click();
     await fixture.whenStable();
-    const input: HTMLInputElement | HTMLTextAreaElement = field(host, 'Titre de la tâche');
-    type(input, 'Titre refusé');
+    const input: HTMLInputElement | HTMLTextAreaElement = field(host, 'Task title');
+    type(input, 'Rejected title');
     key(input, 'Enter');
     component.saving.set(true);
     await fixture.whenStable();
 
     const busy: Element | null = host.querySelector('[aria-busy="true"]');
-    expect(busy?.textContent).toContain('Enregistrement…');
+    expect(busy?.textContent).toContain('Saving…');
     expect(host.querySelector('cw-inline-edit')?.getAttribute('data-state')).toBe('saving');
 
     component.saving.set(false);
-    component.error.set('Le titre ne peut pas être vide.');
+    component.error.set('The title is required.');
     await fixture.whenStable();
 
-    const reopened: HTMLInputElement | HTMLTextAreaElement = field(host, 'Titre de la tâche');
-    expect(reopened.value).toBe('Titre refusé');
+    const reopened: HTMLInputElement | HTMLTextAreaElement = field(host, 'Task title');
+    expect(reopened.value).toBe('Rejected title');
     expect(reopened.getAttribute('aria-invalid')).toBe('true');
-    expect(host.textContent).toContain('Le titre ne peut pas être vide.');
+    expect(host.textContent).toContain('The title is required.');
   });
 
   it('adds a line with Enter and validates with Ctrl + Enter in multiline', async () => {
-    button(host, 'Ajouter une description…').click();
+    button(host, 'Add a description…').click();
     await fixture.whenStable();
     const area: HTMLInputElement | HTMLTextAreaElement = field(host, 'Description');
     expect(area.tagName).toBe('TEXTAREA');
 
-    type(area, "L'export coupe les accents.");
+    type(area, 'The export drops accents.');
     key(area, 'Enter');
     await fixture.whenStable();
     expect(component.description()).toBe('');
 
     key(area, 'Enter', { ctrlKey: true });
     await fixture.whenStable();
-    expect(component.description()).toBe("L'export coupe les accents.");
+    expect(component.description()).toBe('The export drops accents.');
   });
 
   it('renders a read-only text without a button', () => {
@@ -301,7 +301,7 @@ describe('CwInlineEdit', () => {
         element.textContent.includes('Docker'),
       ),
     ).toBe(false);
-    expect(host.textContent).toContain('Lecture seule');
+    expect(host.textContent).toContain('Read-only');
   });
 
   it('is the value accessor of a reactive form control', async () => {
@@ -313,7 +313,7 @@ describe('CwInlineEdit', () => {
      */
     @Component({
       imports: [CwInlineEdit, ReactiveFormsModule],
-      template: `<cw-inline-edit [formControl]="name" ariaLabel="Nom de la liste" />`,
+      template: `<cw-inline-edit [formControl]="name" ariaLabel="List name" />`,
     })
     class ReactiveHost {
       // #region Properties
@@ -340,7 +340,7 @@ describe('CwInlineEdit', () => {
     await reactive.whenStable();
     button(element, 'Sprint 15').click();
     await reactive.whenStable();
-    const input: HTMLInputElement | HTMLTextAreaElement = field(element, 'Nom de la liste');
+    const input: HTMLInputElement | HTMLTextAreaElement = field(element, 'List name');
     type(input, 'Sprint 16');
     key(input, 'Enter');
     await reactive.whenStable();
@@ -358,7 +358,7 @@ describe('CwInlineEdit', () => {
      */
     @Component({
       imports: [CwInlineEdit, FormField],
-      template: `<cw-inline-edit [formField]="list.name" ariaLabel="Nom de la liste" />`,
+      template: `<cw-inline-edit [formField]="list.name" ariaLabel="List name" />`,
     })
     class SignalHost {
       // #region Properties
@@ -394,25 +394,25 @@ describe('CwInlineEdit', () => {
 
     button(element, 'En revue').click();
     await signalFixture.whenStable();
-    const input: HTMLInputElement | HTMLTextAreaElement = field(element, 'Nom de la liste');
-    type(input, 'À valider');
+    const input: HTMLInputElement | HTMLTextAreaElement = field(element, 'List name');
+    type(input, 'To review');
     key(input, 'Enter');
     await signalFixture.whenStable();
 
-    expect(signalFixture.componentInstance.model().name).toBe('À valider');
+    expect(signalFixture.componentInstance.model().name).toBe('To review');
   });
 });
 
 describe('provideCwInlineEditLabels', () => {
   it('replaces the default text below the provider', async () => {
     TestBed.configureTestingModule({
-      providers: [provideCwInlineEditLabels({ readonly: 'Read only' })],
+      providers: [provideCwInlineEditLabels({ readonly: 'Locked' })],
     });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.autoDetectChanges();
     await fixture.whenStable();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
-    expect(host.textContent).toContain('Read only');
+    expect(host.textContent).toContain('Locked');
     fixture.destroy();
   });
 });

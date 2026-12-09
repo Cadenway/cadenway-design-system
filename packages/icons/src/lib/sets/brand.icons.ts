@@ -10,7 +10,7 @@ import {
 
 /**
  * The GitHub logo follows the text color, so it turns light in the dark theme (integration guide,
- * "Icônes"); the other logos keep their brand colors. svgl ships it with a fixed dark fill on its
+ * "Icons"); the other logos keep their brand colors. svgl ships it with a fixed dark fill on its
  * root element: that fill is swapped for `currentColor`, under the same name.
  */
 const githubFollowingText = svglGithubLight.replace(/fill="[^"]*"/, 'fill="currentColor"');

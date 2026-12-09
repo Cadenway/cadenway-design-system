@@ -34,11 +34,11 @@ const ADD: string =
  * @class CwAvatarAdd
  *
  * @description
- * The « Non assigné » disc: a dashed round button with a user icon that opens the choice of people
- * when the Assignés field is empty (Avatar sheet of the Design System artifact).
+ * The “Unassigned” disc: a dashed round button with a user icon that opens the choice of people
+ * when the Assignees field is empty (Avatar sheet of the Design System artifact).
  *
  * Put it on a native `<button>`; it sets `type="button"` when no type is given, carries
- * `aria-label` « Assigner » (override it with `ariaLabel`) and draws the ripple on press, except
+ * `aria-label` “Assign” (override it with `ariaLabel`) and draws the ripple on press, except
  * under reduced motion. Inside a `cw-avatar-group` it takes the group's size. Listen to the native
  * `(click)`.
  */

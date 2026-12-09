@@ -270,7 +270,7 @@ describe('CwNumberField', () => {
       ratio.dispatchEvent(new FocusEvent('blur'));
       await fixture.whenStable();
       expect(component.ratio()).toBe(-0.3);
-      expect(ratio.value).toBe('-0,3');
+      expect(ratio.value).toBe('-0.3');
 
       press(ratio, 'ArrowUp');
       press(ratio, 'ArrowUp');
@@ -691,7 +691,7 @@ describe('CwNumberField with small steps', () => {
     field.dispatchEvent(new FocusEvent('blur'));
     await fixture.whenStable();
     expect(fixture.componentInstance.thousandths()).toBe(0.002);
-    expect(field.value).toBe('0,002');
+    expect(field.value).toBe('0.002');
 
     press(field, 'ArrowUp');
     await fixture.whenStable();
@@ -708,7 +708,7 @@ describe('CwNumberField with small steps', () => {
     field.dispatchEvent(new FocusEvent('blur'));
     await fixture.whenStable();
     expect(fixture.componentInstance.tiny()).toBe(3e-7);
-    expect(field.value).toBe('0,0000003');
+    expect(field.value).toBe('0.0000003');
 
     press(field, 'ArrowUp');
     await fixture.whenStable();
@@ -745,7 +745,7 @@ describe('provideCwNumberFieldLabels', () => {
     TestBed.configureTestingModule({
       providers: [
         provideCwNumberFieldLabels({ decrement: 'Remove a seat', increment: 'Add a seat' }),
-        provideCwLocale('en-US'),
+        provideCwLocale('de-DE'),
       ],
     });
     const fixture: ComponentFixture<LabelsHost> = TestBed.createComponent(LabelsHost);
@@ -754,7 +754,7 @@ describe('provideCwNumberFieldLabels', () => {
 
     expect(button(host, 'Remove a seat')).toBeTruthy();
     expect(button(host, 'Add a seat')).toBeTruthy();
-    expect(spinbutton(host, 'Quantity').value).toBe('1.5');
+    expect(spinbutton(host, 'Quantity').value).toBe('1,5');
     fixture.destroy();
   });
 });

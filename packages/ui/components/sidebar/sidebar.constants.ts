@@ -9,8 +9,8 @@ import type { CwSidebarLabels } from './sidebar.types';
  * @type {CwSidebarLabels}
  */
 export const CW_SIDEBAR_LABELS: CwSidebarLabels = {
-  ariaLabel: 'Navigation principale',
-  closeLabel: 'Fermer la barre latérale',
-  collapseLabel: 'Replier la barre latérale',
-  expandLabel: 'Déplier la barre latérale',
+  ariaLabel: 'Main navigation',
+  closeLabel: 'Close sidebar',
+  collapseLabel: 'Collapse sidebar',
+  expandLabel: 'Expand sidebar',
 };

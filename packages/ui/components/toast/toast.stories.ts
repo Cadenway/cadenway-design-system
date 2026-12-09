@@ -205,7 +205,7 @@ function themes(content: string, toaster: string = ''): string {
         <cw-toaster ${toaster} />
       </div>
       <div data-theme="dark" class="flex min-h-48 min-w-0 flex-col items-start gap-4 rounded-xl bg-background p-6 text-foreground">
-        <cw-toaster position="bottom-left" hotkey="F9" ariaLabel="Notifications, thème sombre (F9)" ${toaster} />
+        <cw-toaster position="bottom-left" hotkey="F9" ariaLabel="Notifications, dark theme (F9)" ${toaster} />
       </div>
     </div>`;
 }
@@ -215,22 +215,12 @@ export const Tones: Story = {
   render: () => ({
     props: {
       toasts: [
-        toast('t1', 'default', 'Lien copié'),
-        toast('t2', 'success', 'Tâche archivée', "CAD-466 · Doc d'installation Docker"),
-        toast(
-          't3',
-          'info',
-          'Synchronisation reprise',
-          'Toutes les modifications sont enregistrées.',
-        ),
-        toast('t4', 'warning', 'Connexion instable', 'Les modifications sont mises en file.'),
-        toast(
-          't5',
-          'error',
-          "Impossible d'enregistrer",
-          'Connexion perdue. Nouvel essai dans 10 s.',
-        ),
-        toast('t6', 'loading', 'Import de 48 tâches…', 'Espace Produit · export-trello.json'),
+        toast('t1', 'default', 'Link copied'),
+        toast('t2', 'success', 'Task archived', 'CAD-466 · Docker installation guide'),
+        toast('t3', 'info', 'Sync resumed', 'All changes are saved.'),
+        toast('t4', 'warning', 'Unstable connection', 'Changes are queued.'),
+        toast('t5', 'error', 'Could not save', 'Connection lost. Retrying in 10 s.'),
+        toast('t6', 'loading', 'Importing 48 tasks…', 'Product space · export-trello.json'),
       ],
     },
     template: `
@@ -245,28 +235,28 @@ export const Tones: Story = {
 
 /**
  * The icon a toast names, drawn in its tone's color instead of the tone's icon: the neutral
- * actions (« Tâche supprimée », « Déplacée vers Archives », « Lien copié ») and an error.
+ * actions (“Task deleted”, “Moved to Archive”, “Link copied”) and an error.
  */
 export const CustomIcons: Story = {
   render: () => ({
     props: {
       toasts: [
         {
-          ...toast('i1', 'default', 'CAD-466 supprimée', 'Conservée 30 jours dans la corbeille.'),
+          ...toast('i1', 'default', 'CAD-466 deleted', 'Kept in the trash for 30 days.'),
           icon: 'phosphorTrashBold',
-          action: { label: 'Annuler', run: () => undefined },
+          action: { label: 'Undo', run: () => undefined },
         },
         {
-          ...toast('i2', 'default', 'CAD-466 archivée', 'Retrouvez-la dans les Archives.'),
+          ...toast('i2', 'default', 'CAD-466 archived', 'Find it in the Archive.'),
           icon: 'phosphorArchiveBold',
         },
-        { ...toast('i3', 'default', 'Lien de la liste copié'), icon: 'phosphorLinkSimpleBold' },
+        { ...toast('i3', 'default', 'List link copied'), icon: 'phosphorLinkSimpleBold' },
         {
-          ...toast('i4', 'default', 'CAD-466 déplacée', 'Vers Sprint 14.'),
+          ...toast('i4', 'default', 'CAD-466 moved', 'To Sprint 14.'),
           icon: 'phosphorArrowBendUpRightBold',
         },
         {
-          ...toast('i5', 'error', 'Hors ligne', 'Les modifications sont mises en file.'),
+          ...toast('i5', 'error', 'Offline', 'Changes are queued.'),
           icon: 'phosphorWifiSlashBold',
         },
       ],
@@ -281,22 +271,17 @@ export const CustomIcons: Story = {
   play: ({ canvasElement }: { canvasElement: HTMLElement }) => expectIconTones(canvasElement, 5),
 };
 
-/** With the action (« Annuler », « Réessayer ») and the close button. */
+/** With the action (“Undo”, “Retry”) and the close button. */
 export const ActionAndClose: Story = {
   render: () => ({
     props: {
       undo: {
-        ...toast(
-          'a1',
-          'success',
-          'Tâche déplacée vers Terminé',
-          "CAD-466 · Doc d'installation Docker",
-        ),
-        action: { label: 'Annuler', run: () => undefined },
+        ...toast('a1', 'success', 'Task moved to Done', 'CAD-466 · Docker installation guide'),
+        action: { label: 'Undo', run: () => undefined },
       },
       retry: {
-        ...toast('a2', 'error', 'Import interrompu', '2 lignes illisibles dans le fichier.'),
-        action: { label: 'Réessayer', run: () => undefined },
+        ...toast('a2', 'error', 'Import interrupted', '2 unreadable lines in the file.'),
+        action: { label: 'Retry', run: () => undefined },
         closable: true,
       },
     },
@@ -309,8 +294,8 @@ export const ActionAndClose: Story = {
 };
 
 /**
- * Folded stack: five toasts, the three newest shown (−8 px and 96 % per rank), « +2 »; hovering
- * the region unfolds it (« +2 plus anciennes ») and pauses the durations.
+ * Folded stack: five toasts, the three newest shown (−8 px and 96 % per rank), “+2”; hovering
+ * the region unfolds it (“+2 older”) and pauses the durations.
  */
 export const Stack: Story = {
   parameters: { themes: false },
@@ -318,16 +303,16 @@ export const Stack: Story = {
     return {
       props: {
         fill: () => {
-          service().success('Tâche déplacée vers Terminé', {
-            description: "CAD-466 · Doc d'installation Docker",
+          service().success('Task moved to Done', {
+            description: 'CAD-466 · Docker installation guide',
           });
-          service().info('Synchronisation reprise');
-          service().success('Tâche archivée', { description: 'CAD-470 · Revoir les filtres' });
-          service().error('Import interrompu', {
-            description: '2 lignes illisibles dans le fichier.',
-            action: { label: 'Réessayer', run: () => undefined },
+          service().info('Sync resumed');
+          service().success('Task archived', { description: 'CAD-470 · Review the filters' });
+          service().error('Import interrupted', {
+            description: '2 unreadable lines in the file.',
+            action: { label: 'Retry', run: () => undefined },
           });
-          service().loading('Export de 120 tâches…', { description: 'Espace Produit · CSV' });
+          service().loading('Exporting 120 tasks…', { description: 'Product space · CSV' });
         },
         clear: () => {
           service().dismiss();
@@ -335,8 +320,8 @@ export const Stack: Story = {
       },
       template: themes(`
         <div class="flex gap-2">
-          <button cwButton variant="outline" (click)="fill()">Afficher cinq toasts</button>
-          <button cwButton variant="ghost" (click)="clear()">Tout fermer</button>
+          <button cwButton variant="outline" (click)="fill()">Show five toasts</button>
+          <button cwButton variant="ghost" (click)="clear()">Close all</button>
         </div>`),
     };
   },
@@ -344,46 +329,46 @@ export const Stack: Story = {
     const scope: { getByRole: (role: string, options: { name: string }) => HTMLElement } = within(
       light(canvasElement),
     );
-    await userEvent.click(scope.getByRole('button', { name: 'Afficher cinq toasts' }));
+    await userEvent.click(scope.getByRole('button', { name: 'Show five toasts' }));
     const region: HTMLElement = scope.getByRole('region', { name: 'Notifications (F8)' });
     await waitFor(() => expect(live(region)).toHaveLength(3));
     await expect(region).toHaveTextContent('+2');
 
     await userEvent.hover(region);
     await waitFor(() => expect(region).toHaveAttribute('data-expanded'));
-    await expect(region).toHaveTextContent('+2 plus anciennes');
+    await expect(region).toHaveTextContent('+2 older');
 
     await userEvent.unhover(region);
-    await userEvent.click(scope.getByRole('button', { name: 'Tout fermer' }));
+    await userEvent.click(scope.getByRole('button', { name: 'Close all' }));
     await waitFor(() => expect(live(region)).toHaveLength(0));
   },
 };
 
-/** « Annuler » runs the undo and closes the toast; « Ouvrir » opens the restored task. */
+/** “Undo” runs the undo and closes the toast; “Open” opens the restored task. */
 export const UndoAndOpen: Story = {
   parameters: { themes: false },
   render: () => {
     return {
       props: {
         move() {
-          service().success('Tâche déplacée vers Terminé', {
-            description: "CAD-466 · Doc d'installation Docker",
+          service().success('Task moved to Done', {
+            description: 'CAD-466 · Docker installation guide',
             undo: () => {
-              service().show('Déplacement annulé');
+              service().show('Move undone');
             },
           });
         },
         restore() {
-          service().success('CAD-482 restaurée', {
-            description: 'De retour dans sa liste.',
-            action: { label: 'Ouvrir', run: () => undefined },
+          service().success('CAD-482 restored', {
+            description: 'Back in its list.',
+            action: { label: 'Open', run: () => undefined },
           });
         },
       },
       template: themes(`
         <div class="flex gap-2">
-          <button cwButton variant="outline" (click)="move()">Déplacer vers Terminé</button>
-          <button cwButton variant="outline" (click)="restore()">Restaurer CAD-482</button>
+          <button cwButton variant="outline" (click)="move()">Move to Done</button>
+          <button cwButton variant="outline" (click)="restore()">Restore CAD-482</button>
         </div>`),
     };
   },
@@ -391,16 +376,16 @@ export const UndoAndOpen: Story = {
     const scope: { getByRole: (role: string, options: { name: string }) => HTMLElement } = within(
       light(canvasElement),
     );
-    await userEvent.click(scope.getByRole('button', { name: 'Déplacer vers Terminé' }));
+    await userEvent.click(scope.getByRole('button', { name: 'Move to Done' }));
     const region: HTMLElement = scope.getByRole('region', { name: 'Notifications (F8)' });
-    await userEvent.click(await within(region).findByRole('button', { name: 'Annuler' }));
+    await userEvent.click(await within(region).findByRole('button', { name: 'Undo' }));
 
-    await waitFor(() => expect(region).toHaveTextContent('Déplacement annulé'));
+    await waitFor(() => expect(region).toHaveTextContent('Move undone'));
     // The undone toast is hidden at once and leaves the page after its exit animation.
-    await waitFor(() => expect(region).not.toHaveTextContent('Tâche déplacée vers Terminé'));
-    await userEvent.click(scope.getByRole('button', { name: 'Restaurer CAD-482' }));
-    await userEvent.click(await within(region).findByRole('button', { name: 'Ouvrir' }));
-    await waitFor(() => expect(region).not.toHaveTextContent('CAD-482 restaurée'));
+    await waitFor(() => expect(region).not.toHaveTextContent('Task moved to Done'));
+    await userEvent.click(scope.getByRole('button', { name: 'Restore CAD-482' }));
+    await userEvent.click(await within(region).findByRole('button', { name: 'Open' }));
+    await waitFor(() => expect(region).not.toHaveTextContent('CAD-482 restored'));
   },
 };
 
@@ -411,20 +396,20 @@ export const Keyboard: Story = {
     return {
       props: {
         fail: () => {
-          service().error("Impossible d'enregistrer", {
-            description: 'Connexion perdue. Nouvel essai dans 10 s.',
-            action: { label: 'Réessayer', run: () => undefined },
+          service().error('Could not save', {
+            description: 'Connection lost. Retrying in 10 s.',
+            action: { label: 'Retry', run: () => undefined },
           });
         },
       },
-      template: themes(`<button cwButton variant="outline" (click)="fail()">Enregistrer</button>`),
+      template: themes(`<button cwButton variant="outline" (click)="fail()">Save</button>`),
     };
   },
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: { getByRole: (role: string, options: { name: string }) => HTMLElement } = within(
       light(canvasElement),
     );
-    const save: HTMLElement = scope.getByRole('button', { name: 'Enregistrer' });
+    const save: HTMLElement = scope.getByRole('button', { name: 'Save' });
     await userEvent.click(save);
     const region: HTMLElement = scope.getByRole('region', { name: 'Notifications (F8)' });
     await within(region).findByRole('alert');
@@ -432,7 +417,7 @@ export const Keyboard: Story = {
     await userEvent.keyboard('{F8}');
     await expect(region).toHaveFocus();
     await userEvent.tab();
-    await expect(within(region).getByRole('button', { name: 'Réessayer' })).toHaveFocus();
+    await expect(within(region).getByRole('button', { name: 'Retry' })).toHaveFocus();
     await userEvent.keyboard('{Escape}');
 
     await waitFor(() => expect(within(region).queryByRole('alert')).toBeNull());

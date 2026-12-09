@@ -66,40 +66,37 @@ export const States: Story = {
     template: `
       <div class="grid w-80 gap-5">
         <cw-field>
-          <label cwFieldLabel>Nom de la tâche</label>
-          <input cwInput placeholder="Ex. : Préparer la revue de sprint" />
+          <label cwFieldLabel>Task name</label>
+          <input cwInput placeholder="E.g. Prepare the sprint review" />
         </cw-field>
         <cw-field>
-          <label cwFieldLabel>Préfixe des identifiants</label>
+          <label cwFieldLabel>Identifier prefix</label>
           <input cwInput value="CAD" />
-          <cw-field-description>Utilisé dans CAD-482.</cw-field-description>
+          <cw-field-description>Used in CAD-482.</cw-field-description>
         </cw-field>
         <cw-field>
-          <label cwFieldLabel>Identifiant de l'espace</label>
+          <label cwFieldLabel>Space identifier</label>
           <input cwInput value="spc_8f2k1q" readonly />
-          <cw-field-description>Généré automatiquement.</cw-field-description>
+          <cw-field-description>Generated automatically.</cw-field-description>
         </cw-field>
         <cw-field disabled>
           <label cwFieldLabel>URL de l'instance</label>
-          <input cwInput value="https://cadenway.exemple.fr" disabled />
-          <cw-field-description>Définie à l'installation.</cw-field-description>
+          <input cwInput value="https://cadenway.example.com" disabled />
+          <cw-field-description>Set at installation.</cw-field-description>
         </cw-field>
         <cw-field invalid>
-          <label cwFieldLabel>Adresse d'expédition</label>
+          <label cwFieldLabel>Shipping address</label>
           <input cwInput type="email" value="notifications@" />
-          <cw-field-error>Adresse incomplète : ajoutez le domaine.</cw-field-error>
+          <cw-field-error>Incomplete address: add the domain.</cw-field-error>
         </cw-field>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: { getByLabelText(text: string): HTMLElement } = within(light(canvasElement));
 
-    await expect(scope.getByLabelText("Adresse d'expédition")).toHaveAttribute(
-      'aria-invalid',
-      'true',
-    );
-    await expect(scope.getByLabelText("Adresse d'expédition")).toHaveAccessibleDescription(
-      'Adresse incomplète : ajoutez le domaine.',
+    await expect(scope.getByLabelText('Shipping address')).toHaveAttribute('aria-invalid', 'true');
+    await expect(scope.getByLabelText('Shipping address')).toHaveAccessibleDescription(
+      'Incomplete address: add the domain.',
     );
     await expect(scope.getByLabelText("URL de l'instance")).toBeDisabled();
   },
@@ -111,15 +108,15 @@ export const Sizes: Story = {
     template: `
       <div class="flex flex-wrap items-end gap-8">
         <div class="flex items-center gap-2">
-          <input cwInput size="sm" class="w-44" placeholder="Filtrer les tâches…" aria-label="Filtrer les tâches (petit)" />
+          <input cwInput size="sm" class="w-44" placeholder="Filter tasks…" aria-label="Filter tasks (small)" />
           <button cwButton variant="outline" size="sm">Appliquer</button>
         </div>
         <div class="flex items-center gap-2">
-          <input cwInput class="w-44" placeholder="Filtrer les tâches…" aria-label="Filtrer les tâches" />
+          <input cwInput class="w-44" placeholder="Filter tasks…" aria-label="Filter tasks" />
           <button cwButton variant="outline">Appliquer</button>
         </div>
         <div class="flex items-center gap-2">
-          <input cwInput size="lg" class="w-44" placeholder="Filtrer les tâches…" aria-label="Filtrer les tâches (grand)" />
+          <input cwInput size="lg" class="w-44" placeholder="Filter tasks…" aria-label="Filter tasks (large)" />
           <button cwButton variant="outline" size="lg">Appliquer</button>
         </div>
       </div>`,
@@ -132,15 +129,15 @@ export const NativeTypes: Story = {
     template: `
       <div class="grid w-80 gap-5">
         <cw-field>
-          <label cwFieldLabel>Adresse e-mail</label>
+          <label cwFieldLabel>Email address</label>
           <input cwInput type="email" autocomplete="email" value="lea.martin@exemple.fr" />
         </cw-field>
         <cw-field>
-          <label cwFieldLabel>Mot de passe</label>
+          <label cwFieldLabel>Password</label>
           <input cwInput type="password" autocomplete="current-password" value="cadenway-2026" />
         </cw-field>
         <cw-field>
-          <label cwFieldLabel>Capacité du sprint (points)</label>
+          <label cwFieldLabel>Sprint capacity (points)</label>
           <input cwInput type="number" min="0" value="34" />
         </cw-field>
       </div>`,
@@ -152,12 +149,12 @@ export const Keyboard: Story = {
   render: () => ({
     template: `
       <cw-field class="w-80">
-        <label cwFieldLabel>Nom de la liste</label>
+        <label cwFieldLabel>List name</label>
         <input cwInput placeholder="Sprint 15" />
       </cw-field>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-    const field: HTMLElement = within(light(canvasElement)).getByLabelText('Nom de la liste');
+    const field: HTMLElement = within(light(canvasElement)).getByLabelText('List name');
 
     await userEvent.tab();
     await expect(field).toHaveFocus();

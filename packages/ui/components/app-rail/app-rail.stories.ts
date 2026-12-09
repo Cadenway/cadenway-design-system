@@ -47,7 +47,7 @@ import { CwAppRail } from './app-rail.component';
 const meta: Meta = {
   title: 'UI/AppRail',
   parameters: {
-    // The organization switcher and the account button show initials (« AN », « CM ») and are
+    // The organization switcher and the account button show initials (“AN”, “CM”) and are
     // named by the full name, as in the mockup: axe's experimental Label in Name rule flags that
     // pair. Every other item is an icon, which this rule leaves alone.
     a11y: {
@@ -141,29 +141,29 @@ function light(canvasElement: HTMLElement): HTMLElement {
  * @type {string}
  */
 const RAIL: string = `
-  <nav cwAppRail [ariaLabel]="cwTheme === 'dark' ? 'Applications, thème sombre' : 'Applications'">
+  <nav cwAppRail [ariaLabel]="cwTheme === 'dark' ? 'Applications, dark theme' : 'Applications'">
     <cw-app-rail-group desktopOnly>
       <button cwAppRailItem variant="primary" aria-haspopup="menu"><span cwAppRailItemMedia>AN</span>Atelier Nord</button>
     </cw-app-rail-group>
     <cw-app-rail-separator />
     <cw-app-rail-group>
-      <a cwAppRailItem href="#home" icon="phosphorHouseBold" current>Accueil</a>
-      <button cwAppRailItem icon="phosphorTrayBold" activeIcon="phosphorTrayBold" badge="3" badgeLabel="3 non lues">Boîte de réception</button>
-      <a cwAppRailItem href="#mine" icon="phosphorCheckSquareBold">Mes tâches</a>
-      <a cwAppRailItem href="#spaces" icon="phosphorSquaresFourBold">Espaces</a>
-      <a cwAppRailItem href="#dash" icon="phosphorChartBarBold">Tableaux de bord</a>
-      <a cwAppRailItem href="#goals" icon="phosphorTargetBold" activeIcon="phosphorTargetBold">Objectifs</a>
+      <a cwAppRailItem href="#home" icon="phosphorHouseBold" current>Home</a>
+      <button cwAppRailItem icon="phosphorTrayBold" activeIcon="phosphorTrayBold" badge="3" badgeLabel="3 unread">Inbox</button>
+      <a cwAppRailItem href="#mine" icon="phosphorCheckSquareBold">My tasks</a>
+      <a cwAppRailItem href="#spaces" icon="phosphorSquaresFourBold">Spaces</a>
+      <a cwAppRailItem href="#dash" icon="phosphorChartBarBold">Dashboards</a>
+      <a cwAppRailItem href="#goals" icon="phosphorTargetBold" activeIcon="phosphorTargetBold">Goals</a>
       <a cwAppRailItem href="#docs" icon="phosphorFileTextBold">Documents</a>
     </cw-app-rail-group>
     <cw-app-rail-separator />
     <cw-app-rail-group desktopOnly>
-      <a cwAppRailItem href="#produit" icon="phosphorRocketBold">Produit</a>
+      <a cwAppRailItem href="#product" icon="phosphorRocketBold">Product</a>
       <a cwAppRailItem href="#marketing" icon="phosphorMegaphoneBold">Marketing</a>
     </cw-app-rail-group>
     <cw-app-rail-footer>
-      <button cwAppRailItem icon="phosphorMagnifyingGlassBold" tooltip="Rechercher" [shortcut]="['Ctrl', 'K']">Rechercher (Ctrl K)</button>
-      <button cwAppRailItem icon="phosphorMoonBold" desktopOnly>Thème sombre</button>
-      <button cwAppRailItem aria-haspopup="menu"><cw-avatar cwAppRailItemMedia name="Camille Martin" size="sm" presence="online" aria-hidden="true" />Camille Martin, en ligne</button>
+      <button cwAppRailItem icon="phosphorMagnifyingGlassBold" tooltip="Search" [shortcut]="['Ctrl', 'K']">Search (Ctrl K)</button>
+      <button cwAppRailItem icon="phosphorMoonBold" desktopOnly>Dark theme</button>
+      <button cwAppRailItem aria-haspopup="menu"><cw-avatar cwAppRailItemMedia name="Camille Martin" size="sm" presence="online" aria-hidden="true" />Camille Martin, online</button>
     </cw-app-rail-footer>
   </nav>`;
 
@@ -176,13 +176,11 @@ export const Default: Story = {
     const rail: HTMLElement = within(light(canvasElement)).getByRole('navigation', {
       name: 'Applications',
     });
-    await expect(within(rail).getByRole('link', { name: 'Accueil' })).toHaveAttribute(
+    await expect(within(rail).getByRole('link', { name: 'Home' })).toHaveAttribute(
       'aria-current',
       'page',
     );
-    await expect(
-      within(rail).getByRole('button', { name: 'Boîte de réception, 3 non lues' }),
-    ).toBeVisible();
+    await expect(within(rail).getByRole('button', { name: 'Inbox, 3 unread' })).toBeVisible();
   },
 };
 
@@ -198,21 +196,21 @@ export const OrganizationMedia: Story = {
       <div class="flex items-center gap-3 p-3">
         <button cwAppRailItem badge="2">
           <span cwAppRailItemMedia class="contents"><img [src]="logo" alt="" class="size-full object-contain" /></span>
-          Changer d'organisation
+          Switch organization
         </button>
         <a cwAppRailItem href="#home">
           <img cwAppRailItemMedia [src]="logo" alt="" class="size-full object-contain" />
-          Retour à l'application
+          Back to the app
         </a>
-        <button cwAppRailItem><cw-avatar cwAppRailItemMedia name="Camille Martin" [src]="logo" presence="online" />Mon compte</button>
+        <button cwAppRailItem><cw-avatar cwAppRailItemMedia name="Camille Martin" [src]="logo" presence="online" />My account</button>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: HTMLElement = light(canvasElement);
     const button: HTMLElement = within(scope).getByRole('button', {
-      name: "Changer d'organisation, 2",
+      name: 'Switch organization, 2',
     });
-    const link: HTMLElement = within(scope).getByRole('link', { name: "Retour à l'application" });
+    const link: HTMLElement = within(scope).getByRole('link', { name: 'Back to the app' });
     for (const item of [button, link]) {
       const image: HTMLImageElement | null = item.querySelector('img');
       if (!image) throw new Error('Logo missing');
@@ -228,7 +226,7 @@ export const OrganizationMedia: Story = {
     }
     await expect(within(button).getByText('2', { exact: true })).toBeVisible();
     const avatar: HTMLElement | null = within(scope)
-      .getByRole('button', { name: 'Mon compte' })
+      .getByRole('button', { name: 'My account' })
       .querySelector('cw-avatar');
     if (!avatar?.parentElement) throw new Error('Avatar missing');
     await expect(getComputedStyle(avatar.parentElement).overflow).toBe('visible');
@@ -249,14 +247,12 @@ export const KeyboardTooltip: Story = {
     });
     within(rail).getByRole('button', { name: 'Atelier Nord' }).focus();
     await userEvent.tab();
-    await expect(within(rail).getByRole('link', { name: 'Accueil' })).toHaveFocus();
+    await expect(within(rail).getByRole('link', { name: 'Home' })).toHaveFocus();
     await waitFor(() =>
-      expect(within(document.body).getByRole('tooltip')).toHaveTextContent('Accueil'),
+      expect(within(document.body).getByRole('tooltip')).toHaveTextContent('Home'),
     );
     await userEvent.tab();
-    await expect(
-      within(rail).getByRole('button', { name: 'Boîte de réception, 3 non lues' }),
-    ).toHaveFocus();
+    await expect(within(rail).getByRole('button', { name: 'Inbox, 3 unread' })).toHaveFocus();
   },
 };
 
@@ -289,8 +285,8 @@ export const PhoneColumn: Story = {
     const rail: HTMLElement = within(canvasElement).getByRole('navigation', {
       name: 'Applications',
     });
-    await expect(within(rail).getByRole('button', { name: 'Thème sombre' })).toBeVisible();
-    await expect(within(rail).getByRole('link', { name: 'Produit' })).toBeVisible();
+    await expect(within(rail).getByRole('button', { name: 'Dark theme' })).toBeVisible();
+    await expect(within(rail).getByRole('link', { name: 'Product' })).toBeVisible();
   },
 };
 
@@ -301,8 +297,8 @@ export const PhoneColumn: Story = {
 export const InboxOpen: Story = {
   render: () => ({
     template: `<div class="flex h-[34rem] rounded-lg border border-border bg-canvas">${RAIL.replace(
-      '<a cwAppRailItem href="#home" icon="phosphorHouseBold" current>Accueil</a>',
-      '<a cwAppRailItem href="#home" icon="phosphorHouseBold">Accueil</a>',
+      '<a cwAppRailItem href="#home" icon="phosphorHouseBold" current>Home</a>',
+      '<a cwAppRailItem href="#home" icon="phosphorHouseBold">Home</a>',
     ).replace(
       'icon="phosphorTrayBold" activeIcon="phosphorTrayBold"',
       'icon="phosphorTrayBold" current',
@@ -313,7 +309,7 @@ export const InboxOpen: Story = {
       name: 'Applications',
     });
     const inbox: HTMLElement = within(rail).getByRole('button', {
-      name: 'Boîte de réception, 3 non lues',
+      name: 'Inbox, 3 unread',
     });
     await expect(inbox).toHaveAttribute('aria-current', 'page');
     // An unregistered name renders an empty `ng-icon`: the Fill twin is drawn.

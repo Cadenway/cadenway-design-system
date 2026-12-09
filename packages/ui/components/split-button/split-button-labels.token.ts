@@ -9,7 +9,7 @@ import type { CwSplitButtonLabels } from './split-button.types';
  *
  * @description
  * Texts of every split button below the injector: the ones given by `provideCwSplitButtonLabels`,
- * over the French defaults when nothing is provided.
+ * over the English defaults when nothing is provided.
  *
  * @type {InjectionToken<CwSplitButtonLabels>}
  */

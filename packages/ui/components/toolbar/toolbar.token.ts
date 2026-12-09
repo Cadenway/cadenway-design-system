@@ -8,7 +8,7 @@ import type { CwToolbarSize } from './toolbar.types';
  *
  * @description
  * What a toolbar needs from each control of its arrow navigation: `[cwToolbarItem]` and the
- * « Plus » button of `cw-toolbar-overflow` provide themselves under `CW_TOOLBAR_ITEM`, so the
+ * “More” button of `cw-toolbar-overflow` provide themselves under `CW_TOOLBAR_ITEM`, so the
  * toolbar finds them without importing their classes. Not exported from the entry point.
  */
 export interface ToolbarItemHandle extends FocusableOption {
@@ -29,7 +29,7 @@ export interface ToolbarItemHandle extends FocusableOption {
    * @readonly
    *
    * @description
-   * Never moves into the « Plus » menu.
+   * Never moves into the “More” menu.
    *
    * @type {boolean}
    */
@@ -40,7 +40,7 @@ export interface ToolbarItemHandle extends FocusableOption {
    * @readonly
    *
    * @description
-   * Skipped by the arrows: disabled, moved into the « Plus » menu, or not rendered.
+   * Skipped by the arrows: disabled, moved into the “More” menu, or not rendered.
    *
    * @type {boolean}
    */
@@ -51,7 +51,7 @@ export interface ToolbarItemHandle extends FocusableOption {
    * @readonly
    *
    * @description
-   * Whether the control currently sits in the « Plus » menu.
+   * Whether the control currently sits in the “More” menu.
    *
    * @type {Signal<boolean>}
    */
@@ -73,7 +73,7 @@ export interface ToolbarItemHandle extends FocusableOption {
    * Method menuLabel
    *
    * @description
-   * Text of the « Plus » menu entry.
+   * Text of the “More” menu entry.
    *
    * @returns {string} Text used for the overflow menu entry.
    */
@@ -83,7 +83,7 @@ export interface ToolbarItemHandle extends FocusableOption {
    * Method menuIcon
    *
    * @description
-   * Leading icon of the « Plus » menu entry (an ng-icons name), if any.
+   * Leading icon of the “More” menu entry (an ng-icons name), if any.
    *
    * @returns {string | null} Leading icon name, or null when absent.
    */
@@ -93,7 +93,7 @@ export interface ToolbarItemHandle extends FocusableOption {
    * Method activate
    *
    * @description
-   * Runs the control from its « Plus » menu entry.
+   * Runs the control from its “More” menu entry.
    */
   activate(): void;
   // #endregion
@@ -123,7 +123,7 @@ export interface ToolbarHandle {
    * @readonly
    *
    * @description
-   * Accessible name of the « Plus » button and its menu.
+   * Accessible name of the “More” button and its menu.
    *
    * @type {Signal<string>}
    */
@@ -134,7 +134,7 @@ export interface ToolbarHandle {
    * @readonly
    *
    * @description
-   * The controls currently in the « Plus » menu, in the order of the bar.
+   * The controls currently in the “More” menu, in the order of the bar.
    *
    * @type {Signal<readonly ToolbarItemHandle[]>}
    */

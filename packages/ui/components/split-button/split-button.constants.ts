@@ -10,5 +10,5 @@ import type { CwSplitButtonLabels } from './split-button.types';
  * @type {CwSplitButtonLabels}
  */
 export const CW_SPLIT_BUTTON_LABELS: CwSplitButtonLabels = {
-  menu: 'Plus d’options',
+  menu: 'More options',
 };

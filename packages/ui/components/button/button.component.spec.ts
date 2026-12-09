@@ -15,7 +15,7 @@ import type { CwButtonSize } from './button.types';
   imports: [CwButton],
   template: `
     <form (submit)="$event.preventDefault(); submitted.set(true)">
-      <button cwButton class="w-full" (click)="clicks.set(clicks() + 1)">Créer une tâche</button>
+      <button cwButton class="w-full" (click)="clicks.set(clicks() + 1)">Create task</button>
       <button
         cwButton
         variant="outline"
@@ -23,10 +23,10 @@ import type { CwButtonSize } from './button.types';
         [loading]="saving()"
         (click)="clicks.set(clicks() + 1)"
       >
-        Enregistrer
+        Save
       </button>
-      <button cwButton variant="ghost" size="icon-sm" aria-label="Plus d'actions"></button>
-      <a cwButton variant="link" href="/aide" disabled>Aide</a>
+      <button cwButton variant="ghost" size="icon-sm" aria-label="More actions"></button>
+      <a cwButton variant="link" href="/help" disabled>Help</a>
     </form>
   `,
 })
@@ -79,7 +79,7 @@ class Host {
  */
 @Component({
   imports: [CwButton],
-  template: `<button cwButton [size]="size()" aria-label="Fermer"></button>`,
+  template: `<button cwButton [size]="size()" aria-label="Close"></button>`,
 })
 class SizedHost {
   // #region Properties
@@ -150,7 +150,7 @@ describe('CwButton', () => {
   });
 
   it('defaults to a non-submitting button and keeps the layout classes of the consumer', () => {
-    const create: HTMLElement = byName(host, 'Créer une tâche');
+    const create: HTMLElement = byName(host, 'Create task');
     create.click();
 
     expect(create.getAttribute('type')).toBe('button');
@@ -163,7 +163,7 @@ describe('CwButton', () => {
   it('ignores clicks while loading and stays focusable', async () => {
     component.saving.set(true);
     await fixture.whenStable();
-    const save: HTMLElement = byName(host, 'Enregistrer');
+    const save: HTMLElement = byName(host, 'Save');
 
     save.click();
 
@@ -173,14 +173,14 @@ describe('CwButton', () => {
   });
 
   it('disables a link through aria-disabled and the tab order', () => {
-    const help: HTMLElement = byName(host, 'Aide');
+    const help: HTMLElement = byName(host, 'Help');
 
     expect(help.getAttribute('aria-disabled')).toBe('true');
     expect(help.getAttribute('tabindex')).toBe('-1');
   });
 
   it('names an icon button by its aria-label', () => {
-    expect(byName(host, "Plus d'actions").dataset['size']).toBe('icon-sm');
+    expect(byName(host, 'More actions').dataset['size']).toBe('icon-sm');
   });
 });
 

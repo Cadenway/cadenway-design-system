@@ -104,7 +104,7 @@ const COUNTER: string =
 const ITEM: string =
   'block transition-transform duration-300 ease-snap motion-reduce:transition-none [&.cdk-drag-dragging]:transition-none';
 
-// Folded stack (sheet, « Pile repliée »): rank 0 is the newest, in front; ranks 1 and 2 sit behind
+// Folded stack (sheet, folded stack state): rank 0 is the newest, in front; ranks 1 and 2 sit behind
 // it, 8 px and 16 px further, at 96 % and 92 %; any further rank is invisible.
 /**
  * Constant BOTTOM_RANKS
@@ -144,7 +144,7 @@ const TOP_RANKS: readonly string[] = [
  */
 const UNFOLDED: string = 'relative';
 
-// Sheet, « Glissé »: past 40 % of its width the toast closes, otherwise it slides back.
+// Sheet, swiped state: past 40 % of its width the toast closes, otherwise it slides back.
 /**
  * Constant SWIPE_RATIO
  *
@@ -159,7 +159,7 @@ const SWIPE_RATIO: number = 0.4;
  * Component CwToaster
  *
  * @description
- * The notification region of the application, where `CwToastService` shows its toasts: place it once in the application template (Toast sheet of the Design System artifact). A `section` named `ariaLabel` (« Notifications (F8) ») in a corner (`position`). The newest `visibleToasts` toasts are shown, the older ones wait and are counted (« +2 »). Several toasts fold into a stack (−8 px and 96 % per rank) that unfolds while hovered, while the focus is inside or with `expand`; the durations pause meanwhile and while the window is inactive. `hotkey` (F8) moves the focus into the region; Escape closes the focused toast and returns the focus where it was. A toast swiped towards the screen edge past 40 % of its width closes. `duration` overrides the duration of any tone, `closeButton` adds the close button (`closeLabel`) to every toast.
+ * The notification region of the application, where `CwToastService` shows its toasts: place it once in the application template (Toast sheet of the Design System artifact). A `section` named `ariaLabel` (“Notifications (F8)”) in a corner (`position`). The newest `visibleToasts` toasts are shown, the older ones wait and are counted (“+2”). Several toasts fold into a stack (−8 px and 96 % per rank) that unfolds while hovered, while the focus is inside or with `expand`; the durations pause meanwhile and while the window is inactive. `hotkey` (F8) moves the focus into the region; Escape closes the focused toast and returns the focus where it was. A toast swiped towards the screen edge past 40 % of its width closes. `duration` overrides the duration of any tone, `closeButton` adds the close button (`closeLabel`) to every toast.
  */
 @Component({
   selector: 'cw-toaster',
@@ -202,7 +202,7 @@ export class CwToaster {
    * Property visibleToasts
    *
    * @description
-   * How many toasts are shown; the older ones wait, counted by « +N ».
+   * How many toasts are shown; the older ones wait, counted by “+N”.
    *
    * @type {InputSignalWithTransform<number, unknown>}
    * @readonly

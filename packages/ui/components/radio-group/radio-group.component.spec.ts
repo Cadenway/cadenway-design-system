@@ -82,17 +82,17 @@ function leave(target: HTMLElement): void {
 @Component({
   imports: [CwRadioGroup, CwRadioGroupItem],
   template: `
-    <cw-radio-group ariaLabel="Vue par défaut" orientation="horizontal" [(value)]="view">
-      <cw-radio-group-item id="v-list" value="list" /><label for="v-list">Liste</label>
-      <cw-radio-group-item id="v-board" value="board" /><label for="v-board">Tableau</label>
+    <cw-radio-group ariaLabel="Default view" orientation="horizontal" [(value)]="view">
+      <cw-radio-group-item id="v-list" value="list" /><label for="v-list">List</label>
+      <cw-radio-group-item id="v-board" value="board" /><label for="v-board">Board</label>
       <cw-radio-group-item id="v-gantt" value="gantt" disabled /><label for="v-gantt">Gantt</label>
       <cw-radio-group-item id="v-calendar" value="calendar" /><label for="v-calendar"
-        >Calendrier</label
+        >Calendar</label
       >
     </cw-radio-group>
-    <cw-radio-group ariaLabel="Visibilité de l'espace" [(value)]="visibility">
+    <cw-radio-group ariaLabel="Space visibility" [(value)]="visibility">
       <cw-radio-group-item variant="card" value="public">Public</cw-radio-group-item>
-      <cw-radio-group-item variant="card" value="private">Privé</cw-radio-group-item>
+      <cw-radio-group-item variant="card" value="private">Private</cw-radio-group-item>
     </cw-radio-group>
   `,
 })
@@ -174,10 +174,10 @@ interface Option {
  * @type {readonly Option[]}
  */
 const TEAM_SIZES: readonly Option[] = [
-  { value: 'solo', label: 'Seul' },
-  { value: 'small', label: '2 à 10' },
-  { value: 'medium', label: '11 à 50' },
-  { value: 'large', label: 'Plus de 50' },
+  { value: 'solo', label: 'Just me' },
+  { value: 'small', label: '2 to 10' },
+  { value: 'medium', label: '11 to 50' },
+  { value: 'large', label: 'More than 50' },
 ];
 
 /**
@@ -190,7 +190,7 @@ const TEAM_SIZES: readonly Option[] = [
 @Component({
   imports: [CwRadioGroup, CwRadioGroupItem],
   template: `
-    <cw-radio-group ariaLabel="Taille de l'équipe" [(value)]="size">
+    <cw-radio-group ariaLabel="Team size" [(value)]="size">
       @for (option of options(); track option.value) {
         <cw-radio-group-item variant="card" [value]="option.value" [disabled]="option.disabled">{{
           option.label
@@ -235,7 +235,7 @@ class LoopHost {
 @Component({
   imports: [CwRadioGroup, CwRadioGroupItem, ReactiveFormsModule],
   template: `
-    <cw-radio-group ariaLabel="Taille de l'équipe" [formControl]="size">
+    <cw-radio-group ariaLabel="Team size" [formControl]="size">
       @for (option of options; track option.value) {
         <cw-radio-group-item variant="card" [value]="option.value">{{
           option.label
@@ -305,36 +305,36 @@ describe('CwRadioGroup', () => {
     });
 
     it('renders when the checked card is the third of four and makes it the only tab stop', () => {
-      expect(radio(host, '11 à 50').getAttribute('aria-checked')).toBe('true');
-      expect(radio(host, '11 à 50').tabIndex).toBe(0);
-      for (const name of ['Seul', '2 à 10', 'Plus de 50']) {
+      expect(radio(host, '11 to 50').getAttribute('aria-checked')).toBe('true');
+      expect(radio(host, '11 to 50').tabIndex).toBe(0);
+      for (const name of ['Just me', '2 to 10', 'More than 50']) {
         expect(radio(host, name).getAttribute('aria-checked')).toBe('false');
         expect(radio(host, name).tabIndex).toBe(-1);
       }
     });
 
     it('selects with the arrows and moves the tab stop, wrapping around', async () => {
-      radio(host, '11 à 50').focus();
+      radio(host, '11 to 50').focus();
 
-      press(radio(host, '11 à 50'), 'ArrowDown');
+      press(radio(host, '11 to 50'), 'ArrowDown');
       await fixture.whenStable();
       expect(component.size()).toBe('large');
-      expect(document.activeElement).toBe(radio(host, 'Plus de 50'));
-      expect(radio(host, 'Plus de 50').tabIndex).toBe(0);
-      expect(radio(host, '11 à 50').tabIndex).toBe(-1);
+      expect(document.activeElement).toBe(radio(host, 'More than 50'));
+      expect(radio(host, 'More than 50').tabIndex).toBe(0);
+      expect(radio(host, '11 to 50').tabIndex).toBe(-1);
 
-      press(radio(host, 'Plus de 50'), 'ArrowDown');
+      press(radio(host, 'More than 50'), 'ArrowDown');
       await fixture.whenStable();
       expect(component.size()).toBe('solo');
-      expect(radio(host, 'Seul').tabIndex).toBe(0);
+      expect(radio(host, 'Just me').tabIndex).toBe(0);
     });
 
     it('makes the first card the tab stop when no card is checked before the first render', async () => {
       const element: HTMLElement = await render(TEAM_SIZES, null);
 
-      expect(radio(element, 'Seul').tabIndex).toBe(0);
-      expect(radio(element, '11 à 50').getAttribute('aria-checked')).toBe('false');
-      expect(radio(element, '11 à 50').tabIndex).toBe(-1);
+      expect(radio(element, 'Just me').tabIndex).toBe(0);
+      expect(radio(element, '11 to 50').getAttribute('aria-checked')).toBe('false');
+      expect(radio(element, '11 to 50').tabIndex).toBe(-1);
     });
 
     it('makes the second card the tab stop when the first is disabled and none is checked', async () => {
@@ -343,10 +343,10 @@ describe('CwRadioGroup', () => {
         null,
       );
 
-      expect(radio(element, 'Seul').disabled).toBe(true);
-      expect(radio(element, 'Seul').tabIndex).toBe(-1);
-      expect(radio(element, '2 à 10').tabIndex).toBe(0);
-      expect(radio(element, '11 à 50').tabIndex).toBe(-1);
+      expect(radio(element, 'Just me').disabled).toBe(true);
+      expect(radio(element, 'Just me').tabIndex).toBe(-1);
+      expect(radio(element, '2 to 10').tabIndex).toBe(0);
+      expect(radio(element, '11 to 50').tabIndex).toBe(-1);
     });
 
     it('makes the first enabled card the tab stop when the checked card is disabled', async () => {
@@ -357,25 +357,25 @@ describe('CwRadioGroup', () => {
         'medium',
       );
 
-      expect(radio(element, '11 à 50').getAttribute('aria-checked')).toBe('true');
-      expect(radio(element, '11 à 50').tabIndex).toBe(-1);
-      expect(radio(element, 'Seul').tabIndex).toBe(0);
+      expect(radio(element, '11 to 50').getAttribute('aria-checked')).toBe('true');
+      expect(radio(element, '11 to 50').tabIndex).toBe(-1);
+      expect(radio(element, 'Just me').tabIndex).toBe(0);
     });
 
     it('keeps the tab stop on the checked card when a card is prepended, then moves it once that card is removed', async () => {
-      const agency: Option = { value: 'agency', label: 'Agence' };
+      const agency: Option = { value: 'agency', label: 'Agency' };
       component.options.set([agency, ...TEAM_SIZES]);
       await fixture.whenStable();
 
-      expect(radio(host, 'Agence').tabIndex).toBe(-1);
-      expect(radio(host, '11 à 50').tabIndex).toBe(0);
+      expect(radio(host, 'Agency').tabIndex).toBe(-1);
+      expect(radio(host, '11 to 50').tabIndex).toBe(0);
 
       component.options.set([agency, ...TEAM_SIZES.filter((option) => option.value !== 'medium')]);
       await fixture.whenStable();
 
       expect(component.size()).toBe('medium');
-      expect(radio(host, 'Agence').tabIndex).toBe(0);
-      for (const name of ['Seul', '2 à 10', 'Plus de 50']) {
+      expect(radio(host, 'Agency').tabIndex).toBe(0);
+      for (const name of ['Just me', '2 to 10', 'More than 50']) {
         expect(radio(host, name).tabIndex).toBe(-1);
       }
     });
@@ -386,31 +386,31 @@ describe('CwRadioGroup', () => {
       await form.whenStable();
       const element: HTMLElement = form.nativeElement as HTMLElement;
 
-      expect(radio(element, '11 à 50').getAttribute('aria-checked')).toBe('true');
-      expect(radio(element, '11 à 50').tabIndex).toBe(0);
-      expect(radio(element, 'Seul').tabIndex).toBe(-1);
+      expect(radio(element, '11 to 50').getAttribute('aria-checked')).toBe('true');
+      expect(radio(element, '11 to 50').tabIndex).toBe(0);
+      expect(radio(element, 'Just me').tabIndex).toBe(-1);
 
-      radio(element, '11 à 50').focus();
-      press(radio(element, '11 à 50'), 'ArrowUp');
+      radio(element, '11 to 50').focus();
+      press(radio(element, '11 to 50'), 'ArrowUp');
       await form.whenStable();
 
       expect(form.componentInstance.size.value).toBe('small');
-      expect(radio(element, '2 à 10').tabIndex).toBe(0);
+      expect(radio(element, '2 to 10').tabIndex).toBe(0);
     });
 
     it('renders when the cards change and the checked card is the third new one', async () => {
       component.options.set([
-        { value: 'a', label: 'Produit' },
+        { value: 'a', label: 'Product' },
         { value: 'b', label: 'Design' },
-        { value: 'c', label: 'Ingénierie' },
+        { value: 'c', label: 'Engineering' },
         { value: 'd', label: 'Marketing' },
       ]);
       component.size.set('c');
       await fixture.whenStable();
 
-      expect(radio(host, 'Ingénierie').getAttribute('aria-checked')).toBe('true');
-      expect(radio(host, 'Ingénierie').tabIndex).toBe(0);
-      expect(radio(host, 'Produit').tabIndex).toBe(-1);
+      expect(radio(host, 'Engineering').getAttribute('aria-checked')).toBe('true');
+      expect(radio(host, 'Engineering').tabIndex).toBe(0);
+      expect(radio(host, 'Product').tabIndex).toBe(-1);
     });
   });
 
@@ -428,56 +428,56 @@ describe('CwRadioGroup', () => {
     });
 
     it('reflects the value model and selects on click', async () => {
-      expect(radio(host, 'Liste').getAttribute('aria-checked')).toBe('true');
-      expect(group(host, 'Vue par défaut').dataset['orientation']).toBe('horizontal');
+      expect(radio(host, 'List').getAttribute('aria-checked')).toBe('true');
+      expect(group(host, 'Default view').dataset['orientation']).toBe('horizontal');
 
-      radio(host, 'Tableau').click();
+      radio(host, 'Board').click();
       await fixture.whenStable();
 
       expect(component.view()).toBe('board');
-      expect(radio(host, 'Tableau').getAttribute('aria-checked')).toBe('true');
-      expect(radio(host, 'Liste').getAttribute('aria-checked')).toBe('false');
+      expect(radio(host, 'Board').getAttribute('aria-checked')).toBe('true');
+      expect(radio(host, 'List').getAttribute('aria-checked')).toBe('false');
     });
 
     it('makes the selected option the only tab stop, or the first one without a value', () => {
-      expect(radio(host, 'Liste').tabIndex).toBe(0);
-      expect(radio(host, 'Tableau').tabIndex).toBe(-1);
+      expect(radio(host, 'List').tabIndex).toBe(0);
+      expect(radio(host, 'Board').tabIndex).toBe(-1);
       expect(radio(host, 'Public').tabIndex).toBe(0);
-      expect(radio(host, 'Privé').tabIndex).toBe(-1);
+      expect(radio(host, 'Private').tabIndex).toBe(-1);
     });
 
     it('selects with the arrows, skipping the disabled option and wrapping around', async () => {
-      radio(host, 'Liste').focus();
+      radio(host, 'List').focus();
 
-      press(radio(host, 'Liste'), 'ArrowRight');
+      press(radio(host, 'List'), 'ArrowRight');
       await fixture.whenStable();
       expect(component.view()).toBe('board');
-      expect(document.activeElement).toBe(radio(host, 'Tableau'));
+      expect(document.activeElement).toBe(radio(host, 'Board'));
 
-      press(radio(host, 'Tableau'), 'ArrowDown');
+      press(radio(host, 'Board'), 'ArrowDown');
       await fixture.whenStable();
       expect(component.view()).toBe('calendar');
       expect(radio(host, 'Gantt').disabled).toBe(true);
 
-      press(radio(host, 'Calendrier'), 'ArrowRight');
+      press(radio(host, 'Calendar'), 'ArrowRight');
       await fixture.whenStable();
       expect(component.view()).toBe('list');
 
-      press(radio(host, 'Liste'), 'ArrowUp');
+      press(radio(host, 'List'), 'ArrowUp');
       await fixture.whenStable();
       expect(component.view()).toBe('calendar');
-      expect(radio(host, 'Calendrier').tabIndex).toBe(0);
+      expect(radio(host, 'Calendar').tabIndex).toBe(0);
     });
 
     it('names a choice card by its content and selects it from anywhere in the card', async () => {
       const card: HTMLLabelElement | null = host.querySelector<HTMLLabelElement>(
-        `label[for="${radio(host, 'Privé').id}"]`,
+        `label[for="${radio(host, 'Private').id}"]`,
       );
       card?.click();
       await fixture.whenStable();
 
       expect(component.visibility()).toBe('private');
-      expect(radio(host, 'Privé').getAttribute('aria-checked')).toBe('true');
+      expect(radio(host, 'Private').getAttribute('aria-checked')).toBe('true');
     });
   });
 
@@ -790,9 +790,11 @@ describe('CwRadioGroup', () => {
     @Component({
       imports: [CwRadioGroup, CwRadioGroupItem, ReactiveFormsModule],
       template: `
-        <cw-radio-group ariaLabel="Visibilité" [formControl]="visibility">
+        <cw-radio-group ariaLabel="Visibility" [formControl]="visibility">
           <cw-radio-group-item id="r-public" value="public" /><label for="r-public">Public</label>
-          <cw-radio-group-item id="r-private" value="private" /><label for="r-private">Privé</label>
+          <cw-radio-group-item id="r-private" value="private" /><label for="r-private"
+            >Private</label
+          >
         </cw-radio-group>
       `,
     })
@@ -820,14 +822,14 @@ describe('CwRadioGroup', () => {
     fixture.autoDetectChanges();
     await fixture.whenStable();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
-    const visibility: HTMLElement = group(host, 'Visibilité');
+    const visibility: HTMLElement = group(host, 'Visibility');
 
     leave(radio(host, 'Public'));
     await fixture.whenStable();
     expect(visibility.getAttribute('aria-invalid')).toBe('true');
     expect(radio(host, 'Public').getAttribute('aria-invalid')).toBe('true');
 
-    radio(host, 'Privé').click();
+    radio(host, 'Private').click();
     await fixture.whenStable();
     expect(fixture.componentInstance.visibility.value).toBe('private');
     expect(visibility.hasAttribute('aria-invalid')).toBe(false);
@@ -852,10 +854,10 @@ describe('CwRadioGroup', () => {
     @Component({
       imports: [CwRadioGroup, CwRadioGroupItem, FormsModule],
       template: `
-        <cw-radio-group ariaLabel="Fréquence" [(ngModel)]="frequency">
-          <cw-radio-group-item id="f-now" value="now" /><label for="f-now">Immédiatement</label>
+        <cw-radio-group ariaLabel="Frequency" [(ngModel)]="frequency">
+          <cw-radio-group-item id="f-now" value="now" /><label for="f-now">Immediately</label>
           <cw-radio-group-item id="f-daily" value="daily" /><label for="f-daily"
-            >Résumé quotidien</label
+            >Daily digest</label
           >
         </cw-radio-group>
       `,
@@ -882,9 +884,9 @@ describe('CwRadioGroup', () => {
     await new Promise((resolve) => setTimeout(resolve));
     await fixture.whenStable();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
-    expect(radio(host, 'Résumé quotidien').getAttribute('aria-checked')).toBe('true');
+    expect(radio(host, 'Daily digest').getAttribute('aria-checked')).toBe('true');
 
-    radio(host, 'Immédiatement').click();
+    radio(host, 'Immediately').click();
     await fixture.whenStable();
     expect(fixture.componentInstance.frequency()).toBe('now');
   });
@@ -899,9 +901,11 @@ describe('CwRadioGroup', () => {
     @Component({
       imports: [CwRadioGroup, CwRadioGroupItem, FormField],
       template: `
-        <cw-radio-group ariaLabel="Visibilité" [formField]="space.visibility">
+        <cw-radio-group ariaLabel="Visibility" [formField]="space.visibility">
           <cw-radio-group-item id="s-public" value="public" /><label for="s-public">Public</label>
-          <cw-radio-group-item id="s-private" value="private" /><label for="s-private">Privé</label>
+          <cw-radio-group-item id="s-private" value="private" /><label for="s-private"
+            >Private</label
+          >
         </cw-radio-group>
       `,
     })
@@ -939,14 +943,14 @@ describe('CwRadioGroup', () => {
     fixture.autoDetectChanges();
     await fixture.whenStable();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
-    const visibility: HTMLElement = group(host, 'Visibilité');
+    const visibility: HTMLElement = group(host, 'Visibility');
     expect(visibility.getAttribute('aria-required')).toBe('true');
 
     leave(radio(host, 'Public'));
     await fixture.whenStable();
     expect(visibility.getAttribute('aria-invalid')).toBe('true');
 
-    radio(host, 'Privé').click();
+    radio(host, 'Private').click();
     await fixture.whenStable();
     expect(fixture.componentInstance.model().visibility).toBe('private');
 

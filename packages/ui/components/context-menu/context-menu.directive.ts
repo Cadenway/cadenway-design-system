@@ -34,7 +34,7 @@ const AT_POINT: readonly ConnectedPosition[] = [
   { originX: 'start', originY: 'top', overlayX: 'end', overlayY: 'bottom' },
 ];
 
-/* Sheet, "États": a 500 ms long press opens the menu on touch screens. */
+/* Sheet, "States": a 500 ms long press opens the menu on touch screens. */
 /**
  * Constant LONG_PRESS
  *
@@ -283,7 +283,7 @@ export class CwContextMenuTriggerFor {
     if (!shortcut || event.defaultPrevented || this.cwContextMenuDisabled()) return;
     if (isEditable(event.target)) return;
     event.preventDefault();
-    // Sheet, "Clavier": the menu opens on the focused element's top-left corner.
+    // Sheet, "Keyboard": the menu opens on the focused element's top-left corner.
     const focused: HTMLElement = event.target instanceof HTMLElement ? event.target : this.element;
     const { left, top }: DOMRect = focused.getBoundingClientRect();
     this.swallowUntil = performance.now() + SWALLOW_AFTER_OPEN;

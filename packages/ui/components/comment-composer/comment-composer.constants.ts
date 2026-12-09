@@ -5,58 +5,59 @@ import type { CwCommentComposerLabels, CwComposerCommand } from './comment-compo
  * Constant CW_COMPOSER_COMMANDS
  *
  * @description
- * The blocks offered after « / » by default (CommentComposer sheet, `commands`: title, lists, box,
+ * The blocks offered after “/” by default (CommentComposer sheet, `commands`: title, lists, box,
  * code, quote), with the labels and Markdown hints of its preview.
  *
  * @type {readonly CwComposerCommand[]}
  */
 export const CW_COMPOSER_COMMANDS: readonly CwComposerCommand[] = [
-  { kind: 'h2', label: 'Titre', hint: '##' },
-  { kind: 'li', label: 'Liste à puces', hint: '-' },
-  { kind: 'ol', label: 'Liste numérotée', hint: '1.' },
-  { kind: 'todo', label: 'Case à cocher', hint: '[ ]' },
-  { kind: 'code', label: 'Bloc de code', hint: '```' },
-  { kind: 'quote', label: 'Citation', hint: '>' },
+  { kind: 'h2', label: 'Heading', hint: '##' },
+  { kind: 'li', label: 'Bulleted list', hint: '-' },
+  { kind: 'ol', label: 'Numbered list', hint: '1.' },
+  { kind: 'todo', label: 'Checkbox', hint: '[ ]' },
+  { kind: 'code', label: 'Code block', hint: '```' },
+  { kind: 'quote', label: 'Quote', hint: '>' },
 ];
 
 /**
  * Constant CW_COMMENT_COMPOSER_LABELS
  *
  * @description
- * Default French texts of `cw-comment-composer` from the design system sheet and preview.
+ * Default English texts of `cw-comment-composer` from the design system sheet and preview,
+ * replaced with `provideCwCommentComposerLabels`.
  *
  * @type {CwCommentComposerLabels}
  */
 export const CW_COMMENT_COMPOSER_LABELS: CwCommentComposerLabels = {
-  editor: 'Commentaire',
-  toolbar: 'Mise en forme',
-  formatting: 'Mise en forme',
-  bold: 'Gras',
-  italic: 'Italique',
-  link: 'Lien',
-  bulletList: 'Liste à puces',
+  editor: 'Comment',
+  toolbar: 'Formatting',
+  formatting: 'Formatting',
+  bold: 'Bold',
+  italic: 'Italic',
+  link: 'Link',
+  bulletList: 'Bulleted list',
   code: 'Code',
-  mention: 'Mentionner une personne',
-  attach: 'Joindre un fichier',
-  send: 'Envoyer',
-  save: 'Enregistrer',
-  cancel: 'Annuler',
-  retry: 'Réessayer',
-  sendKeys: ['Ctrl', 'Entrée'],
+  mention: 'Mention someone',
+  attach: 'Attach a file',
+  send: 'Send',
+  save: 'Save',
+  cancel: 'Cancel',
+  retry: 'Retry',
+  sendKeys: ['Ctrl', 'Enter'],
 };
 
 /**
  * Constant PROVIDED_LABELS
  *
  * @description
- * Complete French defaults used by the labels provider and token.
+ * Complete English defaults used by the labels provider and token.
  *
  * @type {CwCommentComposerProvidedLabels}
  */
 const PROVIDED_LABELS: CwCommentComposerProvidedLabels = {
   ...CW_COMMENT_COMPOSER_LABELS,
-  placeholder: 'Écrire un commentaire…',
-  disabledText: 'Commentaires désactivés',
+  placeholder: 'Write a comment…',
+  disabledText: 'Comments are turned off',
   commands: CW_COMPOSER_COMMANDS,
 };
 
@@ -64,7 +65,7 @@ const PROVIDED_LABELS: CwCommentComposerProvidedLabels = {
  * Function getProvidedLabels
  *
  * @description
- * Returns the complete French defaults for the provider and token.
+ * Returns the complete English defaults for the provider and token.
  *
  * @returns {CwCommentComposerProvidedLabels} Complete default texts.
  */

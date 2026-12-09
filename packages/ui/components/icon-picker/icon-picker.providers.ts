@@ -9,7 +9,7 @@ import type { CwIconPickerLabels } from './icon-picker.types';
  * Function provideCwIconPickerLabels
  *
  * @description
- * Replaces texts below this injector, merging over parent and French defaults. The `ariaLabel`
+ * Replaces texts below this injector, merging over parent and English defaults. The `ariaLabel`
  * input still overrides `name`. A factory runs once in an injection context when first read.
  *
  * @param {Partial<CwIconPickerLabels> | (() => Partial<CwIconPickerLabels>)} labels - Texts or a factory returning them.

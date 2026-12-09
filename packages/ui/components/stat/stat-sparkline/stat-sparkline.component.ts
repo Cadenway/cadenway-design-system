@@ -128,7 +128,7 @@ function round(value: number): number {
  * @description
  * The 80 × 28 px mini chart of a stat, drawn right of its value: a `line` in `chart-1` with its
  * area and an end dot (a 7-day trend), or `bar` in `chart-2` with the last bar stressed (volume
- * per day). Stat sheet of the Design System artifact, "Mini-graphique".
+ * per day). Stat sheet of the Design System artifact, "Sparkline".
  *
  * Project it into `cw-stat`. Decorative (`aria-hidden`): the value and the change carry the
  * information, so never put a fact only in the sparkline. Values must be finite numbers; the line

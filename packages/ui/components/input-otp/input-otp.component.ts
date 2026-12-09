@@ -500,7 +500,7 @@ export class CwInputOtp implements FormValueControl<string>, ControlValueAccesso
   protected onBeforeInput(event: InputEvent): void {
     if (event.inputType !== 'insertText' || !event.data) return;
     // A typed character replaces the box under the caret instead of being inserted before it, and a
-    // refused character never reaches the input (Input OTP sheet, "Clavier").
+    // refused character never reaches the input (Input OTP sheet, "Keyboard").
     event.preventDefault();
     const typed: string = clean(event.data, this.charset(), this.length());
     if (!typed) return;

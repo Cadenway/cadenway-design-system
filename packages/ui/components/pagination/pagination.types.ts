@@ -2,7 +2,7 @@
  * Type CwPaginationVariant
  *
  * @description
- * Layout of a pagination: numbered pages (`full`) or « Précédent · Page 3 sur 12 · Suivant ».
+ * Layout of a pagination: numbered pages (`full`) or “Previous · Page 3 of 12 · Next”.
  *
  * @type {'full' | 'simple'}
  */
@@ -22,7 +22,7 @@ export type CwPaginationSize = 'default' | 'sm';
  * Interface CwPaginationLabels
  *
  * @description
- * The texts of a pagination, French by default (Pagination sheet of the Design System artifact).
+ * The texts of a pagination, English by default (Pagination sheet of the Design System artifact).
  */
 export interface CwPaginationLabels {
   // #region Properties
@@ -97,7 +97,7 @@ export interface CwPaginationLabels {
    * @readonly
    *
    * @description
-   * Word before a page number: « Page 6 », « Page 3 sur 12 ».
+   * Word before a page number: “Page 6”, “Page 3 of 12”.
    *
    * @type {string}
    */
@@ -108,7 +108,7 @@ export interface CwPaginationLabels {
    * @readonly
    *
    * @description
-   * Word between a position and a total: « Page 3 sur 12 », « 51–75 sur 286 ».
+   * Word between a position and a total: “Page 3 of 12”, “51–75 of 286”.
    *
    * @type {string}
    */

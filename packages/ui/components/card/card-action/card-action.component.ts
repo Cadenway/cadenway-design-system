@@ -6,7 +6,7 @@ import { Component } from '@angular/core';
  *
  * @description
  * The action of a card header, on the right of the title and description: one `outline` `sm`
- * button (« Inviter »).
+ * button (“Invite”).
  */
 @Component({
   selector: 'cw-card-action',

@@ -66,37 +66,37 @@ export const States: Story = {
       <div class="grid w-96 gap-5">
         <cw-field>
           <label cwFieldLabel>Description</label>
-          <textarea cwTextarea placeholder="Ajoutez du contexte, des liens, des critères d'acceptation…"></textarea>
+          <textarea cwTextarea placeholder="Add context, links, acceptance criteria…"></textarea>
         </cw-field>
         <cw-field>
-          <label cwFieldLabel>Description de la correction</label>
-          <textarea cwTextarea maxlength="5000">L'export CSV perd les accents dans les noms de colonnes. Forcer l'UTF-8 avec BOM pour qu'Excel les lise correctement.</textarea>
+          <label cwFieldLabel>Fix description</label>
+          <textarea cwTextarea maxlength="5000">The CSV export drops accents from column names. Force UTF-8 with a BOM so that Excel reads them correctly.</textarea>
           <div class="flex justify-between gap-2">
-            <cw-field-description>Markdown accepté.</cw-field-description>
-            <span class="text-xs text-muted-foreground tabular-nums">118 / 5 000</span>
+            <cw-field-description>Markdown supported.</cw-field-description>
+            <span class="text-xs text-muted-foreground tabular-nums">107 / 5,000</span>
           </div>
         </cw-field>
         <cw-field>
-          <label cwFieldLabel>Description d'origine</label>
-          <textarea cwTextarea readonly>Importée depuis Trello le 3 nov. 2026.</textarea>
-          <cw-field-description>Conservée telle quelle après l'import.</cw-field-description>
+          <label cwFieldLabel>Original description</label>
+          <textarea cwTextarea readonly>Imported from Trello on Nov 3, 2026.</textarea>
+          <cw-field-description>Kept as is after the import.</cw-field-description>
         </cw-field>
         <cw-field disabled>
-          <label cwFieldLabel>Message d'automatisation</label>
-          <textarea cwTextarea disabled [value]="'La tâche {nom} est passée à Terminé.'"></textarea>
+          <label cwFieldLabel>Automation message</label>
+          <textarea cwTextarea disabled [value]="'Task {name} moved to Done.'"></textarea>
         </cw-field>
         <cw-field invalid>
-          <label cwFieldLabel>Motif du blocage</label>
-          <textarea cwTextarea placeholder="Ce qui empêche d'avancer"></textarea>
-          <cw-field-error>Expliquez ce qui bloque la tâche.</cw-field-error>
+          <label cwFieldLabel>Blocking reason</label>
+          <textarea cwTextarea placeholder="What is holding the task up"></textarea>
+          <cw-field-error>Explain what is blocking the task.</cw-field-error>
         </cw-field>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-    const reason: HTMLElement = within(light(canvasElement)).getByLabelText('Motif du blocage');
+    const reason: HTMLElement = within(light(canvasElement)).getByLabelText('Blocking reason');
 
     await expect(reason).toHaveAttribute('aria-invalid', 'true');
-    await expect(reason).toHaveAccessibleDescription('Expliquez ce qui bloque la tâche.');
+    await expect(reason).toHaveAccessibleDescription('Explain what is blocking the task.');
   },
 };
 
@@ -105,8 +105,8 @@ export const FixedHeight: Story = {
   render: () => ({
     template: `
       <cw-field class="w-96">
-        <label cwFieldLabel>Note de version</label>
-        <textarea cwTextarea [autoResize]="false" rows="4">Export CSV : les accents sont conservés.</textarea>
+        <label cwFieldLabel>Release note</label>
+        <textarea cwTextarea [autoResize]="false" rows="4">CSV export: accents are kept.</textarea>
       </cw-field>`,
   }),
 };
@@ -116,16 +116,16 @@ export const Keyboard: Story = {
   render: () => ({
     template: `
       <cw-field class="w-96">
-        <label cwFieldLabel>Motif du blocage</label>
+        <label cwFieldLabel>Blocking reason</label>
         <textarea cwTextarea></textarea>
       </cw-field>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-    const reason: HTMLElement = within(light(canvasElement)).getByLabelText('Motif du blocage');
+    const reason: HTMLElement = within(light(canvasElement)).getByLabelText('Blocking reason');
 
     await userEvent.tab();
     await expect(reason).toHaveFocus();
-    await userEvent.keyboard('En attente de la revue{Enter}de sécurité.');
-    await expect(reason).toHaveValue('En attente de la revue\nde sécurité.');
+    await userEvent.keyboard('Waiting for the security{Enter}review.');
+    await expect(reason).toHaveValue('Waiting for the security\nreview.');
   },
 };

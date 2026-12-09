@@ -144,16 +144,16 @@ export const Keyboard: Story = {
     const scope: { getByRole: (role: string, options: { name: string }) => HTMLElement } = within(
       light(canvasElement),
     );
-    const tenth: HTMLElement = scope.getByRole('button', { name: '10 novembre 2026' });
+    const tenth: HTMLElement = scope.getByRole('button', { name: 'November 10, 2026' });
     tenth.focus();
     await expect(tenth).toHaveFocus();
 
     await userEvent.keyboard('{ArrowRight}');
-    await expect(scope.getByRole('button', { name: '12 novembre 2026' })).toHaveFocus();
+    await expect(scope.getByRole('button', { name: 'November 12, 2026' })).toHaveFocus();
 
     await userEvent.keyboard('{PageDown}');
-    await expect(scope.getByRole('grid', { name: 'décembre 2026' })).toBeInTheDocument();
-    const twelfth: HTMLElement = scope.getByRole('button', { name: '12 décembre 2026' });
+    await expect(scope.getByRole('grid', { name: 'December 2026' })).toBeInTheDocument();
+    const twelfth: HTMLElement = scope.getByRole('button', { name: 'December 12, 2026' });
     await expect(twelfth).toHaveFocus();
 
     await userEvent.keyboard('{Enter}');
@@ -171,25 +171,25 @@ export const InPopover: Story = {
     props: { holidays, due: new Date(2026, 10, 18) },
     template: `
       <button cwButton variant="outline" [cwPopoverTrigger]="duePicker">
-        Échéance
+        Due date
       </button>
-      <cw-popover #duePicker ariaLabel="Échéance">
+      <cw-popover #duePicker ariaLabel="Due date">
         <cw-calendar initialFocus [selected]="due" [disabledDates]="holidays" />
       </cw-popover>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const trigger: HTMLElement = within(light(canvasElement)).getByRole('button', {
-      name: 'Échéance',
+      name: 'Due date',
     });
     await userEvent.click(trigger);
     const panel: HTMLElement = await within(document.body).findByRole('dialog', {
-      name: 'Échéance',
+      name: 'Due date',
     });
     await waitFor(() =>
-      expect(within(panel).getByRole('button', { name: '18 novembre 2026' })).toHaveFocus(),
+      expect(within(panel).getByRole('button', { name: 'November 18, 2026' })).toHaveFocus(),
     );
     await userEvent.keyboard('{ArrowRight}');
-    await expect(within(panel).getByRole('button', { name: '19 novembre 2026' })).toHaveFocus();
+    await expect(within(panel).getByRole('button', { name: 'November 19, 2026' })).toHaveFocus();
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(trigger).toHaveFocus());
   },
@@ -218,19 +218,19 @@ export const SaturdayFirst: Story = {
       .slice(1)
       .map((header: HTMLElement) => header.getAttribute('aria-label'));
     await expect(weekdays).toEqual([
-      'samedi',
-      'dimanche',
-      'lundi',
-      'mardi',
-      'mercredi',
-      'jeudi',
-      'vendredi',
+      'Saturday',
+      'Sunday',
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
     ]);
-    scope.getByRole('button', { name: '18 novembre 2026' }).focus();
+    scope.getByRole('button', { name: 'November 18, 2026' }).focus();
     await userEvent.keyboard('{Home}');
-    await expect(scope.getByRole('button', { name: '14 novembre 2026' })).toHaveFocus();
+    await expect(scope.getByRole('button', { name: 'November 14, 2026' })).toHaveFocus();
     await userEvent.keyboard('{End}');
-    await expect(scope.getByRole('button', { name: '20 novembre 2026' })).toHaveFocus();
+    await expect(scope.getByRole('button', { name: 'November 20, 2026' })).toHaveFocus();
   },
 };
 
@@ -245,9 +245,9 @@ export const SundayFirst: Story = {
   }),
 };
 
-/** `provideCwLocale('en-US')` around the calendar: English month, weekdays and day names. */
+/** `provideCwLocale('de-DE')` around the calendar: German month, weekdays and day names. */
 export const ProvidedLocale: Story = {
-  decorators: [applicationConfig({ providers: [provideCwLocale('en-US')] })],
+  decorators: [applicationConfig({ providers: [provideCwLocale('de-DE')] })],
   render: () => ({
     props: { november, due: new Date(2026, 10, 18) },
     template: `<cw-calendar [month]="november" [selected]="due" />`,
@@ -257,6 +257,6 @@ export const ProvidedLocale: Story = {
       light(canvasElement),
     );
     await expect(scope.getByRole('grid', { name: 'November 2026' })).toBeInTheDocument();
-    await expect(scope.getByRole('button', { name: 'November 18, 2026' })).toBeInTheDocument();
+    await expect(scope.getByRole('button', { name: '18. November 2026' })).toBeInTheDocument();
   },
 };

@@ -113,7 +113,7 @@ function registered(
  * Component CwSidebarItem
  *
  * @description
- * A link of the sidebar: icon, label, count (Sidebar sheet of the Design System artifact). Put it on an `<a>` inside a `cw-sidebar-group` or a `cw-sidebar-space` (where it is a 28 px sub-item); the label is its content. `icon` is an ng-icons name of the Bold weight; the current item shows the Fill weight in `text-primary` when it is registered (`provideIcons`) or an icon loader is provided (`provideNgIconLoader`), else the Bold one; `activeIcon` names another current icon, or `null` keeps `icon`. `color` gives the icon a hue of the palette (a list's color). A `ng-template[cwSidebarItemBadge]` shows right after the label, outside the rail (a lock, a badge; part of the link's name). `count` is shown muted on the right (open tasks, unread) and read after the label as `countLabel` (« 3 non lus »), or as the number, inside the label element so a screen reader reads « Boîte de réception, 3 non lus » in one piece. `active` marks the current page: `data-active="true"`, `aria-current="page"`, a `bg-primary/5` tint with `text-primary` and `font-medium`, and the Fill icon (mockup App.dc.html: selected is violet); bind it to the router (`routerLinkActive`), which `@cadenway/ui` does not depend on. In the icon rail the item is a 32 px icon button named by its label and count, with a tooltip on the right (`tooltip`, by default the label and the count) on hover and keyboard focus; the count becomes a dot. Following the link closes the phone drawer.
+ * A link of the sidebar: icon, label, count (Sidebar sheet of the Design System artifact). Put it on an `<a>` inside a `cw-sidebar-group` or a `cw-sidebar-space` (where it is a 28 px sub-item); the label is its content. `icon` is an ng-icons name of the Bold weight; the current item shows the Fill weight in `text-primary` when it is registered (`provideIcons`) or an icon loader is provided (`provideNgIconLoader`), else the Bold one; `activeIcon` names another current icon, or `null` keeps `icon`. `color` gives the icon a hue of the palette (a list's color). A `ng-template[cwSidebarItemBadge]` shows right after the label, outside the rail (a lock, a badge; part of the link's name). `count` is shown muted on the right (open tasks, unread) and read after the label as `countLabel` (“3 unread”), or as the number, inside the label element so a screen reader reads “Inbox, 3 unread” in one piece. `active` marks the current page: `data-active="true"`, `aria-current="page"`, a `bg-primary/5` tint with `text-primary` and `font-medium`, and the Fill icon (mockup App.dc.html: selected is violet); bind it to the router (`routerLinkActive`), which `@cadenway/ui` does not depend on. In the icon rail the item is a 32 px icon button named by its label and count, with a tooltip on the right (`tooltip`, by default the label and the count) on hover and keyboard focus; the count becomes a dot. Following the link closes the phone drawer.
  */
 @Component({
   selector: 'a[cwSidebarItem]',
@@ -200,7 +200,7 @@ export class CwSidebarItem {
    * Property countLabel
    *
    * @description
-   * Spoken form of the count, read after the label (« 3 non lus »); the number by default.
+   * Spoken form of the count, read after the label (“3 unread”); the number by default.
    *
    * @type {InputSignal<string | undefined>}
    * @readonly
@@ -211,7 +211,7 @@ export class CwSidebarItem {
    * Property tooltip
    *
    * @description
-   * Text of the rail's tooltip; the label and the count by default (« Boîte de réception · 3 »).
+   * Text of the rail's tooltip; the label and the count by default (“Inbox · 3”).
    *
    * @type {InputSignal<string | undefined>}
    * @readonly

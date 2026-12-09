@@ -117,23 +117,23 @@ type Story = StoryObj;
  */
 const STATUS_ICONS: readonly CwIconPickerOption[] = [
   { value: 'phosphorChatCircleBold', label: 'Message' },
-  { value: 'phosphorUsersThreeBold', label: 'Réunion' },
-  { value: 'phosphorAirplaneBold', label: 'Voyage' },
-  { value: 'phosphorCarBold', label: 'Trajet' },
+  { value: 'phosphorUsersThreeBold', label: 'Meeting' },
+  { value: 'phosphorAirplaneBold', label: 'Travel' },
+  { value: 'phosphorCarBold', label: 'Commute' },
   { value: 'phosphorTrainBold', label: 'Train' },
-  { value: 'phosphorHouseBold', label: 'Télétravail' },
-  { value: 'phosphorHeadphonesBold', label: 'Concentration' },
-  { value: 'phosphorCodeBold', label: 'Développement' },
-  { value: 'phosphorPencilSimpleBold', label: 'Rédaction' },
-  { value: 'phosphorLightbulbBold', label: 'Idée' },
-  { value: 'phosphorCalendarBold', label: 'Agenda' },
+  { value: 'phosphorHouseBold', label: 'Remote work' },
+  { value: 'phosphorHeadphonesBold', label: 'Focus' },
+  { value: 'phosphorCodeBold', label: 'Development' },
+  { value: 'phosphorPencilSimpleBold', label: 'Writing' },
+  { value: 'phosphorLightbulbBold', label: 'Idea' },
+  { value: 'phosphorCalendarBold', label: 'Calendar' },
   { value: 'phosphorCoffeeBold', label: 'Pause' },
-  { value: 'phosphorForkKnifeBold', label: 'Repas' },
+  { value: 'phosphorForkKnifeBold', label: 'Meal' },
   { value: 'phosphorBarbellBold', label: 'Sport' },
-  { value: 'phosphorBookBold', label: 'Formation' },
-  { value: 'phosphorThermometerBold', label: 'Malade' },
-  { value: 'phosphorSunHorizonBold', label: 'Congé' },
-  { value: 'phosphorMoonBold', label: 'Repos' },
+  { value: 'phosphorBookBold', label: 'Training' },
+  { value: 'phosphorThermometerBold', label: 'Sick' },
+  { value: 'phosphorSunHorizonBold', label: 'Time off' },
+  { value: 'phosphorMoonBold', label: 'Rest' },
 ];
 
 /**
@@ -146,16 +146,16 @@ const STATUS_ICONS: readonly CwIconPickerOption[] = [
  * @type {readonly CwIconPickerOption[]}
  */
 const SPACE_ICONS: readonly CwIconPickerOption[] = [
-  { value: null, label: 'Initiale', text: 'P' },
-  { value: 'rocket', label: 'Fusée', icon: 'phosphorRocketBold' },
-  { value: 'paint', label: 'Pinceau', icon: 'phosphorPaintBrushBold' },
-  { value: 'megaphone', label: 'Mégaphone', icon: 'phosphorMegaphoneBold' },
-  { value: 'gear', label: 'Engrenage', icon: 'phosphorGearBold' },
+  { value: null, label: 'Initial', text: 'P' },
+  { value: 'rocket', label: 'Rocket', icon: 'phosphorRocketBold' },
+  { value: 'paint', label: 'Brush', icon: 'phosphorPaintBrushBold' },
+  { value: 'megaphone', label: 'Megaphone', icon: 'phosphorMegaphoneBold' },
+  { value: 'gear', label: 'Gear', icon: 'phosphorGearBold' },
   { value: 'code', label: 'Code', icon: 'phosphorCodeBold' },
-  { value: 'bug', label: 'Bogue', icon: 'phosphorBugBold' },
-  { value: 'lightning', label: 'Éclair', icon: 'phosphorLightningBold' },
-  { value: 'target', label: 'Cible', icon: 'phosphorTargetBold' },
-  { value: 'flag', label: 'Drapeau', icon: 'phosphorFlagBold' },
+  { value: 'bug', label: 'Bug', icon: 'phosphorBugBold' },
+  { value: 'lightning', label: 'Lightning', icon: 'phosphorLightningBold' },
+  { value: 'target', label: 'Target', icon: 'phosphorTargetBold' },
+  { value: 'flag', label: 'Flag', icon: 'phosphorFlagBold' },
 ];
 
 /**
@@ -178,7 +178,7 @@ function light(canvasElement: HTMLElement): HTMLElement {
 export const Default: Story = {
   render: () => ({
     props: { options: STATUS_ICONS },
-    template: `<cw-icon-picker ariaLabel="Icône du message" [options]="options" />`,
+    template: `<cw-icon-picker ariaLabel="Message icon" [options]="options" />`,
   }),
 };
 
@@ -190,13 +190,13 @@ export const WithValue: Story = {
       <cw-input-group size="sm" class="w-80">
         <cw-input-group-addon>
           <cw-icon-picker
-            ariaLabel="Icône du message"
+            ariaLabel="Message icon"
             size="icon-xs"
             value="phosphorUsersThreeBold"
             [options]="options"
           />
         </cw-input-group-addon>
-        <input cwInputGroupInput aria-label="Message de statut" placeholder="Que faites-vous ?" value="En réunion" />
+        <input cwInputGroupInput aria-label="Status message" placeholder="What are you up to?" value="In a meeting" />
       </cw-input-group>`,
   }),
 };
@@ -205,7 +205,7 @@ export const WithValue: Story = {
 export const Disabled: Story = {
   render: () => ({
     props: { options: STATUS_ICONS },
-    template: `<cw-icon-picker ariaLabel="Icône du message" value="phosphorCoffeeBold" disabled [options]="options" />`,
+    template: `<cw-icon-picker ariaLabel="Message icon" value="phosphorCoffeeBold" disabled [options]="options" />`,
   }),
 };
 
@@ -213,15 +213,15 @@ export const Disabled: Story = {
 export const OpenAndClose: Story = {
   render: () => ({
     props: { options: STATUS_ICONS },
-    template: `<cw-icon-picker ariaLabel="Icône du message" value="phosphorChatCircleBold" [options]="options" />`,
+    template: `<cw-icon-picker ariaLabel="Message icon" value="phosphorChatCircleBold" [options]="options" />`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const trigger: HTMLElement = within(light(canvasElement)).getByRole('button', {
-      name: 'Icône du message : Message. Changer',
+      name: 'Message icon: Message. Change',
     });
     await userEvent.click(trigger);
     const grid: HTMLElement = await within(document.body).findByRole('listbox', {
-      name: 'Icône du message',
+      name: 'Message icon',
     });
     await expect(getComputedStyle(grid).gap).toBe('8px');
     await waitFor(() =>
@@ -242,26 +242,26 @@ export const OpenAndClose: Story = {
 export const KeyboardPick: Story = {
   render: () => ({
     props: { options: STATUS_ICONS },
-    template: `<cw-icon-picker ariaLabel="Icône du message" value="phosphorChatCircleBold" [options]="options" />`,
+    template: `<cw-icon-picker ariaLabel="Message icon" value="phosphorChatCircleBold" [options]="options" />`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const trigger: HTMLElement = within(light(canvasElement)).getByRole('button', {
-      name: 'Icône du message : Message. Changer',
+      name: 'Message icon: Message. Change',
     });
     trigger.focus();
     await userEvent.keyboard('{ArrowDown}');
     const grid: HTMLElement = await within(document.body).findByRole('listbox', {
-      name: 'Icône du message',
+      name: 'Message icon',
     });
     await waitFor(() =>
       expect(within(grid).getByRole('option', { name: 'Message' })).toHaveFocus(),
     );
     await userEvent.keyboard('{ArrowRight}{ArrowDown}');
-    await expect(within(grid).getByRole('option', { name: 'Développement' })).toHaveFocus();
+    await expect(within(grid).getByRole('option', { name: 'Development' })).toHaveFocus();
     await userEvent.keyboard('{Enter}');
     await waitFor(() => expect(within(document.body).queryByRole('listbox')).toBeNull());
     await expect(trigger).toHaveFocus();
-    await expect(trigger).toHaveAccessibleName('Icône du message : Développement. Changer');
+    await expect(trigger).toHaveAccessibleName('Message icon: Development. Change');
   },
 };
 
@@ -281,7 +281,7 @@ const changingOptions: WritableSignal<readonly CwIconPickerOption[]> =
  * Function openOnLast
  *
  * @description
- * Opens the light theme picker and moves the focus to its last option, « Repos ».
+ * Opens the light theme picker and moves the focus to its last option, “Rest”.
  *
  * @param {HTMLElement} canvasElement - Story canvas containing the themed examples.
  * @returns {Promise<HTMLElement>} The open grid.
@@ -289,20 +289,20 @@ const changingOptions: WritableSignal<readonly CwIconPickerOption[]> =
 async function openOnLast(canvasElement: HTMLElement): Promise<HTMLElement> {
   await userEvent.click(
     within(light(canvasElement)).getByRole('button', {
-      name: 'Icône du message : Message. Changer',
+      name: 'Message icon: Message. Change',
     }),
   );
   const grid: HTMLElement = await within(document.body).findByRole('listbox', {
-    name: 'Icône du message',
+    name: 'Message icon',
   });
   await waitFor(() => expect(within(grid).getByRole('option', { name: 'Message' })).toHaveFocus());
   await userEvent.keyboard('{End}');
-  await expect(within(grid).getByRole('option', { name: 'Repos' })).toHaveFocus();
+  await expect(within(grid).getByRole('option', { name: 'Rest' })).toHaveFocus();
   return grid;
 }
 
 /**
- * The options shrink while the grid is open and the removed « Repos » has the focus: the focus
+ * The options shrink while the grid is open and the removed “Rest” has the focus: the focus
  * moves to the current option, the only Tab stop, and the arrows go on from there.
  */
 export const OptionsShrinkWhileOpen: Story = {
@@ -310,24 +310,24 @@ export const OptionsShrinkWhileOpen: Story = {
     changingOptions.set(STATUS_ICONS);
     return {
       props: { options: changingOptions },
-      template: `<cw-icon-picker ariaLabel="Icône du message" value="phosphorChatCircleBold" [options]="options()" />`,
+      template: `<cw-icon-picker ariaLabel="Message icon" value="phosphorChatCircleBold" [options]="options()" />`,
     };
   },
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const grid: HTMLElement = await openOnLast(canvasElement);
     changingOptions.set(STATUS_ICONS.slice(0, 12));
-    await waitFor(() => expect(within(grid).queryByRole('option', { name: 'Repos' })).toBeNull());
+    await waitFor(() => expect(within(grid).queryByRole('option', { name: 'Rest' })).toBeNull());
     const current: HTMLElement = within(grid).getByRole('option', { name: 'Message' });
     await waitFor(() => expect(current).toHaveFocus());
     await expect(current).toHaveAttribute('tabindex', '0');
     await userEvent.keyboard('{ArrowRight}');
-    await expect(within(grid).getByRole('option', { name: 'Réunion' })).toHaveFocus();
+    await expect(within(grid).getByRole('option', { name: 'Meeting' })).toHaveFocus();
     await userEvent.keyboard('{Escape}');
   },
 };
 
 /**
- * The options are reordered while the grid is open: the focused « Repos » moves to the first cell
+ * The options are reordered while the grid is open: the focused “Rest” moves to the first cell
  * and keeps the focus and the Tab stop.
  */
 export const OptionsReorderWhileOpen: Story = {
@@ -335,20 +335,20 @@ export const OptionsReorderWhileOpen: Story = {
     changingOptions.set(STATUS_ICONS);
     return {
       props: { options: changingOptions },
-      template: `<cw-icon-picker ariaLabel="Icône du message" value="phosphorChatCircleBold" [options]="options()" />`,
+      template: `<cw-icon-picker ariaLabel="Message icon" value="phosphorChatCircleBold" [options]="options()" />`,
     };
   },
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const grid: HTMLElement = await openOnLast(canvasElement);
     changingOptions.set([...STATUS_ICONS].reverse());
     await waitFor(() =>
-      expect(within(grid).getAllByRole('option')[0]).toHaveAccessibleName('Repos'),
+      expect(within(grid).getAllByRole('option')[0]).toHaveAccessibleName('Rest'),
     );
-    const moved: HTMLElement = within(grid).getByRole('option', { name: 'Repos' });
+    const moved: HTMLElement = within(grid).getByRole('option', { name: 'Rest' });
     await waitFor(() => expect(moved).toHaveFocus());
     await expect(moved).toHaveAttribute('tabindex', '0');
     await userEvent.keyboard('{ArrowRight}');
-    await expect(within(grid).getByRole('option', { name: 'Congé' })).toHaveFocus();
+    await expect(within(grid).getByRole('option', { name: 'Time off' })).toHaveFocus();
     await userEvent.keyboard('{Escape}');
   },
 };
@@ -359,18 +359,18 @@ export const Inline: Story = {
     props: { options: SPACE_ICONS },
     template: `
       <div class="flex flex-col gap-2">
-        <span class="text-sm leading-none font-medium select-none">Icône</span>
-        <cw-icon-picker variant="inline" ariaLabel="Icône" [columns]="9" value="rocket" [options]="options" />
+        <span class="text-sm leading-none font-medium select-none">Icon</span>
+        <cw-icon-picker variant="inline" ariaLabel="Icon" [columns]="9" value="rocket" [options]="options" />
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-    const grid: HTMLElement = within(light(canvasElement)).getByRole('listbox', { name: 'Icône' });
+    const grid: HTMLElement = within(light(canvasElement)).getByRole('listbox', { name: 'Icon' });
     await expect(getComputedStyle(grid).gap).toBe('8px');
-    const rocket: HTMLElement = within(grid).getByRole('option', { name: 'Fusée' });
+    const rocket: HTMLElement = within(grid).getByRole('option', { name: 'Rocket' });
     await expect(rocket).toHaveAttribute('aria-selected', 'true');
     rocket.focus();
     await userEvent.keyboard('{ArrowLeft}');
-    const initial: HTMLElement = within(grid).getByRole('option', { name: 'Initiale' });
+    const initial: HTMLElement = within(grid).getByRole('option', { name: 'Initial' });
     await expect(initial).toHaveFocus();
     await expect(initial).toHaveAttribute('aria-selected', 'true');
   },

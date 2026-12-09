@@ -89,7 +89,7 @@ const ENTRIES: CwTimeEntry[] = [
     person: { name: 'Léa Martin' },
     date: NOW,
     duration: 42 * MINUTE + 10_000,
-    note: "Correctif de l'export",
+    note: 'Export fix',
     billable: true,
     running: true,
   },
@@ -98,7 +98,7 @@ const ENTRIES: CwTimeEntry[] = [
     person: { name: 'Karim Benali' },
     date: YESTERDAY,
     duration: 90 * MINUTE,
-    note: 'Revue du correctif',
+    note: 'Fix review',
     billable: true,
   },
   {
@@ -106,12 +106,12 @@ const ENTRIES: CwTimeEntry[] = [
     person: { name: 'Léa Martin' },
     date: new Date(2026, 10, 10),
     duration: 33 * MINUTE,
-    note: 'Reproduction avec 2 000 lignes',
+    note: 'Reproduction with 2,000 rows',
   },
   { id: '4', person: { name: 'Inès Duval' }, date: new Date(2026, 10, 9), duration: 48 * MINUTE },
 ];
 
-/** The timer stopped, running (dot, live duration, « depuis 14:05 ») and paused. */
+/** The timer stopped, running (dot, live duration, “since 02:05 PM”) and paused. */
 export const States: Story = {
   render: () => ({
     props: { startedAt: new Date(2026, 10, 13, 14, 5), total: 213 * MINUTE },
@@ -124,7 +124,7 @@ export const States: Story = {
   }),
 };
 
-/** Within the estimate: the fill in ink, « 1 h 15 restantes ». */
+/** Within the estimate: the fill in ink, “1 h 15 left”. */
 export const WithinEstimate: Story = {
   render: () => ({
     props: { total: 105 * MINUTE, estimate: 180 * MINUTE },
@@ -132,7 +132,7 @@ export const WithinEstimate: Story = {
   }),
 };
 
-/** Over the estimate: the mark at the estimate, the excess in grenat, « +33 min »; billable line. */
+/** Over the estimate: the mark at the estimate, the excess in grenat, “+33 min”; billable line. */
 export const OverEstimate: Story = {
   render: () => ({
     props: { total: 213 * MINUTE, estimate: 180 * MINUTE, billable: 180 * MINUTE },
@@ -163,7 +163,7 @@ export const EntryForm: Story = {
       getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
       getByText: (text: string) => HTMLElement;
     } = within(light(canvasElement));
-    const field: HTMLElement = scope.getByRole('textbox', { name: 'Durée' });
+    const field: HTMLElement = scope.getByRole('textbox', { name: 'Duration' });
     await userEvent.type(field, '1h30');
     await expect(scope.getByText('= 1 h 30')).toBeInTheDocument();
   },
@@ -179,7 +179,7 @@ export const EntryFormError: Story = {
       getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
       getByText: (text: string) => HTMLElement;
     } = within(light(canvasElement));
-    const field: HTMLElement = scope.getByRole('textbox', { name: 'Durée' });
+    const field: HTMLElement = scope.getByRole('textbox', { name: 'Duration' });
     await userEvent.type(field, '1h3O{Enter}');
     await expect(field).toHaveAttribute('aria-invalid', 'true');
   },
@@ -215,13 +215,11 @@ export const Full: Story = {
       getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
       getByText: (text: string) => HTMLElement;
     } = within(light(canvasElement));
-    const start: HTMLElement = scope.getByRole('button', { name: 'Démarrer le minuteur' });
+    const start: HTMLElement = scope.getByRole('button', { name: 'Start timer' });
     start.focus();
     await userEvent.keyboard('{Enter}');
-    await expect(
-      scope.getByRole('button', { name: 'Arrêter le minuteur et enregistrer' }),
-    ).toBeInTheDocument();
+    await expect(scope.getByRole('button', { name: 'Stop timer and save' })).toBeInTheDocument();
     await userEvent.keyboard('{Enter}');
-    await expect(scope.getByRole('button', { name: 'Démarrer le minuteur' })).toBeInTheDocument();
+    await expect(scope.getByRole('button', { name: 'Start timer' })).toBeInTheDocument();
   },
 };

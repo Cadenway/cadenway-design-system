@@ -2,7 +2,7 @@
  * Type CwHeatGridLevel
  *
  * @description
- * Load level of a cell or a row against its capacity: `none` without any value, `available` up to the `high` share of the capacity, `high` above it, `over` past the capacity; `neutral` for a value without capacity (a placeholder row such as « Unassigned »).
+ * Load level of a cell or a row against its capacity: `none` without any value, `available` up to the `high` share of the capacity, `high` above it, `over` past the capacity; `neutral` for a value without capacity (a placeholder row such as “Unassigned”).
  *
  * @type {'none' | 'neutral' | 'available' | 'high' | 'over'}
  */
@@ -12,7 +12,7 @@ export type CwHeatGridLevel = 'none' | 'neutral' | 'available' | 'high' | 'over'
  * Interface CwHeatGridColumn
  *
  * @description
- * One column of the grid, a day of a workload: its full `label` names the column for screen readers and in the popover title; `caption` and `short` are the two lines of its header (« Mon. » over « 23 »).
+ * One column of the grid, a day of a workload: its full `label` names the column for screen readers and in the popover title; `caption` and `short` are the two lines of its header (“Mon.” over “23”).
  */
 export interface CwHeatGridColumn {
   // #region Properties
@@ -31,7 +31,7 @@ export interface CwHeatGridColumn {
    * Property label
    *
    * @description
-   * Full name of the column (« Monday 23 November »), read by screen readers and written in the popover title.
+   * Full name of the column (“Monday 23 November”), read by screen readers and written in the popover title.
    *
    * @type {string}
    * @readonly
@@ -42,7 +42,7 @@ export interface CwHeatGridColumn {
    * Property caption
    *
    * @description
-   * Small first line of the header (« Mon. »); none by default.
+   * Small first line of the header (“Mon.”); none by default.
    *
    * @type {string | undefined}
    * @readonly
@@ -53,7 +53,7 @@ export interface CwHeatGridColumn {
    * Property short
    *
    * @description
-   * Main line of the header (« 23 »); `label` when not given.
+   * Main line of the header (“23”); `label` when not given.
    *
    * @type {string | undefined}
    * @readonly
@@ -172,7 +172,7 @@ export interface CwHeatGridRow<T> {
    * Property placeholder
    *
    * @description
-   * A row that stands for nobody (« Unassigned »): a dashed avatar with a person icon, cells without load level, and the `placeholderNote` in its total.
+   * A row that stands for nobody (“Unassigned”): a dashed avatar with a person icon, cells without load level, and the `placeholderNote` in its total.
    *
    * @type {boolean | undefined}
    * @readonly
@@ -194,7 +194,7 @@ export interface CwHeatGridRow<T> {
    * Property capacity
    *
    * @description
-   * Capacity of the row's total (« 60 h » over two weeks), drawn as a `cw-meter`; `null` or missing draws no meter and no level.
+   * Capacity of the row's total (“60 h” over two weeks), drawn as a `cw-meter`; `null` or missing draws no meter and no level.
    *
    * @type {number | null | undefined}
    * @readonly
@@ -271,7 +271,7 @@ export interface CwHeatGridItemContext<T> {
    *
    * @description
    * Starts a keyboard move of the item out of its cell, given only while `dragItems` is on and `itemDraggable` permits the item: the
-   * pointer-free path of the drag. Bind it to a control of the chip (a « Déplacer » menu item, a
+   * pointer-free path of the drag. Bind it to a control of the chip (a “Move” menu item, a
    * key); the grid then takes over: the focus goes to the item's cell, ← → ↑ ↓ choose the target
    * cell, Enter drops it there (`itemDrop`, as a drag would), Escape or leaving the grid cancels,
    * each step announced politely.
@@ -287,7 +287,7 @@ export interface CwHeatGridItemContext<T> {
  * Interface CwHeatGridTotalContext
  *
  * @description
- * Context of a `ng-template[cwHeatGridTotal]`, an extra line of the total cell (« Spent: 12 h »): `let-row` (the implicit value), its `total`, its `capacity` and its `level`.
+ * Context of a `ng-template[cwHeatGridTotal]`, an extra line of the total cell (“Spent: 12 h”): `let-row` (the implicit value), its `total`, its `capacity` and its `level`.
  */
 export interface CwHeatGridTotalContext<T> {
   // #region Properties
@@ -567,7 +567,7 @@ export interface CwHeatGridLabels {
    * Property totalHeader
    *
    * @description
-   * Header of the total column (« Total · 60 h »).
+   * Header of the total column (“Total · 60 h”).
    *
    * @type {string}
    * @readonly
@@ -611,7 +611,7 @@ export interface CwHeatGridLabels {
    * Property placeholderNote
    *
    * @description
-   * Note of a placeholder row's total that holds a load (« To assign »).
+   * Note of a placeholder row's total that holds a load (“To assign”).
    *
    * @type {string}
    * @readonly
@@ -655,7 +655,7 @@ export interface CwHeatGridLabels {
    * Property more
    *
    * @description
-   * Visible text of the button past the chips of a cell (« +2 »), from the number of hidden items.
+   * Visible text of the button past the chips of a cell (“+2”), from the number of hidden items.
    *
    * @type {(hidden: number) => string}
    * @readonly

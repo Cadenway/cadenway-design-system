@@ -60,7 +60,7 @@ interface KeyOption extends FocusableOption {
  * Home and End jump to the first and last, Tab leaves for the actions of the row or the next
  * control (Item sheet of the Design System artifact, CDK `FocusKeyManager`).
  *
- * Name it with `aria-label` (« Notifications »). It is `role="list"` with `listitem` rows; when it
+ * Name it with `aria-label` (“Notifications”). It is `role="list"` with `listitem` rows; when it
  * holds `<a>` or `<button>` items, which keep their native role, it is `role="group"`. With
  * `selectable` it is a `role="listbox"` (`aria-multiselectable`) of options toggled by Space. The
  * rows enter one by one (`animate-item-in`, 30 ms apart), not under reduced motion. One size and

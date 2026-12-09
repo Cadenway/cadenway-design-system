@@ -57,8 +57,8 @@ export const BADGE_SIZES: Record<CwBadgeSize, string> = {
  * @type {CwBadgeLabels}
  */
 export const CW_BADGE_LABELS: CwBadgeLabels = {
-  urgente: 'Priorité urgente',
-  haute: 'Priorité haute',
-  moyenne: 'Priorité moyenne',
-  basse: 'Priorité basse',
+  urgente: 'Urgent priority',
+  haute: 'High priority',
+  moyenne: 'Medium priority',
+  basse: 'Low priority',
 };

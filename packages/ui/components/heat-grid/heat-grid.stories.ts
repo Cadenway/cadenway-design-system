@@ -97,19 +97,19 @@ function light(canvasElement: HTMLElement): HTMLElement {
  * @type {readonly CwHeatGridColumn[]}
  */
 const DAYS: readonly CwHeatGridColumn[] = [
-  ['lun.', 23, 'Lundi'],
-  ['mar.', 24, 'Mardi'],
-  ['mer.', 25, 'Mercredi'],
-  ['jeu.', 26, 'Jeudi'],
-  ['ven.', 27, 'Vendredi'],
-  ['lun.', 30, 'Lundi'],
-  ['mar.', 1, 'Mardi'],
-  ['mer.', 2, 'Mercredi'],
-  ['jeu.', 3, 'Jeudi'],
-  ['ven.', 4, 'Vendredi'],
+  ['Mon.', 23, 'Monday'],
+  ['Tue.', 24, 'Tuesday'],
+  ['Wed.', 25, 'Wednesday'],
+  ['Thu.', 26, 'Thursday'],
+  ['Fri.', 27, 'Friday'],
+  ['Mon.', 30, 'Monday'],
+  ['Tue.', 1, 'Tuesday'],
+  ['Wed.', 2, 'Wednesday'],
+  ['Thu.', 3, 'Thursday'],
+  ['Fri.', 4, 'Friday'],
 ].map(([caption, day, name]: (string | number)[], index: number) => ({
   key: `d${String(index)}`,
-  label: `${String(name)} ${String(day)} ${index < 6 ? 'novembre' : 'décembre'}`,
+  label: `${String(name)}, ${index < 6 ? 'November' : 'December'} ${String(day)}`,
   caption: String(caption),
   short: String(day),
   current: index === 2,
@@ -187,7 +187,7 @@ const PEOPLE: readonly CwHeatGridRow<Task>[] = [
   },
   {
     key: 'none',
-    label: 'Non assigné',
+    label: 'Unassigned',
     placeholder: true,
     cells: load([0, 2, 0, 0, 3, 0, 0, 0, 1, 0], TASKS),
   },
@@ -197,7 +197,7 @@ const PEOPLE: readonly CwHeatGridRow<Task>[] = [
  * Constant TOTAL
  *
  * @description
- * The mockup's total header with the two-week capacity (`App.dc.html`, « Total · 60 h »).
+ * The mockup's total header with the two-week capacity (`App.dc.html`, “Total · 60 h”).
  *
  * @type {Partial<CwHeatGridLabels>}
  */
@@ -239,7 +239,7 @@ const PROPS: {
   people: PEOPLE,
   days: DAYS,
   total: TOTAL,
-  hours: (value: number): string => `${new Intl.NumberFormat('fr-FR').format(value)} h`,
+  hours: (value: number): string => `${new Intl.NumberFormat('en-US').format(value)} h`,
 };
 
 /** The workload: two weeks of weekdays, today tinted, jade, balise and grenat bars, chips and the totals with their meters. */
@@ -247,12 +247,12 @@ export const Workload: Story = {
   render: () => ({
     props: PROPS,
     template: `
-      <cw-heat-grid class="h-[28rem] w-full" ariaLabel="Charge de travail du 23 novembre au 4 décembre, capacité 6 h par jour"
+      <cw-heat-grid class="h-[28rem] w-full" ariaLabel="Workload from November 23 to December 4, capacity 6 h a day"
                     [rows]="people" [columns]="days" [capacity]="6" [valueFormat]="hours" [labels]="total">
         ${CHIP}
         <ng-template cwHeatGridTotal let-row>
           @if (!row.placeholder) {
-            <span class="text-xs text-muted-foreground tabular-nums">Passé : 12 h</span>
+            <span class="text-xs text-muted-foreground tabular-nums">Spent: 12 h</span>
           }
         </ng-template>
       </cw-heat-grid>`,
@@ -324,7 +324,7 @@ export const LongPersonName: Story = {
   render: () => ({
     props: { ...PROPS, people: [{ ...PEOPLE[0], label: 'W'.repeat(119) }] },
     template: `
-      <cw-heat-grid class="h-[28rem] w-full" ariaLabel="Charge de travail"
+      <cw-heat-grid class="h-[28rem] w-full" ariaLabel="Workload"
         [rows]="people" [columns]="days" [capacity]="6" [valueFormat]="hours" [labels]="total" />`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -390,7 +390,7 @@ function rowHeight(scope: HTMLElement, key: string): number {
 
 /**
  * Compact rows: a person's total holds the total, the capacity and the note on its first line, the
- * meter and the projected « Passé » line on its second; « Non assigné », without capacity, shows only
+ * meter and the projected “Spent” line on its second; “Unassigned”, without capacity, shows only
  * the first line. Both rows keep the height of a day cell, 48 px.
  */
 export const CompactRows: Story = {
@@ -401,7 +401,7 @@ export const CompactRows: Story = {
         { key: 'cm', label: 'Camille Martin', capacity: 60, cells: load([6, 7.5, 4, 6, 3], []) },
         {
           key: 'none',
-          label: 'Non assigné',
+          label: 'Unassigned',
           placeholder: true,
           cells: load([0, 2, 0, 0, 3], []),
         },
@@ -409,11 +409,11 @@ export const CompactRows: Story = {
       days: DAYS.slice(0, 5),
     },
     template: `
-      <cw-heat-grid class="w-full" ariaLabel="Charge de travail" [rows]="people" [columns]="days"
+      <cw-heat-grid class="w-full" ariaLabel="Workload" [rows]="people" [columns]="days"
                     [capacity]="6" [valueFormat]="hours" [labels]="total">
         <ng-template cwHeatGridTotal let-row>
           @if (!row.placeholder) {
-            <span class="text-xs whitespace-nowrap text-muted-foreground tabular-nums">Passé : 12 h</span>
+            <span class="text-xs whitespace-nowrap text-muted-foreground tabular-nums">Spent: 12 h</span>
           }
         </ng-template>
       </cw-heat-grid>`,
@@ -421,10 +421,10 @@ export const CompactRows: Story = {
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: HTMLElement = light(canvasElement);
     await expect(
-      within(scope).getByRole('meter', { name: 'Charge de Camille Martin : 26,5 h sur 60 h' }),
+      within(scope).getByRole('meter', { name: 'Workload for Camille Martin: 26.5 h of 60 h' }),
     ).toBeVisible();
-    await expect(within(scope).getByText('Passé : 12 h')).toBeVisible();
-    await expect(within(scope).getByText('À répartir')).toBeVisible();
+    await expect(within(scope).getByText('Spent: 12 h')).toBeVisible();
+    await expect(within(scope).getByText('To assign')).toBeVisible();
     const person: number = rowHeight(scope, 'cm');
     await expect(person).toBe(rowHeight(scope, 'none'));
     await expect(person).toBe(48);
@@ -478,11 +478,11 @@ export const TallTotals: Story = {
       days: DAYS.slice(0, 3),
     },
     template: `
-      <cw-heat-grid class="w-full" ariaLabel="Charge de travail" [rows]="people" [columns]="days"
+      <cw-heat-grid class="w-full" ariaLabel="Workload" [rows]="people" [columns]="days"
                     [capacity]="6" [valueFormat]="hours" [labels]="total">
         <ng-template cwHeatGridTotal let-row>
           @if (row.key === 'cm') {
-            <span class="w-16 text-xs text-muted-foreground">Passé : 12 h sur deux semaines</span>
+            <span class="w-16 text-xs text-muted-foreground">Spent: 12 h over two weeks</span>
           } @else if (row.key === 'ir') {
             <span class="text-2xl whitespace-nowrap text-muted-foreground">12 h</span>
           }
@@ -512,20 +512,20 @@ export const DayPopover: Story = {
   render: () => ({
     props: PROPS,
     template: `
-      <cw-heat-grid class="w-full" ariaLabel="Charge de travail" [rows]="people" [columns]="days" [capacity]="6"
+      <cw-heat-grid class="w-full" ariaLabel="Workload" [rows]="people" [columns]="days" [capacity]="6"
                     [valueFormat]="hours" [labels]="total">
         ${CHIP}
       </cw-heat-grid>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const cell: HTMLElement = within(light(canvasElement)).getByRole('gridcell', {
-      name: /^Camille Martin, Mardi 24 novembre : 7,5 h sur 6 h, surcharge, 3 tâches/,
+      name: /^Camille Martin, Tuesday, November 24: 7.5 h of 6 h, overloaded, 3 tasks/,
     });
     await userEvent.click(cell);
     const dialog: HTMLElement = await within(document.body).findByRole('dialog', {
-      name: 'Camille Martin · Mardi 24 novembre',
+      name: 'Camille Martin · Tuesday, November 24',
     });
-    await expect(dialog).toHaveTextContent('7,5 h sur 6 h');
+    await expect(dialog).toHaveTextContent('7.5 h of 6 h');
     await expect(cell).toHaveAttribute('aria-expanded', 'true');
     await userEvent.keyboard('{Escape}');
     await expect(cell).toHaveAttribute('aria-expanded', 'false');
@@ -537,7 +537,7 @@ export const Keyboard: Story = {
   render: () => ({
     props: PROPS,
     template: `
-      <cw-heat-grid class="w-full" ariaLabel="Charge de travail" [rows]="people" [columns]="days" [capacity]="6"
+      <cw-heat-grid class="w-full" ariaLabel="Workload" [rows]="people" [columns]="days" [capacity]="6"
                     [valueFormat]="hours" [labels]="total">
         ${CHIP}
       </cw-heat-grid>`,
@@ -546,11 +546,11 @@ export const Keyboard: Story = {
     const scope: HTMLElement = light(canvasElement);
     await userEvent.tab();
     await expect(
-      within(scope).getByRole('gridcell', { name: /^Camille Martin, Lundi 23 novembre/ }),
+      within(scope).getByRole('gridcell', { name: /^Camille Martin, Monday, November 23/ }),
     ).toHaveFocus();
     await userEvent.keyboard('{ArrowDown}{ArrowRight}');
     const target: HTMLElement = within(scope).getByRole('gridcell', {
-      name: /^Inès Roux, Mardi 24 novembre/,
+      name: /^Inès Roux, Tuesday, November 24/,
     });
     await expect(target).toHaveFocus();
     await userEvent.keyboard('{Enter}');
@@ -576,7 +576,7 @@ export const Loading: Story = {
   render: () => ({
     props: PROPS,
     template: `
-      <cw-heat-grid class="w-full" ariaLabel="Charge de travail" [rows]="[]" [columns]="days" loading [labels]="total" />`,
+      <cw-heat-grid class="w-full" ariaLabel="Workload" [rows]="[]" [columns]="days" loading [labels]="total" />`,
   }),
 };
 
@@ -585,11 +585,11 @@ export const Empty: Story = {
   render: () => ({
     props: PROPS,
     template: `
-      <cw-heat-grid class="w-full" ariaLabel="Charge de travail" [rows]="[]" [columns]="days" [labels]="total" />`,
+      <cw-heat-grid class="w-full" ariaLabel="Workload" [rows]="[]" [columns]="days" [labels]="total" />`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     await expect(within(light(canvasElement)).getByRole('status')).toHaveTextContent(
-      'Aucune tâche ne correspond à la recherche ou aux filtres.',
+      'No tasks match the search or filters.',
     );
   },
 };
@@ -598,7 +598,7 @@ export const Empty: Story = {
  * The workload's reassignment: `dragItems` makes each chip a drag (at once with a mouse, after a
  * 300 ms press on a touch screen). The cell under the chip and its side columns are tinted. A drop on
  * another cell emits `itemDrop`, which the story applies by moving the task to the target row. The
- * « … » button of each chip calls the context's `move`: the keyboard path, where the arrows choose
+ * “…” button of each chip calls the context's `move`: the keyboard path, where the arrows choose
  * the target cell, Enter drops and Escape cancels.
  */
 export const DragToReassign: Story = {
@@ -627,12 +627,12 @@ export const DragToReassign: Story = {
           }
           return row;
         });
-        this.last = `${drop.item.id} : ${drop.source.row.label} → ${drop.target.row.label}`;
+        this.last = `${drop.item.id}: ${drop.source.row.label} → ${drop.target.row.label}`;
       },
     },
     template: `
-      <p class="mb-2 text-sm text-muted-foreground" aria-live="polite">Dernière réaffectation : {{ last }}</p>
-      <cw-heat-grid class="h-[28rem] w-full" ariaLabel="Charge de travail" [rows]="people" [columns]="days"
+      <p class="mb-2 text-sm text-muted-foreground" aria-live="polite">Last reassignment: {{ last }}</p>
+      <cw-heat-grid class="h-[28rem] w-full" ariaLabel="Workload" [rows]="people" [columns]="days"
                     [capacity]="6" [valueFormat]="hours" [labels]="total" dragItems
                     (itemDrop)="reassign($event)">
         <ng-template cwHeatGridChip let-task let-placement="placement" let-move="move">
@@ -644,7 +644,7 @@ export const DragToReassign: Story = {
             </button>
             @if (move && placement === 'cell') {
               <button type="button" class="shrink-0 rounded-md px-1 text-[11px] text-muted-foreground hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                      [attr.aria-label]="'Déplacer ' + task.id" (click)="move()">…</button>
+                      [attr.aria-label]="'Move ' + task.id" (click)="move()">…</button>
             }
           </span>
         </ng-template>
@@ -655,7 +655,7 @@ export const DragToReassign: Story = {
       getAllByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement[];
       getByText: (text: string) => HTMLElement;
     } = within(light(canvasElement));
-    const [move]: HTMLElement[] = scope.getAllByRole('button', { name: 'Déplacer CAD-482' });
+    const [move]: HTMLElement[] = scope.getAllByRole('button', { name: 'Move CAD-482' });
     await userEvent.click(move);
     await userEvent.keyboard('{ArrowDown}');
     const target: HTMLElement = within(light(canvasElement)).getByRole('rowheader', {
@@ -671,7 +671,7 @@ export const DragToReassign: Story = {
     await expect(getComputedStyle(total).backgroundImage).toContain('linear-gradient');
     await userEvent.keyboard('{Enter}');
     await expect(
-      scope.getByText('Dernière réaffectation : CAD-482 : Camille Martin → Inès Roux'),
+      scope.getByText('Last reassignment: CAD-482: Camille Martin → Inès Roux'),
     ).toBeVisible();
   },
 };

@@ -130,17 +130,15 @@ export const Typography: Story = {
     template: inBothThemes(`
       <div class="flex flex-col gap-3">
         <p class="text-2xl font-semibold tracking-tight">Sprint 14</p>
-        <p class="text-base font-semibold">Sous-tâches</p>
-        <p class="text-sm">Préparer la maquette de l'accueil avant la revue de jeudi.</p>
-        <p class="text-sm font-medium">Corriger l'export CSV des tâches</p>
-        <p class="text-xs text-muted-foreground">Échéance 14 nov. · 3 sous-tâches</p>
+        <p class="text-base font-semibold">Subtasks</p>
+        <p class="text-sm">Prepare the home page mockup before Thursday's review.</p>
+        <p class="text-sm font-medium">Fix the task CSV export</p>
+        <p class="text-xs text-muted-foreground">Due Nov 14 · 3 subtasks</p>
         <p class="font-mono text-xs">CAD-482</p>
       </div>`),
   }),
   play: async ({ canvas }) => {
-    const body = canvas.getAllByText(
-      "Préparer la maquette de l'accueil avant la revue de jeudi.",
-    )[0];
+    const body = canvas.getAllByText("Prepare the home page mockup before Thursday's review.")[0];
     await expect(body).toHaveStyle({ fontSize: '13px', lineHeight: '20px' });
   },
 };

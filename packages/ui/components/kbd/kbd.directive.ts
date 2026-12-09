@@ -19,7 +19,7 @@ const BASE: string =
  * @description
  * Key appearance classes, including the default key's two-pixel bottom border. `inverse` is the
  * key on an ink fill: a 15 % tint of the page background with its ink, in both themes (mockup
- * App.dc.html, « Créer la tâche » button: `bg-background/15 text-background`, no border). A
+ * App.dc.html, the create-task button: `bg-background/15 text-background`, no border). A
  * surface that is not an ink fill in dark, such as the tooltip bubble, restyles its own keys.
  *
  * @type {Record<CwKbdVariant, string>}
@@ -93,8 +93,8 @@ const SIZES: Record<CwKbdVariant, Record<CwKbdSize, string>> = {
  * @description
  * One keyboard key, drawn as a small flat key (Kbd sheet of the Design System artifact).
  *
- * Put it on a native `<kbd>`, one key per element: `Ctrl`, `Maj`, `Alt` under Windows and Linux,
- * `⌘`, `⇧`, `⌥` under macOS, Échap, Entrée, Tab, Suppr in full, arrows `↑ ↓ ← →`. It is not
+ * Put it on a native `<kbd>`, one key per element: `Ctrl`, `Shift`, `Alt` under Windows and Linux,
+ * `⌘`, `⇧`, `⌥` under macOS, Esc, Enter, Tab, Del in full, arrows `↑ ↓ ← →`. It is not
  * interactive and never takes the focus; it follows the state of its container (a disabled menu
  * item dims it). Inside a solid `cwButton` (`default` or `destructive`) every key takes the inverse
  * look by itself, whatever its variant. Set `variant="inverse"` on the other ink fills, a tooltip

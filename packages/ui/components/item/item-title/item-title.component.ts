@@ -7,7 +7,7 @@ import { CwItem } from '../item.component';
  *
  * @description
  * The title of an item, one truncated line. On an `unread` item it starts with a dot and ends
- * with the hidden « (non lu) », so the state does not rest on the fill alone.
+ * with the hidden “(unread)”, so the state does not rest on the fill alone.
  */
 @Component({
   selector: 'cw-item-title',

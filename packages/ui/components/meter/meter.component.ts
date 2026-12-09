@@ -205,7 +205,7 @@ function optionalNumber(value: unknown): number | undefined {
  * Constant NUMBER_FORMAT
  *
  * @description
- * Default amount format of a locale, at most two decimal places (« 4,1 » in French), built once
+ * Default amount format of a locale, at most two decimal places (“4.1” in `en-US`), built once
  * per locale so that every meter of the page shares it.
  *
  * @type {(locale: string) => (value: number) => string}
@@ -214,6 +214,25 @@ const NUMBER_FORMAT: (locale: string) => (value: number) => string = ɵperLocale
   (locale: string) => {
     const number: Intl.NumberFormat = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
     return (value: number): string => number.format(value);
+  },
+);
+
+/**
+ * Constant PERCENT_FORMAT
+ *
+ * @description
+ * Default value text of a locale: the share of the range as a whole percentage (“64%” in `en-US`,
+ * “64 %” in `de-DE`), built once per locale so that every meter of the page shares it.
+ *
+ * @type {(locale: string) => (share: number) => string}
+ */
+const PERCENT_FORMAT: (locale: string) => (share: number) => string = ɵperLocale(
+  (locale: string) => {
+    const percent: Intl.NumberFormat = new Intl.NumberFormat(locale, {
+      style: 'percent',
+      maximumFractionDigits: 0,
+    });
+    return (share: number): string => percent.format(share);
   },
 );
 
@@ -230,16 +249,16 @@ const NUMBER_FORMAT: (locale: string) => (value: number) => string = ɵperLocale
  * (95 % of the range) or over `threshold`; optimum when `optimum` is set and the value lies in
  * `[low, high]`; high from `high` (80 % of the range); normal below. `zone` forces it for a
  * qualitative scale where low values are the bad ones (password strength). `threshold` draws the
- * capacity mark, colors the part over it in grenat and writes « +N » in the header. `marker` only
+ * capacity mark, colors the part over it in grenat and writes “+N” in the header. `marker` only
  * draws an alert mark at a value (the quotas' 80 % of the mockup `Organisation.dc.html`).
  *
  * The track is one `role="meter"` element (also in `segmented` and `stacked`) with
  * `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and `aria-valuetext` (the `format` output, plus
- * « +N » over the threshold); it is named by the header `label`, or by `ariaLabel` without a header,
- * and described by the `note`. `value` `null` is "not measured": « — » and `unmeasuredText`.
+ * “+N” over the threshold); it is named by the header `label`, or by `ariaLabel` without a header,
+ * and described by the `note`. `value` `null` is "not measured": “—” and `unmeasuredText`.
  * `loading` replaces the track and the value by skeletons and sets `aria-busy`. Never focusable;
  * wrap it in a link to lead somewhere. `aria-valuenow` is held within `[min, max]`, as the visible
- * fill is; the text of an amount past `max` stays in `aria-valuetext` (« 7 / 6 »).
+ * fill is; the text of an amount past `max` stays in `aria-valuetext` (“7 / 6”).
  *
  * `tone` paints the fill of a `bar` or `segmented` gauge with a data color instead of its zone's
  * (a person's color), and a series' `tone` paints its part of a `stacked` gauge; the zone, its note
@@ -272,13 +291,25 @@ export class CwMeter {
    * @readonly
    *
    * @description
-   * Number format of the locale given by `provideCwLocale` (`fr-FR` by default): the default of
+   * Number format of the locale given by `provideCwLocale` (`en-US` by default): the default of
    * `formatAmount` and the text of the amount over capacity. Declared first because the input
    * default reads it.
    *
    * @type {(value: number) => string}
    */
   private readonly formatNumber: (value: number) => string = NUMBER_FORMAT(inject(ɵLOCALE));
+
+  /**
+   * Property formatPercent
+   * @readonly
+   *
+   * @description
+   * Percentage format of the locale given by `provideCwLocale`: the default value text when no
+   * `format` is given.
+   *
+   * @type {(share: number) => string}
+   */
+  private readonly formatPercent: (share: number) => string = PERCENT_FORMAT(inject(ɵLOCALE));
 
   /**
    * Property value
@@ -532,7 +563,7 @@ export class CwMeter {
    * @readonly
    *
    * @description
-   * Accessible name when there is no header (« Charge de Léa Martin » in a table cell).
+   * Accessible name when there is no header (“Workload of Léa Martin” in a table cell).
    *
    * @type {InputSignal<string>}
    */
@@ -556,7 +587,8 @@ export class CwMeter {
    * @readonly
    *
    * @description
-   * Text of the value, reused as `aria-valuetext`; the rounded share of the range (« 64 % »).
+   * Text of the value, reused as `aria-valuetext`; the rounded share of the range, written in the
+   * locale given by `provideCwLocale` (“64%” in `en-US`).
    *
    * @type {InputSignal<CwMeterFormat | null>}
    */
@@ -568,7 +600,7 @@ export class CwMeter {
    *
    * @description
    * Text of an amount on the legend and the capacity scale; by default a number of the locale given
-   * by `provideCwLocale` (« 4,1 » in `fr-FR`, the default).
+   * by `provideCwLocale` (“4.1” in `en-US`, the default).
    *
    * @type {InputSignal<(value: number) => string>}
    */
@@ -807,7 +839,7 @@ export class CwMeter {
    *
    * @description
    * Classes of a note written in the header: small, muted, grenat in the critical zone (mockup
-   * `App.dc.html`, dashboards: `text-destructive` for « Surchargé »).
+   * `App.dc.html`, dashboards: `text-destructive` for an “Overloaded” note).
    *
    * @type {Signal<string>}
    */
@@ -831,7 +863,9 @@ export class CwMeter {
     const total: number | null = this.total();
     if (total === null) return '—';
     const format: CwMeterFormat | null = this.format();
-    return format ? format(total, this.max()) : `${String(Math.round(this.percent(total)))} %`;
+    return format
+      ? format(total, this.max())
+      : this.formatPercent(Math.round(this.percent(total)) / 100);
   });
 
   /**

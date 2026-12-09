@@ -41,8 +41,8 @@ type ThreadText = Signal<CwMessageThreadLabels>;
  * The summary of the replies to a message, opening its thread (Message sheet of the Design System
  * artifact, `cw-message-thread`).
  *
- * One button: up to three participant avatars (`participants`, names), « 3 réponses » and
- * « Dernière à 11:05 » (`lastReplyAt`; « Dernière hier 17:20 » on another day), then a chevron. It
+ * One button: up to three participant avatars (`participants`, names), “3 replies” and
+ * “Last reply at 11:05 AM” (`lastReplyAt`; “Last reply yesterday 5:20 PM” on another day), then a chevron. It
  * emits `open`; the thread opens in the same panel.
  */
 @Component({
@@ -92,7 +92,7 @@ export class CwMessageThread {
    * Property formatTime
    *
    * @description
-   * Optional formatter for the last reply timestamp; defaults to the French time display.
+   * Optional formatter for the last reply timestamp; defaults to the locale's time display.
    *
    * @type {InputSignal<CwMessageTimeFormatter | null>}
    * @readonly
@@ -156,7 +156,7 @@ export class CwMessageThread {
    * @readonly
    *
    * @description
-   * Locale of the default time of the last reply, given by `provideCwLocale` (`fr-FR` by
+   * Locale of the default time of the last reply, given by `provideCwLocale` (`en-US` by
    * default).
    *
    * @type {string}
@@ -203,7 +203,7 @@ export class CwMessageThread {
     const format: CwMessageTimeFormatter | null = this.formatTime();
     if (format) return `${this.text().last} ${format(last, now)}`;
     const elapsed: number = now.getTime() - last.getTime();
-    // « Dernière à 11:05 » the same day, after the first hour; a relative time otherwise.
+    // “Last reply at 11:05 AM” the same day, after the first hour; a relative time otherwise.
     if (ɵsameDay(last, now) && elapsed >= 3_600_000) {
       return `${this.text().last} ${this.text().at} ${clockTime(last, this.locale)}`;
     }

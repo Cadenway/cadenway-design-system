@@ -9,10 +9,10 @@ import type { CwCalendarLabels } from './calendar.types';
  * @type {CwCalendarLabels}
  */
 export const CW_CALENDAR_LABELS: CwCalendarLabels = {
-  previousMonth: 'Mois précédent',
-  nextMonth: 'Mois suivant',
-  monthList: 'Mois',
-  yearList: 'Année',
-  week: 'Semaine',
-  weekShort: 'S.',
+  previousMonth: 'Previous month',
+  nextMonth: 'Next month',
+  monthList: 'Month',
+  yearList: 'Year',
+  week: 'Week',
+  weekShort: 'Wk',
 };

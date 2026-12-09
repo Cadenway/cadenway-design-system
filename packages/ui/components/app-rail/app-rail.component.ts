@@ -42,7 +42,7 @@ const TAB_BAR: string =
  *
  * @description
  * The applications rail of the app shell (mockup `App.dc.html`), on a `nav` named by `ariaLabel`
- * (« Applications » in the mockup). From 768 px it is a 56 px vertical column at the left of the
+ * (“Applications” in the mockup). From 768 px it is a 56 px vertical column at the left of the
  * screen: `cw-app-rail-group` stacks its `[cwAppRailItem]` icon buttons, `cw-app-rail-separator`
  * draws the short rule between groups, and `cw-app-rail-footer` holds the items pushed to the bottom
  * (search, theme, account). Below 768 px it becomes a 56 px tab bar fixed at the bottom of the
@@ -70,7 +70,7 @@ export class CwAppRail {
    * Property ariaLabel
    *
    * @description
-   * Accessible name of the navigation landmark, required because a page has several (« Applications »
+   * Accessible name of the navigation landmark, required because a page has several (“Applications”
    * in the mockup, next to the sidebar's own navigation).
    *
    * @type {InputSignal<string>}

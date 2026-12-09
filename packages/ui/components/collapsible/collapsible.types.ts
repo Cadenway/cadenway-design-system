@@ -13,7 +13,7 @@ export type CwCollapsibleState = 'open' | 'closed';
  *
  * @description
  * Look of a collapsible trigger: `bare` adds nothing (put it on a `cwButton`, the icon button of a
- * block header or the « Afficher plus » button); `row` is the 36 px group row of the List view.
+ * block header or the “Show more” button); `row` is the 36 px group row of the List view.
  *
  * @type {'bare' | 'row'}
  */
@@ -23,7 +23,7 @@ export type CwCollapsibleTriggerVariant = 'bare' | 'row';
  * Type CwCollapsibleChevronDirection
  *
  * @description
- * Direction of a collapsible chevron: `down` turns 180° when open (block header, « Afficher plus »),
+ * Direction of a collapsible chevron: `down` turns 180° when open (block header, “Show more”),
  * `right` turns 90° (group row).
  *
  * @type {'down' | 'right'}

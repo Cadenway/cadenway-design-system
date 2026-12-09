@@ -11,7 +11,7 @@ import type { CwStatusKey } from './status-icon.types';
  *
  * @description
  * Status icon, every status of the mockup (`StatutTache.dc.html`), in the light and the dark theme.
- * The icon is decorative: each story writes the French word next to it.
+ * The icon is decorative: each story writes the default word next to it.
  *
  * @type {Meta}
  */
@@ -91,10 +91,10 @@ export const Sizes: Story = {
   render: () => ({
     template: `
       <div class="flex flex-wrap items-center gap-4 text-sm">
-        <span class="flex items-center gap-1.5 text-xs"><cw-status-icon status="progress" size="3" />En cours</span>
-        <span class="flex items-center gap-1.5 text-xs"><cw-status-icon status="progress" size="3.5" />En cours</span>
-        <span class="flex items-center gap-2"><cw-status-icon status="progress" />En cours</span>
-        <span class="flex items-center gap-2 text-base"><cw-status-icon status="progress" size="5" />En cours</span>
+        <span class="flex items-center gap-1.5 text-xs"><cw-status-icon status="progress" size="3" />In progress</span>
+        <span class="flex items-center gap-1.5 text-xs"><cw-status-icon status="progress" size="3.5" />In progress</span>
+        <span class="flex items-center gap-2"><cw-status-icon status="progress" />In progress</span>
+        <span class="flex items-center gap-2 text-base"><cw-status-icon status="progress" size="5" />In progress</span>
       </div>`,
   }),
 };
@@ -123,7 +123,7 @@ export const Milestone: Story = {
 
 /**
  * `from`: the icon mounts on the previous status, then morphs to the new one two frames later;
- * « Statut suivant » morphs it again.
+ * “Next status” morphs it again.
  */
 export const FromTransition: Story = {
   render: () => ({
@@ -135,7 +135,7 @@ export const FromTransition: Story = {
         </span>
         <button cwButton variant="outline" size="sm"
                 (click)="status = order[(order.indexOf(status) + 1) % order.length]">
-          Statut suivant
+          Next status
         </button>
       </div>`,
   }),
@@ -144,9 +144,9 @@ export const FromTransition: Story = {
     const icon: Element | null = scope.querySelector('cw-status-icon');
 
     await waitFor(() => expect(icon).toHaveAttribute('data-status', 'progress'));
-    await userEvent.click(within(scope).getByRole('button', { name: 'Statut suivant' }));
+    await userEvent.click(within(scope).getByRole('button', { name: 'Next status' }));
     await expect(icon).toHaveAttribute('data-status', 'review');
-    await expect(within(scope).getByText('En revue')).toBeInTheDocument();
+    await expect(within(scope).getByText('In review')).toBeInTheDocument();
   },
 };
 
@@ -162,7 +162,7 @@ export const ReducedMotionAttribute: Story = {
         <span class="flex items-center gap-2 text-base">
           <cw-status-icon [status]="status" size="5" />{{ labels[status] }}
         </span>
-        <button cwButton variant="outline" size="sm" (click)="status = 'done'">Terminer</button>
+        <button cwButton variant="outline" size="sm" (click)="status = 'done'">Complete</button>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -171,7 +171,7 @@ export const ReducedMotionAttribute: Story = {
     try {
       const scope: HTMLElement = light(canvasElement);
       const icon: Element | null = scope.querySelector('cw-status-icon');
-      await userEvent.click(within(scope).getByRole('button', { name: 'Terminer' }));
+      await userEvent.click(within(scope).getByRole('button', { name: 'Complete' }));
       await expect(icon).toHaveAttribute('data-status', 'done');
       const check: SVGElement | null = scope.querySelector('cw-status-icon .cw-status-check');
       if (!check) throw new Error('Status check layer missing');

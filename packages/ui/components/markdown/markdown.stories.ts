@@ -57,29 +57,29 @@ function light(canvasElement: HTMLElement): HTMLElement {
  * @type {string}
  */
 const DOCUMENT: string = [
-  '# Export CSV des tâches',
+  '# Task CSV export',
   '',
-  'Les équipes exportent leurs tâches pour les **revues de sprint**. Le fichier doit garder les',
-  'accents dans *Excel* et __LibreOffice__.',
+  'Teams export their tasks for **sprint reviews**. The file must keep accents in *Excel*',
+  'and __LibreOffice__.',
   '',
-  '## Étapes',
+  '## Steps',
   '',
-  '1. Choisir les colonnes',
-  '2. Lancer l’export',
-  '3. Vérifier l’encodage',
+  '1. Choose the columns',
+  '2. Run the export',
+  '3. Check the encoding',
   '',
-  '### Points ouverts',
+  '### Open points',
   '',
-  '- Séparateur `;` pour Excel en français',
-  '- ~~Export XLSX~~ reporté au Sprint 15',
-  '- Voir la [note de cadrage](https://cadenway.fr/docs/export)',
+  '- `;` separator for Excel in French',
+  '- ~~XLSX export~~ moved to Sprint 15',
+  '- See the [scope note](https://cadenway.fr/docs/export)',
   '',
-  '> Le séparateur doit être un point-virgule pour Excel en français.',
+  '> The separator must be a semicolon for Excel in French.',
   '',
   '---',
   '',
-  '- [x] Forcer l’UTF-8 avec BOM',
-  '- [ ] Tester sur LibreOffice',
+  '- [x] Force UTF-8 with a BOM',
+  '- [ ] Test on LibreOffice',
   '',
   '```ts',
   "const header = '\\uFEFF' + columns.join(';');",
@@ -96,11 +96,9 @@ export const Document: Story = {
     const scope: {
       getByRole: (role: string, options: { name: string; level?: number }) => HTMLElement;
     } = within(light(canvasElement));
-    await expect(
-      scope.getByRole('heading', { level: 1, name: 'Export CSV des tâches' }),
-    ).toBeVisible();
-    await expect(scope.getByRole('checkbox', { name: 'Forcer l’UTF-8 avec BOM' })).toBeChecked();
-    await expect(scope.getByRole('link', { name: 'note de cadrage' })).toHaveAttribute(
+    await expect(scope.getByRole('heading', { level: 1, name: 'Task CSV export' })).toBeVisible();
+    await expect(scope.getByRole('checkbox', { name: 'Force UTF-8 with a BOM' })).toBeChecked();
+    await expect(scope.getByRole('link', { name: 'scope note' })).toHaveAttribute(
       'href',
       'https://cadenway.fr/docs/export',
     );
@@ -116,13 +114,13 @@ export const Document: Story = {
  * @type {string}
  */
 const TASKS: string = [
-  '## Recette de l’export',
+  '## Export acceptance',
   '',
-  '- [x] Forcer l’UTF-8 avec BOM',
-  '- [ ] Tester sur LibreOffice',
+  '- [x] Force UTF-8 with a BOM',
+  '- [ ] Test on LibreOffice',
   '    - [ ] Calc 24',
   '    - [ ] Calc 7',
-  '- [ ] Tester sur LibreOffice',
+  '- [ ] Test on LibreOffice',
 ].join('\n');
 
 /**
@@ -153,15 +151,15 @@ export const InteractiveTasks: Story = {
     await userEvent.click(calc);
     await waitFor(() => expect(scope.getByRole('checkbox', { name: 'Calc 24' })).toBeChecked());
     const duplicates: HTMLElement[] = scope.getAllByRole('checkbox', {
-      name: 'Tester sur LibreOffice',
+      name: 'Test on LibreOffice',
     });
     duplicates[1].focus();
     await userEvent.keyboard(' ');
     await waitFor(() =>
-      expect(scope.getAllByRole('checkbox', { name: 'Tester sur LibreOffice' })[1]).toBeChecked(),
+      expect(scope.getAllByRole('checkbox', { name: 'Test on LibreOffice' })[1]).toBeChecked(),
     );
     await expect(
-      scope.getAllByRole('checkbox', { name: 'Tester sur LibreOffice' })[0],
+      scope.getAllByRole('checkbox', { name: 'Test on LibreOffice' })[0],
     ).not.toBeChecked();
   },
 };
@@ -173,7 +171,7 @@ export const InteractiveTasks: Story = {
 export const MixedTaskList: Story = {
   render: () => {
     const source: WritableSignal<string> = signal(
-      '- Contexte : export CSV\n- [ ] Relire la spec\n- [x] Corriger l’encodage\n\n1. Préparer la démo\n2. [ ] Envoyer le compte rendu',
+      '- Context: CSV export\n- [ ] Review the spec\n- [x] Fix the encoding\n\n1. Prepare the demo\n2. [ ] Send the minutes',
     );
     return {
       props: {
@@ -189,13 +187,11 @@ export const MixedTaskList: Story = {
     const scope: HTMLElement = light(canvasElement);
     await expect(within(scope).getAllByRole('checkbox')).toHaveLength(3);
     const send: HTMLElement = within(scope).getByRole('checkbox', {
-      name: 'Envoyer le compte rendu',
+      name: 'Send the minutes',
     });
     await userEvent.click(send);
     await waitFor(() =>
-      expect(
-        within(scope).getByRole('checkbox', { name: 'Envoyer le compte rendu' }),
-      ).toBeChecked(),
+      expect(within(scope).getByRole('checkbox', { name: 'Send the minutes' })).toBeChecked(),
     );
   },
 };
@@ -205,7 +201,7 @@ export const Comment: Story = {
   render: () => ({
     props: {
       source:
-        'Correctif prêt sur `fix/csv-utf8` : l’export force désormais l’UTF-8 avec BOM. @[Karim Benali](karim), peux-tu **relire avant vendredi** ?',
+        'Fix ready on `fix/csv-utf8`: the export now forces UTF-8 with a BOM. @[Karim Benali](karim), can you **review before Friday**?',
     },
     template: `<cw-markdown class="max-w-md" [source]="source" />`,
   }),
@@ -215,7 +211,7 @@ export const Comment: Story = {
 export const UnsafeInput: Story = {
   render: () => ({
     props: {
-      source: 'Texte <b>gras</b> <img src=x onerror="alert(1)"> et [lien](javascript:alert(1)).',
+      source: 'Text <b>bold</b> <img src=x onerror="alert(1)"> and [link](javascript:alert(1)).',
     },
     template: `<cw-markdown class="max-w-md" [source]="source" />`,
   }),

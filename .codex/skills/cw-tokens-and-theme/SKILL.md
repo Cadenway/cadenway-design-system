@@ -37,12 +37,12 @@ Source of truth: the [Design System artifact](https://claude.ai/artifact/Xrfx4cc
 | `shadow-edge` | `#ffffff00` | `#ffffff0f` | inner top edge of raised surfaces |
 | `ink` | `#18181b` | `#ececee` | text (`foreground`) |
 | `ink-muted` | `#5f616a` | `#9c9ea6` | secondary text (`muted-foreground`) |
-| `grenat` | `#d92d33` | `#ff5c61` | Bloqué, urgent, destructive, errors (`destructive`) |
+| `grenat` | `#d92d33` | `#ff5c61` | Blocked, urgent, destructive, errors (`destructive`) |
 | `grenat-soft` | `#fde8e8` | `#3b1517` | error alert background, removed diff lines |
 | `grenat-text` | `#b4232b` | `#ff9396` | error text on `canvas` and `surface-muted` |
 | `amethyste` | `#7c3aed` | `#a78bfa` | `primary`: links, active icon, today, chart 1 |
-| `balise` | `#f5b000` | `#ffc21a` | En cours icon, chart 3 |
-| `jade` | `#10964a` | `#33d17a` | Terminé, progress, diff additions |
+| `balise` | `#f5b000` | `#ffc21a` | In progress icon, chart 3 |
+| `jade` | `#10964a` | `#33d17a` | Done, progress, diff additions |
 | `jade-soft` | `#dcf7e5` | `#0f2e1d` | added diff lines |
 | `jade-text` | `#0d7a39` | `#7ee5a8` | green text |
 
@@ -56,7 +56,7 @@ Semantic aliases, identical in both themes: `background`, `card`, `sidebar` → 
 `sidebar-ring` → `focus`; `chart-1` … `chart-5` → `amethyste`, `jade`, `balise`, `grenat`,
 `ink-muted`.
 
-Mockup extension, absent from `tokens.json` (status "En revue" and priority "Haute" use
+Mockup extension, absent from `tokens.json` (status "In review" and priority "High" use
 `cornaline`; spaces and labels use the others): `cornaline` `#ea580c`/`#fb923c`, `indigo`
 `#4f46e5`/`#818cf8`, `azur` `#2563eb`/`#60a5fa`, `lagon` `#0891b2`/`#22d3ee`, `olive`
 `#65a30d`/`#a3e635`, `rose` `#db2777`/`#f472b6`, `fuchsia` `#c026d3`/`#e879f9`, `ardoise`

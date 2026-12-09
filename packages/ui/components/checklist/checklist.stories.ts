@@ -62,14 +62,14 @@ function light(canvasElement: HTMLElement): HTMLElement {
  * @type {string}
  */
 const ITEMS: string = `
-  <cw-checklist-item itemId="a" label="Les accents sont conservés dans Excel" [checked]="true" />
-  <cw-checklist-item itemId="b" label="Le séparateur suit la langue du compte" [checked]="true" />
-  <cw-checklist-item itemId="c" label="Tester 10 000 lignes" [due]="due" [assignee]="karim">
+  <cw-checklist-item itemId="a" label="Accents are kept in Excel" [checked]="true" />
+  <cw-checklist-item itemId="b" label="The separator follows the account language" [checked]="true" />
+  <cw-checklist-item itemId="c" label="Test 10,000 rows" [due]="due" [assignee]="karim">
     <cw-checklist-item itemId="c1" label="Excel 365" [checked]="true" />
     <cw-checklist-item itemId="c2" label="LibreOffice Calc" />
   </cw-checklist-item>
-  <cw-checklist-item itemId="d" label="Documenter le format dans l'aide" />
-  <cw-checklist-item itemId="e" label="Valider avec la Mairie de Lyon" disabled />`;
+  <cw-checklist-item itemId="d" label="Document the format in the help" />
+  <cw-checklist-item itemId="e" label="Confirm with the Lyon city hall" disabled />`;
 
 /**
  * Constant PROPS
@@ -89,7 +89,7 @@ export const Items: Story = {
   render: () => ({
     props: { ...PROPS },
     template: `
-      <cw-checklist class="w-[23.5rem]" title="Critères d'acceptation" convertible>
+      <cw-checklist class="w-[23.5rem]" title="Acceptance criteria" convertible>
         ${ITEMS}
         <cw-checklist-add />
       </cw-checklist>`,
@@ -100,9 +100,9 @@ export const Items: Story = {
 export const Editing: Story = {
   render: () => ({
     template: `
-      <cw-checklist class="w-[23.5rem]" title="Recette">
-        <cw-checklist-item itemId="a" label="Mettre à jour le guide d'import" [editing]="true" />
-        <cw-checklist-item itemId="b" label="Tester sur Safari" />
+      <cw-checklist class="w-[23.5rem]" title="QA">
+        <cw-checklist-item itemId="a" label="Update the import guide" [editing]="true" />
+        <cw-checklist-item itemId="b" label="Test on Safari" />
       </cw-checklist>`,
   }),
 };
@@ -112,19 +112,19 @@ export const HideCompleted: Story = {
   render: () => ({
     props: { ...PROPS },
     template: `
-      <cw-checklist class="w-[23.5rem]" title="Critères d'acceptation" [hideCompleted]="true">
+      <cw-checklist class="w-[23.5rem]" title="Acceptance criteria" [hideCompleted]="true">
         ${ITEMS}
       </cw-checklist>`,
   }),
 };
 
-/** Complete: « 2 / 2 » in jade, the bar full. */
+/** Complete: “2 / 2” in jade, the bar full. */
 export const Complete: Story = {
   render: () => ({
     template: `
-      <cw-checklist class="w-[23.5rem]" title="Déploiement">
-        <cw-checklist-item itemId="a" label="Migrer la base de recette" [checked]="true" />
-        <cw-checklist-item itemId="b" label="Prévenir le support" [checked]="true" />
+      <cw-checklist class="w-[23.5rem]" title="Deployment">
+        <cw-checklist-item itemId="a" label="Migrate the staging database" [checked]="true" />
+        <cw-checklist-item itemId="b" label="Notify support" [checked]="true" />
       </cw-checklist>`,
   }),
 };
@@ -134,7 +134,7 @@ export const Collapsed: Story = {
   render: () => ({
     props: { ...PROPS },
     template: `
-      <cw-checklist class="w-[23.5rem]" title="Critères d'acceptation" [expanded]="false">
+      <cw-checklist class="w-[23.5rem]" title="Acceptance criteria" [expanded]="false">
         ${ITEMS}
       </cw-checklist>`,
   }),
@@ -145,7 +145,7 @@ export const ReadOnly: Story = {
   render: () => ({
     props: { ...PROPS },
     template: `
-      <cw-checklist class="w-[23.5rem]" title="Critères d'acceptation" readonly>
+      <cw-checklist class="w-[23.5rem]" title="Acceptance criteria" readonly>
         ${ITEMS}
         <cw-checklist-add />
       </cw-checklist>`,
@@ -159,8 +159,8 @@ export const ReadOnly: Story = {
 export const TickAndAdd: Story = {
   render: () => {
     const items: WritableSignal<{ id: string; label: string; done: boolean }[]> = signal([
-      { id: 'a', label: 'Les accents sont conservés dans Excel', done: true },
-      { id: 'b', label: 'Tester 10 000 lignes', done: false },
+      { id: 'a', label: 'Accents are kept in Excel', done: true },
+      { id: 'b', label: 'Test 10,000 rows', done: false },
     ]);
     return {
       props: {
@@ -186,20 +186,20 @@ export const TickAndAdd: Story = {
       getByRole(role: string, options?: { name?: string }): HTMLElement;
       queryByRole(role: string, options?: { name?: string | RegExp }): HTMLElement | null;
     } = within(light(canvasElement));
-    await expect(scope.queryByRole('button', { name: /^Déplacer/ })).toBeNull();
-    await expect(scope.queryByRole('button', { name: /^Actions de/ })).toBeNull();
+    await expect(scope.queryByRole('button', { name: /^Move/ })).toBeNull();
+    await expect(scope.queryByRole('button', { name: /^Actions for/ })).toBeNull();
 
-    const box: HTMLElement = scope.getByRole('checkbox', { name: 'Tester 10 000 lignes' });
+    const box: HTMLElement = scope.getByRole('checkbox', { name: 'Test 10,000 rows' });
     box.focus();
     await userEvent.keyboard('{F2}');
-    await expect(scope.queryByRole('textbox', { name: "Modifier l'élément" })).toBeNull();
+    await expect(scope.queryByRole('textbox', { name: 'Edit item' })).toBeNull();
     await userEvent.keyboard(' ');
     await expect(box).toBeChecked();
 
-    await userEvent.click(scope.getByRole('button', { name: 'Ajouter un élément' }));
-    await userEvent.keyboard('Prévenir les clients concernés{Enter}');
+    await userEvent.click(scope.getByRole('button', { name: 'Add an item' }));
+    await userEvent.keyboard('Notify the affected customers{Enter}');
     await expect(
-      scope.getByRole('checkbox', { name: 'Prévenir les clients concernés' }),
+      scope.getByRole('checkbox', { name: 'Notify the affected customers' }),
     ).not.toBeChecked();
   },
 };
@@ -209,22 +209,22 @@ export const Subtasks: Story = {
   render: () => ({
     props: { lea: { name: 'Léa Martin' }, karim: { name: 'Karim Benali' } },
     template: `
-      <cw-checklist class="w-[23.5rem]" title="Sous-tâches" variant="subtasks" addLabel="Ajouter une sous-tâche">
-        <cw-checklist-item itemId="CAD-483" label="Ajouter le BOM UTF-8 à l'export" reference="CAD-483"
+      <cw-checklist class="w-[23.5rem]" title="Subtasks" variant="subtasks" addLabel="Add a subtask">
+        <cw-checklist-item itemId="CAD-483" label="Add the UTF-8 BOM to the export" reference="CAD-483"
           href="#CAD-483" [checked]="true" [assignee]="lea">
-          <button cwChecklistItemStatus type="button" aria-label="Statut : Terminé"
+          <button cwChecklistItemStatus type="button" aria-label="Status: Done"
             class="flex size-5 shrink-0 items-center justify-center rounded-sm hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background outline-hidden">
             <cw-status-icon status="done" />
           </button>
         </cw-checklist-item>
-        <cw-checklist-item itemId="CAD-484" label="Choisir le séparateur selon la langue" reference="CAD-484"
+        <cw-checklist-item itemId="CAD-484" label="Pick the separator from the language" reference="CAD-484"
           href="#CAD-484" [assignee]="karim">
-          <button cwChecklistItemStatus type="button" aria-label="Statut : En cours"
+          <button cwChecklistItemStatus type="button" aria-label="Status: In progress"
             class="flex size-5 shrink-0 items-center justify-center rounded-sm hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background outline-hidden">
             <cw-status-icon status="progress" />
           </button>
         </cw-checklist-item>
-        <cw-checklist-add placeholder="Ajouter une sous-tâche (Entrée)" />
+        <cw-checklist-add placeholder="Add a subtask (Enter)" />
       </cw-checklist>`,
   }),
 };
@@ -235,9 +235,9 @@ export const Keyboard: Story = {
     props: { moved: '' },
     template: `
       <div class="grid w-[23.5rem] gap-2">
-        <cw-checklist title="Recette" (itemMove)="moved = $event.id + ' → ' + $event.index">
-          <cw-checklist-item itemId="safari" label="Tester sur Safari" />
-          <cw-checklist-item itemId="firefox" label="Tester sur Firefox" />
+        <cw-checklist title="QA" (itemMove)="moved = $event.id + ' → ' + $event.index">
+          <cw-checklist-item itemId="safari" label="Test on Safari" />
+          <cw-checklist-item itemId="firefox" label="Test on Firefox" />
         </cw-checklist>
         <p class="text-xs text-muted-foreground" role="status">{{ moved }}</p>
       </div>`,
@@ -247,7 +247,7 @@ export const Keyboard: Story = {
       light(canvasElement),
     );
     const handle: HTMLElement = scope.getByRole('button', {
-      name: 'Déplacer « Tester sur Firefox »',
+      name: 'Move “Test on Firefox”',
     });
     handle.focus();
     await userEvent.keyboard(' ');

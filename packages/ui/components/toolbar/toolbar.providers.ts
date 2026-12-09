@@ -9,7 +9,7 @@ import type { CwToolbarLabels } from './toolbar.types';
  * Function provideCwToolbarLabels
  *
  * @description
- * Sets texts for the injector subtree, merged over parent and French defaults. Explicit text
+ * Sets texts for the injector subtree, merged over parent and English defaults. Explicit text
  * inputs override the provided values. A factory runs once in an injection context.
  *
  * @param {Partial<CwToolbarLabels> | (() => Partial<CwToolbarLabels>)} labels - Texts or a factory returning them.

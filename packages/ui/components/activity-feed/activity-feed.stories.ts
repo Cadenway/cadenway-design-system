@@ -1,6 +1,5 @@
 import { CwButton } from '@cadenway/ui/components/button';
 import { CwStatusIcon } from '@cadenway/ui/components/status-icon';
-import { provideCwLocale } from '@cadenway/ui/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { phosphorArrowRightBold, phosphorClipboardTextBold } from '@ng-icons/phosphor-icons/bold';
 import {
@@ -40,10 +39,7 @@ const meta: Meta = {
       ],
     }),
     applicationConfig({
-      providers: [
-        provideCwLocale('fr-FR'),
-        provideIcons({ phosphorArrowRightBold, phosphorClipboardTextBold }),
-      ],
+      providers: [provideIcons({ phosphorArrowRightBold, phosphorClipboardTextBold })],
     }),
   ],
 };
@@ -153,42 +149,42 @@ const ENTRIES: readonly CwActivityEntry<Task>[] = [
     id: 'e1',
     at: new Date(2026, 10, 26, 14, 5),
     actor: { name: 'Camille Martin' },
-    summary: ['a changé le statut'],
+    summary: ['changed the status'],
     data: {
       key: 'CAD-482',
-      name: "Corriger l'export CSV des tâches",
+      name: 'Fix the CSV export of tasks',
       status: 'done',
-      change: { from: 'progress', fromLabel: 'En cours', to: 'done', toLabel: 'Terminé' },
+      change: { from: 'progress', fromLabel: 'In progress', to: 'done', toLabel: 'Done' },
     },
   },
   {
     id: 'e2',
     at: new Date(2026, 10, 26, 11, 20),
     actor: { name: 'Inès Roux' },
-    summary: ['a passé la priorité à', { text: 'Haute' }],
-    data: { key: 'CAD-479', name: 'Maquetter la vue Calendrier', status: 'progress' },
+    summary: ['set the priority to', { text: 'High' }],
+    data: { key: 'CAD-479', name: 'Design the Calendar view', status: 'progress' },
   },
   {
     id: 'e3',
     at: new Date(2026, 10, 26, 9, 2),
-    actor: { name: 'Formulaire public', icon: 'phosphorClipboardTextBold' },
-    summary: ['a envoyé une demande par le formulaire'],
-    data: { key: 'CAD-501', name: 'Accès au portail client', status: 'triage' },
+    actor: { name: 'Public form', icon: 'phosphorClipboardTextBold' },
+    summary: ['sent a request through the form'],
+    data: { key: 'CAD-501', name: 'Customer portal access', status: 'triage' },
   },
   {
     id: 'e4',
     at: new Date(2026, 10, 25, 17, 45),
     actor: { name: 'Hugo Durand' },
-    summary: ['a commenté'],
-    quote: 'Je reprends le parcours d’import demain matin, la migration est prête.',
-    data: { key: 'CAD-471', name: 'Migrer les pièces jointes', status: 'blocked' },
+    summary: ['commented'],
+    quote: 'I will pick up the import flow tomorrow morning, the migration is ready.',
+    data: { key: 'CAD-471', name: 'Migrate the attachments', status: 'blocked' },
   },
   {
     id: 'e5',
     at: new Date(2026, 10, 23, 10, 0),
     actor: { name: 'Léa Petit' },
-    summary: ['a déplacé l’échéance', { text: '20 nov. → 27 nov.' }],
-    data: { key: 'CAD-488', name: 'Importer les espaces', status: 'todo' },
+    summary: ['moved the due date', { text: 'Nov 20 → Nov 27' }],
+    data: { key: 'CAD-488', name: 'Import the spaces', status: 'todo' },
   },
 ];
 
@@ -211,7 +207,7 @@ const TEMPLATES: string = `
         <cw-status-icon [status]="change.from" />{{ change.fromLabel }}
       </span>
       <ng-icon name="phosphorArrowRightBold" class="[--ng-icon__color:var(--muted-foreground)] [--ng-icon__size:0.75rem]" aria-hidden="true" />
-      <span class="sr-only">à</span>
+      <span class="sr-only">to</span>
       <span class="inline-flex items-center gap-1 font-medium whitespace-nowrap">
         <cw-status-icon [status]="change.to" />{{ change.toLabel }}
       </span>
@@ -226,7 +222,7 @@ const TEMPLATES: string = `
     </button>
   </ng-template>`;
 
-/** The list's Activity view: entries grouped by day under « Aujourd’hui », « Hier » and the long day, with their counts. */
+/** The list's Activity view: entries grouped by day under “Today”, “Yesterday” and the long day, with their counts. */
 export const ListActivity: Story = {
   render: () => ({
     props: { entries: ENTRIES, now: NOW },
@@ -237,9 +233,9 @@ export const ListActivity: Story = {
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: HTMLElement = light(canvasElement);
-    await expect(within(scope).getByRole('heading', { name: /Aujourd’hui/ })).toBeVisible();
-    await expect(within(scope).getByRole('heading', { name: /Lundi 23 novembre/ })).toBeVisible();
-    await expect(within(scope).getByRole('group', { name: /Hier/ })).toBeVisible();
+    await expect(within(scope).getByRole('heading', { name: /Today/ })).toBeVisible();
+    await expect(within(scope).getByRole('heading', { name: /Monday, November 23/ })).toBeVisible();
+    await expect(within(scope).getByRole('group', { name: /Yesterday/ })).toBeVisible();
   },
 };
 
@@ -248,11 +244,11 @@ export const TaskActivity: Story = {
   render: () => ({
     props: { entries: ENTRIES.slice(1) },
     template: `
-      <cw-activity-feed class="max-w-xl" [entries]="entries" ariaLabel="Activité de CAD-479" />`,
+      <cw-activity-feed class="max-w-xl" [entries]="entries" ariaLabel="Activity of CAD-479" />`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     await expect(
-      within(light(canvasElement)).getByRole('list', { name: 'Activité de CAD-479' }),
+      within(light(canvasElement)).getByRole('list', { name: 'Activity of CAD-479' }),
     ).toBeVisible();
   },
 };
@@ -265,20 +261,18 @@ export const Loading: Story = {
   }),
 };
 
-/** Empty, filtered: the title and « Effacer les filtres ». */
+/** Empty, filtered: the title and “Clear filters”. */
 export const Empty: Story = {
   render: () => ({
     props: {},
     template: `
       <cw-activity-feed class="max-w-3xl" [entries]="[]">
-        <button cwActivityFeedEmpty cwButton variant="outline" size="sm">Effacer les filtres</button>
+        <button cwActivityFeedEmpty cwButton variant="outline" size="sm">Clear filters</button>
       </cw-activity-feed>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: HTMLElement = light(canvasElement);
-    await expect(within(scope).getByRole('status')).toHaveTextContent(
-      'Aucune activité ne correspond',
-    );
-    await expect(within(scope).getByRole('button', { name: 'Effacer les filtres' })).toBeVisible();
+    await expect(within(scope).getByRole('status')).toHaveTextContent('No matching activity');
+    await expect(within(scope).getByRole('button', { name: 'Clear filters' })).toBeVisible();
   },
 };

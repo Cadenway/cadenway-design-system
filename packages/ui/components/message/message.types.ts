@@ -162,7 +162,7 @@ export interface CwMessageLabels {
  * Interface CwMessageToneLabels
  *
  * @description
- * Tone words read before a notice or a note, in French by default.
+ * Tone words read before a notice or a note, in English by default.
  */
 export interface CwMessageToneLabels {
   // #region Properties

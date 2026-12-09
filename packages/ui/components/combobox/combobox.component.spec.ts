@@ -131,17 +131,17 @@ function type(field: HTMLInputElement, text: string): void {
   template: `
     <cw-combobox
       [(value)]="owner"
-      ariaLabel="Responsable"
-      placeholder="Choisir une personne"
+      ariaLabel="Owner"
+      placeholder="Pick a person"
       (search)="searches.push($event)"
     >
-      <cw-combobox-group label="Équipe Produit">
+      <cw-combobox-group label="Product team">
         <cw-combobox-option value="lea" [keywords]="['lea@cadenway.fr']"
           >Léa Martin</cw-combobox-option
         >
         <cw-combobox-option value="karim">Karim Benali</cw-combobox-option>
       </cw-combobox-group>
-      <cw-combobox-group label="Autres membres">
+      <cw-combobox-group label="Other members">
         <cw-combobox-option value="samuel" disabled>Samuel Roux</cw-combobox-option>
         <cw-combobox-option value="ines">Inès Duval</cw-combobox-option>
       </cw-combobox-group>
@@ -151,17 +151,17 @@ function type(field: HTMLInputElement, text: string): void {
       creatable
       [(value)]="labels"
       [createLabel]="createLabel"
-      ariaLabel="Étiquettes"
+      ariaLabel="Labels"
       (create)="created.set($event)"
     >
       <cw-combobox-option value="web">Mobile web</cw-combobox-option>
-      <cw-combobox-option value="app">Application mobile</cw-combobox-option>
+      <cw-combobox-option value="app">Mobile app</cw-combobox-option>
       <cw-combobox-option value="api">API</cw-combobox-option>
     </cw-combobox>
-    <cw-combobox ariaLabel="Assignés" [loading]="true" />
-    <cw-combobox ariaLabel="Personnes" minWidth="56">
+    <cw-combobox ariaLabel="Assignees" [loading]="true" />
+    <cw-combobox ariaLabel="People" minWidth="56">
       <cw-combobox-option value="lea">Léa Martin</cw-combobox-option>
-      <cw-combobox-empty>Aucune personne trouvée</cw-combobox-empty>
+      <cw-combobox-empty>No person found</cw-combobox-empty>
     </cw-combobox>
   `,
 })
@@ -221,7 +221,7 @@ class ModelHost {
    * @type {(query: string) => string}
    */
   public readonly createLabel: (query: string) => string = (query: string): string =>
-    `Créer l'étiquette « ${query} »`;
+    `Create label “${query}”`;
   // #endregion
 }
 
@@ -239,15 +239,15 @@ describe('CwCombobox', () => {
   });
 
   it('opens on click with the focus in the search, filters without accents and chooses', async () => {
-    const owner: HTMLButtonElement = trigger(host, 'Responsable');
-    expect(owner.textContent.trim()).toBe('Choisir une personne');
+    const owner: HTMLButtonElement = trigger(host, 'Owner');
+    expect(owner.textContent.trim()).toBe('Pick a person');
 
     owner.click();
     await fixture.whenStable();
     expect(owner.getAttribute('aria-expanded')).toBe('true');
     expect(document.activeElement).toBe(searchField());
-    expect(searchField().getAttribute('aria-label')).toBe('Rechercher…');
-    expect(listbox()?.getAttribute('aria-label')).toBe('Responsable');
+    expect(searchField().getAttribute('aria-label')).toBe('Search…');
+    expect(listbox()?.getAttribute('aria-label')).toBe('Owner');
 
     type(searchField(), 'ines');
     await fixture.whenStable();
@@ -264,7 +264,7 @@ describe('CwCombobox', () => {
   });
 
   it('matches keywords and skips disabled options with the arrows', async () => {
-    trigger(host, 'Responsable').click();
+    trigger(host, 'Owner').click();
     await fixture.whenStable();
 
     type(searchField(), 'cadenway');
@@ -281,11 +281,11 @@ describe('CwCombobox', () => {
   });
 
   it('says when nothing matches, then clears the search and closes on Escape', async () => {
-    const owner: HTMLButtonElement = trigger(host, 'Responsable');
+    const owner: HTMLButtonElement = trigger(host, 'Owner');
     key(owner, 'z');
     await fixture.whenStable();
     expect(searchField().value).toBe('z');
-    expect(document.body.textContent).toContain('Aucun résultat');
+    expect(document.body.textContent).toContain('No results');
 
     key(searchField(), 'Escape');
     await fixture.whenStable();
@@ -299,7 +299,7 @@ describe('CwCombobox', () => {
   });
 
   it('ticks several values and stays open in multiple', async () => {
-    const labels: HTMLButtonElement = trigger(host, 'Étiquettes');
+    const labels: HTMLButtonElement = trigger(host, 'Labels');
     labels.click();
     await fixture.whenStable();
     expect(listbox()?.getAttribute('aria-multiselectable')).toBe('true');
@@ -310,7 +310,7 @@ describe('CwCombobox', () => {
     expect(component.labels()).toEqual(['web', 'api']);
     expect(labels.getAttribute('aria-expanded')).toBe('true');
     expect(option('API').getAttribute('aria-selected')).toBe('true');
-    expect(labels.textContent.trim()).toBe('2 sélectionnés');
+    expect(labels.textContent.trim()).toBe('2 selected');
 
     option('API').click();
     await fixture.whenStable();
@@ -318,16 +318,12 @@ describe('CwCombobox', () => {
   });
 
   it('offers to create what was typed when no option has that text', async () => {
-    trigger(host, 'Étiquettes').click();
+    trigger(host, 'Labels').click();
     await fixture.whenStable();
 
     type(searchField(), 'mobile');
     await fixture.whenStable();
-    expect(visibleOptions()).toEqual([
-      'Mobile web',
-      'Application mobile',
-      "Créer l'étiquette « mobile »",
-    ]);
+    expect(visibleOptions()).toEqual(['Mobile web', 'Mobile app', 'Create label “mobile”']);
 
     type(searchField(), 'Mobile web');
     await fixture.whenStable();
@@ -341,36 +337,36 @@ describe('CwCombobox', () => {
   });
 
   it('creates the searched value when Enter is pressed on the create option', async () => {
-    trigger(host, 'Étiquettes').click();
+    trigger(host, 'Labels').click();
     await fixture.whenStable();
     type(searchField(), 'Design');
     await fixture.whenStable();
-    key(option("Créer l'étiquette « Design »"), 'Enter');
+    key(option('Create label “Design”'), 'Enter');
     await fixture.whenStable();
     expect(component.created()).toBe('Design');
   });
 
   it('shows the projected empty message when the search matches nothing', async () => {
-    trigger(host, 'Personnes').click();
+    trigger(host, 'People').click();
     await fixture.whenStable();
-    expect(document.body.textContent).not.toContain('Aucune personne trouvée');
+    expect(document.body.textContent).not.toContain('No person found');
 
     type(searchField(), 'zoé');
     await fixture.whenStable();
-    expect(document.body.textContent).toContain('Aucune personne trouvée');
-    expect(document.body.textContent).not.toContain('Aucun résultat');
+    expect(document.body.textContent).toContain('No person found');
+    expect(document.body.textContent).not.toContain('No results');
   });
 
   it('shows the loading state in place of the list', async () => {
-    trigger(host, 'Assignés').click();
+    trigger(host, 'Assignees').click();
     await fixture.whenStable();
 
-    expect(document.body.textContent).toContain('Recherche…');
+    expect(document.body.textContent).toContain('Searching…');
     expect(document.querySelector('[role="listbox"]')?.getAttribute('aria-busy')).toBe('true');
   });
 
   it('keeps the panel at least as wide as its trigger, or as minWidth when given', async () => {
-    const owner: HTMLButtonElement = trigger(host, 'Responsable');
+    const owner: HTMLButtonElement = trigger(host, 'Owner');
     owner.click();
     await fixture.whenStable();
     const width: number = owner.getBoundingClientRect().width;
@@ -380,7 +376,7 @@ describe('CwCombobox', () => {
     key(searchField(), 'Escape');
     await fixture.whenStable();
 
-    trigger(host, 'Personnes').click();
+    trigger(host, 'People').click();
     await fixture.whenStable();
     // 224 px, within the viewport less its 8 px margins.
     const floor: string = listbox()?.closest<HTMLElement>('[data-state]')?.style.minWidth ?? '';
@@ -389,7 +385,7 @@ describe('CwCombobox', () => {
   });
 
   it('closes on a click outside', async () => {
-    const owner: HTMLButtonElement = trigger(host, 'Responsable');
+    const owner: HTMLButtonElement = trigger(host, 'Owner');
     owner.click();
     await fixture.whenStable();
 
@@ -412,7 +408,7 @@ describe('CwCombobox in forms', () => {
     @Component({
       imports: [CwCombobox, CwComboboxOption, ReactiveFormsModule],
       template: `
-        <cw-combobox [formControl]="owner" ariaLabel="Responsable">
+        <cw-combobox [formControl]="owner" ariaLabel="Owner">
           <cw-combobox-option value="lea">Léa Martin</cw-combobox-option>
           <cw-combobox-option value="karim">Karim Benali</cw-combobox-option>
         </cw-combobox>
@@ -438,7 +434,7 @@ describe('CwCombobox in forms', () => {
     const fixture: ComponentFixture<ReactiveHost> = TestBed.createComponent(ReactiveHost);
     fixture.autoDetectChanges();
     await fixture.whenStable();
-    const owner: HTMLButtonElement = trigger(fixture.nativeElement as HTMLElement, 'Responsable');
+    const owner: HTMLButtonElement = trigger(fixture.nativeElement as HTMLElement, 'Owner');
 
     fixture.componentInstance.owner.setValue('karim');
     await fixture.whenStable();
@@ -469,7 +465,7 @@ describe('CwCombobox in forms', () => {
     @Component({
       imports: [CwCombobox, CwComboboxOption, FormField],
       template: `
-        <cw-combobox multiple [formField]="task.assignees" ariaLabel="Assignés">
+        <cw-combobox multiple [formField]="task.assignees" ariaLabel="Assignees">
           <cw-combobox-option value="lea">Léa Martin</cw-combobox-option>
           <cw-combobox-option value="karim">Karim Benali</cw-combobox-option>
         </cw-combobox>
@@ -511,7 +507,7 @@ describe('CwCombobox in forms', () => {
     const fixture: ComponentFixture<SignalHost> = TestBed.createComponent(SignalHost);
     fixture.autoDetectChanges();
     await fixture.whenStable();
-    const assignees: HTMLButtonElement = trigger(fixture.nativeElement as HTMLElement, 'Assignés');
+    const assignees: HTMLButtonElement = trigger(fixture.nativeElement as HTMLElement, 'Assignees');
 
     assignees.click();
     await fixture.whenStable();
@@ -552,7 +548,7 @@ describe('CwCombobox on a phone', () => {
     const fixture: ComponentFixture<ModelHost> = TestBed.createComponent(ModelHost);
     fixture.autoDetectChanges();
     await fixture.whenStable();
-    trigger(fixture.nativeElement as HTMLElement, 'Responsable').click();
+    trigger(fixture.nativeElement as HTMLElement, 'Owner').click();
     await fixture.whenStable();
     const pane: HTMLElement | null | undefined =
       listbox()?.closest<HTMLElement>('[data-presentation]');
@@ -582,7 +578,7 @@ describe('provideCwComboboxLabels', () => {
     expect(host.textContent).toContain('Choose…');
     const announcer: LiveAnnouncer = TestBed.inject(LiveAnnouncer);
     const announce: MockInstance<LiveAnnouncer['announce']> = vi.spyOn(announcer, 'announce');
-    trigger(host, 'Responsable').click();
+    trigger(host, 'Owner').click();
     await fixture.whenStable();
     expect(searchField().getAttribute('aria-label')).toBe('Search…');
     expect(option('Samuel Roux').textContent).toContain('Disabled');
@@ -602,10 +598,10 @@ describe('provideCwComboboxLabels', () => {
 @Component({
   imports: [CwCombobox, CwComboboxOption, CwComboboxTrigger],
   template: `
-    <cw-combobox multiple ariaLabel="Assignés" placeholder="Assigner" [(value)]="people">
+    <cw-combobox multiple ariaLabel="Assignees" placeholder="Assign" [(value)]="people">
       <ng-template cwComboboxTrigger let-values let-labels="labels" let-open="open">
         <span data-testid="custom" [attr.data-open]="open">
-          {{ values.length ? values.length + ' · ' + labels.join(', ') : 'Personne' }}
+          {{ values.length ? values.length + ' · ' + labels.join(', ') : 'Nobody' }}
         </span>
       </ng-template>
       <cw-combobox-option value="lea">Léa Martin</cw-combobox-option>
@@ -633,8 +629,8 @@ describe('CwCombobox with a trigger template', () => {
     const fixture: ComponentFixture<TriggerHost> = TestBed.createComponent(TriggerHost);
     fixture.autoDetectChanges();
     await fixture.whenStable();
-    const people: HTMLButtonElement = trigger(fixture.nativeElement as HTMLElement, 'Assignés');
-    expect(people.textContent.trim()).toBe('Personne');
+    const people: HTMLButtonElement = trigger(fixture.nativeElement as HTMLElement, 'Assignees');
+    expect(people.textContent.trim()).toBe('Nobody');
     expect(people.getAttribute('data-placeholder')).toBe('');
 
     fixture.componentInstance.people.set(['ines', 'lea']);

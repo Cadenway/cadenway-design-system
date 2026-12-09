@@ -88,35 +88,30 @@ function key(target: HTMLElement, value: string): void {
 @Component({
   imports: [CwSelect, CwSelectGroup, CwSelectOption, CwSelectSeparator, CwSelectEmpty],
   template: `
-    <cw-select
-      [(value)]="status"
-      [(open)]="open"
-      placeholder="Choisir un statut"
-      ariaLabel="Statut"
-    >
-      <cw-select-group label="Pas commencé">
-        <cw-select-option value="todo">À faire</cw-select-option>
-        <cw-select-option value="waiting" disabled>En attente</cw-select-option>
+    <cw-select [(value)]="status" [(open)]="open" placeholder="Choose a status" ariaLabel="Status">
+      <cw-select-group label="Not started">
+        <cw-select-option value="todo">To do</cw-select-option>
+        <cw-select-option value="review" disabled>In review</cw-select-option>
       </cw-select-group>
       <cw-select-separator />
-      <cw-select-group label="Actif">
-        <cw-select-option value="progress">En cours</cw-select-option>
-        <cw-select-option value="blocked">Bloqué</cw-select-option>
+      <cw-select-group label="Active">
+        <cw-select-option value="progress">In progress</cw-select-option>
+        <cw-select-option value="blocked">Blocked</cw-select-option>
       </cw-select-group>
     </cw-select>
-    <cw-select ariaLabel="Liste" />
+    <cw-select ariaLabel="List" />
     <cw-select ariaLabel="Sprint">
-      <cw-select-empty>Aucun sprint planifié.</cw-select-empty>
+      <cw-select-empty>No sprint planned.</cw-select-empty>
     </cw-select>
-    <cw-select value="guest" ariaLabel="Rôle">
-      <cw-select-option value="member" description="Accès aux espaces partagés">
-        Membre
+    <cw-select value="guest" ariaLabel="Role">
+      <cw-select-option value="member" description="Access to shared spaces">
+        Member
       </cw-select-option>
-      <cw-select-option value="admin" description="Gère membres et réglages">
-        Administrateur
+      <cw-select-option value="admin" description="Manages members and settings">
+        Admin
       </cw-select-option>
-      <cw-select-option value="guest" description="Accès à des listes précises">
-        Invité
+      <cw-select-option value="guest" description="Access to specific lists">
+        Guest
       </cw-select-option>
     </cw-select>
   `,
@@ -162,8 +157,8 @@ describe('CwSelect', () => {
     });
 
     it('shows the placeholder, opens on click and chooses an option', async () => {
-      const trigger: HTMLButtonElement = combobox(host, 'Statut');
-      expect(trigger.textContent.trim()).toBe('Choisir un statut');
+      const trigger: HTMLButtonElement = combobox(host, 'Status');
+      expect(trigger.textContent.trim()).toBe('Choose a status');
       expect(trigger.hasAttribute('data-placeholder')).toBe(true);
       expect(trigger.getAttribute('aria-expanded')).toBe('false');
 
@@ -171,15 +166,15 @@ describe('CwSelect', () => {
       await fixture.whenStable();
       expect(trigger.getAttribute('aria-expanded')).toBe('true');
       expect(component.open()).toBe(true);
-      expect(listbox()?.getAttribute('aria-label')).toBe('Statut');
+      expect(listbox()?.getAttribute('aria-label')).toBe('Status');
       expect(trigger.getAttribute('aria-controls')).toBe(listbox()?.id);
 
-      option('En cours').click();
+      option('In progress').click();
       await fixture.whenStable();
       expect(component.status()).toBe('progress');
       expect(component.open()).toBe(false);
       expect(listbox()).toBeNull();
-      expect(trigger.textContent.trim()).toBe('En cours');
+      expect(trigger.textContent.trim()).toBe('In progress');
       expect(trigger.hasAttribute('data-placeholder')).toBe(false);
     });
 
@@ -188,9 +183,9 @@ describe('CwSelect', () => {
       component.open.set(true);
       await fixture.whenStable();
 
-      expect(option('Bloqué').getAttribute('aria-selected')).toBe('true');
-      expect(option('En cours').getAttribute('aria-selected')).toBe('false');
-      expect(option('En attente').getAttribute('aria-disabled')).toBe('true');
+      expect(option('Blocked').getAttribute('aria-selected')).toBe('true');
+      expect(option('In progress').getAttribute('aria-selected')).toBe('false');
+      expect(option('In review').getAttribute('aria-disabled')).toBe('true');
       const groups: HTMLElement[] = Array.from(
         document.querySelectorAll<HTMLElement>('[role="group"]'),
       );
@@ -198,19 +193,19 @@ describe('CwSelect', () => {
         (group) =>
           document.getElementById(group.getAttribute('aria-labelledby') ?? '')?.textContent,
       );
-      expect(names).toEqual(['Pas commencé', 'Actif']);
+      expect(names).toEqual(['Not started', 'Active']);
     });
 
     it('exposes supporting text in the listbox and keeps the selected label concise', async () => {
-      const trigger: HTMLButtonElement = combobox(host, 'Rôle');
-      expect(trigger.textContent.trim()).toBe('Invité');
+      const trigger: HTMLButtonElement = combobox(host, 'Role');
+      expect(trigger.textContent.trim()).toBe('Guest');
 
       key(trigger, 'Enter');
       await fixture.whenStable();
       const selected: HTMLElement | null =
         listbox()?.querySelector<HTMLElement>('[role="option"][aria-selected="true"]') ?? null;
       expect(selected?.textContent.replace(/\s+/gu, ' ').trim()).toBe(
-        'Invité Accès à des listes précises',
+        'Guest Access to specific lists',
       );
       // The description describes the option; the name stays the label.
       const named: (attribute: string) => string | undefined = (attribute: string) =>
@@ -220,34 +215,34 @@ describe('CwSelect', () => {
           .map((id: string) => document.getElementById(id)?.textContent.trim() ?? '')
           .join(' ');
       expect(selected?.querySelector('[aria-hidden="true"]')?.textContent.trim()).toBe(
-        'Accès à des listes précises',
+        'Access to specific lists',
       );
-      expect(named('aria-describedby')).toBe('Accès à des listes précises');
+      expect(named('aria-describedby')).toBe('Access to specific lists');
 
       key(trigger, 'a');
       await fixture.whenStable();
       key(trigger, 'Enter');
       await fixture.whenStable();
-      expect(trigger.textContent.trim()).toBe('Administrateur');
+      expect(trigger.textContent.trim()).toBe('Admin');
     });
 
     it('opens with the arrows on the chosen option and moves past disabled ones', async () => {
       component.status.set('todo');
       await fixture.whenStable();
-      const trigger: HTMLButtonElement = combobox(host, 'Statut');
+      const trigger: HTMLButtonElement = combobox(host, 'Status');
 
       key(trigger, 'ArrowDown');
       await fixture.whenStable();
-      expect(trigger.getAttribute('aria-activedescendant')).toBe(option('À faire').id);
-      expect(option('À faire').hasAttribute('data-highlighted')).toBe(true);
+      expect(trigger.getAttribute('aria-activedescendant')).toBe(option('To do').id);
+      expect(option('To do').hasAttribute('data-highlighted')).toBe(true);
 
       key(trigger, 'ArrowDown');
       await fixture.whenStable();
-      expect(trigger.getAttribute('aria-activedescendant')).toBe(option('En cours').id);
+      expect(trigger.getAttribute('aria-activedescendant')).toBe(option('In progress').id);
 
       key(trigger, 'End');
       await fixture.whenStable();
-      expect(trigger.getAttribute('aria-activedescendant')).toBe(option('Bloqué').id);
+      expect(trigger.getAttribute('aria-activedescendant')).toBe(option('Blocked').id);
 
       key(trigger, 'Enter');
       await fixture.whenStable();
@@ -256,24 +251,24 @@ describe('CwSelect', () => {
     });
 
     it('jumps to the enabled option that starts with the typed letters', async () => {
-      const trigger: HTMLButtonElement = combobox(host, 'Statut');
+      const trigger: HTMLButtonElement = combobox(host, 'Status');
       key(trigger, 'Enter');
       await fixture.whenStable();
 
-      // « e » skips the disabled « En attente »; « en » keeps « En cours ».
-      key(trigger, 'e');
+      // “i” skips the disabled “In review”; “in” keeps “In progress”.
+      key(trigger, 'i');
       await fixture.whenStable();
-      expect(trigger.getAttribute('aria-activedescendant')).toBe(option('En cours').id);
+      expect(trigger.getAttribute('aria-activedescendant')).toBe(option('In progress').id);
 
       key(trigger, 'n');
       await fixture.whenStable();
-      expect(trigger.getAttribute('aria-activedescendant')).toBe(option('En cours').id);
+      expect(trigger.getAttribute('aria-activedescendant')).toBe(option('In progress').id);
     });
 
     it('closes on Escape without changing the value', async () => {
       component.status.set('todo');
       await fixture.whenStable();
-      const trigger: HTMLButtonElement = combobox(host, 'Statut');
+      const trigger: HTMLButtonElement = combobox(host, 'Status');
 
       key(trigger, ' ');
       await fixture.whenStable();
@@ -287,7 +282,7 @@ describe('CwSelect', () => {
     });
 
     it('closes on a click outside', async () => {
-      const trigger: HTMLButtonElement = combobox(host, 'Statut');
+      const trigger: HTMLButtonElement = combobox(host, 'Status');
       trigger.click();
       await fixture.whenStable();
       expect(listbox()).not.toBeNull();
@@ -300,15 +295,15 @@ describe('CwSelect', () => {
     });
 
     it('says when there is no option, with its text or the projected message', async () => {
-      combobox(host, 'Liste').click();
+      combobox(host, 'List').click();
       await fixture.whenStable();
-      expect(document.body.textContent).toContain('Aucune option');
-      combobox(host, 'Liste').click();
+      expect(document.body.textContent).toContain('No options');
+      combobox(host, 'List').click();
       await fixture.whenStable();
 
       combobox(host, 'Sprint').click();
       await fixture.whenStable();
-      expect(document.body.textContent).toContain('Aucun sprint planifié.');
+      expect(document.body.textContent).toContain('No sprint planned.');
     });
   });
 
@@ -424,9 +419,9 @@ describe('CwSelect', () => {
     @Component({
       imports: [CwSelect, CwSelectOption, ReactiveFormsModule],
       template: `
-        <cw-select [formControl]="priority" ariaLabel="Priorité">
-          <cw-select-option value="haute">Haute</cw-select-option>
-          <cw-select-option value="basse">Basse</cw-select-option>
+        <cw-select [formControl]="priority" ariaLabel="Priority">
+          <cw-select-option value="haute">High</cw-select-option>
+          <cw-select-option value="basse">Low</cw-select-option>
         </cw-select>
       `,
     })
@@ -450,15 +445,15 @@ describe('CwSelect', () => {
     const fixture: ComponentFixture<ReactiveHost> = TestBed.createComponent(ReactiveHost);
     fixture.autoDetectChanges();
     await fixture.whenStable();
-    const trigger: HTMLButtonElement = combobox(fixture.nativeElement as HTMLElement, 'Priorité');
+    const trigger: HTMLButtonElement = combobox(fixture.nativeElement as HTMLElement, 'Priority');
 
     fixture.componentInstance.priority.setValue('basse');
     await fixture.whenStable();
-    expect(trigger.textContent.trim()).toBe('Basse');
+    expect(trigger.textContent.trim()).toBe('Low');
 
     trigger.click();
     await fixture.whenStable();
-    option('Haute').click();
+    option('High').click();
     await fixture.whenStable();
     expect(fixture.componentInstance.priority.value).toBe('haute');
 
@@ -482,9 +477,9 @@ describe('CwSelect', () => {
     @Component({
       imports: [CwSelect, CwSelectOption, FormField],
       template: `
-        <cw-select [formField]="task.priority" ariaLabel="Priorité">
-          <cw-select-option value="haute">Haute</cw-select-option>
-          <cw-select-option value="basse">Basse</cw-select-option>
+        <cw-select [formField]="task.priority" ariaLabel="Priority">
+          <cw-select-option value="haute">High</cw-select-option>
+          <cw-select-option value="basse">Low</cw-select-option>
         </cw-select>
       `,
     })
@@ -521,17 +516,17 @@ describe('CwSelect', () => {
     const fixture: ComponentFixture<SignalHost> = TestBed.createComponent(SignalHost);
     fixture.autoDetectChanges();
     await fixture.whenStable();
-    const trigger: HTMLButtonElement = combobox(fixture.nativeElement as HTMLElement, 'Priorité');
+    const trigger: HTMLButtonElement = combobox(fixture.nativeElement as HTMLElement, 'Priority');
 
     trigger.click();
     await fixture.whenStable();
-    option('Basse').click();
+    option('Low').click();
     await fixture.whenStable();
     expect(fixture.componentInstance.model().priority).toBe('basse');
 
     fixture.componentInstance.model.set({ priority: 'haute' });
     await fixture.whenStable();
-    expect(trigger.textContent.trim()).toBe('Haute');
+    expect(trigger.textContent.trim()).toBe('High');
   });
 });
 
@@ -562,7 +557,7 @@ describe('CwSelect on a phone', () => {
     const fixture: ComponentFixture<ModelHost> = TestBed.createComponent(ModelHost);
     fixture.autoDetectChanges();
     await fixture.whenStable();
-    combobox(fixture.nativeElement as HTMLElement, 'Statut').click();
+    combobox(fixture.nativeElement as HTMLElement, 'Status').click();
     await fixture.whenStable();
     const pane: HTMLElement | null | undefined =
       listbox()?.closest<HTMLElement>('[data-presentation]');
@@ -583,6 +578,6 @@ describe('provideCwSelectLabels', () => {
     await fixture.whenStable();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
     expect(host.textContent).toContain('Choose…');
-    expect(host.textContent).not.toContain('Choisir…');
+    expect(host.textContent).not.toContain('Select…');
   });
 });

@@ -41,7 +41,7 @@ const BASE: string =
  *
  * @description
  * Literal classes for each supported button appearance. A pressed outline toggle
- * (`aria-pressed="true"`) turns violet (mockup App.dc.html, the « Jalons » filter:
+ * (`aria-pressed="true"`) turns violet (mockup App.dc.html, the “Milestones” filter:
  * `border-primary/50 bg-primary/10 text-primary`).
  *
  * @type {Record<CwButtonVariant, string>}
@@ -74,7 +74,7 @@ const SIZES: Record<CwButtonSize, string> = {
   sm: 'h-7 gap-1.5 rounded-md px-2.5 text-sm has-[>ng-icon]:px-2 [&_ng-icon]:[--ng-icon__size:1rem]',
   default:
     'h-8 gap-1.5 rounded-lg px-3 text-sm has-[>ng-icon]:px-2.5 [&_ng-icon]:[--ng-icon__size:1rem]',
-  // Mockup App.dc.html, onboarding « Continuer » and « Retour »: `h-9 gap-1.5 px-3`.
+  // Mockup App.dc.html, onboarding “Continue” and “Back”: `h-9 gap-1.5 px-3`.
   lg: 'h-9 gap-1.5 rounded-lg px-3 text-sm has-[>ng-icon]:px-2.5 [&_ng-icon]:[--ng-icon__size:1rem]',
   'icon-xs': 'size-6 rounded-md text-sm [&_ng-icon]:[--ng-icon__size:0.875rem]',
   'icon-sm': 'size-7 rounded-md text-sm [&_ng-icon]:[--ng-icon__size:1rem]',

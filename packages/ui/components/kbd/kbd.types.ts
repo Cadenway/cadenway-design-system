@@ -13,8 +13,8 @@ export type CwKbdVariant = 'default' | 'inverse';
  *
  * @description
  * Key height: 16 pixels for dense rows (the command palette footer), 18 by default, 20 for inline
- * shortcut help, or 24 for the keyboard shortcuts dialog (mockup App.dc.html, « Raccourcis
- * clavier »: `h-6 min-w-6 px-1.5 text-xs`).
+ * shortcut help, or 24 for the keyboard shortcuts dialog (mockup App.dc.html, the keyboard
+ * shortcuts dialog: `h-6 min-w-6 px-1.5 text-xs`).
  *
  * @type {'sm' | 'default' | 'lg' | 'xl'}
  */

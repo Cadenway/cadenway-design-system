@@ -24,6 +24,9 @@ pnpm storybook              # http://localhost:6006
 ```
 
 Consumers install the published packages; never link this folder into another repository.
+The bricks' default texts are English and their formats `en-US`: an application in another language
+provides its own texts and locale, as [texts and locale](../docs/integration.md#texts-and-locale)
+explains.
 
 ## Checks
 

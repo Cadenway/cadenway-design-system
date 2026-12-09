@@ -5,8 +5,8 @@ import { TestBed } from '@angular/core/testing';
 import { provideCwLocale, ɵLOCALE, ɵperLocale } from './locale';
 
 describe('ɵLOCALE', () => {
-  it('resolves to French when nothing is provided', () => {
-    expect(TestBed.inject(ɵLOCALE)).toBe('fr-FR');
+  it('resolves to American English when nothing is provided', () => {
+    expect(TestBed.inject(ɵLOCALE)).toBe('en-US');
   });
 });
 

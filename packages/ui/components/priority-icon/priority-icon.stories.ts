@@ -11,7 +11,7 @@ import type { CwPriorityKey } from './priority-icon.types';
  *
  * @description
  * Priority icon, every priority of the mockup (`PrioriteTache.dc.html`), in the light and the dark
- * theme. The icon is decorative: each story writes the French word next to it.
+ * theme. The icon is decorative: each story writes the default word next to it.
  *
  * @type {Meta}
  */
@@ -104,15 +104,15 @@ function inkCentreOffset(icon: Element): number {
   const unit: number = box.height / 16;
   return ((top + bottom) / 2 - (box.top + box.height / 2)) / unit;
 }
-/** The four priorities at 16 px, each with its word; « Urgente » in the destructive text color. */
+/** The four priorities at 16 px, each with its word; “Urgent” in the destructive text color. */
 export const Priorities: Story = {
   render: () => ({
     template: `
       <ul class="flex flex-wrap items-center gap-6 text-sm">
-        <li class="flex items-center gap-2"><cw-priority-icon priority="basse" />Basse</li>
-        <li class="flex items-center gap-2"><cw-priority-icon priority="moyenne" />Moyenne</li>
-        <li class="flex items-center gap-2"><cw-priority-icon priority="haute" />Haute</li>
-        <li class="flex items-center gap-2 text-destructive"><cw-priority-icon priority="urgente" />Urgente</li>
+        <li class="flex items-center gap-2"><cw-priority-icon priority="basse" />Low</li>
+        <li class="flex items-center gap-2"><cw-priority-icon priority="moyenne" />Medium</li>
+        <li class="flex items-center gap-2"><cw-priority-icon priority="haute" />High</li>
+        <li class="flex items-center gap-2 text-destructive"><cw-priority-icon priority="urgente" />Urgent</li>
       </ul>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -139,10 +139,10 @@ export const Sizes: Story = {
   render: () => ({
     template: `
       <div class="flex flex-wrap items-center gap-4 text-sm">
-        <span class="flex items-center gap-1.5 text-xs"><cw-priority-icon priority="haute" size="3" />Haute</span>
-        <span class="flex items-center gap-1.5 text-xs"><cw-priority-icon priority="haute" size="3.5" />Haute</span>
-        <span class="flex items-center gap-2"><cw-priority-icon priority="haute" />Haute</span>
-        <span class="flex items-center gap-2 text-base"><cw-priority-icon priority="haute" size="5" />Haute</span>
+        <span class="flex items-center gap-1.5 text-xs"><cw-priority-icon priority="haute" size="3" />High</span>
+        <span class="flex items-center gap-1.5 text-xs"><cw-priority-icon priority="haute" size="3.5" />High</span>
+        <span class="flex items-center gap-2"><cw-priority-icon priority="haute" />High</span>
+        <span class="flex items-center gap-2 text-base"><cw-priority-icon priority="haute" size="5" />High</span>
       </div>`,
   }),
 };
@@ -182,7 +182,7 @@ export const OpticalCentre: Story = {
 };
 /**
  * `from`: the icon mounts on the previous priority, then morphs to the new one two frames later;
- * « Priorité suivante » morphs it again.
+ * “Next priority” morphs it again.
  */
 export const FromTransition: Story = {
   render: () => ({
@@ -194,7 +194,7 @@ export const FromTransition: Story = {
         </span>
         <button cwButton variant="outline" size="sm"
                 (click)="priority = order[(order.indexOf(priority) + 1) % order.length]">
-          Priorité suivante
+          Next priority
         </button>
       </div>`,
   }),
@@ -203,8 +203,8 @@ export const FromTransition: Story = {
     const icon: Element | null = scope.querySelector('cw-priority-icon');
 
     await waitFor(() => expect(icon).toHaveAttribute('data-priority', 'haute'));
-    await userEvent.click(within(scope).getByRole('button', { name: 'Priorité suivante' }));
+    await userEvent.click(within(scope).getByRole('button', { name: 'Next priority' }));
     await expect(icon).toHaveAttribute('data-priority', 'urgente');
-    await expect(within(scope).getByText('Urgente')).toBeInTheDocument();
+    await expect(within(scope).getByText('Urgent')).toBeInTheDocument();
   },
 };

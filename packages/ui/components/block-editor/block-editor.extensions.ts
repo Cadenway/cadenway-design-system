@@ -126,7 +126,7 @@ export interface EditorHooks {
    * Method blockItems
    *
    * @description
-   * The « / » entries matching a query; empty disables the menu.
+   * The “/” entries matching a query; empty disables the menu.
    *
    * @param {string} query - Query used to filter suggestions.
    * @returns {CwBlockType[]} Block types matching the query.
@@ -191,7 +191,7 @@ export interface EditorHooks {
    * Method submit
    *
    * @description
-   * Ctrl + Entrée (⌘ + Entrée).
+   * Ctrl + Enter (⌘ + Enter).
    */
   submit(): void;
 
@@ -450,7 +450,7 @@ function renderer<I>(target: SuggestionRenderer<I>): SuggestionRenderFactory<I> 
     },
   });
 }
-/* The « / » and « @ » menus, and the shortcuts of the mockup that Tiptap does not bind. A high
+/* The “/” and “@” menus, and the shortcuts of the mockup that Tiptap does not bind. A high
    priority puts their key handling before the block keymaps (Enter splits a block otherwise). */
 /**
  * Function cadenwayBehavior
@@ -468,7 +468,7 @@ function cadenwayBehavior(hooks: EditorHooks): AnyExtension {
 
     addKeyboardShortcuts() {
       return {
-        // Mockup App.dc.html: Ctrl + Entrée sends; HardBreak would take it otherwise.
+        // Mockup App.dc.html: Ctrl + Enter sends; HardBreak would take it otherwise.
         'Mod-Enter': () => {
           hooks.submit();
           return true;
@@ -477,7 +477,7 @@ function cadenwayBehavior(hooks: EditorHooks): AnyExtension {
           hooks.link();
           return true;
         },
-        // Mockup App.dc.html, `MARK_BTNS`: strike is Ctrl Maj X.
+        // Mockup App.dc.html, `MARK_BTNS`: strike is Ctrl Shift X.
         'Mod-Shift-x': () => this.editor.commands.toggleStrike(),
       };
     },
@@ -583,7 +583,7 @@ export function createExtensions(hooks: EditorHooks): AnyExtension[] {
  * Function activeBlock
  *
  * @description
- * The block under the selection, as the toolbar and the « / » menu name it.
+ * The block under the selection, as the toolbar and the “/” menu name it.
  *
  * @param {Editor} editor - Editor whose selection is inspected or changed.
  * @returns {CwBlockKind} Kind of the block under the selection.
@@ -604,7 +604,7 @@ export function activeBlock(editor: Editor): CwBlockKind {
  * Function applyBlock
  *
  * @description
- * Turns the current block into `kind` (mockup App.dc.html, `setType`): the block is first brought back to a paragraph, out of any list or quote, then converted. `range` (the typed « / ») is removed first. A separator is inserted after the block.
+ * Turns the current block into `kind` (mockup App.dc.html, `setType`): the block is first brought back to a paragraph, out of any list or quote, then converted. `range` (the typed “/”) is removed first. A separator is inserted after the block.
  *
  * @param {Editor} editor - Editor whose selection is inspected or changed.
  * @param {CwBlockKind} kind - Block kind to apply.

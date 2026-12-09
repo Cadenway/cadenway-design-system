@@ -139,51 +139,51 @@ const TASKS: {
 }[] = [
   {
     id: 'CAD-482',
-    name: "Corriger l'export CSV des tâches",
+    name: 'Fix the CSV export of tasks',
     status: 'progress',
     priority: 'haute',
     due: '2026-11-13',
-    dueLabel: "Aujourd'hui",
+    dueLabel: 'Today',
     late: false,
     estimate: 3,
   },
   {
     id: 'CAD-479',
-    name: 'Maquetter la vue Calendrier',
+    name: 'Lay out the Calendar view',
     status: 'progress',
     priority: 'moyenne',
     due: '2026-11-18',
-    dueLabel: '18 nov.',
+    dueLabel: 'Nov 18',
     late: false,
     estimate: 5,
   },
   {
     id: 'CAD-471',
-    name: 'Migrer les pièces jointes vers un stockage compatible S3',
+    name: 'Migrate the attachments to S3-compatible storage',
     status: 'blocked',
     priority: 'urgente',
     due: '2026-11-09',
-    dueLabel: '9 nov.',
+    dueLabel: 'Nov 9',
     late: true,
     estimate: 8,
   },
   {
     id: 'CAD-488',
-    name: 'Importer les espaces depuis un export JSON',
+    name: 'Import the spaces from a JSON export',
     status: 'todo',
     priority: 'moyenne',
     due: '2026-11-26',
-    dueLabel: '26 nov.',
+    dueLabel: 'Nov 26',
     late: false,
     estimate: 2,
   },
   {
     id: 'CAD-491',
-    name: "Partage public d'une vue en lecture seule",
+    name: 'Public read-only sharing of a view',
     status: 'todo',
     priority: 'basse',
     due: '2026-11-20',
-    dueLabel: '20 nov.',
+    dueLabel: 'Nov 20',
     late: false,
     estimate: 3,
   },
@@ -198,9 +198,9 @@ const TASKS: {
  * @type {Record<string, string>}
  */
 const STATUS_LABELS: Record<string, string> = {
-  progress: 'En cours',
-  blocked: 'Bloqué',
-  todo: 'À faire',
+  progress: 'In progress',
+  blocked: 'Blocked',
+  todo: 'To do',
 };
 
 /**
@@ -212,10 +212,10 @@ const STATUS_LABELS: Record<string, string> = {
  * @type {Record<string, string>}
  */
 const PRIORITY_LABELS: Record<string, string> = {
-  urgente: 'Priorité urgente',
-  haute: 'Priorité haute',
-  moyenne: 'Priorité moyenne',
-  basse: 'Priorité basse',
+  urgente: 'Urgent priority',
+  haute: 'High priority',
+  moyenne: 'Medium priority',
+  basse: 'Low priority',
 };
 
 /* The sheet's default actions become the story's data: the brick has none. */
@@ -228,11 +228,11 @@ const PRIORITY_LABELS: Record<string, string> = {
  * @type {readonly CwBulkAction[]}
  */
 const BULK_ACTIONS: readonly CwBulkAction[] = [
-  { id: 'status', label: 'Statut', shortcut: 'S' },
-  { id: 'assign', label: 'Assigner', shortcut: 'A' },
-  { id: 'due', label: 'Échéance', shortcut: 'D' },
-  { id: 'move', label: 'Déplacer', shortcut: 'M' },
-  { id: 'delete', label: 'Supprimer', shortcut: 'Delete', variant: 'destructive' },
+  { id: 'status', label: 'Status', shortcut: 'S' },
+  { id: 'assign', label: 'Assign', shortcut: 'A' },
+  { id: 'due', label: 'Due date', shortcut: 'D' },
+  { id: 'move', label: 'Move', shortcut: 'M' },
+  { id: 'delete', label: 'Delete', shortcut: 'Delete', variant: 'destructive' },
 ];
 
 /**
@@ -257,8 +257,8 @@ const PROPS: {
   rowLabel: (task: { id: string }): string => task.id,
 };
 
-/* The columns of the list view (mockup `App.dc.html`): Nom, Statut, Priorité, Échéance,
-   Estimation, then the row actions. */
+/* The columns of the list view (mockup `App.dc.html`): Name, Status, Priority, Due date,
+   Estimate, then the row actions. */
 /**
  * Constant COLUMNS
  *
@@ -268,7 +268,7 @@ const PROPS: {
  * @type {string}
  */
 const COLUMNS: string = `
-  <cw-data-table-column key="name" header="Nom" sortable [minWidth]="200" [maxWidth]="640">
+  <cw-data-table-column key="name" header="Name" sortable [minWidth]="200" [maxWidth]="640">
     <ng-template cwCell let-t>
       <span class="flex min-w-0 items-center gap-2">
         <span class="truncate font-medium" [attr.title]="t.name">{{ t.name }}</span>
@@ -276,28 +276,28 @@ const COLUMNS: string = `
       </span>
     </ng-template>
   </cw-data-table-column>
-  <cw-data-table-column key="status" header="Statut" headerHidden [width]="48" [resizable]="false">
+  <cw-data-table-column key="status" header="Status" headerHidden [width]="48" [resizable]="false">
     <ng-template cwCell let-t>
       <span class="flex"><cw-status-icon [status]="t.status" /><span class="sr-only">{{ statusLabels[t.status] }}</span></span>
     </ng-template>
   </cw-data-table-column>
-  <cw-data-table-column key="priority" header="Priorité" sortable [width]="96">
+  <cw-data-table-column key="priority" header="Priority" sortable [width]="96">
     <ng-template cwCell let-t>
       <span class="flex"><cw-priority-icon [priority]="t.priority" /><span class="sr-only">{{ priorityLabels[t.priority] }}</span></span>
     </ng-template>
   </cw-data-table-column>
-  <cw-data-table-column key="due" header="Échéance" sortable [width]="112">
+  <cw-data-table-column key="due" header="Due date" sortable [width]="112">
     <ng-template cwCell let-t>
       @if (t.late) {
         <span class="flex items-center gap-1 text-xs font-medium text-grenat-text">
-          <ng-icon name="phosphorWarningCircleFill" aria-hidden="true" />{{ t.dueLabel }}<span class="sr-only"> (en retard)</span>
+          <ng-icon name="phosphorWarningCircleFill" aria-hidden="true" />{{ t.dueLabel }}<span class="sr-only"> (overdue)</span>
         </span>
       } @else {
         <span class="text-xs font-medium text-muted-foreground">{{ t.dueLabel }}</span>
       }
     </ng-template>
   </cw-data-table-column>
-  <cw-data-table-column key="estimate" header="Estimation" align="end" sortable [width]="104">
+  <cw-data-table-column key="estimate" header="Estimate" align="end" sortable [width]="104">
     <ng-template cwCell let-t>
       <span class="tabular-nums">{{ t.estimate }}</span> <span class="text-muted-foreground">pts</span>
     </ng-template>
@@ -305,7 +305,7 @@ const COLUMNS: string = `
   <cw-data-table-column key="actions" header="Actions" headerHidden [width]="48" [resizable]="false">
     <ng-template cwCell let-t>
       <button cwButton variant="ghost" size="icon-xs" class="opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100"
-              [attr.aria-label]="'Actions de ' + t.id">
+              [attr.aria-label]="'Actions for ' + t.id">
         <ng-icon name="phosphorDotsThreeBold" aria-hidden="true" />
       </button>
     </ng-template>
@@ -324,7 +324,7 @@ const GROUP: string = `
     <cw-status-icon [status]="key" /><span class="font-medium">{{ label }}</span>
   </ng-template>`;
 
-/** The list view: grouped by status, sorted by due date then priority, one row ticked, « À faire » folded. */
+/** The list view: grouped by status, sorted by due date then priority, one row ticked, “To do” folded. */
 export const Grouped: Story = {
   render: () => ({
     props: {
@@ -337,7 +337,7 @@ export const Grouped: Story = {
       collapsed: ['todo'],
     },
     template: `
-      <cw-data-table class="w-full" ariaLabel="Tâches de Produit" [data]="tasks" groupBy="status"
+      <cw-data-table class="w-full" ariaLabel="Product tasks" [data]="tasks" groupBy="status"
                      [groupLabel]="statusLabel" [groupOrder]="['progress', 'blocked', 'todo']" [page]="null"
                      [rowLabel]="rowLabel" [(sort)]="sort" [(selection)]="selection" [(collapsed)]="collapsed">
         ${GROUP}
@@ -350,11 +350,11 @@ export const Grouped: Story = {
       queryByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement | null;
       getByText: (text: string) => HTMLElement;
     } = within(light(canvasElement));
-    const todo: HTMLElement = scope.getByRole('button', { name: /À faire/ });
+    const todo: HTMLElement = scope.getByRole('button', { name: /To do/ });
     await expect(todo).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(todo);
     await expect(todo).toHaveAttribute('aria-expanded', 'true');
-    await expect(scope.getByRole('checkbox', { name: 'Sélectionner CAD-488' })).toBeInTheDocument();
+    await expect(scope.getByRole('checkbox', { name: 'Select CAD-488' })).toBeInTheDocument();
   },
 };
 
@@ -363,10 +363,10 @@ export const GroupSelection: Story = {
   render: () => ({
     props: { ...PROPS, groupChecks: {} as Record<string, boolean> },
     template: `
-      <cw-data-table class="w-full" ariaLabel="Tâches regroupées" [data]="tasks" groupBy="status"
+      <cw-data-table class="w-full" ariaLabel="Grouped tasks" [data]="tasks" groupBy="status"
                      selectable [groupLabel]="statusLabel" [page]="null" [rowLabel]="rowLabel">
         <ng-template cwDataTableGroupSelection let-key let-label="label">
-          <cw-checkbox [ariaLabel]="'Sélectionner le groupe ' + label" [checked]="groupChecks[key] ?? false"
+          <cw-checkbox [ariaLabel]="'Select group ' + label" [checked]="groupChecks[key] ?? false"
                        (checkedChange)="groupChecks[key] = $event" />
         </ng-template>
         ${GROUP}
@@ -381,9 +381,9 @@ export const GroupSelection: Story = {
         getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
       } = within(section);
       const checkbox: HTMLElement = scope.getByRole('checkbox', {
-        name: 'Sélectionner le groupe En cours',
+        name: 'Select group In progress',
       });
-      const disclosure: HTMLElement = scope.getByRole('button', { name: /En cours/ });
+      const disclosure: HTMLElement = scope.getByRole('button', { name: /In progress/ });
       await expect(checkbox).toHaveAttribute('aria-checked', 'false');
       await expect(disclosure).toHaveAttribute('aria-expanded', 'true');
       const cell: HTMLElement | null = disclosure.closest('[role="gridcell"]');
@@ -411,19 +411,19 @@ export const NarrowGroupHeaders: Story = {
   render: () => ({
     props: {
       tasks: TASKS,
-      groupLabel: (): string => 'CertificationDeLivraisonEtDeMaintenabilitéPourTousLesEspaces',
+      groupLabel: (): string => 'DeliveryAndMaintainabilityCertificationForEverySpace',
     },
     template: `
       <div class="w-52 max-w-full">
         @for (project of [false, true]; track project) {
-          <cw-data-table class="w-full" ariaLabel="Tâches regroupées" [data]="tasks" groupBy="status" [groupLabel]="groupLabel" [page]="null">
+          <cw-data-table class="w-full" ariaLabel="Grouped tasks" [data]="tasks" groupBy="status" [groupLabel]="groupLabel" [page]="null">
             <ng-template cwDataTableGroupSelection let-label="label">
-              <cw-checkbox [ariaLabel]="'Sélectionner le groupe ' + label" />
+              <cw-checkbox [ariaLabel]="'Select group ' + label" />
             </ng-template>
             @if (project) {
               ${GROUP}
             }
-            <cw-data-table-column key="id" header="Identifiant" />
+            <cw-data-table-column key="id" header="ID" />
           </cw-data-table>
         }
       </div>`,
@@ -435,7 +435,7 @@ export const NarrowGroupHeaders: Story = {
       section.style.zoom = zoom;
       for (const [index, grid] of grids.entries()) {
         const disclosure: HTMLElement = within(grid).getAllByRole('button', {
-          name: /CertificationDeLivraison/,
+          name: /DeliveryAndMaintainability/,
         })[0];
         const count: Element | null = disclosure.lastElementChild;
         const arrow: Element | null = disclosure.firstElementChild;
@@ -456,22 +456,22 @@ export const ScrolledGroupFold: Story = {
     props: {
       rows: Array.from({ length: 60 }, (_, index) => ({
         id: index.toString(),
-        name: `Tâche ${String(index)}`,
-        status: `Lot ${String(Math.floor(index / 4))}`,
+        name: `Task ${String(index)}`,
+        status: `Batch ${String(Math.floor(index / 4))}`,
       })),
     },
     template: `
       <div class="flex h-52 w-full flex-col">
-        <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Tâches regroupées"
+        <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Grouped tasks"
                        [data]="rows" groupBy="status" [page]="null">
-          <cw-data-table-column key="name" header="Nom" />
+          <cw-data-table-column key="name" header="Name" />
         </cw-data-table>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const section: HTMLElement = light(canvasElement);
     const grid: HTMLElement = within(section).getByRole('grid');
-    const group: HTMLElement = within(grid).getByRole('button', { name: /^Lot 8 / });
+    const group: HTMLElement = within(grid).getByRole('button', { name: /^Batch 8 / });
     const scroller: HTMLElement | null = grid.parentElement;
     if (!scroller) throw new Error('Missing table viewport');
     scroller.scrollTop =
@@ -486,7 +486,7 @@ export const ScrolledGroupFold: Story = {
     await expect(scroller.scrollTop).toBeGreaterThan(scroller.clientHeight);
     await userEvent.click(group);
     await expect(group).toHaveAttribute('aria-expanded', 'false');
-    await expect(section.querySelector('[data-cw-fold-exit]')).toHaveTextContent('Tâche 32');
+    await expect(section.querySelector('[data-cw-fold-exit]')).toHaveTextContent('Task 32');
   },
 };
 
@@ -496,10 +496,10 @@ export const VirtualGroupFold: Story = {
     props: { ...PROPS },
     template: `
       <div class="flex h-96 w-full flex-col">
-        <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Tâches regroupées"
+        <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Grouped tasks"
                        [data]="tasks" groupBy="status" [groupLabel]="statusLabel"
                        [groupOrder]="['progress', 'blocked', 'todo']" [page]="null" virtual>
-          <cw-data-table-column key="name" header="Nom" />
+          <cw-data-table-column key="name" header="Name" />
         </cw-data-table>
       </div>`,
   }),
@@ -507,10 +507,10 @@ export const VirtualGroupFold: Story = {
     const scope: {
       getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
     } = within(light(canvasElement));
-    const grid: HTMLElement = scope.getByRole('grid', { name: 'Tâches regroupées' });
-    const group: HTMLElement = scope.getByRole('button', { name: /En cours/ });
+    const grid: HTMLElement = scope.getByRole('grid', { name: 'Grouped tasks' });
+    const group: HTMLElement = scope.getByRole('button', { name: /In progress/ });
     const row: HTMLElement = scope.getByRole('gridcell', {
-      name: "Corriger l'export CSV des tâches",
+      name: 'Fix the CSV export of tasks',
     });
     const headerRow: HTMLTableRowElement | null = grid.querySelector('thead tr');
     const groupRow: HTMLTableRowElement | null = group.closest('tr');
@@ -524,7 +524,7 @@ export const VirtualGroupFold: Story = {
     await expect(group).toHaveAttribute('aria-expanded', 'false');
     await expect(row).not.toBeInTheDocument();
     const following: HTMLElement | null = scope
-      .getByRole('gridcell', { name: 'Migrer les pièces jointes vers un stockage compatible S3' })
+      .getByRole('gridcell', { name: 'Migrate the attachments to S3-compatible storage' })
       .closest<HTMLElement>('tr');
     if (!following) throw new Error('Following row missing');
     await waitFor(() => expect(following.getAnimations().length).toBeGreaterThan(0));
@@ -533,7 +533,7 @@ export const VirtualGroupFold: Story = {
     await userEvent.click(group);
     await expect(group).toHaveAttribute('aria-expanded', 'true');
     await expect(
-      scope.getByRole('gridcell', { name: "Corriger l'export CSV des tâches" }),
+      scope.getByRole('gridcell', { name: 'Fix the CSV export of tasks' }),
     ).toBeInTheDocument();
 
     const cell: HTMLElement | null = group.closest<HTMLElement>('[role="gridcell"]');
@@ -621,13 +621,13 @@ function nestedFoldExample(customDepth: boolean = false): {
   template: string;
 } {
   const topRows: FoldStoryRow[] = [
-    { id: 'parent', name: 'Tâche principale', depth: 0, group: 'En cours' },
-    { id: 'next', name: 'Tâche suivante', depth: 0, group: 'En cours' },
+    { id: 'parent', name: 'Main task', depth: 0, group: 'In progress' },
+    { id: 'next', name: 'Next task', depth: 0, group: 'In progress' },
   ];
   const loadedRows: FoldStoryRow[] = [
     topRows[0],
-    { id: 'child', name: 'Sous-tâche chargée', depth: 1, group: 'En cours' },
-    { id: 'grandchild', name: 'Sous-tâche imbriquée', depth: 2, group: 'En cours' },
+    { id: 'child', name: 'Loaded subtask', depth: 1, group: 'In progress' },
+    { id: 'grandchild', name: 'Nested subtask', depth: 2, group: 'In progress' },
     topRows[1],
   ];
   return {
@@ -642,16 +642,16 @@ function nestedFoldExample(customDepth: boolean = false): {
     template: `
       <div class="flex h-96 w-full flex-col gap-2">
         <button cwButton type="button" (click)="loaded = true; rows = loadedRows" [disabled]="!open">
-          Charger la sous-tâche
+          Load the subtask
         </button>
-        <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Tâches imbriquées"
+        <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Nested tasks"
                        [data]="rows" groupBy="group" [rowDepth]="rowDepth" [page]="null" [selectable]="false" virtual>
-          <cw-data-table-column key="name" header="Nom">
+          <cw-data-table-column key="name" header="Name">
             <ng-template cwCell let-row>
               @if (row.id === 'parent') {
-                <button type="button" [attr.aria-expanded]="open" aria-label="Sous-tâches"
+                <button type="button" [attr.aria-expanded]="open" aria-label="Subtasks"
                         (click)="open = !open; rows = !open ? topRows : loaded ? loadedRows : rows">
-                  Sous-tâches
+                  Subtasks
                 </button>
               }
               <span>{{ row.name }}</span>
@@ -671,40 +671,34 @@ export const VirtualNestedFold: Story = {
       getByText: (text: string) => HTMLElement;
       queryByText: (text: string) => HTMLElement | null;
     } = within(light(canvasElement));
-    const grid: HTMLElement = scope.getByRole('grid', { name: 'Tâches imbriquées' });
+    const grid: HTMLElement = scope.getByRole('grid', { name: 'Nested tasks' });
     const gridScope: {
       getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
       getAllByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement[];
       queryByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement | null;
     } = within(grid);
-    const toggle: HTMLElement = scope.getByRole('button', { name: 'Sous-tâches' });
+    const toggle: HTMLElement = scope.getByRole('button', { name: 'Subtasks' });
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(toggle);
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    await expect(gridScope.queryByRole('gridcell', { name: 'Sous-tâche chargée' })).toBeNull();
-    await userEvent.click(scope.getByRole('button', { name: 'Charger la sous-tâche' }));
-    await expect(
-      gridScope.getByRole('gridcell', { name: 'Sous-tâche chargée' }),
-    ).toBeInTheDocument();
-    await expect(
-      gridScope.getByRole('gridcell', { name: 'Sous-tâche imbriquée' }),
-    ).toBeInTheDocument();
+    await expect(gridScope.queryByRole('gridcell', { name: 'Loaded subtask' })).toBeNull();
+    await userEvent.click(scope.getByRole('button', { name: 'Load the subtask' }));
+    await expect(gridScope.getByRole('gridcell', { name: 'Loaded subtask' })).toBeInTheDocument();
+    await expect(gridScope.getByRole('gridcell', { name: 'Nested subtask' })).toBeInTheDocument();
     const child: HTMLElement | null = gridScope
-      .getByRole('gridcell', { name: 'Sous-tâche chargée' })
+      .getByRole('gridcell', { name: 'Loaded subtask' })
       .closest('tr');
     if (!child) throw new Error('Child row missing');
     await waitFor(() => expect(child.getAnimations().length).toBeGreaterThan(0));
     await userEvent.click(toggle);
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    await expect(gridScope.queryByRole('gridcell', { name: 'Sous-tâche chargée' })).toBeNull();
-    await expect(gridScope.queryByRole('gridcell', { name: 'Sous-tâche imbriquée' })).toBeNull();
+    await expect(gridScope.queryByRole('gridcell', { name: 'Loaded subtask' })).toBeNull();
+    await expect(gridScope.queryByRole('gridcell', { name: 'Nested subtask' })).toBeNull();
     const exit: HTMLElement | null = light(canvasElement).querySelector('[data-cw-fold-exit]');
     await expect(exit).toHaveAttribute('aria-hidden', 'true');
     await expect(exit?.getAnimations({ subtree: true }).length ?? 0).toBeGreaterThan(0);
     await userEvent.click(toggle);
-    await expect(gridScope.getAllByRole('gridcell', { name: 'Sous-tâche chargée' })).toHaveLength(
-      1,
-    );
+    await expect(gridScope.getAllByRole('gridcell', { name: 'Loaded subtask' })).toHaveLength(1);
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   },
 };
@@ -722,16 +716,16 @@ export const VirtualFoldReducedMotion: Story = {
         getByText: (text: string) => HTMLElement;
         queryByText: (text: string) => HTMLElement | null;
       } = within(light(canvasElement));
-      const toggle: HTMLElement = scope.getByRole('button', { name: 'Sous-tâches' });
+      const toggle: HTMLElement = scope.getByRole('button', { name: 'Subtasks' });
       await userEvent.click(toggle);
-      await userEvent.click(scope.getByRole('button', { name: 'Charger la sous-tâche' }));
-      await expect(scope.getByText('Sous-tâche chargée')).toBeInTheDocument();
-      const child: HTMLElement | null = scope.getByText('Sous-tâche chargée').closest('tr');
+      await userEvent.click(scope.getByRole('button', { name: 'Load the subtask' }));
+      await expect(scope.getByText('Loaded subtask')).toBeInTheDocument();
+      const child: HTMLElement | null = scope.getByText('Loaded subtask').closest('tr');
       if (!child) throw new Error('Child row missing');
       await expect(child.getAnimations()).toHaveLength(0);
       await userEvent.click(toggle);
-      await expect(scope.queryByText('Sous-tâche chargée')).toBeNull();
-      const group: HTMLElement = scope.getByRole('button', { name: /En cours/ });
+      await expect(scope.queryByText('Loaded subtask')).toBeNull();
+      const group: HTMLElement = scope.getByRole('button', { name: /In progress/ });
       await userEvent.click(group);
       await expect(group).toHaveAttribute('aria-expanded', 'false');
       await expect(light(canvasElement).querySelector('[data-cw-fold-exit]')).toBeNull();
@@ -798,21 +792,21 @@ export const VirtualGroupedScroll: Story = {
     props: {
       rows: Array.from({ length: 600 }, (_, index: number) => ({
         id: String(index),
-        name: `Tâche ${String(index)}`,
-        status: `Lot ${String(Math.floor(index / 100))}`,
+        name: `Task ${String(index)}`,
+        status: `Batch ${String(Math.floor(index / 100))}`,
       })),
     },
     template: `
       <div class="flex h-96 w-full flex-col">
-        <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Lots de tâches"
+        <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Task batches"
                        [data]="rows" groupBy="status" [page]="null" virtual>
-          <cw-data-table-column key="name" header="Nom" />
+          <cw-data-table-column key="name" header="Name" />
         </cw-data-table>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const grid: HTMLElement = within(light(canvasElement)).getByRole('grid', {
-      name: 'Lots de tâches',
+      name: 'Task batches',
     });
     const scroller: HTMLElement | null = grid.parentElement;
     if (!scroller) throw new Error('Missing table viewport');
@@ -823,14 +817,14 @@ export const VirtualGroupedScroll: Story = {
         scroller.scrollTop += 120;
         await nextFrames();
       }
-      await expect(within(grid).queryByRole('gridcell', { name: 'Tâche 0' })).toBeNull();
+      await expect(within(grid).queryByRole('gridcell', { name: 'Task 0' })).toBeNull();
       await expect(grid.querySelectorAll('tr[data-cw-row]').length).toBeLessThan(100);
       scroller.scrollTop = 0;
       await nextFrames();
       await expect(reads.count()).toBe(0);
 
       const mounted: number = grid.querySelectorAll('tr[data-cw-row]').length;
-      const group: HTMLElement = within(grid).getByRole('button', { name: /^Lot 0 / });
+      const group: HTMLElement = within(grid).getByRole('button', { name: /^Batch 0 / });
       await userEvent.click(group);
       await expect(group).toHaveAttribute('aria-expanded', 'false');
       await nextFrames();
@@ -851,11 +845,11 @@ export const GroupFoldWithoutMotion: Story = {
     props: { ...PROPS },
     template: `
       <div class="flex h-96 w-full flex-col">
-        <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Tâches regroupées"
+        <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Grouped tasks"
                        [data]="tasks" groupBy="status" [groupLabel]="statusLabel"
                        [groupOrder]="['progress', 'blocked', 'todo']" [page]="null" virtual
                        [foldMotion]="false">
-          <cw-data-table-column key="name" header="Nom" />
+          <cw-data-table-column key="name" header="Name" />
         </cw-data-table>
       </div>`,
   }),
@@ -864,9 +858,9 @@ export const GroupFoldWithoutMotion: Story = {
     const scope: {
       getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
     } = within(section);
-    const group: HTMLElement = scope.getByRole('button', { name: /En cours/ });
+    const group: HTMLElement = scope.getByRole('button', { name: /In progress/ });
     const following: HTMLElement | null = scope
-      .getByRole('gridcell', { name: 'Migrer les pièces jointes vers un stockage compatible S3' })
+      .getByRole('gridcell', { name: 'Migrate the attachments to S3-compatible storage' })
       .closest<HTMLElement>('tr');
     if (!following) throw new Error('Following row missing');
     await userEvent.click(group);
@@ -883,15 +877,15 @@ export const Virtual: Story = {
     props: {
       tasks: Array.from({ length: 2000 }, (_, index: number) => ({
         id: `CAD-${String(index + 1)}`,
-        name: `Préparer la tâche ${String(index + 1)}`,
-        status: 'En cours',
+        name: `Prepare task ${String(index + 1)}`,
+        status: 'In progress',
       })),
     },
     template: `
       <div class="flex h-96 flex-col">
-        <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Toutes les tâches" [data]="tasks" [page]="null" virtual>
-          <cw-data-table-column key="name" header="Nom" />
-          <cw-data-table-column key="status" header="Statut" />
+        <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="All tasks" [data]="tasks" [page]="null" virtual>
+          <cw-data-table-column key="name" header="Name" />
+          <cw-data-table-column key="status" header="Status" />
         </cw-data-table>
       </div>`,
   }),
@@ -899,7 +893,7 @@ export const Virtual: Story = {
     const scope: {
       getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
     } = within(light(canvasElement));
-    const grid: HTMLElement = scope.getByRole('grid', { name: 'Toutes les tâches' });
+    const grid: HTMLElement = scope.getByRole('grid', { name: 'All tasks' });
     const first: HTMLElement | null = grid.querySelector(
       '[role="row"][aria-rowindex="2"] [role="gridcell"]',
     );
@@ -920,7 +914,7 @@ export const FlatCompact: Story = {
   render: () => ({
     props: { ...PROPS, sort: [{ key: 'name', dir: 'desc' }] satisfies CwSort[] },
     template: `
-      <cw-data-table class="w-full" ariaLabel="Tâches du sprint" [data]="tasks" density="compact"
+      <cw-data-table class="w-full" ariaLabel="Sprint tasks" [data]="tasks" density="compact"
                      [page]="null" [rowLabel]="rowLabel" [(sort)]="sort">
         ${COLUMNS}
       </cw-data-table>`,
@@ -932,7 +926,7 @@ export const Comfortable: Story = {
   render: () => ({
     props: PROPS,
     template: `
-      <cw-data-table class="w-full" ariaLabel="Tâches du sprint" [data]="tasks" density="comfortable"
+      <cw-data-table class="w-full" ariaLabel="Sprint tasks" [data]="tasks" density="comfortable"
                      [page]="null" [rowLabel]="rowLabel">
         ${COLUMNS}
       </cw-data-table>`,
@@ -944,13 +938,13 @@ export const Loading: Story = {
   render: () => ({
     props: PROPS,
     template: `
-      <cw-data-table class="w-full" ariaLabel="Tâches de Produit" [data]="[]" loading [page]="null">
+      <cw-data-table class="w-full" ariaLabel="Product tasks" [data]="[]" loading [page]="null">
         ${COLUMNS}
       </cw-data-table>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const grid: HTMLElement = within(light(canvasElement)).getByRole('grid', {
-      name: 'Tâches de Produit',
+      name: 'Product tasks',
     });
     await expect(grid).toHaveAttribute('aria-busy', 'true');
   },
@@ -961,40 +955,40 @@ export const Empty: Story = {
   render: () => ({
     props: PROPS,
     template: `
-      <cw-data-table class="w-full" ariaLabel="Tâches de Produit" [data]="[]" [page]="null">
+      <cw-data-table class="w-full" ariaLabel="Product tasks" [data]="[]" [page]="null">
         ${COLUMNS}
         <cw-empty cwDataTableEmpty size="sm" role="status">
           <cw-empty-header>
             <cw-empty-media><ng-icon name="phosphorFunnelSimpleBold" aria-hidden="true" /></cw-empty-media>
-            <cw-empty-title>Aucune tâche ne correspond aux filtres</cw-empty-title>
-            <cw-empty-description>3 filtres actifs · 128 tâches dans la liste</cw-empty-description>
+            <cw-empty-title>No tasks match the filters</cw-empty-title>
+            <cw-empty-description>3 active filters · 128 tasks in the list</cw-empty-description>
           </cw-empty-header>
           <cw-empty-content>
-            <button cwButton variant="outline" size="sm">Tout effacer</button>
+            <button cwButton variant="outline" size="sm">Clear all</button>
           </cw-empty-content>
         </cw-empty>
       </cw-data-table>`,
   }),
 };
 
-/** Loading failed: a destructive Alert in the body with « Réessayer ». */
+/** Loading failed: a destructive Alert in the body with “Retry”. */
 export const LoadError: Story = {
   render: () => ({
     props: PROPS,
     template: `
-      <cw-data-table class="w-full" ariaLabel="Tâches de Produit" [data]="[]" [page]="null"
-                     error="Impossible de charger les tâches">
+      <cw-data-table class="w-full" ariaLabel="Product tasks" [data]="[]" [page]="null"
+                     error="Could not load the tasks">
         ${COLUMNS}
       </cw-data-table>`,
   }),
 };
 
-/** Paged (advanced search, administration): « 1–2 sur 5 tâches », page size and page controls. */
+/** Paged (advanced search, administration): “1–2 of 5 tasks”, page size and page controls. */
 export const Paginated: Story = {
   render: () => ({
     props: { ...PROPS, page: 1, pageSize: 2 },
     template: `
-      <cw-data-table class="w-full" ariaLabel="Résultats de la recherche" [data]="tasks" [pageSizes]="[2, 5]"
+      <cw-data-table class="w-full" ariaLabel="Search results" [data]="tasks" [pageSizes]="[2, 5]"
                      [rowLabel]="rowLabel" [(page)]="page" [(pageSize)]="pageSize"
                      [texts]="{ pagination: 'Pagination ' + cwTheme }">
         ${COLUMNS}
@@ -1006,10 +1000,10 @@ export const Paginated: Story = {
       queryByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement | null;
       getByText: (text: string) => HTMLElement;
     } = within(light(canvasElement));
-    await expect(scope.getByText('1–2 sur 5 tâches')).toBeVisible();
+    await expect(scope.getByText('1–2 of 5 tasks')).toBeVisible();
     const nav: HTMLElement = scope.getByRole('navigation', { name: 'Pagination light' });
-    await userEvent.click(within(nav).getByRole('button', { name: 'Page suivante' }));
-    await expect(scope.getByText('3–4 sur 5 tâches')).toBeVisible();
+    await userEvent.click(within(nav).getByRole('button', { name: 'Next page' }));
+    await expect(scope.getByText('3–4 of 5 tasks')).toBeVisible();
   },
 };
 
@@ -1018,7 +1012,7 @@ export const BulkActions: Story = {
   render: () => ({
     props: { ...PROPS, actions: BULK_ACTIONS, selection: ['CAD-482', 'CAD-479', 'CAD-471'] },
     template: `
-      <cw-data-table class="w-full" ariaLabel="Tâches de Sprint 14" [data]="tasks" [page]="null"
+      <cw-data-table class="w-full" ariaLabel="Sprint 14 tasks" [data]="tasks" [page]="null"
                      [rowLabel]="rowLabel" [bulkActions]="actions" [(selection)]="selection">
         ${COLUMNS}
       </cw-data-table>`,
@@ -1029,12 +1023,13 @@ export const BulkActions: Story = {
       queryByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement | null;
       getByText: (text: string) => HTMLElement;
     } = within(light(canvasElement));
-    const bar: HTMLElement = scope.getByRole('toolbar', { name: 'Actions sur la sélection' });
-    await expect(bar).toHaveTextContent('3 tâches sélectionnées');
-    await expect(
-      scope.getByRole('checkbox', { name: 'Tout sélectionner sur la page' }),
-    ).toHaveAttribute('aria-checked', 'mixed');
-    await expect(within(bar).getByRole('button', { name: /Statut/ })).toHaveAttribute(
+    const bar: HTMLElement = scope.getByRole('toolbar', { name: 'Selection actions' });
+    await expect(bar).toHaveTextContent('3 tasks selected');
+    await expect(scope.getByRole('checkbox', { name: 'Select all on this page' })).toHaveAttribute(
+      'aria-checked',
+      'mixed',
+    );
+    await expect(within(bar).getByRole('button', { name: /Status/ })).toHaveAttribute(
       'aria-keyshortcuts',
       'S',
     );
@@ -1051,27 +1046,27 @@ export const InlineEdit: Story = {
         ...Array.from({ length: 60 }, (_, index) => ({
           ...TASKS[0],
           id: 'TEST-' + String(index),
-          name: 'Tâche ' + String(index),
+          name: 'Task ' + String(index),
         })),
       ],
       edited: '',
     },
     template: `
       <div class="flex h-96 w-full flex-col">
-        <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Tâches de Produit" [data]="rows" [page]="null" virtual
+        <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Product tasks" [data]="rows" [page]="null" virtual
                        [rowLabel]="rowLabel" (cellEdit)="edited = $event.value">
-          <cw-data-table-column key="name" header="Nom" sortable>
+          <cw-data-table-column key="name" header="Name" sortable>
             <ng-template cwCell let-t><span class="truncate font-medium">{{ t.name }}</span></ng-template>
             <ng-template cwCellEditor let-t let-commit="commit">
-              <input [attr.aria-label]="'Nom de ' + t.id" [value]="t.name"
+              <input [attr.aria-label]="'Name of ' + t.id" [value]="t.name"
                      class="-mx-1.5 h-7 w-[calc(100%+12px)] rounded-md border border-input bg-background px-[5px] text-sm font-medium outline-hidden focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20"
                      (keydown.enter)="commit($any($event.target).value)" (blur)="commit($any($event.target).value)" />
             </ng-template>
           </cw-data-table-column>
-          <cw-data-table-column key="estimate" header="Estimation" align="end" [width]="104" />
+          <cw-data-table-column key="estimate" header="Estimate" align="end" [width]="104" />
         </cw-data-table>
       </div>
-      <p class="text-sm text-muted-foreground">Dernière valeur : {{ edited || '—' }}</p>`,
+      <p class="text-sm text-muted-foreground">Last value: {{ edited || '—' }}</p>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: {
@@ -1079,61 +1074,61 @@ export const InlineEdit: Story = {
       queryByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement | null;
       getByText: (text: string) => HTMLElement;
     } = within(light(canvasElement));
-    const grid: HTMLElement = scope.getByRole('grid', { name: 'Tâches de Produit' });
+    const grid: HTMLElement = scope.getByRole('grid', { name: 'Product tasks' });
     const scroller: HTMLElement | null = grid.parentElement;
     if (!scroller) throw new Error('Missing grid scroller');
     const cell: HTMLElement = scope.getByRole('gridcell', {
-      name: "Corriger l'export CSV des tâches",
+      name: 'Fix the CSV export of tasks',
     });
     cell.focus();
     await userEvent.keyboard('{F2}');
-    const field: HTMLElement = scope.getByRole('textbox', { name: 'Nom de CAD-482' });
+    const field: HTMLElement = scope.getByRole('textbox', { name: 'Name of CAD-482' });
     await expect(field).toHaveFocus();
     await userEvent.clear(field);
-    await userEvent.type(field, 'Export corrigé');
+    await userEvent.type(field, 'Export fixed');
     scroller.scrollTop = scroller.scrollHeight;
-    await waitFor(() => expect(scope.getByRole('gridcell', { name: 'Tâche 59' })).toBeVisible());
+    await waitFor(() => expect(scope.getByRole('gridcell', { name: 'Task 59' })).toBeVisible());
     await expect(field).toHaveFocus();
     await userEvent.tab();
-    const next: HTMLElement = scope.getByRole('textbox', { name: 'Nom de CAD-479' });
+    const next: HTMLElement = scope.getByRole('textbox', { name: 'Name of CAD-479' });
     await expect(next).toHaveFocus();
-    await expect(scope.getByText('Dernière valeur : Export corrigé')).toBeVisible();
+    await expect(scope.getByText('Last value: Export fixed')).toBeVisible();
 
     await userEvent.clear(next);
-    await userEvent.type(next, 'Calendrier prêt');
+    await userEvent.type(next, 'Calendar ready');
     scroller.scrollTop = scroller.scrollHeight;
-    await waitFor(() => expect(scope.getByRole('gridcell', { name: 'Tâche 59' })).toBeVisible());
+    await waitFor(() => expect(scope.getByRole('gridcell', { name: 'Task 59' })).toBeVisible());
     await expect(next).toHaveFocus();
     await userEvent.tab({ shift: true });
-    const previous: HTMLElement = scope.getByRole('textbox', { name: 'Nom de CAD-482' });
+    const previous: HTMLElement = scope.getByRole('textbox', { name: 'Name of CAD-482' });
     await expect(previous).toHaveFocus();
-    await expect(scope.getByText('Dernière valeur : Calendrier prêt')).toBeVisible();
+    await expect(scope.getByText('Last value: Calendar ready')).toBeVisible();
 
     await userEvent.keyboard('{Escape}');
-    await expect(scope.queryByRole('textbox', { name: 'Nom de CAD-482' })).toBeNull();
+    await expect(scope.queryByRole('textbox', { name: 'Name of CAD-482' })).toBeNull();
     await expect(
-      scope.getByRole('gridcell', { name: "Corriger l'export CSV des tâches" }),
+      scope.getByRole('gridcell', { name: 'Fix the CSV export of tasks' }),
     ).toHaveFocus();
   },
 };
 
-/** Edit on a single click (`editOn="click"`, mockup `App.dc.html`, the sheet view: « Cliquez sur
- *  une cellule pour la modifier »); the selection column is 40 px wide. */
+/** Edit on a single click (`editOn="click"`, mockup `App.dc.html`, the sheet view: “Click a cell
+ *  to edit it”); the selection column is 40 px wide. */
 export const EditOnClick: Story = {
   render: () => ({
     props: { ...PROPS },
     template: `
-      <cw-data-table class="w-full" ariaLabel="Feuille de Produit" editOn="click" [data]="tasks" [page]="null"
+      <cw-data-table class="w-full" ariaLabel="Product sheet" editOn="click" [data]="tasks" [page]="null"
                      [rowLabel]="rowLabel">
-        <cw-data-table-column key="name" header="Nom">
+        <cw-data-table-column key="name" header="Name">
           <ng-template cwCell let-t><span class="truncate font-medium">{{ t.name }}</span></ng-template>
           <ng-template cwCellEditor let-t let-commit="commit">
-            <input [attr.aria-label]="'Nom de ' + t.id" [value]="t.name"
+            <input [attr.aria-label]="'Name of ' + t.id" [value]="t.name"
                    class="-mx-1.5 h-7 w-[calc(100%+12px)] rounded-md border border-input bg-background px-[5px] text-sm font-medium outline-hidden focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/20"
                    (keydown.enter)="commit($any($event.target).value)" (blur)="commit($any($event.target).value)" />
           </ng-template>
         </cw-data-table-column>
-        <cw-data-table-column key="estimate" header="Estimation" align="end" [width]="104" />
+        <cw-data-table-column key="estimate" header="Estimate" align="end" [width]="104" />
       </cw-data-table>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -1141,10 +1136,10 @@ export const EditOnClick: Story = {
       getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
     } = within(light(canvasElement));
     const cell: HTMLElement = scope.getByRole('gridcell', {
-      name: "Corriger l'export CSV des tâches",
+      name: 'Fix the CSV export of tasks',
     });
     await userEvent.click(cell);
-    await expect(scope.getByRole('textbox', { name: 'Nom de CAD-482' })).toHaveFocus();
+    await expect(scope.getByRole('textbox', { name: 'Name of CAD-482' })).toHaveFocus();
     await userEvent.keyboard('{Escape}');
   },
 };
@@ -1156,23 +1151,23 @@ export const OverlayInEditor: Story = {
   render: () => ({
     props: { ...PROPS, edited: '' },
     template: `
-      <cw-data-table class="w-full" ariaLabel="Feuille de Produit" [data]="tasks" [page]="null"
+      <cw-data-table class="w-full" ariaLabel="Product sheet" [data]="tasks" [page]="null"
                      [rowLabel]="rowLabel" (cellEdit)="edited = $event.value">
-        <cw-data-table-column key="name" header="Nom">
+        <cw-data-table-column key="name" header="Name">
           <ng-template cwCell let-t><span class="truncate font-medium">{{ t.name }}</span></ng-template>
           <ng-template cwCellEditor let-t let-commit="commit">
-            <button cwButton size="sm" variant="outline" [cwPopoverTrigger]="names">Suggestions pour {{ t.id }}</button>
-            <cw-popover #names ariaLabel="Noms suggérés">
+            <button cwButton size="sm" variant="outline" [cwPopoverTrigger]="names">Suggestions for {{ t.id }}</button>
+            <cw-popover #names ariaLabel="Suggested names">
               <div class="flex flex-col gap-1">
-                <button cwButton variant="ghost" (click)="commit('Export corrigé')">Export corrigé</button>
-                <button cwButton variant="ghost" (click)="commit('Export validé')">Export validé</button>
+                <button cwButton variant="ghost" (click)="commit('Export fixed')">Export fixed</button>
+                <button cwButton variant="ghost" (click)="commit('Export approved')">Export approved</button>
               </div>
             </cw-popover>
           </ng-template>
         </cw-data-table-column>
-        <cw-data-table-column key="estimate" header="Estimation" align="end" [width]="104" />
+        <cw-data-table-column key="estimate" header="Estimate" align="end" [width]="104" />
       </cw-data-table>
-      <p class="text-sm text-muted-foreground">Dernière valeur : {{ edited || '—' }}</p>`,
+      <p class="text-sm text-muted-foreground">Last value: {{ edited || '—' }}</p>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: {
@@ -1181,23 +1176,23 @@ export const OverlayInEditor: Story = {
       getByText: (text: string) => HTMLElement;
     } = within(light(canvasElement));
     const cell: HTMLElement = scope.getByRole('gridcell', {
-      name: "Corriger l'export CSV des tâches",
+      name: 'Fix the CSV export of tasks',
     });
     cell.focus();
     await userEvent.keyboard('{F2}');
-    await userEvent.click(scope.getByRole('button', { name: 'Suggestions pour CAD-482' }));
+    await userEvent.click(scope.getByRole('button', { name: 'Suggestions for CAD-482' }));
     const panel: HTMLElement = await within(document.body).findByRole('dialog', {
-      name: 'Noms suggérés',
+      name: 'Suggested names',
     });
     // The popover renders next to its trigger, inside the cell: its keys bubble through the grid.
     await expect(cell.contains(panel)).toBe(true);
-    const first: HTMLElement = within(panel).getByRole('button', { name: 'Export corrigé' });
+    const first: HTMLElement = within(panel).getByRole('button', { name: 'Export fixed' });
     await waitFor(() => expect(first).toHaveFocus());
     await userEvent.tab();
-    await expect(within(panel).getByRole('button', { name: 'Export validé' })).toHaveFocus();
+    await expect(within(panel).getByRole('button', { name: 'Export approved' })).toHaveFocus();
     await expect(cell).toHaveAttribute('data-editing');
-    await userEvent.click(within(panel).getByRole('button', { name: 'Export validé' }));
-    await expect(scope.getByText('Dernière valeur : Export validé')).toBeVisible();
+    await userEvent.click(within(panel).getByRole('button', { name: 'Export approved' }));
+    await expect(scope.getByText('Last value: Export approved')).toBeVisible();
   },
 };
 
@@ -1206,7 +1201,7 @@ export const Keyboard: Story = {
   render: () => ({
     props: { ...PROPS, selection: [] },
     template: `
-      <cw-data-table class="w-full" ariaLabel="Tâches de Produit" [data]="tasks" [page]="null"
+      <cw-data-table class="w-full" ariaLabel="Product tasks" [data]="tasks" [page]="null"
                      [rowLabel]="rowLabel" [(selection)]="selection">
         ${COLUMNS}
       </cw-data-table>`,
@@ -1217,12 +1212,12 @@ export const Keyboard: Story = {
       queryByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement | null;
       getByText: (text: string) => HTMLElement;
     } = within(light(canvasElement));
-    const tick: HTMLElement = scope.getByRole('checkbox', { name: 'Sélectionner CAD-482' });
+    const tick: HTMLElement = scope.getByRole('checkbox', { name: 'Select CAD-482' });
     const first: HTMLElement | null = tick.closest<HTMLElement>('[role="gridcell"]');
     first?.focus();
     await expect(first).toHaveFocus();
     await userEvent.keyboard('{ArrowRight}');
-    await expect(scope.getByRole('gridcell', { name: /Corriger l'export CSV/ })).toHaveFocus();
+    await expect(scope.getByRole('gridcell', { name: /Fix the CSV export/ })).toHaveFocus();
     await userEvent.keyboard(' ');
     await expect(tick).toHaveAttribute('aria-checked', 'true');
     await userEvent.keyboard('{Escape}');
@@ -1235,7 +1230,7 @@ export const Sorting: Story = {
   render: () => ({
     props: { ...PROPS, sort: [] },
     template: `
-      <cw-data-table class="w-full" ariaLabel="Tâches de Produit" [data]="tasks" [page]="null"
+      <cw-data-table class="w-full" ariaLabel="Product tasks" [data]="tasks" [page]="null"
                      [rowLabel]="rowLabel" [(sort)]="sort">
         ${COLUMNS}
       </cw-data-table>`,
@@ -1246,8 +1241,8 @@ export const Sorting: Story = {
       queryByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement | null;
       getByText: (text: string) => HTMLElement;
     } = within(light(canvasElement));
-    await userEvent.click(scope.getByRole('button', { name: /^Priorité/ }));
-    await expect(scope.getByRole('columnheader', { name: /Priorité/ })).toHaveAttribute(
+    await userEvent.click(scope.getByRole('button', { name: /^Priority/ }));
+    await expect(scope.getByRole('columnheader', { name: /Priority/ })).toHaveAttribute(
       'aria-sort',
       'ascending',
     );
@@ -1257,10 +1252,10 @@ export const Sorting: Story = {
       click: (element: Element) => Promise<void>;
     } = userEvent.setup();
     await user.keyboard('{Shift>}');
-    await user.click(scope.getByRole('button', { name: /^Estimation/ }));
+    await user.click(scope.getByRole('button', { name: /^Estimate/ }));
     await user.keyboard('{/Shift}');
-    await expect(scope.getByRole('button', { name: /^Estimation/ })).toHaveAccessibleName(
-      /Estimation.*tri secondaire croissant/,
+    await expect(scope.getByRole('button', { name: /^Estimate/ })).toHaveAccessibleName(
+      /Estimate.*secondary sort ascending/,
     );
   },
 };
@@ -1270,7 +1265,7 @@ export const ResizableColumns: Story = {
   render: () => ({
     props: { ...PROPS, widths: { due: 112 } },
     template: `
-      <cw-data-table class="w-full" ariaLabel="Tâches de Produit" [data]="tasks" [page]="null"
+      <cw-data-table class="w-full" ariaLabel="Product tasks" [data]="tasks" [page]="null"
                      [rowLabel]="rowLabel" [(columnWidths)]="widths">
         ${COLUMNS}
       </cw-data-table>`,
@@ -1282,7 +1277,7 @@ export const ResizableColumns: Story = {
       getByText: (text: string) => HTMLElement;
     } = within(light(canvasElement));
     const handle: HTMLElement = scope.getByRole('separator', {
-      name: 'Largeur de la colonne Échéance',
+      name: 'Width of the Due date column',
     });
     handle.focus();
     await userEvent.keyboard('{ArrowRight}');
@@ -1297,7 +1292,7 @@ export const ReadOnly: Story = {
   render: () => ({
     props: PROPS,
     template: `
-      <cw-data-table class="w-full" ariaLabel="Tâches du sprint 13" [data]="tasks" [page]="null"
+      <cw-data-table class="w-full" ariaLabel="Sprint 13 tasks" [data]="tasks" [page]="null"
                      [selectable]="false" [editable]="false" [resizableColumns]="false" [reorderableColumns]="false">
         ${COLUMNS}
       </cw-data-table>`,
@@ -1306,8 +1301,8 @@ export const ReadOnly: Story = {
 
 /**
  * The list view with its default groups declared (mockup `App.dc.html`): each header reads the
- * count the server knows, « En revue » renders without a loaded row, every open group ends with
- * « Ajouter une tâche », and the row that has just moved plays `animate-row-in`.
+ * count the server knows, “In review” renders without a loaded row, every open group ends with
+ * “Add a task”, and the row that has just moved plays `animate-row-in`.
  */
 export const DeclaredGroups: Story = {
   render: () => ({
@@ -1315,7 +1310,7 @@ export const DeclaredGroups: Story = {
       ...PROPS,
       groups: [
         { value: 'progress', count: 14 },
-        { value: 'review', label: 'En revue' },
+        { value: 'review', label: 'In review' },
         { value: 'blocked', count: 1 },
         { value: 'todo', count: 23 },
       ],
@@ -1324,13 +1319,13 @@ export const DeclaredGroups: Story = {
     },
     template: `
       <div class="grid w-full gap-2">
-        <cw-data-table class="w-full" ariaLabel="Tâches de Produit" [data]="tasks" groupBy="status"
+        <cw-data-table class="w-full" ariaLabel="Product tasks" [data]="tasks" groupBy="status"
                        [groups]="groups" [groupLabel]="statusLabel" [page]="null" [rowLabel]="rowLabel"
                        [rowMotion]="moved" addRow (rowAdd)="added = $event">
           ${GROUP}
           ${COLUMNS}
         </cw-data-table>
-        <p class="text-sm text-muted-foreground" role="status">{{ added ? 'Nouvelle tâche dans ' + added : '' }}</p>
+        <p class="text-sm text-muted-foreground" role="status">{{ added ? 'New task in ' + added : '' }}</p>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -1338,12 +1333,12 @@ export const DeclaredGroups: Story = {
       getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
       getAllByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement[];
     } = within(light(canvasElement));
-    await expect(scope.getByRole('button', { name: /En cours.*14/ })).toBeInTheDocument();
-    await expect(scope.getByRole('button', { name: /En revue.*0/ })).toBeInTheDocument();
-    const adds: HTMLElement[] = scope.getAllByRole('button', { name: 'Ajouter une tâche' });
+    await expect(scope.getByRole('button', { name: /In progress.*14/ })).toBeInTheDocument();
+    await expect(scope.getByRole('button', { name: /In review.*0/ })).toBeInTheDocument();
+    const adds: HTMLElement[] = scope.getAllByRole('button', { name: 'Add a task' });
     await expect(adds).toHaveLength(4);
     await userEvent.click(adds[1]);
-    await expect(scope.getByRole('status')).toHaveTextContent('Nouvelle tâche dans review');
+    await expect(scope.getByRole('status')).toHaveTextContent('New task in review');
   },
 };
 
@@ -1356,7 +1351,7 @@ export const LoadsNextPage: Story = {
     const page: (from: number) => { id: string; name: string; status: string }[] = (from: number) =>
       Array.from({ length: 100 }, (_, index: number) => ({
         id: `CAD-${String(from + index + 1)}`,
-        name: `Préparer la tâche ${String(from + index + 1)}`,
+        name: `Prepare task ${String(from + index + 1)}`,
         status: 'todo',
       }));
     return {
@@ -1373,18 +1368,18 @@ export const LoadsNextPage: Story = {
       },
       template: `
         <div class="flex h-96 flex-col">
-          <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Tâches à faire" [data]="tasks"
+          <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Tasks to do" [data]="tasks"
                          groupBy="status" [groups]="groups" [groupLabel]="statusLabel" [page]="null"
                          virtual (nearEnd)="more()">
-            <cw-data-table-column key="name" header="Nom" />
-            <cw-data-table-column key="status" header="Statut" />
+            <cw-data-table-column key="name" header="Name" />
+            <cw-data-table-column key="status" header="Status" />
           </cw-data-table>
         </div>`,
     };
   },
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const grid: HTMLElement = within(light(canvasElement)).getByRole('grid', {
-      name: 'Tâches à faire',
+      name: 'Tasks to do',
     });
     await expect(grid).toHaveAttribute('aria-rowcount', '102');
     const scroller: HTMLElement | null = grid.parentElement;
@@ -1405,7 +1400,7 @@ export const PhoneGrid: Story = {
     props: PROPS,
     template: `
       <div data-theme="light" class="bg-background p-4 text-foreground">
-        <cw-data-table class="w-full" ariaLabel="Tâches de Produit" [data]="tasks" groupBy="status"
+        <cw-data-table class="w-full" ariaLabel="Product tasks" [data]="tasks" groupBy="status"
                        [groupLabel]="statusLabel" [page]="null" [rowLabel]="rowLabel"
                        phoneLayout="grid" [phoneColumns]="['due']" addRow>
           ${GROUP}
@@ -1418,12 +1413,12 @@ export const PhoneGrid: Story = {
       getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
       queryByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement | null;
     } = within(canvasElement);
-    await expect(scope.getByRole('columnheader', { name: /Échéance/ })).toBeVisible();
-    await expect(scope.getByRole('columnheader', { name: /Nom/ })).toBeVisible();
-    await expect(scope.queryByRole('columnheader', { name: /Priorité/ })).toBeNull();
+    await expect(scope.getByRole('columnheader', { name: /Due date/ })).toBeVisible();
+    await expect(scope.getByRole('columnheader', { name: /Name/ })).toBeVisible();
+    await expect(scope.queryByRole('columnheader', { name: /Priority/ })).toBeNull();
     // The first column gives up its desktop width: the three columns fit the phone.
     const scroller: HTMLElement | null = scope.getByRole('grid', {
-      name: 'Tâches de Produit',
+      name: 'Product tasks',
     }).parentElement;
     await expect(scroller?.scrollWidth).toBeLessThanOrEqual(scroller?.clientWidth ?? 0);
     const row: HTMLElement | null = scroller?.querySelector('tr[data-cw-row^="r:"]') ?? null;
@@ -1442,7 +1437,7 @@ export const PhoneGrid: Story = {
   },
 };
 
-/* The sheet view of the mockup (`App.dc.html`, « Feuille »): a sticky footer row with the count of
+/* The sheet view of the mockup (`App.dc.html`, “Sheet”): a sticky footer row with the count of
    tasks, the count of done tasks and the sum of the estimates. */
 /**
  * Constant SHEET_COLUMNS
@@ -1453,16 +1448,16 @@ export const PhoneGrid: Story = {
  * @type {string}
  */
 const SHEET_COLUMNS: string = `
-  <cw-data-table-column key="name" header="Nom" [minWidth]="200">
+  <cw-data-table-column key="name" header="Name" [minWidth]="200">
     <ng-template cwCell let-t><span class="truncate font-medium">{{ t.name }}</span></ng-template>
-    <ng-template cwFooterCell let-rows>{{ rows.length }} {{ rows.length > 1 ? 'tâches' : 'tâche' }}</ng-template>
+    <ng-template cwFooterCell let-rows>{{ rows.length }} {{ rows.length > 1 ? 'tasks' : 'task' }}</ng-template>
   </cw-data-table-column>
-  <cw-data-table-column key="status" header="Statut" [width]="120" [footer]="doneCount">
+  <cw-data-table-column key="status" header="Status" [width]="120" [footer]="doneCount">
     <ng-template cwCell let-t>
       <span class="flex items-center gap-1.5"><cw-status-icon [status]="t.status" />{{ statusLabels[t.status] }}</span>
     </ng-template>
   </cw-data-table-column>
-  <cw-data-table-column key="estimate" header="Estimation" align="end" [width]="112" [footer]="estimateSum" />`;
+  <cw-data-table-column key="estimate" header="Estimate" align="end" [width]="112" [footer]="estimateSum" />`;
 
 /** The sheet's footer row: counts and sums of every row, sticky at the bottom of the grid, reached with the arrows. */
 export const FooterAggregates: Story = {
@@ -1471,26 +1466,26 @@ export const FooterAggregates: Story = {
       ...PROPS,
       doneCount: (rows: readonly { status: string }[]): string => {
         const done: number = rows.filter((row) => row.status === 'done').length;
-        return `${String(done)} ${done > 1 ? 'terminées' : 'terminée'}`;
+        return `${String(done)} ${done > 1 ? 'done' : 'done'}`;
       },
       estimateSum: (rows: readonly { estimate: number }[]): string =>
         `Σ ${String(rows.reduce((total, row) => total + row.estimate, 0))} pts`,
     },
     template: `
-      <cw-data-table class="h-80 w-full" ariaLabel="Feuille des tâches de Produit" [data]="tasks"
+      <cw-data-table class="h-80 w-full" ariaLabel="Product task sheet" [data]="tasks"
                      [page]="null" [rowLabel]="rowLabel" [selectable]="false">
         ${SHEET_COLUMNS}
       </cw-data-table>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const grid: HTMLElement = within(light(canvasElement)).getByRole('grid', {
-      name: 'Feuille des tâches de Produit',
+      name: 'Product task sheet',
     });
     const footer: HTMLElement | null = grid.querySelector('tfoot tr');
     if (!footer) throw new Error('Footer row missing');
     await expect(footer).toHaveAttribute('aria-rowindex', grid.getAttribute('aria-rowcount'));
     const cells: HTMLElement[] = within(footer).getAllByRole('gridcell');
-    await expect(cells[0]).toHaveTextContent(`${String(TASKS.length)} tâches`);
+    await expect(cells[0]).toHaveTextContent(`${String(TASKS.length)} tasks`);
     await userEvent.tab();
     await userEvent.keyboard('{Control>}{End}{/Control}');
     await expect(cells[cells.length - 1]).toHaveFocus();
@@ -1503,29 +1498,29 @@ export const RowContextMenu: Story = {
     props: { ...PROPS, picked: '' },
     template: `
       <div class="grid gap-2">
-        <cw-data-table class="w-full" ariaLabel="Tâches du sprint" [data]="tasks" [page]="null"
+        <cw-data-table class="w-full" ariaLabel="Sprint tasks" [data]="tasks" [page]="null"
                        [rowLabel]="rowLabel" [rowContextMenu]="rowMenu">
           ${COLUMNS}
         </cw-data-table>
-        <cw-menu #rowMenu ariaLabel="Actions de la tâche">
-          <button cwMenuItem (triggered)="picked = rowMenu.data()?.id">Ouvrir</button>
-          <button cwMenuItem (triggered)="picked = rowMenu.data()?.id">Copier le lien</button>
+        <cw-menu #rowMenu ariaLabel="Task actions">
+          <button cwMenuItem (triggered)="picked = rowMenu.data()?.id">Open</button>
+          <button cwMenuItem (triggered)="picked = rowMenu.data()?.id">Copy link</button>
           <cw-menu-separator />
-          <button cwMenuItem variant="destructive">Supprimer</button>
+          <button cwMenuItem variant="destructive">Delete</button>
         </cw-menu>
         <span class="text-sm text-muted-foreground" role="status">Choisie : {{ picked || '—' }}</span>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: HTMLElement = light(canvasElement);
-    const grid: HTMLElement = within(scope).getByRole('grid', { name: 'Tâches du sprint' });
+    const grid: HTMLElement = within(scope).getByRole('grid', { name: 'Sprint tasks' });
     const row: HTMLElement | null = grid.querySelector('tr[data-cw-row^="r:"]');
     const cell: HTMLElement | null = row?.querySelector('[data-cw-col="priority"]') ?? null;
     if (!row || !cell) throw new Error('Data row missing');
     cell.focus();
     await userEvent.keyboard('{Shift>}{F10}{/Shift}');
     const open: HTMLElement = await within(document.body).findByRole('menuitem', {
-      name: 'Ouvrir',
+      name: 'Open',
     });
     await expect(open).toHaveFocus();
     await expect(row).toHaveAttribute('data-context-menu', 'open');
@@ -1536,8 +1531,8 @@ export const RowContextMenu: Story = {
 };
 
 /**
- * The sheet of the mockup: header titles (`headerTitle`, « Trier par Statut », « Champ personnalisé
- * · Points ») and custom field columns added to a virtual table after it rendered, each with a bound
+ * The sheet of the mockup: header titles (`headerTitle`, “Sort by Status”, “Custom field
+ * · Points”) and custom field columns added to a virtual table after it rendered, each with a bound
  * `key`.
  */
 export const HeaderTitlesAndLateColumns: Story = {
@@ -1546,21 +1541,21 @@ export const HeaderTitlesAndLateColumns: Story = {
       fields: [] as string[],
       tasks: Array.from({ length: 200 }, (_, index: number) => ({
         id: `CAD-${String(index + 1)}`,
-        name: `Préparer la tâche ${String(index + 1)}`,
-        status: 'En cours',
+        name: `Prepare task ${String(index + 1)}`,
+        status: 'In progress',
         points: (index % 5) + 1,
       })),
     },
     template: `
       <div class="flex h-96 flex-col gap-2">
         <button cwButton variant="outline" class="self-start" (click)="fields = fields.length ? [] : ['points']">
-          {{ fields.length ? 'Retirer les champs' : 'Ajouter le champ Points' }}
+          {{ fields.length ? 'Remove the fields' : 'Add the Points field' }}
         </button>
-        <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Feuille" [data]="tasks" [page]="null" virtual>
-          <cw-data-table-column key="name" header="Nom" sortable headerTitle="Trier par Nom" />
-          <cw-data-table-column key="status" header="Statut" sortable headerTitle="Trier par Statut" />
+        <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Sheet" [data]="tasks" [page]="null" virtual>
+          <cw-data-table-column key="name" header="Name" sortable headerTitle="Sort by Name" />
+          <cw-data-table-column key="status" header="Status" sortable headerTitle="Sort by Status" />
           @for (field of fields; track field) {
-            <cw-data-table-column [key]="field" header="Points" align="end" [headerTitle]="'Champ personnalisé · Points'">
+            <cw-data-table-column [key]="field" header="Points" align="end" [headerTitle]="'Custom field · Points'">
               <ng-template cwCell let-task>{{ task.points }}</ng-template>
             </cw-data-table-column>
           }
@@ -1571,14 +1566,14 @@ export const HeaderTitlesAndLateColumns: Story = {
     const scope: {
       getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
     } = within(light(canvasElement));
-    await expect(scope.getByRole('columnheader', { name: /Statut/ })).toHaveAttribute(
+    await expect(scope.getByRole('columnheader', { name: /Status/ })).toHaveAttribute(
       'title',
-      'Trier par Statut',
+      'Sort by Status',
     );
-    await userEvent.click(scope.getByRole('button', { name: 'Ajouter le champ Points' }));
+    await userEvent.click(scope.getByRole('button', { name: 'Add the Points field' }));
     await expect(
       await within(light(canvasElement)).findByRole('columnheader', { name: /^Points/ }),
-    ).toHaveAttribute('title', 'Champ personnalisé · Points');
+    ).toHaveAttribute('title', 'Custom field · Points');
   },
 };
 
@@ -1607,7 +1602,7 @@ const SHEET_VIEWPORTS: Record<
  * Constant SHEET_PROPS
  *
  * @description
- * Rows of the sheet with its two custom fields, « Points » (number) and « Client » (text), and the
+ * Rows of the sheet with its two custom fields, “Points” (number) and “Client” (text), and the
  * footer aggregates (mockup `App.dc.html`, `TBL_COLS`).
  *
  * @type {Record<string, unknown>}
@@ -1617,7 +1612,7 @@ const SHEET_PROPS: Record<string, unknown> = {
   tasks: TASKS.map((task, index: number) => ({
     ...task,
     points: [5, 3, 2, 5, 3][index],
-    client: ['Atelier Nord', 'Interne', 'Atelier Nord', 'Brasserie du Port', 'Interne'][index],
+    client: ['Atelier Nord', 'Internal', 'Atelier Nord', 'Brasserie du Port', 'Internal'][index],
   })),
   estimateSum: (rows: readonly { estimate: number }[]): string =>
     `Σ ${String(rows.reduce((total, row) => total + row.estimate, 0))} h`,
@@ -1625,7 +1620,7 @@ const SHEET_PROPS: Record<string, unknown> = {
     `Σ ${String(rows.reduce((total, row) => total + row.points, 0))}`,
 };
 
-/* The sheet of the mockup (`App.dc.html`, « Feuille », `TBL_COLS`): the name pinned at the left,
+/* The sheet of the mockup (`App.dc.html`, “Sheet”, `TBL_COLS`): the name pinned at the left,
    then the task fields and the two custom fields, whose headers carry their type icon. */
 /**
  * Constant SHEET_GRID_COLUMNS
@@ -1636,39 +1631,39 @@ const SHEET_PROPS: Record<string, unknown> = {
  * @type {string}
  */
 const SHEET_GRID_COLUMNS: string = `
-  <cw-data-table-column key="name" header="Nom" sortable [width]="320">
+  <cw-data-table-column key="name" header="Name" sortable [width]="320">
     <ng-template cwCell let-t>
       <span class="flex min-w-0 items-center gap-1.5">
         <cw-status-icon [status]="t.status" /><span class="truncate font-medium">{{ t.name }}</span>
         <span class="shrink-0 font-mono text-xs text-muted-foreground">{{ t.id }}</span>
       </span>
     </ng-template>
-    <ng-template cwFooterCell let-rows>{{ rows.length }} {{ rows.length > 1 ? 'tâches' : 'tâche' }}</ng-template>
+    <ng-template cwFooterCell let-rows>{{ rows.length }} {{ rows.length > 1 ? 'tasks' : 'task' }}</ng-template>
   </cw-data-table-column>
-  <cw-data-table-column key="status" header="Statut" sortable [width]="148">
+  <cw-data-table-column key="status" header="Status" sortable [width]="148">
     <ng-template cwCell let-t>
       <span class="flex items-center gap-1.5"><cw-status-icon [status]="t.status" />{{ statusLabels[t.status] }}</span>
     </ng-template>
   </cw-data-table-column>
-  <cw-data-table-column key="priority" header="Priorité" sortable [width]="128">
+  <cw-data-table-column key="priority" header="Priority" sortable [width]="128">
     <ng-template cwCell let-t>
       <span class="flex items-center gap-1.5"><cw-priority-icon [priority]="t.priority" />{{ priorityLabels[t.priority] }}</span>
     </ng-template>
   </cw-data-table-column>
-  <cw-data-table-column key="due" header="Échéance" sortable [width]="136">
+  <cw-data-table-column key="due" header="Due date" sortable [width]="136">
     <ng-template cwCell let-t><span [class.text-grenat-text]="t.late">{{ t.dueLabel }}</span></ng-template>
   </cw-data-table-column>
-  <cw-data-table-column key="estimate" header="Estimation" align="end" sortable [width]="112" [footer]="estimateSum">
+  <cw-data-table-column key="estimate" header="Estimate" align="end" sortable [width]="112" [footer]="estimateSum">
     <ng-template cwCell let-t>{{ t.estimate }} h</ng-template>
   </cw-data-table-column>
   <cw-data-table-column key="points" header="Points" align="end" sortable [width]="96" [footer]="pointsSum"
-                        headerTitle="Champ personnalisé · Trier par points">
+                        headerTitle="Custom field · Sort by points">
     <ng-template cwHeaderCell let-header>
       <ng-icon name="phosphorHashBold" size="12" aria-hidden="true" /><span class="truncate">{{ header }}</span>
     </ng-template>
   </cw-data-table-column>
   <cw-data-table-column key="client" header="Client" sortable [width]="172"
-                        headerTitle="Champ personnalisé · Trier par client">
+                        headerTitle="Custom field · Sort by client">
     <ng-template cwHeaderCell let-header>
       <ng-icon name="phosphorTextTBold" size="12" aria-hidden="true" /><span class="truncate">{{ header }}</span>
     </ng-template>
@@ -1683,7 +1678,7 @@ const SHEET_GRID_COLUMNS: string = `
  * @type {string}
  */
 const SHEET_TEMPLATE: string = `
-  <cw-data-table class="h-96 w-full" ariaLabel="Feuille des tâches de Produit" [data]="tasks"
+  <cw-data-table class="h-96 w-full" ariaLabel="Product task sheet" [data]="tasks"
                  [page]="null" [rowLabel]="rowLabel" [selectable]="false" editOn="click"
                  cellBorders [stickyColumns]="1" phoneLayout="scroll">
     ${SHEET_GRID_COLUMNS}
@@ -1754,7 +1749,7 @@ interface SheetParts {
  */
 function sheetParts(canvasElement: HTMLElement): SheetParts {
   const grid: HTMLElement = within(light(canvasElement)).getByRole('grid', {
-    name: 'Feuille des tâches de Produit',
+    name: 'Product task sheet',
   });
   const scroller: HTMLElement | null = grid.parentElement;
   const rows: (HTMLElement | null)[] = [
@@ -1963,7 +1958,7 @@ async function checkRowLine(
 }
 
 /**
- * The sheet of the mockup (`App.dc.html`, « Feuille ») at 1440 px: a line on every header, body and
+ * The sheet of the mockup (`App.dc.html`, “Sheet”) at 1440 px: a line on every header, body and
  * footer cell (`cellBorders`), the name pinned at the left while the grid scrolls sideways
  * (`stickyColumns`), and the type icon of the custom fields before their label
  * (`ng-template[cwHeaderCell]`), inside the built-in sort button.
@@ -2044,7 +2039,7 @@ export const SheetFillHeight: Story = {
     props: { ...SHEET_PROPS, tasks: (SHEET_PROPS['tasks'] as unknown[]).slice(0, 3) },
     template: `
       <div class="flex h-96 w-[600px] max-w-full flex-col">
-        <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Feuille des tâches de Produit"
+        <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Product task sheet"
                        [data]="tasks" [page]="null" [rowLabel]="rowLabel" [selectable]="false"
                        editOn="click" virtual fillHeight cellBorders [stickyColumns]="1"
                        phoneLayout="scroll">
@@ -2054,7 +2049,7 @@ export const SheetFillHeight: Story = {
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const grid: HTMLElement = within(light(canvasElement)).getByRole('grid', {
-      name: 'Feuille des tâches de Produit',
+      name: 'Product task sheet',
     });
     const scroller: HTMLElement | null = grid.parentElement;
     if (!scroller) throw new Error('Scroller missing');
@@ -2122,22 +2117,22 @@ export const FocusInNarrowCells: Story = {
   render: () => ({
     props: SHEET_PROPS,
     template: `
-      <cw-data-table class="w-[480px] max-w-full" ariaLabel="Colonnes étroites" [data]="tasks"
+      <cw-data-table class="w-[480px] max-w-full" ariaLabel="Narrow columns" [data]="tasks"
                      [page]="null" [rowLabel]="rowLabel" [selectable]="false" [stickyColumns]="1"
                      phoneLayout="scroll">
-        <cw-data-table-column key="name" header="Nom" [width]="120">
+        <cw-data-table-column key="name" header="Name" [width]="120">
           <ng-template cwCell let-t>
             <span class="inline-block w-48 align-middle">{{ t.name }}</span>
-            <button type="button" class="ml-2 underline">Ouvrir</button>
+            <button type="button" class="ml-2 underline">Open</button>
           </ng-template>
         </cw-data-table-column>
-        <cw-data-table-column key="status" header="Statut" [width]="120">
+        <cw-data-table-column key="status" header="Status" [width]="120">
           <ng-template cwCell let-t>
             <span class="inline-block w-48 align-middle">{{ statusLabels[t.status] }}</span>
-            <button type="button" class="ml-2 underline">Changer</button>
+            <button type="button" class="ml-2 underline">Change</button>
           </ng-template>
         </cw-data-table-column>
-        <cw-data-table-column key="due" header="Échéance" [width]="160">
+        <cw-data-table-column key="due" header="Due date" [width]="160">
           <ng-template cwCell let-t>{{ t.dueLabel }}</ng-template>
         </cw-data-table-column>
         <cw-data-table-column key="client" header="Client" [width]="200" />
@@ -2145,13 +2140,13 @@ export const FocusInNarrowCells: Story = {
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const grid: HTMLElement = within(light(canvasElement)).getByRole('grid', {
-      name: 'Colonnes étroites',
+      name: 'Narrow columns',
     });
     const row: HTMLElement | null = grid.querySelector<HTMLElement>('tbody tr[data-cw-row^="r:"]');
     if (!row) throw new Error('Row missing');
     for (const [key, label] of [
-      ['name', 'Ouvrir'],
-      ['status', 'Changer'],
+      ['name', 'Open'],
+      ['status', 'Change'],
     ]) {
       const cell: HTMLElement | null = row.querySelector<HTMLElement>(`[data-cw-col="${key}"]`);
       if (!cell) throw new Error(`Cell ${key} missing`);
@@ -2190,7 +2185,7 @@ function fillHeightOneRow(cellBorders: boolean): {
     props: { ...SHEET_PROPS, tasks: (SHEET_PROPS['tasks'] as unknown[]).slice(0, 1) },
     template: `
       <div class="flex h-96 flex-col">
-        <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Feuille des tâches de Produit"
+        <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Product task sheet"
                        [data]="tasks" [page]="null" [rowLabel]="rowLabel" [selectable]="false"
                        editOn="click" virtual fillHeight ${cellBorders ? 'cellBorders' : ''}
                        [stickyColumns]="1">
@@ -2212,7 +2207,7 @@ function fillHeightOneRow(cellBorders: boolean): {
  */
 async function checkFillHeightOneRow(canvasElement: HTMLElement): Promise<void> {
   const grid: HTMLElement = within(light(canvasElement)).getByRole('grid', {
-    name: 'Feuille des tâches de Produit',
+    name: 'Product task sheet',
   });
   const scroller: HTMLElement | null = grid.parentElement;
   if (!scroller) throw new Error('Scroller missing');
@@ -2304,7 +2299,7 @@ export const SheetScrolled: Story = {
   render: () => ({
     props: SCROLLED_PROPS,
     template: `
-      <cw-data-table class="h-64 w-full" ariaLabel="Feuille des tâches de Produit" [data]="tasks"
+      <cw-data-table class="h-64 w-full" ariaLabel="Product task sheet" [data]="tasks"
                      [page]="null" [rowLabel]="rowLabel" [selectable]="false" cellBorders
                      [stickyColumns]="1" phoneLayout="scroll">
         ${SHEET_GRID_COLUMNS}
@@ -2366,7 +2361,7 @@ export const PinnedScrolled: Story = {
   render: () => ({
     props: SCROLLED_PROPS,
     template: `
-      <cw-data-table class="h-64 w-full" ariaLabel="Feuille des tâches de Produit" [data]="tasks"
+      <cw-data-table class="h-64 w-full" ariaLabel="Product task sheet" [data]="tasks"
                      [page]="null" [rowLabel]="rowLabel" [selectable]="false" [stickyColumns]="1"
                      phoneLayout="scroll">
         ${SHEET_GRID_COLUMNS}
@@ -2443,7 +2438,7 @@ function pinnedGroups(
   return {
     props: SHEET_PROPS,
     template: `
-      <cw-data-table class="w-full" ariaLabel="Feuille des tâches de Produit" [data]="tasks"
+      <cw-data-table class="w-full" ariaLabel="Product task sheet" [data]="tasks"
                      groupBy="status" [groupLabel]="statusLabel" [page]="null" [rowLabel]="rowLabel"
                      [selectable]="false" [stickyColumns]="1" phoneLayout="scroll"
                      ${cellBorders ? 'cellBorders' : ''} ${addRow ? 'addRow' : ''}>
@@ -2598,7 +2593,7 @@ async function checkRowEnds(
   last: 'add row' | 'end' | 'group header',
 ): Promise<void> {
   const grid: HTMLElement = within(light(canvasElement)).getByRole('grid', {
-    name: 'Feuille des tâches de Produit',
+    name: 'Product task sheet',
   });
   const scroller: HTMLElement | null = grid.parentElement;
   if (!scroller) throw new Error('Scroller missing');
@@ -2741,7 +2736,7 @@ export const PinnedVirtualRetainedRow: Story = {
     },
     template: `
       <div class="flex h-96 w-full flex-col">
-        <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Feuille des tâches de Produit"
+        <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Product task sheet"
                        [data]="tasks" groupBy="status" [groupLabel]="statusLabel"
                        [groupOrder]="['todo', 'progress', 'blocked']" [page]="null"
                        [rowLabel]="rowLabel" [selectable]="false" [stickyColumns]="1"
@@ -2752,7 +2747,7 @@ export const PinnedVirtualRetainedRow: Story = {
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const grid: HTMLElement = within(light(canvasElement)).getByRole('grid', {
-      name: 'Feuille des tâches de Produit',
+      name: 'Product task sheet',
     });
     const scroller: HTMLElement | null = grid.parentElement;
     if (!scroller) throw new Error('Scroller missing');
@@ -2828,28 +2823,28 @@ export const PinnedColumnsWithoutWidths: Story = {
   render: () => ({
     props: SHEET_PROPS,
     template: `
-      <cw-data-table class="h-80 w-full" ariaLabel="Colonnes épinglées" [data]="tasks" [page]="null"
+      <cw-data-table class="h-80 w-full" ariaLabel="Pinned columns" [data]="tasks" [page]="null"
                      [rowLabel]="rowLabel" cellBorders [stickyColumns]="3">
-        <cw-data-table-column key="name" header="Nom" [minWidth]="180">
+        <cw-data-table-column key="name" header="Name" [minWidth]="180">
           <ng-template cwCell let-t><span class="truncate font-medium">{{ t.name }}</span></ng-template>
-          <ng-template cwFooterCell let-rows>{{ rows.length }} tâches</ng-template>
+          <ng-template cwFooterCell let-rows>{{ rows.length }} tasks</ng-template>
         </cw-data-table-column>
-        <cw-data-table-column key="status" header="Statut" [minWidth]="96">
+        <cw-data-table-column key="status" header="Status" [minWidth]="96">
           <ng-template cwCell let-t>{{ statusLabels[t.status] }}</ng-template>
         </cw-data-table-column>
-        <cw-data-table-column key="priority" header="Priorité" [minWidth]="132">
+        <cw-data-table-column key="priority" header="Priority" [minWidth]="132">
           <ng-template cwCell let-t>{{ priorityLabels[t.priority] }}</ng-template>
         </cw-data-table-column>
-        <cw-data-table-column key="due" header="Échéance" [width]="160">
+        <cw-data-table-column key="due" header="Due date" [width]="160">
           <ng-template cwCell let-t>{{ t.dueLabel }}</ng-template>
         </cw-data-table-column>
-        <cw-data-table-column key="estimate" header="Estimation" align="end" [width]="160" [footer]="estimateSum" />
+        <cw-data-table-column key="estimate" header="Estimate" align="end" [width]="160" [footer]="estimateSum" />
         <cw-data-table-column key="client" header="Client" [width]="220" />
       </cw-data-table>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const grid: HTMLElement = within(light(canvasElement)).getByRole('grid', {
-      name: 'Colonnes épinglées',
+      name: 'Pinned columns',
     });
     const scroller: HTMLElement | null = grid.parentElement;
     if (!scroller) throw new Error('Scroller missing');

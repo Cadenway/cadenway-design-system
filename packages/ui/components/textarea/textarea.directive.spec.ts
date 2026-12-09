@@ -41,7 +41,7 @@ describe('CwTextarea', () => {
         <textarea cwTextarea aria-label="Description" maxlength="5000" rows="3" readonly></textarea>
         <textarea
           cwTextarea
-          aria-label="Motif du blocage"
+          aria-label="Blocking reason"
           aria-invalid="true"
           [autoResize]="false"
         ></textarea>
@@ -58,7 +58,7 @@ describe('CwTextarea', () => {
     expect(description.rows).toBe(3);
     expect(description.readOnly).toBe(true);
     expect(description.hasAttribute('aria-invalid')).toBe(false);
-    expect(area(host, 'Motif du blocage').getAttribute('aria-invalid')).toBe('true');
+    expect(area(host, 'Blocking reason').getAttribute('aria-invalid')).toBe('true');
   });
 
   it('keeps the native value accessor of a reactive form and reports invalid once touched', async () => {
@@ -74,7 +74,7 @@ describe('CwTextarea', () => {
       template: `<textarea
         cwTextarea
         [formControl]="reason"
-        aria-label="Motif du blocage"
+        aria-label="Blocking reason"
       ></textarea>`,
     })
     class ReactiveHost {
@@ -99,17 +99,17 @@ describe('CwTextarea', () => {
     fixture.autoDetectChanges();
     const reason: HTMLTextAreaElement = area(
       fixture.nativeElement as HTMLElement,
-      'Motif du blocage',
+      'Blocking reason',
     );
 
     reason.dispatchEvent(new FocusEvent('blur'));
     await fixture.whenStable();
     expect(reason.getAttribute('aria-invalid')).toBe('true');
 
-    reason.value = 'En attente de la revue de sécurité.';
+    reason.value = 'Waiting for the security review.';
     reason.dispatchEvent(new Event('input'));
     await fixture.whenStable();
-    expect(fixture.componentInstance.reason.value).toBe('En attente de la revue de sécurité.');
+    expect(fixture.componentInstance.reason.value).toBe('Waiting for the security review.');
     expect(reason.hasAttribute('aria-invalid')).toBe(false);
   });
 
@@ -164,9 +164,9 @@ describe('CwTextarea', () => {
       'Description',
     );
 
-    description.value = 'Forcer UTF-8 avec BOM.';
+    description.value = 'Force UTF-8 with a BOM.';
     description.dispatchEvent(new Event('input'));
     await fixture.whenStable();
-    expect(fixture.componentInstance.model().description).toBe('Forcer UTF-8 avec BOM.');
+    expect(fixture.componentInstance.model().description).toBe('Force UTF-8 with a BOM.');
   });
 });

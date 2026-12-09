@@ -23,7 +23,7 @@ const HOUR: number = 60 * MINUTE;
  * Function parseDuration
  *
  * @description
- * Reads a typed duration and returns it in milliseconds, or `null` when the text is not a duration (Time Tracker sheet of the Design System artifact; mockup `App.dc.html`, `parseDur` and `parseEst`). Accepts « 1 h 30 », « 1h30 », « 1 h 30 min », « 1:30 », « 90 min », « 90 mn », « 1,5 h », « 2 h » and a bare number, case and spaces ignored. A bare number counts in minutes for spent time (« 45 » is 45 min), in hours with `{ bareNumber: 'hours' }` for an estimate (« 3 » or « 2,5 » are hours). An empty text is `null`.
+ * Reads a typed duration and returns it in milliseconds, or `null` when the text is not a duration (Time Tracker sheet of the Design System artifact; mockup `App.dc.html`, `parseDur` and `parseEst`). Accepts “1 h 30”, “1h30”, “1 h 30 min”, “1:30”, “90 min”, “90 mn”, “1.5 h” or “1,5 h”, “2 h” and a bare number, case and spaces ignored. A bare number counts in minutes for spent time (“45” is 45 min), in hours with `{ bareNumber: 'hours' }` for an estimate (“3” or “2.5” are hours). An empty text is `null`.
  *
  * @param {string} text - Duration text to parse.
  * @param {CwDurationParseOptions} options - Options controlling parsing or formatting.
@@ -73,7 +73,7 @@ function pad(value: number): string {
  * Function formatDuration
  *
  * @description
- * Writes a duration given in milliseconds the way Cadenway shows it: « 1 h 30 », « 3 h », « 1 h 05 », « 48 min » (rounded to the minute, never decimal: sheet, "Règles"), or, with `{ clock: true }`, the live `h:mm:ss` of a running timer (« 0:42:10 »).
+ * Writes a duration given in milliseconds the way Cadenway shows it: “1 h 30”, “3 h”, “1 h 05”, “48 min” (unit symbols, the same in every language; rounded to the minute, never decimal: sheet, rules), or, with `{ clock: true }`, the live `h:mm:ss` of a running timer (“0:42:10”).
  *
  * @param {number} milliseconds - Duration in milliseconds.
  * @param {CwDurationFormatOptions} options - Options controlling parsing or formatting.

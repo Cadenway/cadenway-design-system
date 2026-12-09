@@ -22,10 +22,10 @@ import type {
  * @type {CwRelationType[]}
  */
 const TYPES: CwRelationType[] = [
-  { id: 'parent', label: 'Tâche parente' },
-  { id: 'blocked-by', label: 'Bloquée par' },
-  { id: 'blocks', label: 'Bloque' },
-  { id: 'related', label: 'Liée à' },
+  { id: 'parent', label: 'Parent task' },
+  { id: 'blocked-by', label: 'Blocked by' },
+  { id: 'blocks', label: 'Blocks' },
+  { id: 'related', label: 'Related to' },
 ];
 
 /**
@@ -72,7 +72,7 @@ function named(root: ParentNode, selector: string, name: string): HTMLElement {
       (search)="query.set($event)"
     >
       <ng-template cwRelationLeading let-item>
-        <span role="img" [attr.aria-label]="'Statut de ' + item.title"></span>
+        <span role="img" [attr.aria-label]="'Status of ' + item.title"></span>
       </ng-template>
     </cw-relations>
   `,
@@ -103,8 +103,8 @@ class Host {
     {
       id: 'r1',
       type: 'blocked-by',
-      item: { id: 't471', reference: 'CAD-471', title: 'Migrer les pièces jointes' },
-      warning: 'Non terminée',
+      item: { id: 't471', reference: 'CAD-471', title: 'Migrate the attachments' },
+      warning: 'Not done',
     },
     {
       id: 'r2',
@@ -112,7 +112,7 @@ class Host {
       item: {
         id: 's2291',
         reference: 'SUP-2291',
-        title: 'Export illisible dans Excel',
+        title: 'Export unreadable in Excel',
         path: 'Support › Tickets',
         href: '/support/SUP-2291',
       },
@@ -120,7 +120,7 @@ class Host {
     {
       id: 'r3',
       type: 'parent',
-      item: { id: 't470', reference: 'CAD-470', title: 'Refonte des exports' },
+      item: { id: 't470', reference: 'CAD-470', title: 'Export redesign' },
     },
   ]);
 
@@ -134,8 +134,8 @@ class Host {
    * @readonly
    */
   public readonly results: CwRelationItem[] = [
-    { id: 't488', reference: 'CAD-488', title: 'Importer les espaces' },
-    { id: 't471', reference: 'CAD-471', title: 'Migrer les pièces jointes' },
+    { id: 't488', reference: 'CAD-488', title: 'Import the spaces' },
+    { id: 't471', reference: 'CAD-471', title: 'Migrate the attachments' },
   ];
 
   /**
@@ -230,24 +230,24 @@ describe('CwRelations', () => {
           .getElementById(group.getAttribute('aria-labelledby') ?? '')
           ?.firstChild?.textContent?.trim(),
     );
-    expect(groups).toEqual(['Tâche parente', 'Bloquée par', 'Liée à']);
-    expect(host.textContent).toContain('Non terminée');
+    expect(groups).toEqual(['Parent task', 'Blocked by', 'Related to']);
+    expect(host.textContent).toContain('Not done');
     expect(host.textContent).toContain('Support › Tickets');
     expect(
-      host.querySelector('[role="img"][aria-label^="Statut"]')?.getAttribute('aria-label'),
-    ).toBe('Statut de Refonte des exports');
+      host.querySelector('[role="img"][aria-label^="Status"]')?.getAttribute('aria-label'),
+    ).toBe('Status of Export redesign');
   });
 
   it('opens a related item from its title, a link when it has an address', () => {
-    named(host, 'button', 'Migrer les pièces jointes').click();
+    named(host, 'button', 'Migrate the attachments').click();
     expect(component.opened()?.id).toBe('t471');
 
-    const link: HTMLElement = named(host, 'a', 'Export illisible dans Excel');
+    const link: HTMLElement = named(host, 'a', 'Export unreadable in Excel');
     expect(link.getAttribute('href')).toBe('/support/SUP-2291');
   });
 
   it('removes a relation with Delete on its title', () => {
-    named(host, 'button', 'Refonte des exports').dispatchEvent(
+    named(host, 'button', 'Export redesign').dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Delete', bubbles: true }),
     );
 
@@ -255,34 +255,34 @@ describe('CwRelations', () => {
   });
 
   it('changes the type and removes from the row menu', async () => {
-    named(host, 'button', 'Actions de la relation CAD-471').click();
+    named(host, 'button', 'Actions for relation CAD-471').click();
     await fixture.whenStable();
-    named(document.body, '[role="menuitem"]', 'Changer le type').click();
+    named(document.body, '[role="menuitem"]', 'Change type').click();
     await fixture.whenStable();
-    named(document.body, '[role="menuitem"]', 'Bloque').click();
+    named(document.body, '[role="menuitem"]', 'Blocks').click();
     await fixture.whenStable();
 
     expect(component.retyped()).toEqual({ relation: component.relations()[0], type: 'blocks' });
   });
 
   it('adds a relation from the picker: a type, then a search result', async () => {
-    named(host, 'button', 'Ajouter').click();
+    named(host, 'button', 'Add').click();
     await fixture.whenStable();
     const dialog: Element | null = document.body.querySelector('[role="dialog"]');
-    expect(dialog?.getAttribute('aria-label')).toBe('Ajouter une relation');
+    expect(dialog?.getAttribute('aria-label')).toBe('Add relation');
 
-    const search: HTMLElement = named(document.body, '[role="combobox"]', 'Rechercher une tâche');
+    const search: HTMLElement = named(document.body, '[role="combobox"]', 'Search tasks');
     search.click();
     await fixture.whenStable();
     const options: HTMLElement[] = Array.from(
       document.body.querySelectorAll<HTMLElement>('[role="option"]'),
     );
     const linked: HTMLElement | undefined = options.find((option: HTMLElement) =>
-      option.textContent.includes('Migrer'),
+      option.textContent.includes('Migrate'),
     );
     expect(linked?.getAttribute('aria-disabled')).toBe('true');
-    expect(linked?.textContent).toContain('Déjà liée');
-    options.find((option: HTMLElement) => option.textContent.includes('Importer'))?.click();
+    expect(linked?.textContent).toContain('Already linked');
+    options.find((option: HTMLElement) => option.textContent.includes('Import'))?.click();
     await fixture.whenStable();
 
     expect(component.added()).toEqual({ type: 'parent', item: component.results[0] });
@@ -291,8 +291,8 @@ describe('CwRelations', () => {
   it('writes the empty state and hides the addition when read-only', async () => {
     component.relations.set([]);
     await fixture.whenStable();
-    expect(host.textContent).toContain('Aucune relation.');
-    expect(named(host, 'button', 'Ajouter une relation')).toBeTruthy();
+    expect(host.textContent).toContain('No relations.');
+    expect(named(host, 'button', 'Add relation')).toBeTruthy();
 
     component.readonly.set(true);
     await fixture.whenStable();
@@ -332,7 +332,7 @@ describe('CwRelationPicker', () => {
     await fixture.whenStable();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
 
-    expect(host.querySelector('[role="combobox"]')?.textContent).toContain('Bloque');
+    expect(host.querySelector('[role="combobox"]')?.textContent).toContain('Blocks');
   });
 });
 

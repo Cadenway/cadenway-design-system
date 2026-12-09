@@ -136,7 +136,7 @@ const DISC: {
  *
  * @description
  * Returns uppercase initials from the first and last words of a name, with the case mapping of
- * the locale (a Turkish « i » becomes « İ »).
+ * the locale (a Turkish “i” becomes “İ”).
  *
  * @param {string} name - Full name to abbreviate.
  * @param {string} locale - BCP 47 language tag of the case mapping.
@@ -307,7 +307,7 @@ export class CwAvatar {
    * @readonly
    *
    * @description
-   * Locale of the initials' case mapping, given by `provideCwLocale` (`fr-FR` by default).
+   * Locale of the initials' case mapping, given by `provideCwLocale` (`en-US` by default).
    *
    * @type {string}
    */

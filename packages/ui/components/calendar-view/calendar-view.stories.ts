@@ -184,44 +184,44 @@ function slot(date: number, from: [number, number], to: [number, number]): CwCal
  * @type {StoryTask[]}
  */
 const tasks: StoryTask[] = [
-  { id: 'CAD-450', name: 'Planifier le sprint 14', status: 'done', span: day(30, 30, 9) },
-  { id: 'CAD-455', name: 'Mettre à jour Docker Compose', status: 'done', span: day(2) },
-  { id: 'CAD-466', name: "Rédiger la doc d'installation Docker", status: 'done', span: day(6) },
+  { id: 'CAD-450', name: 'Plan sprint 14', status: 'done', span: day(30, 30, 9) },
+  { id: 'CAD-455', name: 'Update Docker Compose', status: 'done', span: day(2) },
+  { id: 'CAD-466', name: 'Write the Docker installation guide', status: 'done', span: day(6) },
   {
     id: 'CAD-471',
-    name: 'Migrer les pièces jointes vers S3',
+    name: 'Migrate attachments to S3',
     status: 'blocked',
     late: true,
     span: day(9),
   },
   {
     id: 'CAD-462',
-    name: 'Corriger le tri des sous-tâches',
+    name: 'Fix subtask sorting',
     status: 'done',
     span: slot(10, [9, 0], [10, 0]),
   },
-  { id: 'CAD-487', name: 'Relire les maquettes', status: 'todo', span: day(10) },
-  { id: 'CAD-482', name: "Corriger l'export CSV des tâches", status: 'progress', span: day(12) },
+  { id: 'CAD-487', name: 'Review the mockups', status: 'todo', span: day(10) },
+  { id: 'CAD-482', name: 'Fix the CSV export of tasks', status: 'progress', span: day(12) },
   {
     id: 'CAD-490',
-    name: 'Revue du correctif CSV',
+    name: 'CSV fix review',
     status: 'todo',
     span: slot(12, [11, 0], [12, 0]),
   },
   {
     id: 'CAD-491',
-    name: 'Préparer la démo du sprint',
+    name: 'Prepare the sprint demo',
     status: 'todo',
     span: slot(13, [10, 0], [11, 0]),
   },
-  { id: 'CAD-492', name: 'Mettre à jour le changelog', status: 'todo', span: day(12) },
-  { id: 'CAD-493', name: 'Trier les retours de la bêta', status: 'todo', span: day(12) },
-  { id: 'CAD-479', name: 'Maquetter la vue Calendrier', status: 'progress', span: day(16, 18) },
-  { id: 'CAD-494', name: 'Notifications de mention', status: 'todo', span: day(17) },
-  { id: 'CAD-495', name: 'Planifier le sprint 15', status: 'todo', span: day(23) },
-  { id: 'CAD-496', name: 'Publier la version 0.9', status: 'todo', span: day(30) },
-  { id: 'CAD-497', name: 'Rétrospective du sprint 15', status: 'todo', span: day(2, 2, 11) },
-  { id: 'CAD-485', name: 'Ajouter les notifications par e-mail', status: 'todo', span: null },
+  { id: 'CAD-492', name: 'Update the changelog', status: 'todo', span: day(12) },
+  { id: 'CAD-493', name: 'Sort the beta feedback', status: 'todo', span: day(12) },
+  { id: 'CAD-479', name: 'Design the calendar view', status: 'progress', span: day(16, 18) },
+  { id: 'CAD-494', name: 'Mention notifications', status: 'todo', span: day(17) },
+  { id: 'CAD-495', name: 'Plan sprint 15', status: 'todo', span: day(23) },
+  { id: 'CAD-496', name: 'Release version 0.9', status: 'todo', span: day(30) },
+  { id: 'CAD-497', name: 'Sprint 15 retrospective', status: 'todo', span: day(2, 2, 11) },
+  { id: 'CAD-485', name: 'Add email notifications', status: 'todo', span: null },
 ];
 
 /**
@@ -249,7 +249,7 @@ const props: {
 };
 
 /* The item content, as the webapp draws it: status icon, then the name (muted when done, grenat and
-   « (en retard) » when late). */
+   “(late)” when late). */
 /**
  * Constant ITEM
  *
@@ -263,7 +263,7 @@ const ITEM: string = `
     <cw-status-icon [status]="task.status" size="3" class="shrink-0" />
     <span class="min-w-0 truncate" [class.text-muted-foreground]="task.status === 'done'"
       [class.text-grenat-text]="task.late">{{ task.name }}</span>
-    @if (task.late) { <span class="sr-only"> (en retard)</span> }
+    @if (task.late) { <span class="sr-only"> (late)</span> }
   </ng-template>`;
 
 /**
@@ -277,13 +277,13 @@ const ITEM: string = `
 const VIEW: string = `[items]="tasks" [trackBy]="id" [itemLabel]="name" [itemSpan]="span" [today]="today"
   [unscheduledCount]="1" class="w-full"`;
 
-/** Month: Monday first, today, outside days, a bar over three days, « +3 autres », a late item. */
+/** Month: Monday first, today, outside days, a bar over three days, “+3 more”, a late item. */
 export const Month: Story = {
   render: () => ({
     props,
     template: `
       <cw-calendar-view ${VIEW} [date]="november">
-        <button cwButton cwCalendarActions>Créer une tâche</button>
+        <button cwButton cwCalendarActions>Create task</button>
         ${ITEM}
       </cw-calendar-view>`,
   }),
@@ -291,8 +291,8 @@ export const Month: Story = {
 
 /**
  * The mockup's month (`App.dc.html`, the calendar view): `variant="outlined"` (96 px days, other
- * months on `bg-muted`, today's number filled, bordered chips, 24 px « + ») and
- * `toolbar="title"` (the month as a heading, « Aujourd’hui » and the 28 px arrows at the end),
+ * months on `bg-muted`, today's number filled, bordered chips, 24 px “+”) and
+ * `toolbar="title"` (the month as a heading, “Today” and the 28 px arrows at the end),
  * without the view toggle.
  */
 export const Outlined: Story = {
@@ -346,10 +346,10 @@ export const OutlinedRowsFitContent: Story = {
     // The bar from the 16th to the 18th lies on the first line of its week, over three days
     // (`offset*` ignores the entrance transform).
     const bar: HTMLElement | null = light(canvasElement).querySelector<HTMLElement>(
-      'button[title="Maquetter la vue Calendrier, du 16 au 18 nov."]',
+      'button[title="Design the calendar view, Nov 16 to Nov 18"]',
     );
     const sixteenth: HTMLElement | undefined = cells.find((cell) =>
-      cell.textContent.includes('lundi 16 novembre 2026'),
+      cell.textContent.includes('Monday, November 16, 2026'),
     );
     await expect(bar?.offsetTop).toBe(34);
     await expect(
@@ -388,16 +388,18 @@ export const SaturdayFirst: Story = {
       getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
       getAllByRole: (role: string) => HTMLElement[];
     } = within(light(canvasElement));
-    await expect(scope.getAllByRole('columnheader')[0]).toHaveTextContent('sam.');
-    await expect(scope.getAllByRole('gridcell')[0]).toHaveAccessibleName(/^samedi 31 octobre 2026/);
-    scope.getByRole('gridcell', { name: /^jeudi 12 novembre 2026, 4 tâches/ }).focus();
+    await expect(scope.getAllByRole('columnheader')[0]).toHaveTextContent('Sat');
+    await expect(scope.getAllByRole('gridcell')[0]).toHaveAccessibleName(
+      /^Saturday, October 31, 2026/,
+    );
+    scope.getByRole('gridcell', { name: /^Thursday, November 12, 2026, 4 tasks/ }).focus();
     await userEvent.keyboard('{Home}');
     await waitFor(() =>
-      expect(scope.getByRole('gridcell', { name: /^samedi 7 novembre 2026/ })).toHaveFocus(),
+      expect(scope.getByRole('gridcell', { name: /^Saturday, November 7, 2026/ })).toHaveFocus(),
     );
     await userEvent.keyboard('{End}');
     await waitFor(() =>
-      expect(scope.getByRole('gridcell', { name: /^vendredi 13 novembre 2026/ })).toHaveFocus(),
+      expect(scope.getByRole('gridcell', { name: /^Friday, November 13, 2026/ })).toHaveFocus(),
     );
   },
 };
@@ -410,7 +412,7 @@ export const SundayFirstWeek: Story = {
   }),
 };
 
-/** Read-only: no « + », no dragging. */
+/** Read-only: no “+”, no dragging. */
 export const ReadOnly: Story = {
   render: () => ({
     props,
@@ -418,7 +420,7 @@ export const ReadOnly: Story = {
   }),
 };
 
-/** « +3 autres » opens the day in a popover; Escape brings the focus back. */
+/** “+3 more” opens the day in a popover; Escape brings the focus back. */
 export const DayPopover: Story = {
   render: () => ({
     props,
@@ -428,10 +430,10 @@ export const DayPopover: Story = {
     const scope: {
       getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
     } = within(light(canvasElement));
-    const more: HTMLElement = scope.getByRole('button', { name: '+3 autres' });
+    const more: HTMLElement = scope.getByRole('button', { name: '+3 more' });
     await userEvent.click(more);
     const dialog: HTMLElement = await within(document.body).findByRole('dialog', {
-      name: 'Jeudi 12 novembre, 4 tâches',
+      name: 'Thursday, November 12, 4 tasks',
     });
     await expect(within(dialog).getAllByRole('listitem')).toHaveLength(4);
     await userEvent.keyboard('{Escape}');
@@ -450,26 +452,26 @@ export const Keyboard: Story = {
       getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
     } = within(light(canvasElement));
     const today: HTMLElement = scope.getByRole('gridcell', {
-      name: /^jeudi 12 novembre 2026, 4 tâches/,
+      name: /^Thursday, November 12, 2026, 4 tasks/,
     });
     today.focus();
     await userEvent.keyboard('{ArrowRight}');
     await waitFor(() =>
-      expect(scope.getByRole('gridcell', { name: /^vendredi 13 novembre 2026/ })).toHaveFocus(),
+      expect(scope.getByRole('gridcell', { name: /^Friday, November 13, 2026/ })).toHaveFocus(),
     );
     await userEvent.keyboard('{PageDown}');
-    await waitFor(() => expect(scope.getByRole('grid', { name: 'Décembre 2026' })).toBeVisible());
+    await waitFor(() => expect(scope.getByRole('grid', { name: 'December 2026' })).toBeVisible());
     await userEvent.keyboard('t');
     await waitFor(() =>
       expect(
-        scope.getByRole('gridcell', { name: /^jeudi 12 novembre 2026, 4 tâches/ }),
+        scope.getByRole('gridcell', { name: /^Thursday, November 12, 2026, 4 tasks/ }),
       ).toHaveFocus(),
     );
   },
 };
 
 /**
- * Pointer drag onto a day under a bar: « Notifications de mention » dragged from the 17th to the
+ * Pointer drag onto a day under a bar: “Mention notifications” dragged from the 17th to the
  * 18th, both covered by the 16–18 bar, lands on the 18th, not on the bar's first day.
  */
 export const DragOverBar: Story = {
@@ -481,12 +483,12 @@ export const DragOverBar: Story = {
     const scope: {
       getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
     } = within(light(canvasElement));
-    const pill: HTMLElement = scope.getByRole('button', { name: 'Notifications de mention' });
+    const pill: HTMLElement = scope.getByRole('button', { name: 'Mention notifications' });
     const bar: HTMLElement = scope.getByRole('button', {
-      name: 'Maquetter la vue Calendrier, du 16 au 18 nov.',
+      name: 'Design the calendar view, Nov 16 to Nov 18',
     });
     const day: () => HTMLElement = () =>
-      scope.getByRole('gridcell', { name: /^mercredi 18 novembre 2026/ });
+      scope.getByRole('gridcell', { name: /^Wednesday, November 18, 2026/ });
     // Wait for the entrance animations, so the rectangles are final.
     await waitFor(() => expect(getComputedStyle(bar).opacity).toBe('1'));
     const from: DOMRect = pill.getBoundingClientRect();
@@ -539,7 +541,7 @@ export const DragOverBar: Story = {
     }
     document.dispatchEvent(mouse('mouseup', end));
     await waitFor(() =>
-      expect(within(day()).getByRole('button', { name: 'Notifications de mention' })).toBeVisible(),
+      expect(within(day()).getByRole('button', { name: 'Mention notifications' })).toBeVisible(),
     );
   },
 };
@@ -556,19 +558,20 @@ export const KeyboardMove: Story = {
     const scope: {
       getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
     } = within(light(canvasElement));
-    const item: HTMLElement = scope.getByRole('button', { name: 'Planifier le sprint 15' });
+    const item: HTMLElement = scope.getByRole('button', { name: 'Plan sprint 15' });
     item.focus();
     await userEvent.keyboard(' ');
     await userEvent.keyboard('{ArrowRight}');
-    const target: HTMLElement = scope.getByRole('gridcell', { name: /^mardi 24 novembre 2026/ });
+    const target: HTMLElement = scope.getByRole('gridcell', {
+      name: /^Tuesday, November 24, 2026/,
+    });
     await waitFor(() => expect(target).toHaveAttribute('data-drop-target'));
     await userEvent.keyboard(' ');
     await waitFor(() =>
       expect(
-        within(scope.getByRole('gridcell', { name: /^mardi 24 novembre 2026, 1 tâche/ })).getByRole(
-          'button',
-          { name: 'Planifier le sprint 15' },
-        ),
+        within(
+          scope.getByRole('gridcell', { name: /^Tuesday, November 24, 2026, 1 task/ }),
+        ).getByRole('button', { name: 'Plan sprint 15' }),
       ).toBeVisible(),
     );
   },
@@ -606,7 +609,7 @@ function undated(list: readonly StoryTask[]): StoryTask[] {
   return list.filter((task) => task.span === null);
 }
 
-/** Loading: the header stays, a skeleton grid named « Chargement du calendrier » replaces the days. */
+/** Loading: the header stays, a skeleton grid named “Loading calendar” replaces the days. */
 export const Loading: Story = {
   render: () => ({
     props,
@@ -616,7 +619,7 @@ export const Loading: Story = {
     const scope: { getByRole: (role: string, options?: { name?: string }) => HTMLElement } = within(
       light(canvasElement),
     );
-    await expect(scope.getByRole('status', { name: 'Chargement du calendrier' })).toHaveAttribute(
+    await expect(scope.getByRole('status', { name: 'Loading calendar' })).toHaveAttribute(
       'aria-busy',
       'true',
     );
@@ -624,7 +627,7 @@ export const Loading: Story = {
 };
 
 /**
- * Undated tasks beside the month (mockup `App.dc.html`, « Sans échéance »): drag one onto a day,
+ * Undated tasks beside the month (mockup `App.dc.html`, “No due date”): drag one onto a day,
  * or press Space on it, choose the day with the arrows and press Enter; `itemSchedule` dates it.
  */
 export const ScheduleFromOutside: Story = {
@@ -635,8 +638,8 @@ export const ScheduleFromOutside: Story = {
         <cw-calendar-view #calendar ${VIEW} [date]="november"
           (itemSchedule)="tasks = scheduleOn(tasks, $event)">${ITEM}</cw-calendar-view>
         <aside class="flex w-full shrink-0 flex-col gap-2 xl:w-64"
-          [attr.aria-label]="'Sans échéance' + (cwTheme === 'dark' ? ', thème sombre' : '')">
-          <p class="text-xs text-muted-foreground">Glissez une tâche sur un jour pour la planifier.</p>
+          [attr.aria-label]="'No due date' + (cwTheme === 'dark' ? ', dark theme' : '')">
+          <p class="text-xs text-muted-foreground">Drag a task onto a day to schedule it.</p>
           <div cdkDropList cdkDropListSortingDisabled [cdkDropListConnectedTo]="calendar.dropListIds()"
             class="flex flex-col gap-1.5">
             @for (task of undated(tasks); track task.id) {
@@ -648,7 +651,7 @@ export const ScheduleFromOutside: Story = {
               </button>
             } @empty {
               <p class="rounded-lg border border-dashed px-3 py-4 text-center text-xs text-muted-foreground">
-                Toutes les tâches ont une échéance.
+                Every task has a due date.
               </p>
             }
           </div>
@@ -660,22 +663,22 @@ export const ScheduleFromOutside: Story = {
       getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
       getByText: (text: string | RegExp) => HTMLElement;
     } = within(light(canvasElement));
-    scope.getByRole('button', { name: 'Ajouter les notifications par e-mail' }).focus();
+    scope.getByRole('button', { name: 'Add email notifications' }).focus();
     await userEvent.keyboard(' ');
     await waitFor(() =>
-      expect(scope.getByRole('gridcell', { name: /^jeudi 12 novembre 2026/ })).toHaveFocus(),
+      expect(scope.getByRole('gridcell', { name: /^Thursday, November 12, 2026/ })).toHaveFocus(),
     );
     await userEvent.keyboard('{ArrowRight}');
     await userEvent.keyboard('{Enter}');
     await waitFor(() =>
       expect(
-        within(scope.getByRole('gridcell', { name: /^vendredi 13 novembre 2026/ })).getByRole(
+        within(scope.getByRole('gridcell', { name: /^Friday, November 13, 2026/ })).getByRole(
           'button',
-          { name: 'Ajouter les notifications par e-mail' },
+          { name: 'Add email notifications' },
         ),
       ).toBeVisible(),
     );
-    await expect(scope.getByText('Toutes les tâches ont une échéance.')).toBeVisible();
+    await expect(scope.getByText('Every task has a due date.')).toBeVisible();
   },
 };
 
@@ -686,9 +689,9 @@ export const DayMenu: Story = {
     template: `
       <p class="text-sm text-muted-foreground" aria-live="polite">Last action: {{ picked || '—' }}</p>
       <cw-calendar-view ${VIEW} [date]="november" [dayMenu]="dayMenu">${ITEM}</cw-calendar-view>
-      <cw-menu #dayMenu ariaLabel="Actions du jour">
-        <button cwMenuItem (triggered)="picked = 'Nouvelle tâche le ' + dayMenu.data()?.date.getDate()">Nouvelle tâche ce jour-là</button>
-        <button cwMenuItem (triggered)="picked = 'Aller à aujourd’hui'">Aller à aujourd’hui</button>
+      <cw-menu #dayMenu ariaLabel="Day actions">
+        <button cwMenuItem (triggered)="picked = 'New task on the ' + dayMenu.data()?.date.getDate()">New task on this day</button>
+        <button cwMenuItem (triggered)="picked = 'Go to today'">Go to today</button>
       </cw-menu>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -699,13 +702,13 @@ export const DayMenu: Story = {
     const page: {
       findByRole: (role: string, options?: { name?: string }) => Promise<HTMLElement>;
     } = within(document.body);
-    scope.getByRole('gridcell', { name: /^jeudi 12 novembre 2026/ }).focus();
+    scope.getByRole('gridcell', { name: /^Thursday, November 12, 2026/ }).focus();
     await userEvent.keyboard('{Shift>}{F10}{/Shift}');
     const first: HTMLElement = await page.findByRole('menuitem', {
-      name: 'Nouvelle tâche ce jour-là',
+      name: 'New task on this day',
     });
     await waitFor(() => expect(first).toHaveFocus());
     await userEvent.keyboard('{Enter}');
-    await waitFor(() => expect(scope.getByText('Last action: Nouvelle tâche le 12')).toBeVisible());
+    await waitFor(() => expect(scope.getByText('Last action: New task on the 12')).toBeVisible());
   },
 };

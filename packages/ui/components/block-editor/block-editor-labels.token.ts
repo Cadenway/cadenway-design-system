@@ -8,7 +8,7 @@ import type { CwBlockEditorProvidedLabels } from './block-editor.types';
  * Constant BLOCK_EDITOR_LABELS
  *
  * @description
- * Texts provided to this entry, falling back to the French defaults.
+ * Texts provided to this entry, falling back to the English defaults.
  *
  * @type {InjectionToken<CwBlockEditorProvidedLabels>}
  */

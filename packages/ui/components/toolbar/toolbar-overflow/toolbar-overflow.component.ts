@@ -25,7 +25,7 @@ import {
  * @class CwToolbarOverflow
  *
  * @description
- * Where the « Plus » button of a `cw-toolbar` sits, usually right before the primary action
+ * Where the “More” button of a `cw-toolbar` sits, usually right before the primary action
  * (Toolbar sheet of the Design System artifact). Without it, the toolbar puts the button at its
  * end.
  *

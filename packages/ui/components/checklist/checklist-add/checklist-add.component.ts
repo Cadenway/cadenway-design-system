@@ -47,7 +47,7 @@ const FIELD: string =
  * @class CwChecklistAdd
  *
  * @description
- * The row that adds an item at the end of a `cw-checklist`: « Ajouter un élément » (the
+ * The row that adds an item at the end of a `cw-checklist`: “Add an item” (the
  * checklist's `addLabel`), then a field in its place (Checklist sheet of the Design System
  * artifact).
  *

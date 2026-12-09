@@ -1,5 +1,5 @@
 /*
- * Public API of @cadenway/ui/components/markdown (rich text of the mockup, App.dc.html "Texte riche").
+ * Public API of @cadenway/ui/components/markdown (rich text of the mockup, App.dc.html rich text section).
  *
  * Explicit named exports only (.claude/rules/public-api.md). The four `ɵ` re-exports preserve
  * compatibility with the former location of the shared grammar.

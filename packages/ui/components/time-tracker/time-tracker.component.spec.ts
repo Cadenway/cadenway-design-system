@@ -179,24 +179,24 @@ describe('CwTimeTracker', () => {
     expect(host.textContent).toContain('Total');
     expect(host.textContent).toContain('3 h 33');
 
-    button(host, 'Démarrer le minuteur').click();
+    button(host, 'Start timer').click();
     await fixture.whenStable();
     expect(component.state()).toBe('running');
-    expect(host.querySelector('[role="timer"]')?.getAttribute('aria-label')).toBe('Temps écoulé');
-    expect(host.textContent).toContain('depuis 14:05');
+    expect(host.querySelector('[role="timer"]')?.getAttribute('aria-label')).toBe('Elapsed time');
+    expect(host.textContent).toContain('since 02:05 PM');
 
-    button(host, 'Mettre en pause').click();
+    button(host, 'Pause').click();
     await fixture.whenStable();
     expect(component.state()).toBe('paused');
-    expect(host.textContent).toContain('En pause');
+    expect(host.textContent).toContain('Paused');
 
-    button(host, 'Reprendre le minuteur').click();
+    button(host, 'Resume timer').click();
     await fixture.whenStable();
     component.elapsed.set(42 * MINUTE + 10_000);
     await fixture.whenStable();
     expect(host.querySelector('[role="timer"]')?.textContent.trim()).toBe('0:42:10');
 
-    button(host, 'Arrêter le minuteur et enregistrer').click();
+    button(host, 'Stop timer and save').click();
     await fixture.whenStable();
 
     expect(component.events()).toEqual(['start', 'pause', 'resume']);
@@ -207,7 +207,7 @@ describe('CwTimeTracker', () => {
   it('sets the total against the estimate and writes the excess', () => {
     const meter: Element | null = host.querySelector('[role="meter"]');
     expect(meter?.getAttribute('aria-valuetext')).toContain('3 h 33 / 3 h');
-    expect(host.textContent).toContain('33 min de dépassement');
+    expect(host.textContent).toContain('33 min over');
     expect(host.querySelector('cw-time-tracker')?.hasAttribute('data-over')).toBe(true);
   });
 
@@ -215,19 +215,19 @@ describe('CwTimeTracker', () => {
     component.total.set(105 * MINUTE);
     await fixture.whenStable();
 
-    expect(host.textContent).toContain('1 h 15 restantes');
+    expect(host.textContent).toContain('1 h 15 left');
   });
 
   it('renders a compact chip named with its action and duration', async () => {
     component.variant.set('compact');
     await fixture.whenStable();
 
-    const chip: HTMLButtonElement = button(host, 'Démarrer le minuteur, 3 h 33 suivies');
+    const chip: HTMLButtonElement = button(host, 'Start timer, 3 h 33 tracked');
     chip.click();
     await fixture.whenStable();
 
     expect(component.state()).toBe('running');
-    expect(button(host, 'Arrêter le minuteur, 0:00:00').textContent).toContain('0:00:00');
+    expect(button(host, 'Stop timer, 0:00:00').textContent).toContain('0:00:00');
   });
 });
 
@@ -282,7 +282,7 @@ describe('CwTimeEntryForm', () => {
    */
   function duration(): HTMLInputElement {
     const label: HTMLLabelElement | undefined = Array.from(host.querySelectorAll('label')).find(
-      (element) => element.textContent.trim() === 'Durée',
+      (element) => element.textContent.trim() === 'Duration',
     );
     const field: HTMLInputElement | null = host.querySelector<HTMLInputElement>(
       `#${label?.htmlFor ?? ''}`,
@@ -330,19 +330,19 @@ describe('CwTimeEntryForm', () => {
 
   it('refuses an unreadable duration with the format help', async () => {
     type('1h3O');
-    button(host, 'Ajouter').click();
+    button(host, 'Add').click();
     await fixture.whenStable();
 
     expect(component.added()).toBeNull();
     expect(duration().getAttribute('aria-invalid')).toBe('true');
-    expect(host.textContent).toContain('Format non reconnu : essayez « 1 h 30 » ou « 90 min ».');
+    expect(host.textContent).toContain('Unrecognized format: try “1 h 30” or “90 min”.');
   });
 
   it('adds a shortcut duration at once, and cancels', () => {
     button(host, '+ 30 min').click();
     expect(component.added()?.duration).toBe(30 * MINUTE);
 
-    button(host, 'Annuler').click();
+    button(host, 'Cancel').click();
     expect(component.cancelled()).toBe(true);
   });
 });
@@ -375,7 +375,7 @@ describe('CwTimeEntryList', () => {
         person: { name: 'Karim Benali' },
         date: new Date(2026, 10, 10),
         duration: 90 * MINUTE,
-        note: 'Revue du correctif',
+        note: 'Fix review',
         billable: true,
       },
       {
@@ -405,38 +405,38 @@ describe('CwTimeEntryList', () => {
     await fixture.whenStable();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
 
-    expect(host.querySelector('ul')?.getAttribute('aria-label')).toBe('Entrées de temps');
-    expect(host.textContent).toContain('Sans note');
+    expect(host.querySelector('ul')?.getAttribute('aria-label')).toBe('Time entries');
+    expect(host.textContent).toContain('No note');
     expect(host.textContent).toContain('2 h 18');
 
-    button(host, "Modifier l'entrée de Karim Benali, 10 nov., 1 h 30").click();
+    button(host, 'Edit entry by Karim Benali, Nov 10, 1 h 30').click();
     expect(fixture.componentInstance.edited()?.id).toBe('1');
   });
 
-  it('reads « Aucun temps saisi » without entries', async () => {
+  it('reads “No time logged” without entries', async () => {
     const fixture: ComponentFixture<ListHost> = TestBed.createComponent(ListHost);
     fixture.componentInstance.entries.set([]);
     fixture.autoDetectChanges();
     await fixture.whenStable();
 
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Aucun temps saisi');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('No time logged');
   });
 });
 
 describe('provideCwLocale', () => {
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideCwLocale('en-US')] });
+    TestBed.configureTestingModule({ providers: [provideCwLocale('de-DE')] });
   });
 
-  it('formats the running session start in English', () => {
+  it('formats the running session start in the provided locale', () => {
     const fixture: ComponentFixture<TrackerHost> = TestBed.createComponent(TrackerHost);
     fixture.componentInstance.state.set('running');
     fixture.detectChanges();
 
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('depuis 02:05 PM');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('since 14:05');
   });
 
-  it('formats the date in the time entry edit button in English', () => {
+  it('formats the date in the time entry edit button in the provided locale', () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 10, 13, 13));
     try {
@@ -454,7 +454,7 @@ describe('provideCwLocale', () => {
       expect(
         button(
           fixture.nativeElement as HTMLElement,
-          "Modifier l'entrée de Karim Benali, Nov 10, 1 h 30",
+          'Edit entry by Karim Benali, 10. Nov., 1 h 30',
         ),
       ).toBeTruthy();
     } finally {
@@ -466,24 +466,24 @@ describe('provideCwLocale', () => {
 describe('provideCwTimeTrackerLabels', () => {
   it('renders the provided text', async () => {
     TestBed.configureTestingModule({
-      providers: [provideCwTimeTrackerLabels({ start: 'Start timer' })],
+      providers: [provideCwTimeTrackerLabels({ start: 'Begin tracking' })],
     });
     const fixture: ComponentFixture<TrackerHost> = TestBed.createComponent(TrackerHost);
     await fixture.whenStable();
     const element: HTMLElement = fixture.nativeElement as HTMLElement;
-    expect(element.querySelector('[aria-label="Start timer"]')).toBeTruthy();
+    expect(element.querySelector('[aria-label="Begin tracking"]')).toBeTruthy();
   });
 });
 
 describe('provideCwTimeEntryFormLabels', () => {
   it('renders the provided text', async () => {
     TestBed.configureTestingModule({
-      providers: [provideCwTimeEntryFormLabels({ title: 'Add time' })],
+      providers: [provideCwTimeEntryFormLabels({ title: 'Log time' })],
     });
     const fixture: ComponentFixture<CwTimeEntryForm> = TestBed.createComponent(CwTimeEntryForm);
     await fixture.whenStable();
     const element: HTMLElement = fixture.nativeElement as HTMLElement;
-    expect(element.textContent).toContain('Add time');
+    expect(element.textContent).toContain('Log time');
   });
 });
 

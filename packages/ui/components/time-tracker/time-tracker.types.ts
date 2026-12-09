@@ -202,7 +202,7 @@ export interface CwTimeEntry {
    * Property running
    *
    * @description
-   * The session of a timer still running: « En cours », the duration as a clock.
+   * The session of a timer still running: “Running”, the duration as a clock.
    *
    * @type {boolean | undefined}
    * @readonly

@@ -26,7 +26,7 @@ import type {
   CwSidebarState,
 } from './sidebar.types';
 
-/* Mockup App.dc.html, « Navigation des espaces »: under 768 px the sidebar is a drawer over the
+/* Mockup App.dc.html, space navigation: under 768 px the sidebar is a drawer over the
    content, with a backdrop. */
 /**
  * Constant MOBILE

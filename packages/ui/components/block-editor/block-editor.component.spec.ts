@@ -45,9 +45,9 @@ beforeAll(() => {
  * @type {CwMentionPerson[]}
  */
 const PEOPLE: CwMentionPerson[] = [
-  { id: 'u-1', name: 'Karim Benali', role: 'Développement' },
+  { id: 'u-1', name: 'Karim Benali', role: 'Engineering' },
   { id: 'u-2', name: 'Inès Duval', role: 'Design' },
-  { id: 'u-3', name: 'Léa Martin', role: 'Produit' },
+  { id: 'u-3', name: 'Léa Martin', role: 'Product' },
 ];
 
 /**
@@ -101,7 +101,7 @@ function button(host: HTMLElement, name: string): HTMLButtonElement {
 
 /* Typing in jsdom: ProseMirror reads typed characters from DOM mutations, which jsdom cannot
    produce from key events; a paste of plain text goes through the same transaction path (and
-   the « / » and « @ » menus). */
+   the “/” and “@” menus). */
 /**
  * Function typeText
  *
@@ -242,7 +242,7 @@ describe('CwBlockEditor', () => {
       fixture.autoDetectChanges();
       await fixture.whenStable();
       await settle();
-      return textbox(host, 'Contenu du document');
+      return textbox(host, 'Document content');
     }
 
     beforeEach(() => {
@@ -256,54 +256,52 @@ describe('CwBlockEditor', () => {
     });
 
     it('shows the Markdown as formatted text in a named multi-line textbox', async () => {
-      const surface: HTMLElement = await start('# Plan\n\nTexte **gras** et __souligné__.');
+      const surface: HTMLElement = await start('# Plan\n\nText in **bold** and __underlined__.');
       expect(surface.getAttribute('aria-multiline')).toBe('true');
       expect(surface.getAttribute('contenteditable')).toBe('true');
       expect(surface.querySelector('h1')?.textContent).toBe('Plan');
-      expect(surface.querySelector('strong')?.textContent).toBe('gras');
-      expect(surface.querySelector('u')?.textContent).toBe('souligné');
+      expect(surface.querySelector('strong')?.textContent).toBe('bold');
+      expect(surface.querySelector('u')?.textContent).toBe('underlined');
     });
 
     it('follows a value set from outside', async () => {
-      const surface: HTMLElement = await start('Avant');
-      component.text.set('- un\n- deux');
+      const surface: HTMLElement = await start('Before');
+      component.text.set('- one\n- two');
       await fixture.whenStable();
       expect(surface.querySelectorAll('li')).toHaveLength(2);
     });
 
     it('writes typed text back to the model', async () => {
       const surface: HTMLElement = await start('');
-      typeText(surface, 'Bonjour');
+      typeText(surface, 'Hello');
       await fixture.whenStable();
-      expect(component.text()).toBe('Bonjour');
+      expect(component.text()).toBe('Hello');
     });
 
     it('toggles marks from the toolbar and writes underline as __text__', async () => {
-      const surface: HTMLElement = await start('relire');
-      expect(host.querySelector('[role="toolbar"]')?.getAttribute('aria-label')).toBe(
-        'Mise en forme',
-      );
+      const surface: HTMLElement = await start('review');
+      expect(host.querySelector('[role="toolbar"]')?.getAttribute('aria-label')).toBe('Formatting');
       press(surface, 'a', { ctrlKey: true });
-      button(host, 'Gras').click();
+      button(host, 'Bold').click();
       await fixture.whenStable();
-      expect(component.text()).toBe('**relire**');
-      expect(button(host, 'Gras').getAttribute('aria-pressed')).toBe('true');
+      expect(component.text()).toBe('**review**');
+      expect(button(host, 'Bold').getAttribute('aria-pressed')).toBe('true');
 
-      button(host, 'Gras').click();
-      button(host, 'Souligné').click();
+      button(host, 'Bold').click();
+      button(host, 'Underline').click();
       await fixture.whenStable();
-      expect(component.text()).toBe('__relire__');
+      expect(component.text()).toBe('__review__');
     });
 
     it('toggles marks with the keyboard shortcuts', async () => {
-      const surface: HTMLElement = await start('relire');
+      const surface: HTMLElement = await start('review');
       press(surface, 'a', { ctrlKey: true });
       press(surface, 'i', { ctrlKey: true });
       await fixture.whenStable();
-      expect(component.text()).toBe('*relire*');
+      expect(component.text()).toBe('*review*');
     });
 
-    it('opens the block menu with « / » and inserts the chosen block', async () => {
+    it('opens the block menu with “/” and inserts the chosen block', async () => {
       const surface: HTMLElement = await start('');
       typeText(surface, '/');
       await fixture.whenStable();
@@ -313,7 +311,7 @@ describe('CwBlockEditor', () => {
       expect(listbox).not.toBeNull();
       expect(listbox?.getAttribute('aria-labelledby')).toBeTruthy();
       const titleId: string = listbox?.getAttribute('aria-labelledby') ?? '';
-      expect(host.querySelector(`[id="${titleId}"]`)?.textContent.trim()).toBe('Blocs');
+      expect(host.querySelector(`[id="${titleId}"]`)?.textContent.trim()).toBe('Blocks');
       const options: Element[] = Array.from(listbox?.querySelectorAll('[role="option"]') ?? []);
       expect(options.map((option) => option.textContent.trim().split(/\s+/)[0])).toHaveLength(10);
       expect(surface.getAttribute('aria-activedescendant')).toBe(options[0].id);
@@ -327,23 +325,23 @@ describe('CwBlockEditor', () => {
       await fixture.whenStable();
       await settle();
       expect(host.querySelector('[role="listbox"]')).toBeNull();
-      typeText(surface, 'Objectif');
+      typeText(surface, 'Goal');
       await fixture.whenStable();
-      expect(component.text()).toBe('# Objectif');
+      expect(component.text()).toBe('# Goal');
     });
 
     it('filters the block menu with the typed query', async () => {
       const surface: HTMLElement = await start('');
-      typeText(surface, '/cit');
+      typeText(surface, '/quo');
       await fixture.whenStable();
       await settle();
       const options: Element[] = Array.from(host.querySelectorAll('[role="option"]'));
-      expect(options.map((option) => option.textContent.trim())).toEqual(['Citation>']);
+      expect(options.map((option) => option.textContent.trim())).toEqual(['Quote>']);
     });
 
     it('inserts the selected block when Enter is pressed on its option', async () => {
       const surface: HTMLElement = await start('');
-      typeText(surface, '/cit');
+      typeText(surface, '/quo');
       await fixture.whenStable();
       await settle();
       const option: HTMLElement | null = host.querySelector<HTMLElement>('[role="option"]');
@@ -369,39 +367,39 @@ describe('CwBlockEditor', () => {
       expect(component.text()).toBe('/');
     });
 
-    it('mentions a person after « @ », stored as @[name](id)', async () => {
+    it('mentions a person after “@”, stored as @[name](id)', async () => {
       const surface: HTMLElement = await start('');
-      typeText(surface, 'Merci @in');
+      typeText(surface, 'Thanks @in');
       await fixture.whenStable();
       await settle(200);
       await fixture.whenStable();
 
       const options: Element[] = Array.from(host.querySelectorAll('[role="option"]'));
-      expect(options.map(spokenText)).toEqual(['Inès Duval, Design', 'Léa Martin, Produit']);
+      expect(options.map(spokenText)).toEqual(['Inès Duval, Design', 'Léa Martin, Product']);
       press(surface, 'Enter');
       await fixture.whenStable();
-      expect(component.text()).toBe('Merci @[Inès Duval](u-2)');
+      expect(component.text()).toBe('Thanks @[Inès Duval](u-2)');
       expect(surface.querySelector('[data-mention]')?.textContent).toBe('@Inès Duval');
       const editor: CwBlockEditor = fixture.debugElement.children[0]
         .componentInstance as CwBlockEditor;
       expect(editor.mentions()).toEqual(['u-2']);
     });
 
-    it('emits ctrlEnter on Ctrl + Entrée without adding a line', async () => {
-      const surface: HTMLElement = await start('Prêt');
+    it('emits ctrlEnter on Ctrl + Enter without adding a line', async () => {
+      const surface: HTMLElement = await start('Ready');
       press(surface, 'Enter', { ctrlKey: true });
       await fixture.whenStable();
       expect(component.sent).toBe(1);
-      expect(component.text()).toBe('Prêt');
+      expect(component.text()).toBe('Ready');
     });
 
     it('is read-only when disabled', async () => {
-      const surface: HTMLElement = await start('Texte');
+      const surface: HTMLElement = await start('Text');
       component.off.set(true);
       await fixture.whenStable();
       expect(surface.getAttribute('contenteditable')).toBe('false');
       expect(surface.getAttribute('aria-disabled')).toBe('true');
-      expect(button(host, 'Gras').disabled).toBe(true);
+      expect(button(host, 'Bold').disabled).toBe(true);
     });
   });
 
@@ -432,7 +430,7 @@ describe('CwBlockEditor', () => {
        * @type {FormControl<string>}
        * @readonly
        */
-      public readonly control: FormControl<string> = new FormControl<string>('Texte **initial**', {
+      public readonly control: FormControl<string> = new FormControl<string>('Initial **text**', {
         nonNullable: true,
       });
       // #endregion
@@ -446,16 +444,16 @@ describe('CwBlockEditor', () => {
       const host: HTMLElement = fixture.nativeElement as HTMLElement;
       const surface: HTMLElement = textbox(host, 'Description');
       expect(host.querySelector('[role="toolbar"]')).toBeNull();
-      expect(surface.querySelector('strong')?.textContent).toBe('initial');
+      expect(surface.querySelector('strong')?.textContent).toBe('text');
 
       press(surface, 'a', { ctrlKey: true });
-      typeText(surface, 'Nouveau');
+      typeText(surface, 'New');
       await fixture.whenStable();
-      expect(fixture.componentInstance.control.value).toBe('Nouveau');
+      expect(fixture.componentInstance.control.value).toBe('New');
 
-      fixture.componentInstance.control.setValue('## Titre');
+      fixture.componentInstance.control.setValue('## Title');
       await fixture.whenStable();
-      expect(surface.querySelector('h2')?.textContent).toBe('Titre');
+      expect(surface.querySelector('h2')?.textContent).toBe('Title');
 
       fixture.componentInstance.control.disable();
       await fixture.whenStable();
@@ -561,9 +559,9 @@ describe('CwBlockEditor', () => {
       const surface: HTMLElement = textbox(host, 'Description');
       expect(surface.getAttribute('aria-required')).toBe('true');
 
-      typeText(surface, 'Contexte');
+      typeText(surface, 'Context');
       await fixture.whenStable();
-      expect(fixture.componentInstance.model().text).toBe('Contexte');
+      expect(fixture.componentInstance.model().text).toBe('Context');
       fixture.destroy();
     });
   });
@@ -575,13 +573,13 @@ describe('provideCwLocale', () => {
   });
 
   it('uses Turkish case mapping when filtering slash menu options', async () => {
-    for (const query of ['LISTE', 'liste']) {
+    for (const query of ['LIST', 'list']) {
       const fixture: ComponentFixture<ModelHost> = TestBed.createComponent(ModelHost);
       fixture.autoDetectChanges();
       await fixture.whenStable();
       await settle();
       const host: HTMLElement = fixture.nativeElement as HTMLElement;
-      const surface: HTMLElement = textbox(host, 'Contenu du document');
+      const surface: HTMLElement = textbox(host, 'Document content');
       typeText(surface, `/${query}`);
       await fixture.whenStable();
       await settle();
@@ -589,7 +587,7 @@ describe('provideCwLocale', () => {
       const options: string[] = Array.from(host.querySelectorAll('[role="option"]')).map((option) =>
         option.textContent.trim(),
       );
-      expect(options.some((option) => option.startsWith('Liste'))).toBe(query === 'liste');
+      expect(options.some((option) => option.includes('list'))).toBe(query === 'list');
       fixture.destroy();
     }
   });
@@ -600,27 +598,27 @@ describe('provideCwLocale', () => {
     await fixture.whenStable();
     await settle();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
-    typeText(textbox(host, 'Contenu du document'), '/TİTRE');
+    typeText(textbox(host, 'Document content'), '/HEADİNG');
     await fixture.whenStable();
     await settle();
 
     const options: string[] = Array.from(host.querySelectorAll('[role="option"]')).map((option) =>
       option.textContent.trim(),
     );
-    expect(options.some((option) => option.startsWith('Titre 1'))).toBe(true);
+    expect(options.some((option) => option.startsWith('Heading 1'))).toBe(true);
   });
 });
 
 describe('provideCwBlockEditorLabels', () => {
   it('replaces the default text below the provider', async () => {
     TestBed.configureTestingModule({
-      providers: [provideCwBlockEditorLabels({ toolbar: 'Formatting' })],
+      providers: [provideCwBlockEditorLabels({ toolbar: 'Text tools' })],
     });
     const fixture: ComponentFixture<ModelHost> = TestBed.createComponent(ModelHost);
     fixture.autoDetectChanges();
     await fixture.whenStable();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
-    expect(host.querySelector('[role="toolbar"]')?.getAttribute('aria-label')).toBe('Formatting');
+    expect(host.querySelector('[role="toolbar"]')?.getAttribute('aria-label')).toBe('Text tools');
     fixture.destroy();
   });
 });
@@ -679,8 +677,8 @@ describe('block editor block type input', () => {
       { kind: 'p', label: 'Custom text' },
     ]);
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
-    expect(() => button(host, 'Type de bloc : Custom text')).toThrow();
-    const surface: HTMLElement = textbox(host, 'Contenu du document');
+    expect(() => button(host, 'Block type: Custom text')).toThrow();
+    const surface: HTMLElement = textbox(host, 'Document content');
     typeText(surface, '/');
     await fixture.whenStable();
     await settle();
@@ -694,7 +692,7 @@ describe('block editor block type input', () => {
     const fixture: ComponentFixture<BlockTypesHost> = await render([]);
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
     expect(host.querySelector('[role="toolbar"]')).not.toBeNull();
-    typeText(textbox(host, 'Contenu du document'), '/');
+    typeText(textbox(host, 'Document content'), '/');
     await fixture.whenStable();
     await settle();
     expect(host.querySelectorAll('[role="option"]')).toHaveLength(0);

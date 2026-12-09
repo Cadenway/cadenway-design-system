@@ -10,7 +10,7 @@
         [class]="toolStyle"
         [disabled]="isDisabled()"
         [cwMenuTriggerFor]="typeMenu"
-        [attr.aria-label]="text().blockType + ' : ' + typeLabel()"
+        [attr.aria-label]="text().blockType + ': ' + typeLabel()"
         (mousedown)="$event.preventDefault()"
       >
         <span>{{ typeLabel() }}</span>

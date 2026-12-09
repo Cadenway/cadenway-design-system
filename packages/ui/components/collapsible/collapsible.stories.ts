@@ -76,20 +76,20 @@ const SUBTASKS: string = `
   <ul class="flex flex-col pt-1">
     <li class="flex h-8 items-center gap-2 px-2 text-sm">
       <cw-status-icon status="done" />
-      <span class="truncate text-muted-foreground line-through decoration-line-control">Reproduire avec Excel 365</span>
+      <span class="truncate text-muted-foreground line-through decoration-line-control">Reproduce with Excel 365</span>
     </li>
     <li class="flex h-8 items-center gap-2 px-2 text-sm">
       <cw-status-icon status="done" />
-      <span class="truncate text-muted-foreground line-through decoration-line-control">Identifier l'encodage</span>
+      <span class="truncate text-muted-foreground line-through decoration-line-control">Identify the encoding</span>
     </li>
     <li class="flex h-8 items-center gap-2 px-2 text-sm">
-      <cw-status-icon status="progress" /><span class="truncate">Ajouter le BOM UTF-8</span>
+      <cw-status-icon status="progress" /><span class="truncate">Add the UTF-8 BOM</span>
     </li>
     <li class="flex h-8 items-center gap-2 px-2 text-sm">
-      <cw-status-icon status="todo" /><span class="truncate">Tester LibreOffice</span>
+      <cw-status-icon status="todo" /><span class="truncate">Test LibreOffice</span>
     </li>
     <li class="flex h-8 items-center gap-2 px-2 text-sm">
-      <cw-status-icon status="todo" /><span class="truncate">Mettre à jour la doc</span>
+      <cw-status-icon status="todo" /><span class="truncate">Update the docs</span>
     </li>
   </ul>`;
 
@@ -99,9 +99,9 @@ export const HeaderWithIconButton: Story = {
     template: `
       <cw-collapsible #block="cwCollapsible" class="w-80" [expanded]="true">
         <div class="flex items-center justify-between gap-4 pl-2">
-          <h4 class="text-sm font-semibold">Sous-tâches <span class="font-normal text-muted-foreground tabular-nums">2 / 5</span></h4>
+          <h4 class="text-sm font-semibold">Subtasks <span class="font-normal text-muted-foreground tabular-nums">2 / 5</span></h4>
           <button cwButton variant="ghost" size="icon-sm" cwCollapsibleTrigger
-                  [attr.aria-label]="block.expanded() ? 'Replier les sous-tâches' : 'Déplier les sous-tâches'">
+                  [attr.aria-label]="block.expanded() ? 'Collapse subtasks' : 'Expand subtasks'">
             <cw-collapsible-chevron />
           </button>
         </div>
@@ -122,25 +122,25 @@ export const GroupRows: Story = {
           </button>
           <cw-collapsible-content>
             <ul class="pb-1 pl-6">
-              <li class="flex h-8 items-center gap-2 text-sm"><span class="shrink-0 font-mono text-xs text-muted-foreground">CAD-482</span><span class="truncate">Corriger l'export CSV des tâches</span></li>
-              <li class="flex h-8 items-center gap-2 text-sm"><span class="shrink-0 font-mono text-xs text-muted-foreground">CAD-479</span><span class="truncate">Maquetter la vue Calendrier</span></li>
+              <li class="flex h-8 items-center gap-2 text-sm"><span class="shrink-0 font-mono text-xs text-muted-foreground">CAD-482</span><span class="truncate">Fix the task CSV export</span></li>
+              <li class="flex h-8 items-center gap-2 text-sm"><span class="shrink-0 font-mono text-xs text-muted-foreground">CAD-479</span><span class="truncate">Mock up the Calendar view</span></li>
             </ul>
           </cw-collapsible-content>
         </cw-collapsible>
         <cw-collapsible class="border-b">
           <button cwCollapsibleTrigger variant="row">
-            <cw-collapsible-chevron direction="right" /><cw-status-icon status="done" />Terminé
+            <cw-collapsible-chevron direction="right" /><cw-status-icon status="done" />Done
             <span class="text-xs font-normal tabular-nums text-muted-foreground">4</span>
           </button>
           <cw-collapsible-content>
             <ul class="pb-1 pl-6">
-              <li class="flex h-8 items-center gap-2 text-sm"><span class="shrink-0 font-mono text-xs text-muted-foreground">CAD-466</span><span class="truncate">Rédiger la doc d'installation Docker</span></li>
+              <li class="flex h-8 items-center gap-2 text-sm"><span class="shrink-0 font-mono text-xs text-muted-foreground">CAD-466</span><span class="truncate">Write the Docker installation guide</span></li>
             </ul>
           </cw-collapsible-content>
         </cw-collapsible>
         <cw-collapsible disabled>
           <button cwCollapsibleTrigger variant="row">
-            <cw-collapsible-chevron direction="right" /><cw-status-icon status="blocked" />Bloqué
+            <cw-collapsible-chevron direction="right" /><cw-status-icon status="blocked" />Blocked
             <span class="text-xs font-normal tabular-nums text-muted-foreground">0</span>
           </button>
           <cw-collapsible-content />
@@ -149,25 +149,25 @@ export const GroupRows: Story = {
   }),
 };
 
-/** « Afficher plus »: the first elements stay visible, the button's label follows the state. */
+/** “Show more”: the first elements stay visible, the button's label follows the state. */
 export const ShowMore: Story = {
   render: () => ({
     template: `
       <cw-collapsible #more="cwCollapsible" class="w-80">
         <ul class="flex flex-col">
-          <li class="flex h-8 items-center gap-2 px-2 text-sm"><cw-status-icon status="done" /><span class="truncate text-muted-foreground line-through decoration-line-control">Reproduire avec Excel 365</span></li>
-          <li class="flex h-8 items-center gap-2 px-2 text-sm"><cw-status-icon status="done" /><span class="truncate text-muted-foreground line-through decoration-line-control">Identifier l'encodage</span></li>
-          <li class="flex h-8 items-center gap-2 px-2 text-sm"><cw-status-icon status="progress" /><span class="truncate">Ajouter le BOM UTF-8</span></li>
+          <li class="flex h-8 items-center gap-2 px-2 text-sm"><cw-status-icon status="done" /><span class="truncate text-muted-foreground line-through decoration-line-control">Reproduce with Excel 365</span></li>
+          <li class="flex h-8 items-center gap-2 px-2 text-sm"><cw-status-icon status="done" /><span class="truncate text-muted-foreground line-through decoration-line-control">Identify the encoding</span></li>
+          <li class="flex h-8 items-center gap-2 px-2 text-sm"><cw-status-icon status="progress" /><span class="truncate">Add the UTF-8 BOM</span></li>
         </ul>
         <cw-collapsible-content>
           <ul class="flex flex-col">
-            <li class="flex h-8 items-center gap-2 px-2 text-sm"><cw-status-icon status="todo" /><span class="truncate">Tester LibreOffice</span></li>
-            <li class="flex h-8 items-center gap-2 px-2 text-sm"><cw-status-icon status="todo" /><span class="truncate">Mettre à jour la doc</span></li>
+            <li class="flex h-8 items-center gap-2 px-2 text-sm"><cw-status-icon status="todo" /><span class="truncate">Test LibreOffice</span></li>
+            <li class="flex h-8 items-center gap-2 px-2 text-sm"><cw-status-icon status="todo" /><span class="truncate">Update the docs</span></li>
           </ul>
         </cw-collapsible-content>
         <div class="pt-1">
           <button cwButton variant="ghost" size="sm" cwCollapsibleTrigger>
-            {{ more.expanded() ? 'Afficher moins' : 'Afficher 2 de plus' }}<cw-collapsible-chevron />
+            {{ more.expanded() ? 'Show less' : 'Show 2 more' }}<cw-collapsible-chevron />
           </button>
         </div>
       </cw-collapsible>`,
@@ -180,15 +180,15 @@ export const TriggerStates: Story = {
     template: `
       <div class="flex items-start gap-8">
         <cw-collapsible>
-          <button cwButton variant="ghost" size="icon-sm" cwCollapsibleTrigger aria-label="Déplier les sous-tâches"><cw-collapsible-chevron /></button>
+          <button cwButton variant="ghost" size="icon-sm" cwCollapsibleTrigger aria-label="Expand subtasks"><cw-collapsible-chevron /></button>
           <cw-collapsible-content />
         </cw-collapsible>
         <cw-collapsible [expanded]="true">
-          <button cwButton variant="ghost" size="icon-sm" cwCollapsibleTrigger aria-label="Replier les sous-tâches"><cw-collapsible-chevron /></button>
+          <button cwButton variant="ghost" size="icon-sm" cwCollapsibleTrigger aria-label="Collapse subtasks"><cw-collapsible-chevron /></button>
           <cw-collapsible-content />
         </cw-collapsible>
         <cw-collapsible disabled>
-          <button cwButton variant="ghost" size="icon-sm" cwCollapsibleTrigger aria-label="Déplier les sous-tâches"><cw-collapsible-chevron /></button>
+          <button cwButton variant="ghost" size="icon-sm" cwCollapsibleTrigger aria-label="Expand subtasks"><cw-collapsible-chevron /></button>
           <cw-collapsible-content />
         </cw-collapsible>
       </div>`,
@@ -201,9 +201,9 @@ export const Keyboard: Story = {
     template: `
       <cw-collapsible #block="cwCollapsible" class="w-80">
         <div class="flex items-center justify-between gap-4 pl-2">
-          <h4 class="text-sm font-semibold">Sous-tâches <span class="font-normal text-muted-foreground tabular-nums">2 / 5</span></h4>
+          <h4 class="text-sm font-semibold">Subtasks <span class="font-normal text-muted-foreground tabular-nums">2 / 5</span></h4>
           <button cwButton variant="ghost" size="icon-sm" cwCollapsibleTrigger
-                  [attr.aria-label]="block.expanded() ? 'Replier les sous-tâches' : 'Déplier les sous-tâches'">
+                  [attr.aria-label]="block.expanded() ? 'Collapse subtasks' : 'Expand subtasks'">
             <cw-collapsible-chevron />
           </button>
         </div>
@@ -214,12 +214,12 @@ export const Keyboard: Story = {
     const scope: { getByRole(role: string, options?: { name?: string }): HTMLElement } = within(
       light(canvasElement),
     );
-    const trigger: HTMLElement = scope.getByRole('button', { name: 'Déplier les sous-tâches' });
+    const trigger: HTMLElement = scope.getByRole('button', { name: 'Expand subtasks' });
 
     trigger.focus();
     await userEvent.keyboard('{Enter}');
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-    await expect(trigger).toHaveAccessibleName('Replier les sous-tâches');
+    await expect(trigger).toHaveAccessibleName('Collapse subtasks');
     await userEvent.keyboard(' ');
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   },

@@ -18,28 +18,28 @@ import type { CwAccordionValue } from './accordion.types';
   imports: [CwAccordion, CwAccordionItem, CwAccordionTrigger, CwAccordionContent],
   template: `
     <cw-accordion [(value)]="faq" [collapsible]="collapsible()">
-      <cw-accordion-item value="sauvegarde">
-        <button cwAccordionTrigger>Comment sauvegarder mon instance ?</button>
-        <cw-accordion-content>Une sauvegarde chiffrée est faite chaque nuit.</cw-accordion-content>
+      <cw-accordion-item value="backup">
+        <button cwAccordionTrigger>How do I back up my instance?</button>
+        <cw-accordion-content>An encrypted backup runs every night.</cw-accordion-content>
       </cw-accordion-item>
       <cw-accordion-item value="import">
-        <button cwAccordionTrigger>Puis-je importer depuis un autre outil ?</button>
-        <cw-accordion-content>Oui, depuis un export CSV.</cw-accordion-content>
+        <button cwAccordionTrigger>Can I import from another tool?</button>
+        <cw-accordion-content>Yes, from a CSV export.</cw-accordion-content>
       </cw-accordion-item>
     </cw-accordion>
 
     <cw-accordion type="multiple" [(value)]="sections">
-      <cw-accordion-item value="champs">
-        <button cwAccordionTrigger>Champs personnalisés</button>
-        <cw-accordion-content>Client : Mairie de Lyon</cw-accordion-content>
+      <cw-accordion-item value="fields">
+        <button cwAccordionTrigger>Custom fields</button>
+        <cw-accordion-content>Client: City of Lyon</cw-accordion-content>
       </cw-accordion-item>
       <cw-accordion-item value="auto" disabled>
-        <button cwAccordionTrigger>Automatisations</button>
-        <cw-accordion-content>Aucune règle</cw-accordion-content>
+        <button cwAccordionTrigger>Automations</button>
+        <cw-accordion-content>No rules</cw-accordion-content>
       </cw-accordion-item>
-      <cw-accordion-item value="historique">
-        <button cwAccordionTrigger>Historique</button>
-        <cw-accordion-content>Créée par Léa Martin le 2 nov.</cw-accordion-content>
+      <cw-accordion-item value="history">
+        <button cwAccordionTrigger>History</button>
+        <cw-accordion-content>Created by Léa Martin on Nov 2</cw-accordion-content>
       </cw-accordion-item>
     </cw-accordion>
   `,
@@ -55,7 +55,7 @@ class Host {
    *
    * @type {WritableSignal<CwAccordionValue>}
    */
-  public readonly faq: WritableSignal<CwAccordionValue> = signal<CwAccordionValue>('sauvegarde');
+  public readonly faq: WritableSignal<CwAccordionValue> = signal<CwAccordionValue>('backup');
 
   /**
    * Property sections
@@ -163,27 +163,25 @@ describe('CwAccordion', () => {
   });
 
   it('wires each trigger, in a heading, to its named region', () => {
-    const backup: HTMLButtonElement = trigger(host, 'Comment sauvegarder mon instance ?');
-    const content: HTMLElement = region(host, 'Comment sauvegarder mon instance ?');
+    const backup: HTMLButtonElement = trigger(host, 'How do I back up my instance?');
+    const content: HTMLElement = region(host, 'How do I back up my instance?');
 
     expect(backup.parentElement?.tagName).toBe('H3');
     expect(backup.getAttribute('aria-expanded')).toBe('true');
     expect(content.getAttribute('role')).toBe('region');
     expect(content.getAttribute('aria-labelledby')).toBe(backup.id);
-    expect(region(host, 'Puis-je importer depuis un autre outil ?').closest('[inert]')).not.toBe(
-      null,
-    );
+    expect(region(host, 'Can I import from another tool?').closest('[inert]')).not.toBe(null);
   });
 
   it('keeps one section open in single mode and closes it when collapsible', async () => {
-    trigger(host, 'Puis-je importer depuis un autre outil ?').click();
+    trigger(host, 'Can I import from another tool?').click();
     await fixture.whenStable();
     expect(fixture.componentInstance.faq()).toBe('import');
-    expect(trigger(host, 'Comment sauvegarder mon instance ?').getAttribute('aria-expanded')).toBe(
+    expect(trigger(host, 'How do I back up my instance?').getAttribute('aria-expanded')).toBe(
       'false',
     );
 
-    trigger(host, 'Puis-je importer depuis un autre outil ?').click();
+    trigger(host, 'Can I import from another tool?').click();
     await fixture.whenStable();
     expect(fixture.componentInstance.faq()).toBe(null);
   });
@@ -192,28 +190,28 @@ describe('CwAccordion', () => {
     fixture.componentInstance.collapsible.set(false);
     await fixture.whenStable();
 
-    trigger(host, 'Comment sauvegarder mon instance ?').click();
+    trigger(host, 'How do I back up my instance?').click();
     await fixture.whenStable();
-    expect(fixture.componentInstance.faq()).toBe('sauvegarde');
+    expect(fixture.componentInstance.faq()).toBe('backup');
   });
 
   it('opens sections independently in multiple mode, never a disabled one', async () => {
-    trigger(host, 'Champs personnalisés').click();
-    trigger(host, 'Historique').click();
+    trigger(host, 'Custom fields').click();
+    trigger(host, 'History').click();
     await fixture.whenStable();
-    expect(fixture.componentInstance.sections()).toEqual(['champs', 'historique']);
+    expect(fixture.componentInstance.sections()).toEqual(['fields', 'history']);
 
-    const automations: HTMLButtonElement = trigger(host, 'Automatisations');
+    const automations: HTMLButtonElement = trigger(host, 'Automations');
     expect(automations.disabled).toBe(true);
 
-    trigger(host, 'Champs personnalisés').click();
+    trigger(host, 'Custom fields').click();
     await fixture.whenStable();
-    expect(fixture.componentInstance.sections()).toEqual(['historique']);
+    expect(fixture.componentInstance.sections()).toEqual(['history']);
   });
 
   it('moves between triggers with the arrows, Home and End, skipping disabled ones', async () => {
-    const fields: HTMLButtonElement = trigger(host, 'Champs personnalisés');
-    const history: HTMLButtonElement = trigger(host, 'Historique');
+    const fields: HTMLButtonElement = trigger(host, 'Custom fields');
+    const history: HTMLButtonElement = trigger(host, 'History');
     fields.focus();
 
     press(fields, 'ArrowDown');

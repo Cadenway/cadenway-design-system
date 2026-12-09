@@ -5,7 +5,7 @@ import type { CwBlockType, CwMentionPerson } from '@cadenway/ui/components/block
  * Type CwCommentComposerVariant
  *
  * @description
- * `full`: complete toolbar, Ctrl Entrée help, avatar; `compact`: one 36 px line that grows on focus.
+ * `full`: complete toolbar, Ctrl Enter help, avatar; `compact`: one 36 px line that grows on focus.
  *
  * @type {'full' | 'compact'}
  */
@@ -15,7 +15,7 @@ export type CwCommentComposerVariant = 'full' | 'compact';
  * Type CwCommentComposerMode
  *
  * @description
- * `create` sends a new comment (Envoyer); `edit` saves an existing one (Annuler, Enregistrer).
+ * `create` sends a new comment (Send); `edit` saves an existing one (Cancel, Save).
  *
  * @type {'create' | 'edit'}
  */
@@ -25,7 +25,7 @@ export type CwCommentComposerMode = 'create' | 'edit';
  * Type CwPerson
  *
  * @description
- * A person: the author shown on the left, or someone offered after « @ ».
+ * A person: the author shown on the left, or someone offered after “@”.
  *
  * @type {CwMentionPerson}
  */
@@ -35,7 +35,7 @@ export type CwPerson = CwMentionPerson;
  * Type CwComposerCommand
  *
  * @description
- * A block offered after « / » at the start of a line.
+ * A block offered after “/” at the start of a line.
  *
  * @type {CwBlockType}
  */
@@ -186,7 +186,7 @@ export interface CwCommentSubmit {
  * Interface CwCommentComposerLabels
  *
  * @description
- * French texts of the composer, all overridable through `labels`.
+ * Texts of the composer, English by default, all overridable through `labels`.
  */
 export interface CwCommentComposerLabels {
   // #region Properties
@@ -282,7 +282,7 @@ export interface CwCommentComposerLabels {
    * Property mention
    *
    * @description
-   * The button that inserts « @ ».
+   * The button that inserts “@”.
    *
    * @type {string}
    * @readonly
@@ -348,7 +348,7 @@ export interface CwCommentComposerLabels {
    * Property sendKeys
    *
    * @description
-   * The keys drawn inside Envoyer in the full variant when the frame is at least 420 px wide.
+   * The keys drawn inside Send in the full variant when the frame is at least 420 px wide.
    *
    * @type {readonly string[]}
    * @readonly

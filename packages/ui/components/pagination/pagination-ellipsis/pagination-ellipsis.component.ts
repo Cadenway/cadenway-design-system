@@ -26,7 +26,7 @@ const BOX: Record<CwPaginationSize, string> = {
  * The pages left out between two numbers of a pagination: `dots-three` in a box the size of a
  * button (Pagination sheet of the Design System artifact, anatomy 5).
  *
- * The dots are `aria-hidden`; a screen reader reads the hidden text « Pages masquées » (`label`).
+ * The dots are `aria-hidden`; a screen reader reads the hidden text “Hidden pages” (`label`).
  * `cw-pagination` draws it; it is exported for a routed pagination built by hand.
  */
 @Component({

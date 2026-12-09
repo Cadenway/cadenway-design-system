@@ -43,10 +43,10 @@ const LIST: Record<CwBreadcrumbSize, string> = {
  * `button[cwBreadcrumbLink]` level with a menu), then one `span[cwBreadcrumbPage]` last. The trail
  * lays them out as an ordered list, one `li` per level, with decorative separators between them
  * (`separator`); anything else written inside is not displayed. Past `maxItems` levels it folds
- * the middle ones: the first level, « … », then the last two. « … » opens a `cw-menu` of the hidden
- * levels named « Niveaux masqués » (`ellipsisLabel`); choosing one clicks the hidden link.
+ * the middle ones: the first level, “…”, then the last two. “…” opens a `cw-menu` of the hidden
+ * levels named “Hidden levels” (`ellipsisLabel`); choosing one clicks the hidden link.
  *
- * `ariaLabel` names the navigation (« Fil d'Ariane »); give each trail of a page its own name.
+ * `ariaLabel` names the navigation (“Breadcrumb”); give each trail of a page its own name.
  * `data-size` sits on the `nav`.
  */
 @Component({
@@ -107,7 +107,7 @@ export class CwBreadcrumb {
    * Accessible name of the navigation landmark.
    *
    * @type {InputSignal<string>}
-   * @default "Fil d'Ariane"
+   * @default 'Breadcrumb'
    */
   public readonly ariaLabel: InputSignal<string> = input<string>(inject(BREADCRUMB_LABELS).aria);
 
@@ -119,7 +119,7 @@ export class CwBreadcrumb {
    * Accessible name of the ellipsis trigger and its hidden-level menu.
    *
    * @type {InputSignal<string>}
-   * @default 'Niveaux masqués'
+   * @default 'Hidden levels'
    */
   public readonly ellipsisLabel: InputSignal<string> = input<string>(
     inject(BREADCRUMB_LABELS).ellipsis,

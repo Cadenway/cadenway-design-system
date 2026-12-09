@@ -24,7 +24,7 @@ import type { CwTabsLayout, CwTabsSize } from '../tabs.types';
 /* Literal class strings (Tabs sheet and preview of the Design System artifact), so Tailwind finds
    them in the compiled package. The `group-data-[measured]/tabs` classes hand the active mark over
    to the list's sliding indicator once it is placed (mockup `App.dc.html`, view tabs). The active
-   tab's icon turns `primary` (sheet, "Actif"); icons are `ng-icon`, sized through
+   tab's icon turns `primary` (sheet, "Active"); icons are `ng-icon`, sized through
    `--ng-icon__size` and colored through `--ng-icon__color` (its own layer beats a `text-*` class). Buttons are disabled natively, links through `aria-disabled`. */
 /**
  * Constant BASES
@@ -57,7 +57,7 @@ const SIZES: Record<CwTabsLayout, Record<CwTabsSize, string>> = {
   vertical: { default: 'h-8', sm: 'h-7' },
 };
 
-/* Tabs sheet, "Compteur": a pill in `bar`, the bare number in `segmented` (the track is already
+/* Tabs sheet, "Counter": a pill in `bar`, the bare number in `segmented` (the track is already
    `bg-secondary`); pushed to the end of a vertical tab, as in the preview. The counter is a box (a
    flex item of the tab, centred like the label and the leading visuals) around its number. The pill
    is the box itself, centred on the tab. The bare number keeps the tab's own font in its box: the
@@ -137,8 +137,8 @@ function optionalBoolean(value: unknown): boolean | undefined {
  * cancelled before any other listener, `routerLink` included). For a routed link, bind `active` from
  * the router (`routerLinkActive #rla="routerLinkActive" [active]="rla.isActive"`): it overrides the
  * value comparison, so the brick needs no router. Clicking a tab makes it the set's value. `count`
- * shows a counter after the label, read with it (« Sous-tâches, 5 »), or as `countLabel` when given
- * (« Sous-tâches, 5 sous-tâches »). The sheet wants the active
+ * shows a counter after the label, read with it (“Subtasks, 5”), or as `countLabel` when given
+ * (“Subtasks, 5 subtasks”). The sheet wants the active
  * tab's icon filled: the icon turns `text-primary` here, the consumer swaps the Bold glyph for the
  * Fill one with `#tab="cwTab"` and `tab.isActive()`. Style hook: `data-state="active|inactive"`.
  */
@@ -225,8 +225,8 @@ export class CwTab {
    * @readonly
    *
    * @description
-   * Spoken form of `count`, read after the label instead of the bare number (« Membres, 18
-   * membres »); the visible counter is then hidden from assistive technologies.
+   * Spoken form of `count`, read after the label instead of the bare number (“Members, 18
+   * members”); the visible counter is then hidden from assistive technologies.
    *
    * @type {InputSignal<string | undefined>}
    */

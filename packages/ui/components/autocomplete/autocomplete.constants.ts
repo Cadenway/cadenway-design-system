@@ -9,8 +9,8 @@ import type { CwAutocompleteLabels } from './autocomplete.types';
  * @type {CwAutocompleteLabels}
  */
 export const CW_AUTOCOMPLETE_LABELS: CwAutocompleteLabels = {
-  loading: 'Recherche…',
-  empty: (query) => `Aucune suggestion : Entrée garde « ${query} ».`,
+  loading: 'Searching…',
+  empty: (query) => `No suggestions: Enter keeps “${query}”.`,
   aria: 'Suggestions',
   results: (count) => (count === 1 ? '1 suggestion' : `${String(count)} suggestions`),
 };

@@ -94,7 +94,7 @@ function sameFilters(a: readonly CwFilter[], b: readonly CwFilter[]): boolean {
  * Component CwFilterBar
  *
  * @description
- * The active filters of a view, as segmented chips, with adding, clearing and saved filters (Filter Bar sheet of the Design System artifact; mockup `App.dc.html`, « Filtres actifs »). `[(filters)]` is a model (`filtersChange` on every addition, edit, removal and clearing; filters apply at once, there is no « Appliquer »). `fields` describes what can be filtered: the bar knows no field, operator or value of its own. Each filter renders a `cw-filter-chip`; « + Filtre » opens a `cw-menu` of the fields, adds a filter with the field's first operator and opens its value editor. « Tout effacer » removes every filter; « Enregistrer la vue » shows while `dirty` and emits `saveView` with the filters. With `savedFilters`, a menu lists them (the one equal to the current filters checked): choosing one sets the filters and emits `applySaved`; its last two entries emit `saveFilter` (with the filters) and `manageSaved`. Without filters the bar shrinks to « Ajouter un filtre » and « Aucun filtre · 64 résultats » when `total` is given. Renders `role="region"` named « Filtres actifs » (`labels.region`), with `data-empty` and `data-dirty`. Additions and removals are announced (`LiveAnnouncer`); after a removal the focus goes to the next chip, else to « + Filtre ». `ng-template[cwFilterValue]` and `ng-template[cwFilterOption]` in its content customize the chips of a field.
+ * The active filters of a view, as segmented chips, with adding, clearing and saved filters (Filter Bar sheet of the Design System artifact; mockup `App.dc.html`, active filters). `[(filters)]` is a model (`filtersChange` on every addition, edit, removal and clearing; filters apply at once, there is no “Apply”). `fields` describes what can be filtered: the bar knows no field, operator or value of its own. Each filter renders a `cw-filter-chip`; “+ Filter” opens a `cw-menu` of the fields, adds a filter with the field's first operator and opens its value editor. “Clear all” removes every filter; “Save view” shows while `dirty` and emits `saveView` with the filters. With `savedFilters`, a menu lists them (the one equal to the current filters checked): choosing one sets the filters and emits `applySaved`; its last two entries emit `saveFilter` (with the filters) and `manageSaved`. Without filters the bar shrinks to “Add a filter” and “No filters · 64 results” when `total` is given. Renders `role="region"` named “Active filters” (`labels.region`), with `data-empty` and `data-dirty`. Additions and removals are announced (`LiveAnnouncer`); after a removal the focus goes to the next chip, else to “+ Filter”. `ng-template[cwFilterValue]` and `ng-template[cwFilterOption]` in its content customize the chips of a field.
  */
 @Component({
   selector: 'cw-filter-bar',
@@ -170,7 +170,7 @@ export class CwFilterBar implements FilterTemplates {
    * Property dirty
    *
    * @description
-   * The filters differ from the saved view: shows « Enregistrer la vue ».
+   * The filters differ from the saved view: shows “Save view”.
    *
    * @type {InputSignalWithTransform<boolean, unknown>}
    * @readonly
@@ -183,7 +183,7 @@ export class CwFilterBar implements FilterTemplates {
    * Property total
    *
    * @description
-   * Number of results, shown next to « Aucun filtre » when there is no filter.
+   * Number of results, shown next to “No filters” when there is no filter.
    *
    * @type {InputSignal<number | null>}
    * @readonly
@@ -207,7 +207,7 @@ export class CwFilterBar implements FilterTemplates {
    * Property saveView
    *
    * @description
-   * Emitted with the filters on « Enregistrer la vue ».
+   * Emitted with the filters on “Save view”.
    *
    * @type {OutputEmitterRef<readonly CwFilter[]>}
    * @readonly
@@ -229,7 +229,7 @@ export class CwFilterBar implements FilterTemplates {
    * Property saveFilter
    *
    * @description
-   * Emitted with the filters on « Enregistrer les filtres actuels… ».
+   * Emitted with the filters on “Save current filters…”.
    *
    * @type {OutputEmitterRef<readonly CwFilter[]>}
    * @readonly
@@ -240,7 +240,7 @@ export class CwFilterBar implements FilterTemplates {
    * Property manageSaved
    *
    * @description
-   * Emitted on « Gérer les filtres ».
+   * Emitted on “Manage filters”.
    *
    * @type {OutputEmitterRef<void>}
    * @readonly
@@ -437,7 +437,7 @@ export class CwFilterBar implements FilterTemplates {
     const index: number = this.filters().length;
     this.filters.set([...this.filters(), filter]);
     void this.announcer.announce(this.text().added(field.label));
-    // The menu of the fields closes first and gives the focus back to « + Filtre »; the value
+    // The menu of the fields closes first and gives the focus back to “+ Filter”; the value
     // editor of the new chip opens once the chip is rendered.
     if (operator?.valueless) return;
     afterNextRender(
@@ -474,7 +474,7 @@ export class CwFilterBar implements FilterTemplates {
     const position: number = this.entries().findIndex((entry) => entry.index === index);
     this.filters.set(this.filters().filter((_filter, at) => at !== index));
     void this.announcer.announce(this.text().removed(field.label));
-    // Sheet, "Clavier": the focus goes to the next chip, else to « + Filtre ».
+    // Sheet, keyboard rules: the focus goes to the next chip, else to “+ Filter”.
     afterNextRender(
       () => {
         const chips: readonly CwFilterChip[] = this.chips();

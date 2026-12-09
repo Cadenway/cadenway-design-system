@@ -107,7 +107,7 @@ const ZONES: Readonly<Record<CwPasswordStrengthTone, CwMeterZone>> = {
  * its value text is the level) and the list of rules, each read as met or not.
  * `value` is the password; `rules` replaces the four default rules (`minLength` characters, upper and
  * lower case, a digit, a symbol); their texts come from `provideCwPasswordStrengthLabels`. The level
- * («  Trop court » … « Excellent ») is written by `cw-password-strength-level`, which the consumer
+ * (“Too short” … “Excellent”) is written by `cw-password-strength-level`, which the consumer
  * places next to the field label: `<cw-password-strength #strength … />` and
  * `<cw-password-strength-level [for]="strength" />`. Point the field to the rules with
  * `[attr.aria-describedby]="strength.rulesId"`. Exported as `cwPasswordStrength`; `score`, `total`,
@@ -177,7 +177,7 @@ export class CwPasswordStrength {
    * Property labels
    *
    * @description
-   * Texts given by `provideCwPasswordStrengthLabels`, or the French defaults.
+   * Texts given by `provideCwPasswordStrengthLabels`, or the English defaults.
    *
    * @type {CwPasswordStrengthLabels}
    * @readonly
@@ -262,7 +262,7 @@ export class CwPasswordStrength {
    * Property level
    *
    * @description
-   * Level of the password, from « Trop court » to « Excellent » (`labels.levels`).
+   * Level of the password, from “Too short” to “Excellent” (`labels.levels`).
    *
    * @type {Signal<string>}
    * @readonly
@@ -277,7 +277,7 @@ export class CwPasswordStrength {
    * @description
    * Tone of the level, so the color always agrees with the text: the first quarter of the levels is
    * weak (grenat), up to the middle is fair (balise), above is good (jade). With the default levels:
-   * « Trop court » and « Faible » weak, « Moyen » fair, « Bon » and « Excellent » good.
+   * “Too short” and “Weak” weak, “Fair” fair, “Good” and “Excellent” good.
    *
    * @type {Signal<CwPasswordStrengthTone>}
    * @readonly

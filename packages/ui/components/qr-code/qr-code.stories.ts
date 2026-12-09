@@ -47,7 +47,7 @@ const OTPAUTH_URI: string =
  * Locates one theme copy rendered by the shared Storybook preview decorator.
  *
  * @param {HTMLElement} canvasElement - Story canvas containing the theme examples.
- * @param {string} name - Accessible name of the theme section (`Thème clair`, `Thème sombre`).
+ * @param {string} name - Theme of the section (`light`, `dark`).
  *
  * @returns {HTMLElement} Element containing that theme's example.
  *
@@ -55,20 +55,20 @@ const OTPAUTH_URI: string =
  */
 function theme(canvasElement: HTMLElement, name: string): HTMLElement {
   const scope: HTMLElement | null = canvasElement.querySelector<HTMLElement>(
-    `section[aria-label="${name}"]`,
+    `section[data-theme="${name}"]`,
   );
   if (!scope) throw new Error(`${name} scope missing`);
   return scope;
 }
 
-/** Default: a short link at 144 px, the size of the mockup's placeholder, named « Code QR ». */
+/** Default: a short link at 144 px, the size of the mockup's placeholder, named “QR code”. */
 export const Default: Story = {
   render: () => ({
     template: `<cw-qr-code value="https://cadenway.example" />`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-    const code: HTMLElement = within(theme(canvasElement, 'Thème clair')).getByRole('img', {
-      name: 'Code QR',
+    const code: HTMLElement = within(theme(canvasElement, 'light')).getByRole('img', {
+      name: 'QR code',
     });
     await expect(code.getAttribute('width')).toBe('144');
   },
@@ -80,18 +80,18 @@ export const OtpauthUri: Story = {
     props: { uri: OTPAUTH_URI },
     template: `
       <div class="flex w-80 flex-col items-center gap-3">
-        <cw-qr-code [value]="uri" ariaLabel="Code QR à scanner avec l’application d’authentification" />
-        <p class="text-center text-sm text-muted-foreground">Scannez ce code avec votre application, ou saisissez la clé :</p>
+        <cw-qr-code [value]="uri" ariaLabel="QR code to scan with the authenticator app" />
+        <p class="text-center text-sm text-muted-foreground">Scan this code with your app, or enter the key:</p>
         <div class="flex items-center gap-2 rounded-md bg-muted px-2.5 py-1.5">
           <code class="font-mono text-xs tracking-wider">JBSW Y3DP EHPK 3PXP</code>
         </div>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-    for (const name of ['Thème clair', 'Thème sombre']) {
+    for (const name of ['light', 'dark']) {
       await expect(
         within(theme(canvasElement, name)).getByRole('img', {
-          name: 'Code QR à scanner avec l’application d’authentification',
+          name: 'QR code to scan with the authenticator app',
         }),
       ).toBeVisible();
     }
@@ -105,9 +105,9 @@ export const OnDarkTheme: Story = {
     template: `<cw-qr-code [value]="uri" />`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-    for (const name of ['Thème sombre', 'Thème clair']) {
+    for (const name of ['dark', 'light']) {
       const code: HTMLElement = within(theme(canvasElement, name)).getByRole('img', {
-        name: 'Code QR',
+        name: 'QR code',
       });
       const ground: Element | null = code.querySelector('rect');
       const modules: Element | null = code.querySelector('path');
@@ -124,10 +124,10 @@ export const ErrorCorrection: Story = {
     props: { uri: OTPAUTH_URI },
     template: `
       <div class="flex flex-wrap items-end gap-4">
-        <cw-qr-code [value]="uri" errorCorrection="L" [size]="120" ariaLabel="Niveau L" />
-        <cw-qr-code [value]="uri" errorCorrection="M" [size]="120" ariaLabel="Niveau M" />
-        <cw-qr-code [value]="uri" errorCorrection="Q" [size]="120" ariaLabel="Niveau Q" />
-        <cw-qr-code [value]="uri" errorCorrection="H" [size]="120" ariaLabel="Niveau H" />
+        <cw-qr-code [value]="uri" errorCorrection="L" [size]="120" ariaLabel="Level L" />
+        <cw-qr-code [value]="uri" errorCorrection="M" [size]="120" ariaLabel="Level M" />
+        <cw-qr-code [value]="uri" errorCorrection="Q" [size]="120" ariaLabel="Level Q" />
+        <cw-qr-code [value]="uri" errorCorrection="H" [size]="120" ariaLabel="Level H" />
       </div>`,
   }),
 };

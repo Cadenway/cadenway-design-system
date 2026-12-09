@@ -40,9 +40,9 @@ describe('CwInput', () => {
     @Component({
       imports: [CwInput],
       template: `
-        <label for="prefix">Préfixe des identifiants</label>
+        <label for="prefix">Identifier prefix</label>
         <input cwInput id="prefix" class="w-52" size="sm" placeholder="CAD" readonly />
-        <input cwInput aria-label="Adresse d'expédition" aria-invalid="true" type="email" />
+        <input cwInput aria-label="Shipping address" aria-invalid="true" type="email" />
       `,
     })
     class Host {}
@@ -50,14 +50,14 @@ describe('CwInput', () => {
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.detectChanges();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
-    const prefix: HTMLInputElement = field(host, 'Préfixe des identifiants');
+    const prefix: HTMLInputElement = field(host, 'Identifier prefix');
 
     expect(prefix.readOnly).toBe(true);
     expect(prefix.placeholder).toBe('CAD');
     expect(prefix.dataset['size']).toBe('sm');
     expect(prefix.classList).toContain('w-52');
     expect(prefix.hasAttribute('aria-invalid')).toBe(false);
-    expect(field(host, "Adresse d'expédition").getAttribute('aria-invalid')).toBe('true');
+    expect(field(host, 'Shipping address').getAttribute('aria-invalid')).toBe('true');
   });
 
   it('keeps the native value accessor of a reactive form and reports invalid once touched', async () => {
@@ -70,7 +70,7 @@ describe('CwInput', () => {
      */
     @Component({
       imports: [CwInput, ReactiveFormsModule],
-      template: `<input cwInput [formControl]="name" aria-label="Nom de la tâche" />`,
+      template: `<input cwInput [formControl]="name" aria-label="Task name" />`,
     })
     class ReactiveHost {
       // #region Properties
@@ -93,17 +93,17 @@ describe('CwInput', () => {
     const fixture: ComponentFixture<ReactiveHost> = TestBed.createComponent(ReactiveHost);
     fixture.autoDetectChanges();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
-    const name: HTMLInputElement = field(host, 'Nom de la tâche');
+    const name: HTMLInputElement = field(host, 'Task name');
 
     expect(name.hasAttribute('aria-invalid')).toBe(false);
     name.dispatchEvent(new FocusEvent('blur'));
     await fixture.whenStable();
     expect(name.getAttribute('aria-invalid')).toBe('true');
 
-    name.value = 'Préparer la revue de sprint';
+    name.value = 'Prepare the sprint review';
     name.dispatchEvent(new Event('input'));
     await fixture.whenStable();
-    expect(fixture.componentInstance.name.value).toBe('Préparer la revue de sprint');
+    expect(fixture.componentInstance.name.value).toBe('Prepare the sprint review');
     expect(name.hasAttribute('aria-invalid')).toBe(false);
 
     fixture.componentInstance.name.disable();
@@ -134,7 +134,7 @@ describe('CwInput', () => {
        *
        * @type {WritableSignal<string>}
        */
-      public readonly url: WritableSignal<string> = signal('https://cadenway.exemple.fr');
+      public readonly url: WritableSignal<string> = signal('https://cadenway.example.com');
       // #endregion
     }
 
@@ -143,7 +143,7 @@ describe('CwInput', () => {
     await fixture.whenStable();
     const url: HTMLInputElement = field(fixture.nativeElement as HTMLElement, "URL de l'instance");
 
-    expect(url.value).toBe('https://cadenway.exemple.fr');
+    expect(url.value).toBe('https://cadenway.example.com');
     url.value = 'https://tâches.exemple.fr';
     url.dispatchEvent(new Event('input'));
     expect(fixture.componentInstance.url()).toBe('https://tâches.exemple.fr');
@@ -159,7 +159,7 @@ describe('CwInput', () => {
      */
     @Component({
       imports: [CwInput, FormField],
-      template: `<input cwInput [formField]="space.prefix" aria-label="Préfixe" />`,
+      template: `<input cwInput [formField]="space.prefix" aria-label="Prefix" />`,
     })
     class SignalHost {
       // #region Properties
@@ -191,7 +191,7 @@ describe('CwInput', () => {
 
     const fixture: ComponentFixture<SignalHost> = TestBed.createComponent(SignalHost);
     fixture.autoDetectChanges();
-    const prefix: HTMLInputElement = field(fixture.nativeElement as HTMLElement, 'Préfixe');
+    const prefix: HTMLInputElement = field(fixture.nativeElement as HTMLElement, 'Prefix');
 
     prefix.dispatchEvent(new FocusEvent('blur'));
     await fixture.whenStable();

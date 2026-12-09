@@ -7,7 +7,7 @@ import { GROUP_TITLE } from '../autocomplete.styles';
  * Component CwAutocompleteGroup
  *
  * @description
- * A titled run of suggestions of a `cw-autocomplete` (« Tâches », « Listes »), with a line above
+ * A titled run of suggestions of a `cw-autocomplete` (“Tasks”, “Lists”), with a line above
  * every group but the first (Autocomplete sheet of the Design System artifact).
  *
  * Renders `role="group"` named by its visible `label`.

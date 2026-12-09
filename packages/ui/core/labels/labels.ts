@@ -19,8 +19,8 @@ export type ɵLabelsOverrides<T extends object> = Partial<T> | (() => Partial<T>
  *
  * @description
  * Creates the injection token that carries the texts of one brick. Without a provider it resolves
- * to `defaults` (the French copy of the mockup) from the root injector, so a consumer that provides
- * nothing keeps today's texts.
+ * to `defaults` (the brick's English texts) from the root injector; an application in another
+ * language replaces them with the brick's `provideCw…Labels` provider.
  *
  * Shared across the entry points of `@cadenway/ui`; not public API (`ɵ` prefix).
  *

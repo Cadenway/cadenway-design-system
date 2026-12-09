@@ -28,7 +28,7 @@ import type { CwAlertDialogCancelReason, CwAlertDialogInitialFocus } from './ale
     CwButton,
   ],
   template: `
-    <button cwButton variant="outline" [cwAlertDialogTrigger]="remove">Supprimer l'espace</button>
+    <button cwButton variant="outline" [cwAlertDialogTrigger]="remove">Delete space</button>
     <cw-alert-dialog
       #remove
       variant="destructive"
@@ -41,10 +41,10 @@ import type { CwAlertDialogCancelReason, CwAlertDialogInitialFocus } from './ale
       (confirm)="onConfirm()"
       (cancel)="cancels.push($event)"
     >
-      <h2 cwAlertDialogTitle>Supprimer l'espace « Marketing » ?</h2>
-      <p cwAlertDialogDescription>Ses 2 listes et 32 tâches seront supprimées définitivement.</p>
-      <button cwButton variant="outline" cwAlertDialogCancel>Annuler</button>
-      <button cwButton variant="destructive" cwAlertDialogAction>Supprimer l'espace</button>
+      <h2 cwAlertDialogTitle>Delete the “Marketing” space?</h2>
+      <p cwAlertDialogDescription>Its 2 lists and 32 tasks will be permanently deleted.</p>
+      <button cwButton variant="outline" cwAlertDialogCancel>Cancel</button>
+      <button cwButton variant="destructive" cwAlertDialogAction>Delete space</button>
     </cw-alert-dialog>
   `,
 })
@@ -291,10 +291,10 @@ describe('CwAlertDialog', () => {
     fixture = TestBed.createComponent(Host);
     fixture.autoDetectChanges();
     host = fixture.componentInstance;
-    trigger = button(fixture.nativeElement as HTMLElement, "Supprimer l'espace");
+    trigger = button(fixture.nativeElement as HTMLElement, 'Delete space');
   });
 
-  it('opens a named, described alert dialog with the focus on Annuler', async () => {
+  it('opens a named, described alert dialog with the focus on Cancel', async () => {
     expect(alertDialog()).toBeNull();
 
     const dialog: HTMLElement = await openFromTrigger();
@@ -306,19 +306,19 @@ describe('CwAlertDialog', () => {
     const description: HTMLElement | null = document.getElementById(
       dialog.getAttribute('aria-describedby') ?? '',
     );
-    expect(title?.textContent.trim()).toBe("Supprimer l'espace « Marketing » ?");
-    expect(description?.textContent).toContain('32 tâches');
-    expect(document.activeElement).toBe(button(dialog, 'Annuler'));
+    expect(title?.textContent.trim()).toBe('Delete the “Marketing” space?');
+    expect(description?.textContent).toContain('32 tasks');
+    expect(document.activeElement).toBe(button(dialog, 'Cancel'));
   });
 
-  it('cancels from Annuler and from Escape, then gives the focus back to the trigger', async () => {
+  it('cancels from Cancel and from Escape, then gives the focus back to the trigger', async () => {
     let dialog: HTMLElement = await openFromTrigger();
-    button(dialog, 'Annuler').click();
+    button(dialog, 'Cancel').click();
     await fixture.whenStable();
     expect(alertDialog()).toBeNull();
 
     dialog = await openFromTrigger();
-    press(button(dialog, 'Annuler'), 'Escape');
+    press(button(dialog, 'Cancel'), 'Escape');
     await fixture.whenStable();
 
     expect(alertDialog()).toBeNull();
@@ -340,7 +340,7 @@ describe('CwAlertDialog', () => {
   it('emits confirm and closes when the action is activated', async () => {
     const dialog: HTMLElement = await openFromTrigger();
 
-    button(dialog, "Supprimer l'espace").click();
+    button(dialog, 'Delete space').click();
     await fixture.whenStable();
 
     expect(host.confirms).toBe(1);
@@ -352,15 +352,15 @@ describe('CwAlertDialog', () => {
     host.keepOpen = true;
     const dialog: HTMLElement = await openFromTrigger();
 
-    button(dialog, "Supprimer l'espace").click();
+    button(dialog, 'Delete space').click();
     await fixture.whenStable();
     expect(alertDialog()).not.toBeNull();
     expect(dialog.firstElementChild?.getAttribute('aria-busy')).toBe('true');
-    expect(button(dialog, 'Annuler').getAttribute('aria-disabled')).toBe('true');
+    expect(button(dialog, 'Cancel').getAttribute('aria-disabled')).toBe('true');
 
-    button(dialog, 'Annuler').click();
-    press(button(dialog, 'Annuler'), 'Escape');
-    button(dialog, "Supprimer l'espace").click();
+    button(dialog, 'Cancel').click();
+    press(button(dialog, 'Cancel'), 'Escape');
+    button(dialog, 'Delete space').click();
     await fixture.whenStable();
     expect(alertDialog()).not.toBeNull();
     expect(host.confirms).toBe(1);
@@ -377,20 +377,20 @@ describe('CwAlertDialog', () => {
     let dialog: HTMLElement = await openFromTrigger();
 
     // The default reads `pending` on the next render, which never sees the refused action.
-    button(dialog, "Supprimer l'espace").click();
+    button(dialog, 'Delete space').click();
     await fixture.whenStable();
     expect(alertDialog()).toBeNull();
 
     host.closeOnConfirm.set(false);
     dialog = await openFromTrigger();
-    button(dialog, "Supprimer l'espace").click();
+    button(dialog, 'Delete space').click();
     await fixture.whenStable();
     expect(host.confirms).toBe(2);
     expect(alertDialog()).not.toBeNull();
     expect(host.open()).toBe(true);
-    expect(button(dialog, "Supprimer l'espace").getAttribute('aria-disabled')).toBeNull();
+    expect(button(dialog, 'Delete space').getAttribute('aria-disabled')).toBeNull();
 
-    button(dialog, "Supprimer l'espace").click();
+    button(dialog, 'Delete space').click();
     await fixture.whenStable();
     expect(host.confirms).toBe(3);
     expect(alertDialog()).not.toBeNull();
@@ -401,7 +401,7 @@ describe('CwAlertDialog', () => {
     host.keepOpen = true;
     const dialog: HTMLElement = await openFromTrigger();
 
-    button(dialog, "Supprimer l'espace").click();
+    button(dialog, 'Delete space').click();
     await fixture.whenStable();
     host.pending.set(false);
     await fixture.whenStable();
@@ -413,30 +413,30 @@ describe('CwAlertDialog', () => {
     expect(document.activeElement).toBe(trigger);
   });
 
-  it('starts the focus on Annuler with initialFocus cancel, even with confirmText', async () => {
+  it('starts the focus on Cancel with initialFocus cancel, even with confirmText', async () => {
     host.confirmText.set('Marketing');
     host.initialFocus.set('cancel');
     const dialog: HTMLElement = await openFromTrigger();
 
-    expect(document.activeElement).toBe(button(dialog, 'Annuler'));
+    expect(document.activeElement).toBe(button(dialog, 'Cancel'));
     expect(textbox(dialog)).toBeTruthy();
   });
 
-  it('starts the focus on Annuler with initialFocus field but no confirmText', async () => {
+  it('starts the focus on Cancel with initialFocus field but no confirmText', async () => {
     host.initialFocus.set('field');
     const dialog: HTMLElement = await openFromTrigger();
 
-    expect(document.activeElement).toBe(button(dialog, 'Annuler'));
+    expect(document.activeElement).toBe(button(dialog, 'Cancel'));
   });
 
   it('keeps the action disabled until the typed text equals confirmText', async () => {
     host.confirmText.set('Marketing');
     const dialog: HTMLElement = await openFromTrigger();
     const field: HTMLInputElement = textbox(dialog);
-    const action: HTMLButtonElement = button(dialog, "Supprimer l'espace");
+    const action: HTMLButtonElement = button(dialog, 'Delete space');
 
     expect(document.querySelector(`label[for="${field.id}"]`)?.textContent.trim()).toBe(
-      'Pour confirmer, saisissez Marketing',
+      'To confirm, type Marketing',
     );
     expect(document.activeElement).toBe(field);
     expect(action.getAttribute('aria-disabled')).toBe('true');
@@ -460,7 +460,7 @@ describe('CwAlertDialog', () => {
     expect(alertDialog()).toBeNull();
   });
 
-  it('lists the first eight items, then « + n autres »', async () => {
+  it('lists the first eight items, then “+ n more”', async () => {
     host.items.set(Array.from({ length: 10 }, (_, index) => `CAD-${String(400 + index)}`));
     const dialog: HTMLElement = await openFromTrigger();
 
@@ -469,7 +469,7 @@ describe('CwAlertDialog', () => {
     );
     expect(lines).toHaveLength(9);
     expect(lines[0]).toBe('CAD-400');
-    expect(lines[8]).toBe('+ 2 autres');
+    expect(lines[8]).toBe('+ 2 more');
   });
 
   it('lists nothing for a single item, already named in the title', async () => {
@@ -485,8 +485,8 @@ describe('provideCwAlertDialogLabels', () => {
     TestBed.configureTestingModule({
       providers: [
         provideCwAlertDialogLabels({
-          confirm: 'Type to confirm',
-          more: (count) => `+ ${String(count)} more`,
+          confirm: 'Type the name to confirm',
+          more: (count) => `and ${String(count)} others`,
         }),
       ],
     });
@@ -495,29 +495,29 @@ describe('provideCwAlertDialogLabels', () => {
     await fixture.whenStable();
     fixture.componentInstance.confirmText.set('Example');
     fixture.componentInstance.items.set(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']);
-    button(fixture.nativeElement as HTMLElement, "Supprimer l'espace").click();
+    button(fixture.nativeElement as HTMLElement, 'Delete space').click();
     await fixture.whenStable();
-    expect(alertDialog()?.textContent).toContain('Type to confirm');
-    expect(alertDialog()?.textContent).toContain('more');
-    expect(alertDialog()?.textContent).not.toContain('Pour confirmer, saisissez');
+    expect(alertDialog()?.textContent).toContain('Type the name to confirm');
+    expect(alertDialog()?.textContent).toContain('and 2 others');
+    expect(alertDialog()?.textContent).not.toContain('To confirm, type');
     fixture.destroy();
   });
 
   it('places the text inside a label holding the {text} placeholder', async () => {
     TestBed.configureTestingModule({
-      providers: [provideCwAlertDialogLabels({ confirm: 'Saisissez « {text} » pour confirmer' })],
+      providers: [provideCwAlertDialogLabels({ confirm: 'Type “{text}” to confirm' })],
     });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.autoDetectChanges();
     await fixture.whenStable();
     fixture.componentInstance.confirmText.set('Atelier Nord');
-    button(fixture.nativeElement as HTMLElement, "Supprimer l'espace").click();
+    button(fixture.nativeElement as HTMLElement, 'Delete space').click();
     await fixture.whenStable();
     const dialog: HTMLElement | null = alertDialog();
     if (!dialog) throw new Error('Alert dialog not open');
     const field: HTMLInputElement = textbox(dialog);
     expect(document.querySelector(`label[for="${field.id}"]`)?.textContent.trim()).toBe(
-      'Saisissez « Atelier Nord » pour confirmer',
+      'Type “Atelier Nord” to confirm',
     );
     fixture.destroy();
   });

@@ -25,7 +25,7 @@ import { CwToggleGroup } from './toggle-group.component';
  *
  * @description
  * Toggle Group, every state of its sheet in the Design System artifact, in the light and the dark
- * theme. Copy from the sheet's "Dans Cadenway" section (description editor, Affichage menu, Tableau
+ * theme. Copy from the sheet's "In Cadenway" section (description editor, Display menu, Board
  * toolbar).
  *
  * @type {Meta}
@@ -121,11 +121,11 @@ export const Multiple: Story = {
   render: () => ({
     props: { marks: ['bold', 'italic'] },
     template: `
-      <cw-toggle-group type="multiple" variant="outline" ariaLabel="Mise en forme" [(value)]="marks">
-        <button cwToggleGroupItem value="bold" aria-label="Gras"><ng-icon name="phosphorTextBBold" /></button>
-        <button cwToggleGroupItem value="italic" aria-label="Italique"><ng-icon name="phosphorTextItalicBold" /></button>
-        <button cwToggleGroupItem value="underline" aria-label="Souligné"><ng-icon name="phosphorTextUnderlineBold" /></button>
-        <button cwToggleGroupItem value="strike" aria-label="Barré"><ng-icon name="phosphorTextStrikethroughBold" /></button>
+      <cw-toggle-group type="multiple" variant="outline" ariaLabel="Formatting" [(value)]="marks">
+        <button cwToggleGroupItem value="bold" aria-label="Bold"><ng-icon name="phosphorTextBBold" /></button>
+        <button cwToggleGroupItem value="italic" aria-label="Italic"><ng-icon name="phosphorTextItalicBold" /></button>
+        <button cwToggleGroupItem value="underline" aria-label="Underline"><ng-icon name="phosphorTextUnderlineBold" /></button>
+        <button cwToggleGroupItem value="strike" aria-label="Strikethrough"><ng-icon name="phosphorTextStrikethroughBold" /></button>
       </cw-toggle-group>`,
   }),
 };
@@ -135,22 +135,22 @@ export const SingleSpaced: Story = {
   render: () => ({
     props: { density: 'compact' },
     template: `
-      <cw-toggle-group spacing="1" ariaLabel="Densité" [(value)]="density">
-        <button cwToggleGroupItem value="compact">Compacte</button>
-        <button cwToggleGroupItem value="comfortable">Confortable</button>
+      <cw-toggle-group spacing="1" ariaLabel="Density" [(value)]="density">
+        <button cwToggleGroupItem value="compact">Compact</button>
+        <button cwToggleGroupItem value="comfortable">Comfortable</button>
       </cw-toggle-group>`,
   }),
 };
 
-/** Single choice, `outline`, icon and text: « Grouper par » of the Tableau toolbar. */
+/** Single choice, `outline`, icon and text: “Group by” of the Board toolbar. */
 export const SingleOutline: Story = {
   render: () => ({
     props: { groupBy: 'status' },
     template: `
-      <cw-toggle-group variant="outline" ariaLabel="Grouper par" [(value)]="groupBy">
-        <button cwToggleGroupItem value="status"><ng-icon name="phosphorCircleHalfBold" /> Statut</button>
-        <button cwToggleGroupItem value="priority"><ng-icon name="phosphorFlagBold" /> Priorité</button>
-        <button cwToggleGroupItem value="assignee"><ng-icon name="phosphorUserBold" /> Assigné</button>
+      <cw-toggle-group variant="outline" ariaLabel="Group by" [(value)]="groupBy">
+        <button cwToggleGroupItem value="status"><ng-icon name="phosphorCircleHalfBold" /> Status</button>
+        <button cwToggleGroupItem value="priority"><ng-icon name="phosphorFlagBold" /> Priority</button>
+        <button cwToggleGroupItem value="assignee"><ng-icon name="phosphorUserBold" /> Assignee</button>
       </cw-toggle-group>`,
   }),
 };
@@ -163,17 +163,17 @@ export const Chips: Story = {
   render: () => ({
     props: { kinds: ['status'] },
     template: `
-      <cw-toggle-group type="multiple" variant="outline" size="xs" spacing="1" class="flex-wrap gap-1.5" ariaLabel="Types d’activité" [(value)]="kinds">
-        <button cwToggleGroupItem value="status"><ng-icon name="phosphorCircleHalfBold" /> Statut</button>
-        <button cwToggleGroupItem value="priority"><ng-icon name="phosphorFlagBold" /> Priorité</button>
-        <button cwToggleGroupItem value="assignee"><ng-icon name="phosphorUserBold" /> Assignation</button>
+      <cw-toggle-group type="multiple" variant="outline" size="xs" spacing="1" class="flex-wrap gap-1.5" ariaLabel="Activity types" [(value)]="kinds">
+        <button cwToggleGroupItem value="status"><ng-icon name="phosphorCircleHalfBold" /> Status</button>
+        <button cwToggleGroupItem value="priority"><ng-icon name="phosphorFlagBold" /> Priority</button>
+        <button cwToggleGroupItem value="assignee"><ng-icon name="phosphorUserBold" /> Assignment</button>
       </cw-toggle-group>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const group: HTMLElement = within(canvasElement).getAllByRole('group', {
-      name: 'Types d’activité',
+      name: 'Activity types',
     })[0];
-    const priority: HTMLElement = within(group).getByRole('button', { name: 'Priorité' });
+    const priority: HTMLElement = within(group).getByRole('button', { name: 'Priority' });
     await expect(Math.round(priority.getBoundingClientRect().height)).toBe(28);
     await userEvent.click(priority);
     await expect(priority).toHaveAttribute('aria-pressed', 'true');
@@ -200,7 +200,7 @@ export const Swatches: Story = {
       ],
     },
     template: `
-      <cw-toggle-group variant="swatch" ariaLabel="Couleur" [(value)]="color">
+      <cw-toggle-group variant="swatch" ariaLabel="Color" [(value)]="color">
         @for (c of colors; track c.value) {
           <button cwToggleGroupItem [value]="c.value" [attr.aria-label]="c.label">
             <span class="flex items-center justify-center text-background" [class]="c.swatch">
@@ -214,7 +214,7 @@ export const Swatches: Story = {
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const group: HTMLElement = within(canvasElement).getAllByRole('radiogroup', {
-      name: 'Couleur',
+      name: 'Color',
     })[0];
     const jade: HTMLElement = within(group).getByRole('radio', { name: 'Jade' });
     await expect(Math.round(jade.getBoundingClientRect().width)).toBe(32);
@@ -224,7 +224,7 @@ export const Swatches: Story = {
 };
 
 /**
- * `segmented`: the compact value switch of the mockup (`App.dc.html`, the Gantt "Échelle de temps"),
+ * `segmented`: the compact value switch of the mockup (`App.dc.html`, the Gantt "Time scale"),
  * a 28 px muted track of 24 px `text-xs` radios, the chosen one a raised pill. The track is a
  * bordered canvas in dark. The arrows move and select, wrapping at the ends.
  */
@@ -232,20 +232,20 @@ export const Segmented: Story = {
   render: () => ({
     props: { scale: 'week' },
     template: `
-      <cw-toggle-group variant="segmented" ariaLabel="Échelle de temps" [(value)]="scale">
-        <button cwToggleGroupItem value="day">Jour</button>
-        <button cwToggleGroupItem value="week">Semaine</button>
-        <button cwToggleGroupItem value="month">Mois</button>
+      <cw-toggle-group variant="segmented" ariaLabel="Time scale" [(value)]="scale">
+        <button cwToggleGroupItem value="day">Day</button>
+        <button cwToggleGroupItem value="week">Week</button>
+        <button cwToggleGroupItem value="month">Month</button>
       </cw-toggle-group>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: { getByRole(role: string, options?: { name?: string }): HTMLElement } = within(
       light(canvasElement),
     );
-    const track: HTMLElement = scope.getByRole('radiogroup', { name: 'Échelle de temps' });
-    const day: HTMLElement = scope.getByRole('radio', { name: 'Jour' });
-    const week: HTMLElement = scope.getByRole('radio', { name: 'Semaine' });
-    const month: HTMLElement = scope.getByRole('radio', { name: 'Mois' });
+    const track: HTMLElement = scope.getByRole('radiogroup', { name: 'Time scale' });
+    const day: HTMLElement = scope.getByRole('radio', { name: 'Day' });
+    const week: HTMLElement = scope.getByRole('radio', { name: 'Week' });
+    const month: HTMLElement = scope.getByRole('radio', { name: 'Month' });
 
     await expect(Math.round(track.getBoundingClientRect().height)).toBe(28);
     await expect(Math.round(week.getBoundingClientRect().height)).toBe(24);
@@ -284,20 +284,20 @@ export const Sizes: Story = {
   render: () => ({
     template: `
       <div class="flex flex-wrap items-end gap-8">
-        <cw-toggle-group type="multiple" variant="outline" size="sm" ariaLabel="Mise en forme (petit)" [value]="['bold']">
-          <button cwToggleGroupItem value="bold" aria-label="Gras"><ng-icon name="phosphorTextBBold" /></button>
-          <button cwToggleGroupItem value="italic" aria-label="Italique"><ng-icon name="phosphorTextItalicBold" /></button>
-          <button cwToggleGroupItem value="underline" aria-label="Souligné"><ng-icon name="phosphorTextUnderlineBold" /></button>
+        <cw-toggle-group type="multiple" variant="outline" size="sm" ariaLabel="Formatting (small)" [value]="['bold']">
+          <button cwToggleGroupItem value="bold" aria-label="Bold"><ng-icon name="phosphorTextBBold" /></button>
+          <button cwToggleGroupItem value="italic" aria-label="Italic"><ng-icon name="phosphorTextItalicBold" /></button>
+          <button cwToggleGroupItem value="underline" aria-label="Underline"><ng-icon name="phosphorTextUnderlineBold" /></button>
         </cw-toggle-group>
-        <cw-toggle-group type="multiple" variant="outline" ariaLabel="Mise en forme" [value]="['bold']">
-          <button cwToggleGroupItem value="bold" aria-label="Gras"><ng-icon name="phosphorTextBBold" /></button>
-          <button cwToggleGroupItem value="italic" aria-label="Italique"><ng-icon name="phosphorTextItalicBold" /></button>
-          <button cwToggleGroupItem value="underline" aria-label="Souligné"><ng-icon name="phosphorTextUnderlineBold" /></button>
+        <cw-toggle-group type="multiple" variant="outline" ariaLabel="Formatting" [value]="['bold']">
+          <button cwToggleGroupItem value="bold" aria-label="Bold"><ng-icon name="phosphorTextBBold" /></button>
+          <button cwToggleGroupItem value="italic" aria-label="Italic"><ng-icon name="phosphorTextItalicBold" /></button>
+          <button cwToggleGroupItem value="underline" aria-label="Underline"><ng-icon name="phosphorTextUnderlineBold" /></button>
         </cw-toggle-group>
-        <cw-toggle-group type="multiple" variant="outline" size="lg" ariaLabel="Mise en forme (grand)" [value]="['bold']">
-          <button cwToggleGroupItem value="bold" aria-label="Gras"><ng-icon name="phosphorTextBBold" /></button>
-          <button cwToggleGroupItem value="italic" aria-label="Italique"><ng-icon name="phosphorTextItalicBold" /></button>
-          <button cwToggleGroupItem value="underline" aria-label="Souligné"><ng-icon name="phosphorTextUnderlineBold" /></button>
+        <cw-toggle-group type="multiple" variant="outline" size="lg" ariaLabel="Formatting (large)" [value]="['bold']">
+          <button cwToggleGroupItem value="bold" aria-label="Bold"><ng-icon name="phosphorTextBBold" /></button>
+          <button cwToggleGroupItem value="italic" aria-label="Italic"><ng-icon name="phosphorTextItalicBold" /></button>
+          <button cwToggleGroupItem value="underline" aria-label="Underline"><ng-icon name="phosphorTextUnderlineBold" /></button>
         </cw-toggle-group>
       </div>`,
   }),
@@ -307,9 +307,9 @@ export const Sizes: Story = {
 export const Vertical: Story = {
   render: () => ({
     template: `
-      <cw-toggle-group variant="outline" orientation="vertical" ariaLabel="Densité" value="compact">
-        <button cwToggleGroupItem value="compact">Compacte</button>
-        <button cwToggleGroupItem value="comfortable">Confortable</button>
+      <cw-toggle-group variant="outline" orientation="vertical" ariaLabel="Density" value="compact">
+        <button cwToggleGroupItem value="compact">Compact</button>
+        <button cwToggleGroupItem value="comfortable">Comfortable</button>
       </cw-toggle-group>`,
   }),
 };
@@ -319,14 +319,14 @@ export const Disabled: Story = {
   render: () => ({
     template: `
       <div class="flex flex-wrap items-end gap-8">
-        <cw-toggle-group variant="outline" ariaLabel="Grouper par" value="status">
-          <button cwToggleGroupItem value="status">Statut</button>
-          <button cwToggleGroupItem value="priority" disabled>Priorité</button>
-          <button cwToggleGroupItem value="assignee">Assigné</button>
+        <cw-toggle-group variant="outline" ariaLabel="Group by" value="status">
+          <button cwToggleGroupItem value="status">Status</button>
+          <button cwToggleGroupItem value="priority" disabled>Priority</button>
+          <button cwToggleGroupItem value="assignee">Assignee</button>
         </cw-toggle-group>
-        <cw-toggle-group spacing="1" ariaLabel="Densité" value="compact" disabled>
-          <button cwToggleGroupItem value="compact">Compacte</button>
-          <button cwToggleGroupItem value="comfortable">Confortable</button>
+        <cw-toggle-group spacing="1" ariaLabel="Density" value="compact" disabled>
+          <button cwToggleGroupItem value="compact">Compact</button>
+          <button cwToggleGroupItem value="comfortable">Comfortable</button>
         </cw-toggle-group>
       </div>`,
   }),
@@ -337,18 +337,18 @@ export const Keyboard: Story = {
   render: () => ({
     props: { groupBy: 'status' },
     template: `
-      <cw-toggle-group variant="outline" ariaLabel="Grouper par" [(value)]="groupBy">
-        <button cwToggleGroupItem value="status">Statut</button>
-        <button cwToggleGroupItem value="priority" disabled>Priorité</button>
-        <button cwToggleGroupItem value="assignee">Assigné</button>
+      <cw-toggle-group variant="outline" ariaLabel="Group by" [(value)]="groupBy">
+        <button cwToggleGroupItem value="status">Status</button>
+        <button cwToggleGroupItem value="priority" disabled>Priority</button>
+        <button cwToggleGroupItem value="assignee">Assignee</button>
       </cw-toggle-group>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: { getByRole(role: string, options?: { name?: string }): HTMLElement } = within(
       light(canvasElement),
     );
-    const status: HTMLElement = scope.getByRole('radio', { name: 'Statut' });
-    const assignee: HTMLElement = scope.getByRole('radio', { name: 'Assigné' });
+    const status: HTMLElement = scope.getByRole('radio', { name: 'Status' });
+    const assignee: HTMLElement = scope.getByRole('radio', { name: 'Assignee' });
 
     await userEvent.tab();
     await expect(status).toHaveFocus();
@@ -369,13 +369,13 @@ export const FromLoop: Story = {
     props: {
       groupBy: 'assignee',
       options: [
-        { value: 'status', label: 'Statut' },
-        { value: 'priority', label: 'Priorité' },
-        { value: 'assignee', label: 'Assigné' },
+        { value: 'status', label: 'Status' },
+        { value: 'priority', label: 'Priority' },
+        { value: 'assignee', label: 'Assignee' },
       ],
     },
     template: `
-      <cw-toggle-group variant="outline" ariaLabel="Grouper par" [(value)]="groupBy">
+      <cw-toggle-group variant="outline" ariaLabel="Group by" [(value)]="groupBy">
         @for (option of options; track option.value) {
           <button cwToggleGroupItem [value]="option.value">{{ option.label }}</button>
         }
@@ -385,7 +385,7 @@ export const FromLoop: Story = {
     const scope: { getByRole(role: string, options?: { name?: string }): HTMLElement } = within(
       light(canvasElement),
     );
-    const assignee: HTMLElement = scope.getByRole('radio', { name: 'Assigné' });
+    const assignee: HTMLElement = scope.getByRole('radio', { name: 'Assignee' });
 
     await expect(assignee).toHaveAttribute('aria-checked', 'true');
     await userEvent.tab();

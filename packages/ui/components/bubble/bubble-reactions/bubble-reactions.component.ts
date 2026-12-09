@@ -19,9 +19,9 @@ import { BUBBLE, type BubbleRef } from '../bubble.token';
  *
  * @description
  * The reaction row under a bubble, on its side: `button[cwBubbleReaction]` pills, then the add
- * button (Bubble sheet of the Design System artifact, « Réactions »).
+ * button (Bubble sheet of the Design System artifact, “Reactions”).
  *
- * Put it inside a `cw-bubble`. The add button (`addable`, named « Ajouter une réaction ») makes the
+ * Put it inside a `cw-bubble`. The add button (`addable`, named “Add reaction”) makes the
  * bubble emit `reactionAdd`.
  */
 @Component({

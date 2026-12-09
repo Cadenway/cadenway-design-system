@@ -96,7 +96,7 @@ function type(input: HTMLInputElement, text: string): void {
  *
  * @type {string[]}
  */
-const SPRINTS: string[] = ['Sprint 14', 'Sprint 15', 'Revue du sprint 14'];
+const SPRINTS: string[] = ['Sprint 14', 'Sprint 15', 'Review of sprint 14'];
 /**
  * Constant PEOPLE
  *
@@ -125,7 +125,7 @@ const PEOPLE: { id: string; name: string }[] = [
     ReactiveFormsModule,
   ],
   template: `
-    <input [cwAutocomplete]="sprints" [formControl]="sprint" aria-label="Nom du sprint" />
+    <input [cwAutocomplete]="sprints" [formControl]="sprint" aria-label="Sprint name" />
     <cw-autocomplete #sprints (query)="query.set($event)" (optionSelected)="picked.set($event)">
       <cw-autocomplete-group label="Sprints">
         @for (name of matches(); track name) {
@@ -136,12 +136,7 @@ const PEOPLE: { id: string; name: string }[] = [
       </cw-autocomplete-group>
     </cw-autocomplete>
 
-    <input
-      [cwAutocomplete]="mentions"
-      trigger="@"
-      [formControl]="comment"
-      aria-label="Commentaire"
-    />
+    <input [cwAutocomplete]="mentions" trigger="@" [formControl]="comment" aria-label="Comment" />
     <cw-autocomplete
       #mentions
       [loading]="loading()"
@@ -280,7 +275,7 @@ describe('CwAutocomplete', () => {
   });
 
   it('stays closed on focus and opens while typing, with the typed part in bold', async () => {
-    const sprint: HTMLInputElement = field(host, 'Nom du sprint');
+    const sprint: HTMLInputElement = field(host, 'Sprint name');
     expect(sprint.getAttribute('aria-autocomplete')).toBe('list');
     sprint.focus();
     await fixture.whenStable();
@@ -292,24 +287,24 @@ describe('CwAutocomplete', () => {
     expect(sprint.getAttribute('aria-expanded')).toBe('true');
     expect(sprint.getAttribute('aria-controls')).toBe(listbox()?.id);
     expect(listbox()?.getAttribute('aria-label')).toBe('Suggestions');
-    expect(option('Revue du sprint 14').querySelector('b')?.textContent).toBe('sprint 1');
+    expect(option('Review of sprint 14').querySelector('b')?.textContent).toBe('sprint 1');
     expect(option('Sprint 14').textContent.trim()).toBe('Sprint 14');
   });
 
   it('keeps the free text when nothing is highlighted', async () => {
-    const sprint: HTMLInputElement = field(host, 'Nom du sprint');
-    type(sprint, 'Revue Q4');
+    const sprint: HTMLInputElement = field(host, 'Sprint name');
+    type(sprint, 'Q4 review');
     await fixture.whenStable();
-    expect(document.body.textContent).toContain('Aucune suggestion : Entrée garde « Revue Q4 ».');
+    expect(document.body.textContent).toContain('No suggestions: Enter keeps “Q4 review”.');
 
     key(sprint, 'Enter');
     await fixture.whenStable();
-    expect(component.sprint.value).toBe('Revue Q4');
+    expect(component.sprint.value).toBe('Q4 review');
     expect(component.picked()).toBeNull();
   });
 
   it('chooses the highlighted suggestion with the arrows and Enter, past disabled ones', async () => {
-    const sprint: HTMLInputElement = field(host, 'Nom du sprint');
+    const sprint: HTMLInputElement = field(host, 'Sprint name');
     type(sprint, 'sprint');
     await fixture.whenStable();
     expect(sprint.hasAttribute('aria-activedescendant')).toBe(false);
@@ -318,17 +313,17 @@ describe('CwAutocomplete', () => {
     key(sprint, 'ArrowDown');
     await fixture.whenStable();
     expect(option('Sprint 15').getAttribute('aria-disabled')).toBe('true');
-    expect(sprint.getAttribute('aria-activedescendant')).toBe(option('Revue du sprint 14').id);
+    expect(sprint.getAttribute('aria-activedescendant')).toBe(option('Review of sprint 14').id);
 
     key(sprint, 'Enter');
     await fixture.whenStable();
-    expect(component.picked()).toBe('Revue du sprint 14');
-    expect(component.sprint.value).toBe('Revue du sprint 14');
+    expect(component.picked()).toBe('Review of sprint 14');
+    expect(component.sprint.value).toBe('Review of sprint 14');
     expect(sprint.getAttribute('aria-expanded')).toBe('false');
   });
 
   it('closes on Escape and keeps the text', async () => {
-    const sprint: HTMLInputElement = field(host, 'Nom du sprint');
+    const sprint: HTMLInputElement = field(host, 'Sprint name');
     type(sprint, 'Sprint');
     await fixture.whenStable();
     key(sprint, 'ArrowDown');
@@ -340,7 +335,7 @@ describe('CwAutocomplete', () => {
   });
 
   it('chooses a suggestion on click', async () => {
-    const sprint: HTMLInputElement = field(host, 'Nom du sprint');
+    const sprint: HTMLInputElement = field(host, 'Sprint name');
     type(sprint, '14');
     await fixture.whenStable();
 
@@ -351,12 +346,12 @@ describe('CwAutocomplete', () => {
   });
 
   it('opens after the trigger character and replaces the mention only', async () => {
-    const comment: HTMLInputElement = field(host, 'Commentaire');
-    type(comment, 'Merci');
+    const comment: HTMLInputElement = field(host, 'Comment');
+    type(comment, 'Thanks');
     await fixture.whenStable();
     expect(comment.getAttribute('aria-expanded')).toBe('false');
 
-    type(comment, 'Merci @Lé');
+    type(comment, 'Thanks @Lé');
     await fixture.whenStable();
     expect(component.mention()).toBe('Lé');
     expect(comment.getAttribute('aria-expanded')).toBe('true');
@@ -365,16 +360,16 @@ describe('CwAutocomplete', () => {
     key(comment, 'Tab');
     await fixture.whenStable();
     expect(component.mentioned()).toBe('lea');
-    expect(component.comment.value).toBe('Merci @Léa Martin ');
+    expect(component.comment.value).toBe('Thanks @Léa Martin ');
   });
 
   it('says it is searching while loading', async () => {
     component.loading.set(true);
-    const comment: HTMLInputElement = field(host, 'Commentaire');
+    const comment: HTMLInputElement = field(host, 'Comment');
     type(comment, '@');
     await fixture.whenStable();
 
-    expect(document.body.textContent).toContain('Recherche…');
+    expect(document.body.textContent).toContain('Searching…');
   });
 
   it('feeds ngModel through the native input when a suggestion is selected', async () => {
@@ -387,7 +382,7 @@ describe('CwAutocomplete', () => {
     @Component({
       imports: [CwAutocomplete, CwAutocompleteOption, CwAutocompleteTrigger, FormsModule],
       template: `
-        <input [cwAutocomplete]="cities" [(ngModel)]="city" aria-label="Ville" />
+        <input [cwAutocomplete]="cities" [(ngModel)]="city" aria-label="City" />
         <cw-autocomplete #cities>
           <cw-autocomplete-option value="Lille">Lille</cw-autocomplete-option>
           <cw-autocomplete-option value="Lyon">Lyon</cw-autocomplete-option>
@@ -412,7 +407,7 @@ describe('CwAutocomplete', () => {
     templateFixture.autoDetectChanges();
     await templateFixture.whenStable();
     await new Promise<void>((resolve) => setTimeout(resolve));
-    const city: HTMLInputElement = field(templateFixture.nativeElement as HTMLElement, 'Ville');
+    const city: HTMLInputElement = field(templateFixture.nativeElement as HTMLElement, 'City');
     type(city, 'Ly');
     await templateFixture.whenStable();
     option('Lyon').click();
@@ -431,7 +426,7 @@ describe('CwAutocomplete', () => {
     @Component({
       imports: [CwAutocomplete, CwAutocompleteOption, CwAutocompleteTrigger, FormField],
       template: `
-        <input [cwAutocomplete]="cities" [formField]="profile.city" aria-label="Ville" />
+        <input [cwAutocomplete]="cities" [formField]="profile.city" aria-label="City" />
         <cw-autocomplete #cities>
           <cw-autocomplete-option value="Lille">Lille</cw-autocomplete-option>
           <cw-autocomplete-option value="Lyon">Lyon</cw-autocomplete-option>
@@ -467,7 +462,7 @@ describe('CwAutocomplete', () => {
     const signalFixture: ComponentFixture<SignalHost> = TestBed.createComponent(SignalHost);
     signalFixture.autoDetectChanges();
     await signalFixture.whenStable();
-    const city: HTMLInputElement = field(signalFixture.nativeElement as HTMLElement, 'Ville');
+    const city: HTMLInputElement = field(signalFixture.nativeElement as HTMLElement, 'City');
 
     type(city, 'Ly');
     await signalFixture.whenStable();
@@ -487,7 +482,7 @@ describe('CwAutocomplete', () => {
  *
  * @type {string[]}
  */
-const PRESETS: string[] = ['En réunion', 'En déplacement', 'Malade'];
+const PRESETS: string[] = ['In a meeting', 'Traveling', 'Sick'];
 
 /**
  * Component PresetHost
@@ -508,7 +503,7 @@ const PRESETS: string[] = ['En réunion', 'En déplacement', 'Malade'];
         cwAutocompleteOpenOnFocus
         [cwAutocompleteMinLength]="0"
         [cwAutocompleteOrigin]="group"
-        aria-label="Statut"
+        aria-label="Status"
       />
     </div>
     <cw-autocomplete #presets (query)="query.set($event)" (optionSelected)="picked.set($event)">
@@ -517,7 +512,7 @@ const PRESETS: string[] = ['En réunion', 'En déplacement', 'Malade'];
       }
     </cw-autocomplete>
 
-    <input [cwAutocomplete]="cities" minLength="3" aria-label="Ville" />
+    <input [cwAutocomplete]="cities" minLength="3" aria-label="City" />
     <cw-autocomplete #cities>
       <cw-autocomplete-option value="Lyon">Lyon</cw-autocomplete-option>
     </cw-autocomplete>
@@ -602,7 +597,7 @@ describe('CwAutocompleteTrigger options', () => {
   });
 
   it('opens an empty field on focus with every option and nothing highlighted', async () => {
-    const status: HTMLInputElement = field(host, 'Statut');
+    const status: HTMLInputElement = field(host, 'Status');
     status.focus();
     status.dispatchEvent(new FocusEvent('focus'));
     await fixture.whenStable();
@@ -615,22 +610,22 @@ describe('CwAutocompleteTrigger options', () => {
 
     key(status, 'ArrowDown');
     await fixture.whenStable();
-    expect(status.getAttribute('aria-activedescendant')).toBe(option('En réunion').id);
+    expect(status.getAttribute('aria-activedescendant')).toBe(option('In a meeting').id);
   });
 
   it('chooses a preset into the Signal Forms field', async () => {
-    const status: HTMLInputElement = field(host, 'Statut');
+    const status: HTMLInputElement = field(host, 'Status');
     status.click();
     await fixture.whenStable();
-    option('Malade').click();
+    option('Sick').click();
     await fixture.whenStable();
 
-    expect(component.picked()).toBe('Malade');
-    expect(component.model().message).toBe('Malade');
+    expect(component.picked()).toBe('Sick');
+    expect(component.model().message).toBe('Sick');
   });
 
   it('stays closed after Escape until the next click or arrow, not on other keys', async () => {
-    const status: HTMLInputElement = field(host, 'Statut');
+    const status: HTMLInputElement = field(host, 'Status');
     status.click();
     await fixture.whenStable();
     key(status, 'Escape');
@@ -653,8 +648,8 @@ describe('CwAutocompleteTrigger options', () => {
   });
 
   it('filters while typing and shows every option again once cleared', async () => {
-    const status: HTMLInputElement = field(host, 'Statut');
-    type(status, 'dé');
+    const status: HTMLInputElement = field(host, 'Status');
+    type(status, 'trav');
     await fixture.whenStable();
     expect(listbox()?.querySelectorAll('[role="option"]')).toHaveLength(1);
 
@@ -665,7 +660,7 @@ describe('CwAutocompleteTrigger options', () => {
   });
 
   it('keeps the panel open on a press inside the origin group', async () => {
-    const status: HTMLInputElement = field(host, 'Statut');
+    const status: HTMLInputElement = field(host, 'Status');
     status.click();
     await fixture.whenStable();
     const group: HTMLElement | null = host.querySelector<HTMLElement>('[data-testid="group"]');
@@ -676,7 +671,7 @@ describe('CwAutocompleteTrigger options', () => {
   });
 
   it('keeps the legacy minLength and the closed-on-focus default without the options', async () => {
-    const city: HTMLInputElement = field(host, 'Ville');
+    const city: HTMLInputElement = field(host, 'City');
     city.focus();
     city.click();
     key(city, 'ArrowDown');
@@ -702,12 +697,12 @@ describe('CwAutocompleteTrigger options', () => {
 @Component({
   imports: [CwAutocomplete, CwAutocompleteOption, CwAutocompleteTrigger],
   template: `
-    <input [cwAutocomplete]="shared" cwAutocompleteOpenOnFocus aria-label="Statut du matin" />
+    <input [cwAutocomplete]="shared" cwAutocompleteOpenOnFocus aria-label="Morning status" />
     <input
       #evening
       [cwAutocomplete]="shared"
       cwAutocompleteOpenOnFocus
-      aria-label="Statut du soir"
+      aria-label="Evening status"
     />
     <cw-autocomplete #shared (optionSelected)="evening.focus()">
       @for (preset of presets; track preset) {
@@ -737,26 +732,26 @@ describe('CwAutocomplete shared by two fields', () => {
     fixture.autoDetectChanges();
     await fixture.whenStable();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
-    const morning: HTMLInputElement = field(host, 'Statut du matin');
-    const evening: HTMLInputElement = field(host, 'Statut du soir');
+    const morning: HTMLInputElement = field(host, 'Morning status');
+    const evening: HTMLInputElement = field(host, 'Evening status');
 
     morning.focus();
     await fixture.whenStable();
     expect(morning.getAttribute('aria-expanded')).toBe('true');
 
-    option('Malade').click();
+    option('Sick').click();
     await fixture.whenStable();
-    expect(morning.value).toBe('Malade');
+    expect(morning.value).toBe('Sick');
     expect(document.activeElement).toBe(evening);
     expect(morning.getAttribute('aria-expanded')).toBe('false');
     expect(evening.getAttribute('aria-expanded')).toBe('true');
     expect(evening.getAttribute('aria-controls')).toBe(listbox()?.id);
     expect(listbox()?.querySelectorAll('[role="option"]')).toHaveLength(PRESETS.length);
 
-    option('En réunion').click();
+    option('In a meeting').click();
     await fixture.whenStable();
-    expect(evening.value).toBe('En réunion');
-    expect(morning.value).toBe('Malade');
+    expect(evening.value).toBe('In a meeting');
+    expect(morning.value).toBe('Sick');
     fixture.destroy();
   });
 });
@@ -766,7 +761,7 @@ describe('provideCwAutocompleteLabels', () => {
     TestBed.configureTestingModule({
       providers: [
         provideCwAutocompleteLabels({
-          aria: 'Suggestions in English',
+          aria: 'Matching sprints',
           empty: (query) => `No results for ${query}`,
         }),
       ],
@@ -774,10 +769,10 @@ describe('provideCwAutocompleteLabels', () => {
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.autoDetectChanges();
     await fixture.whenStable();
-    type(field(fixture.nativeElement as HTMLElement, 'Nom du sprint'), 'sprint');
+    type(field(fixture.nativeElement as HTMLElement, 'Sprint name'), 'sprint');
     await fixture.whenStable();
-    expect(listbox()?.getAttribute('aria-label')).toBe('Suggestions in English');
-    type(field(fixture.nativeElement as HTMLElement, 'Nom du sprint'), 'unknown');
+    expect(listbox()?.getAttribute('aria-label')).toBe('Matching sprints');
+    type(field(fixture.nativeElement as HTMLElement, 'Sprint name'), 'unknown');
     await fixture.whenStable();
     expect(document.body.textContent).toContain('No results for unknown');
     fixture.destroy();

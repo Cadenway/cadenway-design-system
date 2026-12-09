@@ -9,7 +9,7 @@ import type { CwKanbanLabels } from './kanban.types';
  *
  * @description
  * Texts of every board below the injector: the ones given by `provideCwKanbanLabels`, over the
- * French defaults (`CW_KANBAN_LABELS`) when nothing is provided.
+ * English defaults (`CW_KANBAN_LABELS`) when nothing is provided.
  *
  * @type {InjectionToken<CwKanbanLabels>}
  */

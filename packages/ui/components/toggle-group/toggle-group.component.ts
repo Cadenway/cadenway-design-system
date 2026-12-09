@@ -268,7 +268,7 @@ export class CwToggleGroup implements FormValueControl<CwToggleGroupValue>, Cont
    * @readonly
    *
    * @description
-   * Accessible name of the group (« Grouper par »).
+   * Accessible name of the group (“Group by”).
    *
    * @type {InputSignal<string>}
    */
@@ -622,7 +622,7 @@ export class CwToggleGroup implements FormValueControl<CwToggleGroupValue>, Cont
     }
     const after: FocusableOption | null = this.keyManager.activeItem;
     if (this.type() !== 'single' || !after || after === before) return;
-    // Single choice follows the focus, as a native radio group does (Toggle Group sheet, "Clavier").
+    // Single choice follows the focus, as a native radio group does (Toggle Group sheet, "Keyboard").
     const item: CwToggleGroupItem | undefined = this.items().find(
       (candidate) => candidate.keyOption === after,
     );

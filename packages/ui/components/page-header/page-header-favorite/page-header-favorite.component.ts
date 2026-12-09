@@ -44,9 +44,9 @@ const ICON_ON: string = '[--ng-icon__color:var(--foreground)]';
  * The favorite toggle next to the title of a `cw-page-header`: a `ghost` icon button with a star.
  *
  * `[(favorite)]` is the state; a click (or Enter, Space) flips it. Its accessible name stays
- * « Favori » (`ariaLabel`) whatever the state, which `aria-pressed` carries (Page Header sheet,
- * "Accessibilité"). `icon-sm` on a default header, `icon-xs` on a compact one. Style hook on the
- * button: `data-state="on|off"`.
+ * “Favorite” (`ariaLabel`) whatever the state, which `aria-pressed` carries (Page Header sheet,
+ * accessibility section). `icon-sm` on a default header, `icon-xs` on a compact one. Style hook on
+ * the button: `data-state="on|off"`.
  */
 @Component({
   selector: 'cw-page-header-favorite',
@@ -80,7 +80,7 @@ export class CwPageHeaderFavorite {
    * Fixed accessible name of the toggle; its state is exposed separately through `aria-pressed`.
    *
    * @type {InputSignal<string>}
-   * @default 'Favori'
+   * @default 'Favorite'
    */
   public readonly ariaLabel: InputSignal<string> = input<string>(
     inject(PAGE_HEADER_LABELS).favorite,

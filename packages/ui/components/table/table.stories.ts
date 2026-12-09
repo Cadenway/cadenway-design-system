@@ -81,9 +81,9 @@ function light(canvasElement: HTMLElement): HTMLElement {
  * @type {{ person: string; date: string; note: string; time: string }[]}
  */
 const entries: { person: string; date: string; note: string; time: string }[] = [
-  { person: 'Léa Martin', date: 'lun. 9 nov.', note: 'Analyse du bug', time: '1 h 30' },
-  { person: 'Karim Benali', date: 'mar. 10 nov.', note: "Correctif d'encodage", time: '2 h 15' },
-  { person: 'Léa Martin', date: 'jeu. 12 nov.', note: 'Revue', time: '0 h 45' },
+  { person: 'Léa Martin', date: 'Mon, Nov 9', note: 'Bug analysis', time: '1 h 30' },
+  { person: 'Karim Benali', date: 'Tue, Nov 10', note: 'Encoding fix', time: '2 h 15' },
+  { person: 'Léa Martin', date: 'Thu, Nov 12', note: 'Review', time: '0 h 45' },
 ];
 
 /**
@@ -95,10 +95,10 @@ const entries: { person: string; date: string; note: string; time: string }[] = 
  * @type {{ name: string; tasks: string; files: string; share: string }[]}
  */
 const spaces: { name: string; tasks: string; files: string; share: string }[] = [
-  { name: 'Produit', tasks: '248', files: '1,2 Go', share: '48 %' },
-  { name: 'Infra', tasks: '96', files: '840 Mo', share: '33 %' },
-  { name: 'Support', tasks: '412', files: '310 Mo', share: '12 %' },
-  { name: 'Archives', tasks: '1 027', files: '180 Mo', share: '7 %' },
+  { name: 'Product', tasks: '248', files: '1.2 GB', share: '48%' },
+  { name: 'Infra', tasks: '96', files: '840 MB', share: '33%' },
+  { name: 'Support', tasks: '412', files: '310 MB', share: '12%' },
+  { name: 'Archives', tasks: '1,027', files: '180 MB', share: '7%' },
 ];
 
 /** Default size (40 px rows) with a footer for the total and a caption. */
@@ -108,13 +108,13 @@ export const Default: Story = {
     template: `
       <cw-table-container class="max-w-xl">
         <table cwTable>
-          <caption cwTableCaption>Temps passé sur CAD-482, semaine 46.</caption>
+          <caption cwTableCaption>Time spent on CAD-482, week 46.</caption>
           <thead cwTableHeader>
             <tr cwTableRow>
-              <th cwTableHead>Personne</th>
+              <th cwTableHead>Person</th>
               <th cwTableHead>Date</th>
               <th cwTableHead>Note</th>
-              <th cwTableHead align="end">Durée</th>
+              <th cwTableHead align="end">Duration</th>
             </tr>
           </thead>
           <tbody cwTableBody>
@@ -138,7 +138,7 @@ export const Default: Story = {
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const table: HTMLElement = within(light(canvasElement)).getByRole('table', {
-      name: 'Temps passé sur CAD-482, semaine 46.',
+      name: 'Time spent on CAD-482, week 46.',
     });
     await expect(within(table).getAllByRole('columnheader')).toHaveLength(4);
   },
@@ -150,13 +150,13 @@ export const Compact: Story = {
     props: { spaces },
     template: `
       <cw-table-container class="max-w-md">
-        <table cwTable size="sm" aria-label="Stockage par espace">
+        <table cwTable size="sm" aria-label="Storage by space">
           <thead cwTableHeader>
             <tr cwTableRow>
-              <th cwTableHead>Espace</th>
-              <th cwTableHead align="end">Tâches</th>
-              <th cwTableHead align="end">Pièces jointes</th>
-              <th cwTableHead align="end">Part</th>
+              <th cwTableHead>Space</th>
+              <th cwTableHead align="end">Tasks</th>
+              <th cwTableHead align="end">Attachments</th>
+              <th cwTableHead align="end">Share</th>
             </tr>
           </thead>
           <tbody cwTableBody>
@@ -179,16 +179,16 @@ export const Empty: Story = {
   render: () => ({
     template: `
       <cw-table-container class="max-w-md">
-        <table cwTable aria-label="Temps passé, semaine 47">
+        <table cwTable aria-label="Time spent, week 47">
           <thead cwTableHeader>
             <tr cwTableRow>
-              <th cwTableHead>Personne</th>
+              <th cwTableHead>Person</th>
               <th cwTableHead>Date</th>
-              <th cwTableHead align="end">Durée</th>
+              <th cwTableHead align="end">Duration</th>
             </tr>
           </thead>
           <tbody cwTableBody>
-            <tr cwTableRow><td cwTableEmpty colspan="3">Aucune saisie de temps cette semaine.</td></tr>
+            <tr cwTableRow><td cwTableEmpty colspan="3">No time logged this week.</td></tr>
           </tbody>
         </table>
       </cw-table-container>`,
@@ -201,13 +201,13 @@ export const Loading: Story = {
     props: { rows: [0, 1, 2] },
     template: `
       <cw-table-container class="max-w-xl">
-        <table cwTable aria-label="Temps passé" aria-busy="true">
+        <table cwTable aria-label="Time spent" aria-busy="true">
           <thead cwTableHeader>
             <tr cwTableRow>
-              <th cwTableHead>Personne</th>
+              <th cwTableHead>Person</th>
               <th cwTableHead>Date</th>
               <th cwTableHead>Note</th>
-              <th cwTableHead align="end">Durée</th>
+              <th cwTableHead align="end">Duration</th>
             </tr>
           </thead>
           <tbody cwTableBody>
@@ -231,13 +231,13 @@ export const Overflow: Story = {
     props: { spaces },
     template: `
       <cw-table-container class="max-w-60">
-        <table cwTable size="sm" aria-label="Stockage par espace, détail">
+        <table cwTable size="sm" aria-label="Storage by space, detail">
           <thead cwTableHeader>
             <tr cwTableRow>
-              <th cwTableHead>Espace</th>
-              <th cwTableHead align="end">Tâches</th>
-              <th cwTableHead align="end">Pièces jointes</th>
-              <th cwTableHead align="end">Part</th>
+              <th cwTableHead>Space</th>
+              <th cwTableHead align="end">Tasks</th>
+              <th cwTableHead align="end">Attachments</th>
+              <th cwTableHead align="end">Share</th>
             </tr>
           </thead>
           <tbody cwTableBody>

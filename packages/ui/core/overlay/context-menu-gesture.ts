@@ -130,7 +130,7 @@ function isEditable(target: EventTarget | null): boolean {
  * target is only known when the gesture happens (a card, a day under the pointer), where the
  * `[cwContextMenuTriggerFor]` directive, bound once to a required menu and static data, does not
  * fit. A right click gives a request at the pointer; Shift + F10 and the Menu key give one at the
- * focused element's top-left corner, focusing the first item (ContextMenu sheet, "Clavier"). The
+ * focused element's top-left corner, focusing the first item (ContextMenu sheet, "Keyboard"). The
  * gesture is prevented when a request is returned. Editable fields and events already handled by
  * an inner region return `null` and keep the browser's menu. One instance per brick: it remembers
  * a keyboard opening to swallow the one browser `contextmenu` that follows it on the same element;

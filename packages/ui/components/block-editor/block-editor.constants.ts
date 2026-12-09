@@ -10,21 +10,21 @@ import type {
  * Constant CW_BLOCK_TYPES
  *
  * @description
- * The ten block types of the mockup (App.dc.html, `BLOCK_TYPES`), in its order, with its labels, icons and Markdown hints: the default entries of the « / » menu.
+ * The ten block types of the mockup (App.dc.html, `BLOCK_TYPES`), in its order, with its labels, icons and Markdown hints: the default entries of the “/” menu.
  *
  * @type {readonly CwBlockType[]}
  */
 export const CW_BLOCK_TYPES: readonly CwBlockType[] = [
-  { kind: 'p', label: 'Texte', icon: 'phosphorTextTBold', hint: '' },
-  { kind: 'h1', label: 'Titre 1', icon: 'phosphorTextHOneBold', hint: '#' },
-  { kind: 'h2', label: 'Titre 2', icon: 'phosphorTextHTwoBold', hint: '##' },
-  { kind: 'h3', label: 'Titre 3', icon: 'phosphorTextHThreeBold', hint: '###' },
-  { kind: 'li', label: 'Liste à puces', icon: 'phosphorListBulletsBold', hint: '-' },
-  { kind: 'ol', label: 'Liste numérotée', icon: 'phosphorListNumbersBold', hint: '1.' },
-  { kind: 'todo', label: 'Liste de tâches', icon: 'phosphorCheckSquareBold', hint: '[]' },
-  { kind: 'quote', label: 'Citation', icon: 'phosphorQuotesBold', hint: '>' },
-  { kind: 'code', label: 'Bloc de code', icon: 'phosphorCodeBlockBold', hint: '```' },
-  { kind: 'hr', label: 'Séparateur', icon: 'phosphorMinusBold', hint: '---' },
+  { kind: 'p', label: 'Text', icon: 'phosphorTextTBold', hint: '' },
+  { kind: 'h1', label: 'Heading 1', icon: 'phosphorTextHOneBold', hint: '#' },
+  { kind: 'h2', label: 'Heading 2', icon: 'phosphorTextHTwoBold', hint: '##' },
+  { kind: 'h3', label: 'Heading 3', icon: 'phosphorTextHThreeBold', hint: '###' },
+  { kind: 'li', label: 'Bulleted list', icon: 'phosphorListBulletsBold', hint: '-' },
+  { kind: 'ol', label: 'Numbered list', icon: 'phosphorListNumbersBold', hint: '1.' },
+  { kind: 'todo', label: 'Task list', icon: 'phosphorCheckSquareBold', hint: '[]' },
+  { kind: 'quote', label: 'Quote', icon: 'phosphorQuotesBold', hint: '>' },
+  { kind: 'code', label: 'Code block', icon: 'phosphorCodeBlockBold', hint: '```' },
+  { kind: 'hr', label: 'Divider', icon: 'phosphorMinusBold', hint: '---' },
 ];
 
 /**
@@ -36,19 +36,19 @@ export const CW_BLOCK_TYPES: readonly CwBlockType[] = [
  * @type {readonly CwInlineMarkButton[]}
  */
 export const CW_INLINE_MARKS: readonly CwInlineMarkButton[] = [
-  { mark: 'bold', label: 'Gras', icon: 'phosphorTextBBold', shortcut: ['Ctrl', 'B'] },
-  { mark: 'italic', label: 'Italique', icon: 'phosphorTextItalicBold', shortcut: ['Ctrl', 'I'] },
+  { mark: 'bold', label: 'Bold', icon: 'phosphorTextBBold', shortcut: ['Ctrl', 'B'] },
+  { mark: 'italic', label: 'Italic', icon: 'phosphorTextItalicBold', shortcut: ['Ctrl', 'I'] },
   {
     mark: 'underline',
-    label: 'Souligné',
+    label: 'Underline',
     icon: 'phosphorTextUnderlineBold',
     shortcut: ['Ctrl', 'U'],
   },
   {
     mark: 'strike',
-    label: 'Barré',
+    label: 'Strikethrough',
     icon: 'phosphorTextStrikethroughBold',
-    shortcut: ['Ctrl', 'Maj', 'X'],
+    shortcut: ['Ctrl', 'Shift', 'X'],
   },
   { mark: 'code', label: 'Code', icon: 'phosphorCodeBold', shortcut: ['Ctrl', 'E'] },
 ];
@@ -74,46 +74,46 @@ export const CW_TOOLBAR_BLOCKS: readonly CwBlockKind[] = [
  * Constant CW_BLOCK_EDITOR_LABELS
  *
  * @description
- * Default French texts of `cw-block-editor` (mockup App.dc.html and CommentComposer sheet).
+ * Default English texts of `cw-block-editor` (mockup App.dc.html and CommentComposer sheet).
  *
  * @type {CwBlockEditorLabels}
  */
 export const CW_BLOCK_EDITOR_LABELS: CwBlockEditorLabels = {
-  toolbar: 'Mise en forme',
-  blockType: 'Type de bloc',
-  blockMenu: 'Blocs',
-  mentionMenu: 'Personnes',
-  noResults: 'Aucun résultat',
-  oneResult: '1 résultat',
-  manyResults: '{count} résultats',
-  choose: 'choisir',
-  insert: 'insérer',
-  up: 'Haut',
-  down: 'Bas',
-  enter: 'Entrée',
-  link: 'Lien',
-  linkPanel: 'Insérer un lien',
-  linkUrl: 'Adresse du lien',
+  toolbar: 'Formatting',
+  blockType: 'Block type',
+  blockMenu: 'Blocks',
+  mentionMenu: 'People',
+  noResults: 'No results',
+  oneResult: '1 result',
+  manyResults: '{count} results',
+  choose: 'choose',
+  insert: 'insert',
+  up: 'Up',
+  down: 'Down',
+  enter: 'Enter',
+  link: 'Link',
+  linkPanel: 'Insert link',
+  linkUrl: 'Link address',
   linkPlaceholder: 'https://…',
-  linkApply: 'Insérer',
-  emptyBlock: 'Tapez « / » pour insérer un bloc',
-  check: 'Cocher « {text} »',
-  uncheck: 'Décocher « {text} »',
-  task: 'tâche',
+  linkApply: 'Insert',
+  emptyBlock: 'Type “/” to insert a block',
+  check: 'Check “{text}”',
+  uncheck: 'Uncheck “{text}”',
+  task: 'task',
 };
 
 /**
  * Constant PROVIDED_LABELS
  *
  * @description
- * Complete French defaults used by the labels provider and token.
+ * Complete English defaults used by the labels provider and token.
  *
  * @type {CwBlockEditorProvidedLabels}
  */
 const PROVIDED_LABELS: CwBlockEditorProvidedLabels = {
   ...CW_BLOCK_EDITOR_LABELS,
-  placeholder: 'Écrivez, ou tapez « / » pour insérer un bloc',
-  ariaLabel: 'Contenu du document',
+  placeholder: 'Write, or type “/” to insert a block',
+  ariaLabel: 'Document content',
   blockTypes: CW_BLOCK_TYPES,
   inlineMarks: CW_INLINE_MARKS,
 };
@@ -122,7 +122,7 @@ const PROVIDED_LABELS: CwBlockEditorProvidedLabels = {
  * Function getProvidedLabels
  *
  * @description
- * Returns the complete French defaults for the provider and token.
+ * Returns the complete English defaults for the provider and token.
  *
  * @returns {CwBlockEditorProvidedLabels} Complete default texts.
  */

@@ -31,7 +31,7 @@ import type { CwDialogCloseReason, CwDialogSize } from './dialog.types';
     CwDialogTrigger,
   ],
   template: `
-    <button cwButton variant="outline" [cwDialogTrigger]="rename">Renommer</button>
+    <button cwButton variant="outline" [cwDialogTrigger]="rename">Rename</button>
     <cw-dialog
       #rename
       [(open)]="open"
@@ -42,12 +42,10 @@ import type { CwDialogCloseReason, CwDialogSize } from './dialog.types';
       (closed)="reasons.push($event)"
     >
       <cw-dialog-header>
-        <h2 cwDialogTitle>Renommer la liste</h2>
-        <p cwDialogDescription>
-          Le nouveau nom est visible par tous les membres de l'espace Produit.
-        </p>
+        <h2 cwDialogTitle>Rename the list</h2>
+        <p cwDialogDescription>The new name is visible to every member of the Product space.</p>
       </cw-dialog-header>
-      <label for="list-name">Nom</label>
+      <label for="list-name">Name</label>
       <input id="list-name" value="Sprint 14" />
       <button
         type="button"
@@ -55,11 +53,11 @@ import type { CwDialogCloseReason, CwDialogSize } from './dialog.types';
         [attr.aria-expanded]="menuOpen()"
         (keydown.escape)="menuOpen.set(false)"
       >
-        Visibilité
+        Visibility
       </button>
       <cw-dialog-footer>
-        <button cwButton variant="outline" cwDialogClose>Annuler</button>
-        <button cwButton (click)="open.set(false)">Renommer</button>
+        <button cwButton variant="outline" cwDialogClose>Cancel</button>
+        <button cwButton (click)="open.set(false)">Rename</button>
       </cw-dialog-footer>
     </cw-dialog>
   `,
@@ -233,7 +231,7 @@ describe('CwDialog', () => {
     fixture = TestBed.createComponent(Host);
     fixture.autoDetectChanges();
     host = fixture.componentInstance;
-    trigger = button(fixture.nativeElement as HTMLElement, 'Renommer');
+    trigger = button(fixture.nativeElement as HTMLElement, 'Rename');
   });
 
   it('renders nothing while closed and opens a named, described modal from its trigger', async () => {
@@ -252,8 +250,8 @@ describe('CwDialog', () => {
     const description: HTMLElement | null = document.getElementById(
       window.getAttribute('aria-describedby') ?? '',
     );
-    expect(title?.textContent.trim()).toBe('Renommer la liste');
-    expect(description?.textContent).toContain('espace Produit');
+    expect(title?.textContent.trim()).toBe('Rename the list');
+    expect(description?.textContent).toContain('Product space');
   });
 
   // jsdom has no layout, so the CDK focus trap finds no tabbable element and falls back to the
@@ -280,7 +278,7 @@ describe('CwDialog', () => {
     const window: HTMLElement = await openFromTrigger();
     host.menuOpen.set(true);
     await fixture.whenStable();
-    const visibility: HTMLButtonElement = button(window, 'Visibilité');
+    const visibility: HTMLButtonElement = button(window, 'Visibility');
 
     press(visibility, 'Escape');
     await fixture.whenStable();
@@ -317,12 +315,12 @@ describe('CwDialog', () => {
 
   it('closes from the close button and from cwDialogClose with the reason close', async () => {
     let window: HTMLElement = await openFromTrigger();
-    button(window, 'Fermer').click();
+    button(window, 'Close').click();
     await fixture.whenStable();
     expect(dialog()).toBeNull();
 
     window = await openFromTrigger();
-    button(window, 'Annuler').click();
+    button(window, 'Cancel').click();
     await fixture.whenStable();
 
     expect(dialog()).toBeNull();
@@ -332,7 +330,7 @@ describe('CwDialog', () => {
   it('closes with the reason action when the consumer sets open to false', async () => {
     const window: HTMLElement = await openFromTrigger();
 
-    button(window, 'Renommer').click();
+    button(window, 'Rename').click();
     await fixture.whenStable();
 
     expect(dialog()).toBeNull();
@@ -347,13 +345,13 @@ describe('CwDialog', () => {
 
     press(window.querySelector('input') ?? window, 'Escape');
     backdrop().click();
-    button(window, 'Annuler').click();
-    button(window, 'Fermer').click();
+    button(window, 'Cancel').click();
+    button(window, 'Close').click();
     await fixture.whenStable();
 
     expect(dialog()).not.toBeNull();
     expect(panel?.getAttribute('aria-busy')).toBe('true');
-    expect(button(window, 'Annuler').getAttribute('aria-disabled')).toBe('true');
+    expect(button(window, 'Cancel').getAttribute('aria-disabled')).toBe('true');
     expect(host.reasons).toEqual([]);
   });
 
@@ -385,7 +383,7 @@ describe('CwDialog', () => {
     window.dispatchEvent(new PopStateEvent('popstate'));
     await fixture.whenStable();
     const elsewhere: HTMLButtonElement = document.createElement('button');
-    elsewhere.textContent = 'Ailleurs';
+    elsewhere.textContent = 'Elsewhere';
     document.body.append(elsewhere);
     elsewhere.focus();
 
@@ -405,7 +403,7 @@ describe('CwDialog', () => {
     host.showClose.set(false);
     const window: HTMLElement = await openFromTrigger();
 
-    expect(() => button(window, 'Fermer')).toThrow();
+    expect(() => button(window, 'Close')).toThrow();
   });
 });
 
@@ -420,7 +418,7 @@ describe('CwDialog', () => {
   template: `
     <cw-dialog [open]="true" [size]="size()">
       <cw-dialog-header>
-        <h2 cwDialogTitle>Statuts de l'espace</h2>
+        <h2 cwDialogTitle>Space statuses</h2>
       </cw-dialog-header>
     </cw-dialog>
   `,
@@ -536,9 +534,9 @@ describe('CwDialog size', () => {
   template: `
     <cw-dialog [open]="true" size="xl" placement="top" padding="none" scrollable>
       <cw-dialog-header variant="bar" class="px-5">
-        <h2 cwDialogTitle>Créer une tâche</h2>
+        <h2 cwDialogTitle>Create a task</h2>
       </cw-dialog-header>
-      <p>Titre de la tâche</p>
+      <p>Task title</p>
     </cw-dialog>
   `,
 })
@@ -587,7 +585,7 @@ describe('CwDialog placement, padding and bar header', () => {
   template: `
     <cw-dialog [open]="true" [size]="size()" placement="top">
       <cw-dialog-header>
-        <h2 cwDialogTitle>Créer une tâche</h2>
+        <h2 cwDialogTitle>Create a task</h2>
       </cw-dialog-header>
     </cw-dialog>
   `,
@@ -940,7 +938,7 @@ describe('CwDialog size screen', () => {
     expect(document.activeElement).toBe(trigger);
 
     window = await openScreen();
-    button(window, 'Fermer').click();
+    button(window, 'Close').click();
     await fixture.whenStable();
     expect(dialog()).toBeNull();
 
@@ -971,7 +969,7 @@ describe('CwDialog under DEFAULT_DIALOG_CONFIG', () => {
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.componentInstance.navigationCloses.set(navigationCloses);
     fixture.autoDetectChanges();
-    button(fixture.nativeElement as HTMLElement, 'Renommer').click();
+    button(fixture.nativeElement as HTMLElement, 'Rename').click();
     await fixture.whenStable();
     if (!dialog()) throw new Error('Dialog not open');
     return fixture;
@@ -1002,16 +1000,16 @@ describe('CwDialog under DEFAULT_DIALOG_CONFIG', () => {
 
 describe('provideCwDialogLabels', () => {
   it('names the close button of the dialogs below it', async () => {
-    TestBed.configureTestingModule({ providers: [provideCwDialogLabels({ close: 'Close' })] });
+    TestBed.configureTestingModule({ providers: [provideCwDialogLabels({ close: 'Dismiss' })] });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.autoDetectChanges();
-    button(fixture.nativeElement as HTMLElement, 'Renommer').click();
+    button(fixture.nativeElement as HTMLElement, 'Rename').click();
     await fixture.whenStable();
     const window: HTMLElement | null = dialog();
     if (!window) throw new Error('Dialog not open');
 
-    expect(button(window, 'Close')).toBeTruthy();
-    expect(() => button(window, 'Fermer')).toThrow();
+    expect(button(window, 'Dismiss')).toBeTruthy();
+    expect(() => button(window, 'Close')).toThrow();
     fixture.destroy();
   });
 });

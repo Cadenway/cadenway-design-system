@@ -144,7 +144,7 @@ interface Group {
  * Component CwRelations
  *
  * @description
- * The links of an item with other items, grouped by relation type: parent, blocked by, blocks, related, duplicate of… (Relations sheet of the Design System artifact). The relation types are the consumer's (`types`, in display order); a group without relation is not shown. The header holds the title (« Relations »), the count and « Ajouter », which opens a `cw-relation-picker` in a popover. Each row shows the consumer's `cwRelationLeading` glyph (a named status icon), the reference in mono, the title (a link to `href`, else a button) that makes the whole row clickable and emits `open`, the item's path when it lives elsewhere, the relation's `warning` (« Non terminée ») with a warning icon, the assignee, and a menu revealed on hover and focus: Ouvrir la tâche, Changer le type (a submenu of `types`), Copier le lien (with `href`), Retirer la relation. On a focused title, Delete removes the relation and Shift + F10 or the Menu key opens its menu. Without relation: « Aucune relation. » and « Ajouter une relation ». The consumer owns the data: `add`, `remove`, `changeType` and `open` report the action; `search` forwards the picker's search, answered through `results` and `loading`. `readonly` removes the addition and the menus. Style hooks on the rows: `data-type`, `data-blocking` (a warning), `data-external` (a path).
+ * The links of an item with other items, grouped by relation type: parent, blocked by, blocks, related, duplicate of… (Relations sheet of the Design System artifact). The relation types are the consumer's (`types`, in display order); a group without relation is not shown. The header holds the title (“Relations”), the count and “Add”, which opens a `cw-relation-picker` in a popover. Each row shows the consumer's `cwRelationLeading` glyph (a named status icon), the reference in mono, the title (a link to `href`, else a button) that makes the whole row clickable and emits `open`, the item's path when it lives elsewhere, the relation's `warning` (“Not done”) with a warning icon, the assignee, and a menu revealed on hover and focus: Open task, Change type (a submenu of `types`), Copy link (with `href`), Remove relation. On a focused title, Delete removes the relation and Shift + F10 or the Menu key opens its menu. Without relation: “No relations.” and “Add relation”. The consumer owns the data: `add`, `remove`, `changeType` and `open` report the action; `search` forwards the picker's search, answered through `results` and `loading`. `readonly` removes the addition and the menus. Style hooks on the rows: `data-type`, `data-blocking` (a warning), `data-external` (a path).
  */
 @Component({
   selector: 'cw-relations',
@@ -301,7 +301,7 @@ export class CwRelations {
    * Property open
    *
    * @description
-   * Emits the related item to open: a click or Enter on its row, or « Ouvrir la tâche ».
+   * Emits the related item to open: a click or Enter on its row, or “Open task”.
    *
    * @type {OutputEmitterRef<CwRelationItem>}
    * @readonly
