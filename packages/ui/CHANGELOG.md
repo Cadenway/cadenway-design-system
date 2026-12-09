@@ -1,5 +1,46 @@
 # @cadenway/ui
 
+## 0.31.0
+
+### Minor Changes
+
+- 3f59b40: Default texts and locale are now English. Every text a brick writes by itself (accessible names,
+  button texts, placeholders, empty states, announcements, keyboard names, date words) defaults to
+  natural English, and `provideCwLocale` defaults to `en-US` instead of `fr-FR` (dates, month and
+  weekday names, numbers, percentages and file sizes). The complete English defaults stay exported as
+  each entry point's `CW_<ENTRY>_LABELS` constant (`CW_DATA_TABLE_TEXTS` for the data table), and every
+  key is replaceable with its `provideCw<Entry>Labels` provider (`provideCwDataTableTexts`). The
+  design system ships no French locale.
+  
+  A few separators that were written in code follow English typography too: `X: Y` instead of
+  `X : Y` in the chart, bubble, block editor, dropzone, message, stat and stepper announcements, and
+  percentages through the locale's number format (`64%` in `en-US`, `64 %` in `fr-FR`), including
+  the default `aria-valuetext` of `cw-progress`. The `unreadLabel` input of `cw-item` defaults to
+  “(unread)”; pass your own text to the input to keep another language. The password
+  strength rules read “At least 12 characters (not met)”; `met` and `unmet` carry their own leading
+  space.
+  
+  **Migration: provide your own labels to keep French.** Add `provideCwLocale('fr-FR')` (or
+  `provideCwLocale(() => inject(LOCALE_ID))` in an `@angular/localize` build) and, for each brick
+  you render, `provideCw<Entry>Labels(...)` with your French texts, in the application config or the
+  route that renders the bricks. Texts passed through a brick's inputs (`placeholder`, `emptyText`,
+  `ariaLabel`, `labels`…) are unchanged. See `docs/integration.md#texts-and-locale` for the list of
+  providers and keys.
+
+### Patch Changes
+
+- 8fd0dd4: `cw-data-table` draws a single 1 px line at its bottom edge. Where the rows reached the bottom of the
+  grid, in a grid sized to its rows or scrolled to its end, the line under the last row lay right on
+  top of the frame's bottom border, or of the pagination's top border, and the edge read as a 2 px
+  line. The table now measures, on scroll and on resize, whether its bottom meets the bottom of the
+  scroller, marks the scroller `data-cw-flush` while it does, and then draws the line under the last
+  row transparent, with or without `cellBorders`, pinned columns, groups, add rows or `virtual`, at
+  fractional device pixel ratios too, in the phone `cards` layout, where `fillHeight` hides its filler,
+  and with `fillHeight` rows that fill or overflow the grid, leaving the filler no height. Nothing is
+  clipped: the last row's focus ring and a horizontal scrollbar stay whole. With free space or a
+  classic horizontal scrollbar under the rows, or once scrolled away from the end, the last row keeps
+  its line; a grid with a footer row is unchanged.
+
 ## 0.30.1
 
 ### Patch Changes
