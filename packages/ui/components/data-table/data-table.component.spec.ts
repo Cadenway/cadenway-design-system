@@ -2972,6 +2972,53 @@ describe('CwDataTable list view', () => {
       }
     });
 
+    it('draws the pinned filler line along the last row only while the filler has height left', async () => {
+      const grid: HTMLElement = one(host, 'grid', 'Product list');
+      const scroller: HTMLElement = required(grid.parentElement);
+      Object.defineProperty(scroller, 'clientHeight', { configurable: true, value: 200 });
+      Object.defineProperty(scroller, 'offsetHeight', { configurable: true, value: 200 });
+      vi.spyOn(scroller, 'getBoundingClientRect').mockReturnValue({ top: 0 } as DOMRect);
+      vi.spyOn(grid, 'getBoundingClientRect').mockReturnValue({ bottom: 200 } as DOMRect);
+      component.addRow.set(false);
+      component.sticky.set(1);
+      component.phoneLayout.set('scroll');
+      component.fill.set(true);
+      await fixture.whenStable();
+      const filler: HTMLElement = required(host.querySelector<HTMLElement>('tbody[data-cw-fill]'));
+      let fillerHeight: number = 40;
+      vi.spyOn(filler, 'getBoundingClientRect').mockImplementation(
+        () => ({ height: fillerHeight }) as DOMRect,
+      );
+      const pinned: () => HTMLElement = (): HTMLElement =>
+        required(filler.querySelector<HTMLElement>('td[style*="left"]'));
+      scroller.dispatchEvent(new Event('scroll'));
+      await fixture.whenStable();
+      // Free space under the rows: the pinned filler cell draws the line under the last row.
+      expect(pinned().classList).toContain('before:border-t');
+      expect(pinned().classList).not.toContain('before:hidden');
+      expect(scroller.hasAttribute('data-cw-flush')).toBe(false);
+      // Rows that fill or overflow the height leave the filler none: its line would double the
+      // bottom border, so it goes, and the scroller is marked flush.
+      fillerHeight = 0.5;
+      scroller.dispatchEvent(new Event('scroll'));
+      await fixture.whenStable();
+      expect(pinned().classList).toContain('before:hidden');
+      expect(scroller.hasAttribute('data-cw-flush')).toBe(true);
+      // Space again: the line comes back.
+      fillerHeight = 40;
+      scroller.dispatchEvent(new Event('scroll'));
+      await fixture.whenStable();
+      expect(pinned().classList).not.toContain('before:hidden');
+      expect(scroller.hasAttribute('data-cw-flush')).toBe(false);
+      // From 768 px up in the other layouts, the line follows the same rule.
+      component.phoneLayout.set('grid');
+      fillerHeight = 0.5;
+      scroller.dispatchEvent(new Event('scroll'));
+      await fixture.whenStable();
+      expect(pinned().classList).toContain('md:before:hidden');
+      expect(pinned().classList).toContain('md:before:border-t');
+    });
+
     for (const virtual of [false, true]) {
       it(`keeps keyboard navigation on phone-visible columns (virtual: ${String(virtual)})`, async () => {
         const original: PropertyDescriptor | undefined = Object.getOwnPropertyDescriptor(

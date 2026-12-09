@@ -1405,6 +1405,33 @@ const PINNED_FILL_LINE: string =
 const PINNED_FILL_LINE_DESKTOP: string =
   'md:border-t md:border-t-transparent md:before:pointer-events-none md:before:absolute md:before:inset-x-0 md:before:top-0 md:before:border-t md:before:border-(--color-border)';
 
+/* A filler left without spare height, by rows that fill or overflow the grid, still drew its line
+   along the last row under the pinned columns: on the bottom edge, next to the frame's border, and
+   its 1 px `::before` reached past the table, so the grid scrolled past its last row and was never
+   marked flush. The filler is then no line of its own; the last row only ever shows its bottom at
+   the end of the scroll, where the frame's or the pagination's border draws the line. */
+/**
+ * Constant PINNED_FILL_NO_LINE
+ *
+ * @description
+ * Removes the line of the pinned filler cell while the `fillHeight` filler has no spare height
+ * (`fillSpace`): no `::before` box, so nothing is drawn and nothing reaches past the table.
+ *
+ * @type {string}
+ */
+const PINNED_FILL_NO_LINE: string = 'before:hidden';
+
+/**
+ * Constant PINNED_FILL_NO_LINE_DESKTOP
+ *
+ * @description
+ * Removes the line of the pinned filler cell from 768 px up, where the `cards` and `grid` layouts
+ * pin.
+ *
+ * @type {string}
+ */
+const PINNED_FILL_NO_LINE_DESKTOP: string = 'md:before:hidden';
+
 /* The line under a row is drawn by the pinned cell of the row after it, and a row that no pinned
    cell follows would leave that collapsed line under its own opaque pinned cell, which covers it.
    Where an add row or the next group's header follows, that row's full-width cell makes the edge
@@ -4928,7 +4955,8 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * Builds the cell's column rule and sticky fill. Separated grids use native borders. In a
    * collapsed table the sticky cells draw their own row or column rules so they move with the cells:
    * a pinned body cell draws the line above it, never the line under it, which its clipped edge
-   * could lose.
+   * could lose. The pinned filler cell draws the line along the last row only while the filler has
+   * spare height (`fillSpace`).
    *
    * @param {string} key - Key of the cell's column (the selection column's key included).
    * @param {'head' | 'body' | 'foot' | 'fill'} part - Row group of the cell (`fill`: the `fillHeight` filler, its pinned cell drawing the line along the last row).
@@ -4952,9 +4980,12 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
     const right: boolean = key === pinned.last;
     const scroll: boolean = this.phoneLayout() === 'scroll';
     const lines: string = right ? (scroll ? PINNED_RIGHT_LINE : PINNED_RIGHT_LINE_DESKTOP) : '';
+    const fillLine: string = scroll
+      ? `${PINNED_FILL_LINE}${this.fillSpace() ? '' : ` ${PINNED_FILL_NO_LINE}`}`
+      : `${PINNED_FILL_LINE_DESKTOP}${this.fillSpace() ? '' : ` ${PINNED_FILL_NO_LINE_DESKTOP}`}`;
     const rowLines: Record<'head' | 'body' | 'foot' | 'fill', string> = scroll
-      ? { head: '', body: PINNED_ROW_LINE, foot: '', fill: PINNED_FILL_LINE }
-      : { head: '', body: PINNED_ROW_LINE_DESKTOP, foot: '', fill: PINNED_FILL_LINE_DESKTOP };
+      ? { head: '', body: PINNED_ROW_LINE, foot: '', fill: fillLine }
+      : { head: '', body: PINNED_ROW_LINE_DESKTOP, foot: '', fill: fillLine };
     return `${this.pinnedPosition()} ${fill} ${lines} ${rowLines[part]} ${groupLine}`;
   }
 

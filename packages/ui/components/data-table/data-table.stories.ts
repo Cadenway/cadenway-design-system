@@ -2028,6 +2028,21 @@ export const SheetPhone: Story = {
 };
 
 /**
+ * Function clientBottom
+ *
+ * @description
+ * Bottom of a scroller's client area in viewport coordinates: its border box bottom less its bottom
+ * border and, with classic scrollbars, the horizontal scrollbar under it. With overlay scrollbars
+ * and no border, its border box bottom.
+ *
+ * @param {HTMLElement} scroller - The scroller.
+ * @returns {number} Bottom of the client area, in CSS pixels.
+ */
+function clientBottom(scroller: HTMLElement): number {
+  return scroller.getBoundingClientRect().top + scroller.clientTop + scroller.clientHeight;
+}
+
+/**
  * The sheet with three tasks and `fillHeight`, in a flex column like the app's sheet view: the
  * grid stretches to its scroll area, the column lines run down to the footer row, and the footer
  * sits at the bottom instead of right under the last row. Virtual scrolling stays on.
@@ -2059,7 +2074,7 @@ export const SheetFillHeight: Story = {
     // The grid fills its scroll area without overflowing it, the footer at the bottom.
     await expect(scroller.scrollHeight).toBe(scroller.clientHeight);
     await expect(
-      Math.round(scroller.getBoundingClientRect().bottom - footer.getBoundingClientRect().bottom),
+      Math.round(clientBottom(scroller) - footer.getBoundingClientRect().bottom),
     ).toBeLessThanOrEqual(1);
     // The data rows keep their height; the filler takes the rest and carries the lines.
     const rows: HTMLElement[] = Array.from(
@@ -2218,7 +2233,7 @@ async function checkFillHeightOneRow(canvasElement: HTMLElement): Promise<void> 
   // The grid fills its scroll area without overflowing it, the footer at the bottom.
   await expect(scroller.scrollHeight).toBe(scroller.clientHeight);
   await expect(
-    Math.round(scroller.getBoundingClientRect().bottom - footer.getBoundingClientRect().bottom),
+    Math.round(clientBottom(scroller) - footer.getBoundingClientRect().bottom),
   ).toBeLessThanOrEqual(1);
   // The one data row keeps its height; the filler takes the rest and carries the lines.
   await expect(Math.round(row.getBoundingClientRect().height)).toBe(36);
@@ -2549,12 +2564,8 @@ async function checkGridEnd(
   if (!scroller || !frame) throw new Error('Grid frame missing');
   const flush: boolean = scroller.hasAttribute('data-cw-flush');
   if (flush) {
-    const box: DOMRect = scroller.getBoundingClientRect();
     await expect(
-      Math.abs(
-        grid.getBoundingClientRect().bottom -
-          (box.top + scroller.clientTop + scroller.clientHeight),
-      ),
+      Math.abs(grid.getBoundingClientRect().bottom - clientBottom(scroller)),
     ).toBeLessThan(1);
     const style: CSSStyleDeclaration = getComputedStyle(frame);
     await expect([
@@ -2955,7 +2966,8 @@ async function settle(element: HTMLElement): Promise<void> {
  *
  * @description
  * Lists what can draw the line under a grid's last body row: that row, its cells, and under pinned
- * columns the end row group's cell, by the color of the line each draws (`null` for none).
+ * columns the end row group's cell or the `fillHeight` filler's pinned cells, by the color of the
+ * line each draws (`null` for none, or for a hidden `::before`).
  *
  * @param {HTMLElement} grid - The grid.
  * @returns {(string | null)[]} The color of each line, or null where an element draws none.
@@ -2969,10 +2981,11 @@ function lastRowLines(grid: HTMLElement): (string | null)[] {
     const style: CSSStyleDeclaration = getComputedStyle(element);
     return style.borderBottomWidth === '0px' ? null : style.borderBottomColor;
   });
-  const end: Element | null = grid.querySelector('tbody[data-cw-end] td');
-  if (end) {
-    const style: CSSStyleDeclaration = getComputedStyle(end, '::before');
-    lines.push(style.borderTopWidth === '0px' ? null : style.borderTopColor);
+  for (const cell of grid.querySelectorAll('tbody[data-cw-end] td, tbody[data-cw-fill] td')) {
+    const style: CSSStyleDeclaration = getComputedStyle(cell, '::before');
+    lines.push(
+      style.display === 'none' || style.borderTopWidth === '0px' ? null : style.borderTopColor,
+    );
   }
   return lines;
 }
@@ -3071,11 +3084,11 @@ async function checkBottomEdge(grid: HTMLElement, { end, ring, wide }: BottomEdg
   if (wide) await expect(scroller.scrollWidth).toBeGreaterThan(scroller.clientWidth);
   const scrollbar: boolean =
     scroller.offsetHeight - scroller.clientTop * 2 - scroller.clientHeight > 2;
-  const clientBottom: number = box.top + scroller.clientTop + scroller.clientHeight;
+  const bottom: number = clientBottom(scroller);
 
   const table: DOMRect = grid.getBoundingClientRect();
   if (end === 'footer') {
-    await expect(Math.abs(table.bottom - clientBottom)).toBeLessThan(1);
+    await expect(Math.abs(table.bottom - bottom)).toBeLessThan(1);
     const footer: HTMLElement | null = grid.querySelector<HTMLElement>('tfoot [data-cw-col]');
     if (!footer) throw new Error('Footer row missing');
     await expect(getComputedStyle(footer).borderBottomWidth).toBe('0px');
@@ -3084,19 +3097,19 @@ async function checkBottomEdge(grid: HTMLElement, { end, ring, wide }: BottomEdg
   }
   if (end === 'gap' || scrollbar) {
     if (end === 'gap') {
-      await expect(table.bottom).toBeLessThan(clientBottom - 8);
+      await expect(table.bottom).toBeLessThan(bottom - 8);
     } else {
       // A classic horizontal scrollbar takes room under the client area: the rows reach its
       // bottom, and the scrollbar keeps the line under the last row off the border.
-      await expect(Math.abs(table.bottom - clientBottom)).toBeLessThan(1);
-      await expect(line - clientBottom).toBeGreaterThan(2);
+      await expect(Math.abs(table.bottom - bottom)).toBeLessThan(1);
+      await expect(line - bottom).toBeGreaterThan(2);
     }
     await waitFor(() => expect(scroller.hasAttribute('data-cw-flush')).toBe(false));
     await settle(scroller);
     const lines: (string | null)[] = lastRowLines(grid);
     await expect(lines.some((color) => color !== null && color !== TRANSPARENT)).toBe(true);
   } else {
-    await expect(Math.abs(table.bottom - clientBottom)).toBeLessThan(1);
+    await expect(Math.abs(table.bottom - bottom)).toBeLessThan(1);
     await waitFor(() => expect(scroller.hasAttribute('data-cw-flush')).toBe(true));
     await settle(scroller);
     await expect(
@@ -3122,6 +3135,7 @@ const BOTTOM_EDGES: BottomEdge[] = [
   { name: 'Edge: pagination', end: 'flush', ring: true },
   { name: 'Edge: scrolled', end: 'flush', ring: true },
   { name: 'Edge: filled and scrolled', end: 'flush', ring: true },
+  { name: 'Edge: pinned, filled and scrolled', end: 'flush', ring: true },
   { name: 'Edge: sideways scroll', end: 'flush', ring: true, wide: true },
   { name: 'Edge: free space', end: 'gap', ring: true },
   { name: 'Edge: footer', end: 'footer', ring: false },
@@ -3130,8 +3144,8 @@ const BOTTOM_EDGES: BottomEdge[] = [
 /**
  * The bottom edge of grids sized to their rows, scrolled to their end, or taller than their rows:
  * a list, a loading grid, a grouped grid with add rows and a pinned name, a sheet with `cellBorders`
- * and a pinned name, a paged grid, a `fillHeight` grid whose rows overflow it, so that its filler
- * has no height left, a grid that also scrolls sideways, a grid with a footer row. Where the rows
+ * and a pinned name, a paged grid, `fillHeight` grids whose rows overflow them, so that their filler
+ * has no height left, with and without a pinned name, a grid that also scrolls sideways, a grid with a footer row. Where the rows
  * reach the bottom, the frame's bottom border or the pagination's top border is the only line;
  * with free space under the rows, the last row keeps its line. The last row's focus ring and the
  * horizontal scrollbar stay whole.
@@ -3177,6 +3191,14 @@ export const BottomEdge: Story = {
           <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Edge: filled and scrolled"
                          [data]="tasks" [page]="null" [rowLabel]="rowLabel" fillHeight>
             ${COLUMNS}
+          </cw-data-table>
+        </div>
+        <div class="flex h-40 flex-col">
+          <cw-data-table class="flex min-h-0 flex-1 flex-col"
+                         ariaLabel="Edge: pinned, filled and scrolled" [data]="tasks" [page]="null"
+                         [rowLabel]="rowLabel" [selectable]="false" [stickyColumns]="1"
+                         phoneLayout="scroll" fillHeight>
+            ${SHEET_ROW_COLUMNS}
           </cw-data-table>
         </div>
         <div class="w-md">
