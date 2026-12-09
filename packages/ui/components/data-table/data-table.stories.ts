@@ -3121,6 +3121,7 @@ const BOTTOM_EDGES: BottomEdge[] = [
   { name: 'Edge: sheet', end: 'flush', ring: true },
   { name: 'Edge: pagination', end: 'flush', ring: true },
   { name: 'Edge: scrolled', end: 'flush', ring: true },
+  { name: 'Edge: filled and scrolled', end: 'flush', ring: true },
   { name: 'Edge: sideways scroll', end: 'flush', ring: true, wide: true },
   { name: 'Edge: free space', end: 'gap', ring: true },
   { name: 'Edge: footer', end: 'footer', ring: false },
@@ -3129,10 +3130,11 @@ const BOTTOM_EDGES: BottomEdge[] = [
 /**
  * The bottom edge of grids sized to their rows, scrolled to their end, or taller than their rows:
  * a list, a loading grid, a grouped grid with add rows and a pinned name, a sheet with `cellBorders`
- * and a pinned name, a paged grid, a grid that also scrolls sideways, a grid with a footer row.
- * Where the rows reach the bottom, the frame's bottom border or the pagination's top border is the
- * only line; with free space under the rows, the last row keeps its line. The last row's focus
- * ring and the horizontal scrollbar stay whole.
+ * and a pinned name, a paged grid, a `fillHeight` grid whose rows overflow it, so that its filler
+ * has no height left, a grid that also scrolls sideways, a grid with a footer row. Where the rows
+ * reach the bottom, the frame's bottom border or the pagination's top border is the only line;
+ * with free space under the rows, the last row keeps its line. The last row's focus ring and the
+ * horizontal scrollbar stay whole.
  */
 export const BottomEdge: Story = {
   render: () => ({
@@ -3168,6 +3170,12 @@ export const BottomEdge: Story = {
         <div class="flex h-40 flex-col">
           <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Edge: scrolled" [data]="tasks"
                          [page]="null" [rowLabel]="rowLabel">
+            ${COLUMNS}
+          </cw-data-table>
+        </div>
+        <div class="flex h-40 flex-col">
+          <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Edge: filled and scrolled"
+                         [data]="tasks" [page]="null" [rowLabel]="rowLabel" fillHeight>
             ${COLUMNS}
           </cw-data-table>
         </div>

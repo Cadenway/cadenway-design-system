@@ -2917,7 +2917,7 @@ describe('CwDataTable list view', () => {
       expect(dataRows(host)[0].parentElement?.classList).toContain('max-md:block');
     });
 
-    it('marks the scroller flush on a phone in cards, where the fillHeight filler is hidden', async () => {
+    it('marks the scroller flush where the fillHeight filler is hidden in phone cards or has no height left', async () => {
       const original: PropertyDescriptor | undefined = Object.getOwnPropertyDescriptor(
         window,
         'matchMedia',
@@ -2935,11 +2935,27 @@ describe('CwDataTable list view', () => {
         vi.spyOn(scroller, 'getBoundingClientRect').mockReturnValue({ top: 0 } as DOMRect);
         vi.spyOn(grid, 'getBoundingClientRect').mockReturnValue({ bottom: 200 } as DOMRect);
         component.fill.set(true);
+        await fixture.whenStable();
+        const filler: HTMLElement = required(
+          host.querySelector<HTMLElement>('tbody[data-cw-fill]'),
+        );
+        let fillerHeight: number = 40;
+        vi.spyOn(filler, 'getBoundingClientRect').mockImplementation(
+          () => ({ height: fillerHeight }) as DOMRect,
+        );
         window.dispatchEvent(new Event('resize'));
         scroller.dispatchEvent(new Event('scroll'));
         await fixture.whenStable();
         // From 768 px up the filler ends the grid without a line under it.
-        expect(host.querySelector('tbody[data-cw-fill]')).not.toBeNull();
+        expect(scroller.hasAttribute('data-cw-flush')).toBe(false);
+        // Rows that fill or overflow the height leave the filler none: the last row meets the edge.
+        fillerHeight = 0.5;
+        scroller.dispatchEvent(new Event('scroll'));
+        await fixture.whenStable();
+        expect(scroller.hasAttribute('data-cw-flush')).toBe(true);
+        fillerHeight = 40;
+        scroller.dispatchEvent(new Event('scroll'));
+        await fixture.whenStable();
         expect(scroller.hasAttribute('data-cw-flush')).toBe(false);
         // Below 768 px the cards layout hides the filler: the last card's line meets the border.
         mobile = true;

@@ -4232,6 +4232,19 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
   private readonly endFlush: WritableSignal<boolean> = signal(false);
 
   /**
+   * Property fillSpace
+   *
+   * @description
+   * Whether the `fillHeight` filler takes more than 1 px of height, measured with `endFlush`: rows
+   * that fill or overflow the scroll area leave it no spare height, and the last row's line then
+   * meets the bottom edge.
+   *
+   * @type {WritableSignal<boolean>}
+   * @readonly
+   */
+  private readonly fillSpace: WritableSignal<boolean> = signal(false);
+
+  /**
    * Property fillDisplayed
    *
    * @description
@@ -4252,8 +4265,9 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * @description
    * Whether the line under the grid's last row meets the frame's bottom border or the
    * pagination's top border (`data-cw-flush` on the scroller): the table meets the bottom of the
-   * scroller, and its rows end with a line, which a footer row, a displayed `fillHeight` filler
-   * and the error and empty states do not draw.
+   * scroller, and its rows end with a line, which a footer row and the error and empty states do
+   * not draw; nor does a `fillHeight` filler that is displayed and takes spare height between the
+   * last row and that edge.
    *
    * @type {Signal<boolean>}
    * @readonly
@@ -4262,7 +4276,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
     () =>
       this.endFlush() &&
       !this.footerShown() &&
-      !this.fillDisplayed() &&
+      !(this.fillDisplayed() && this.fillSpace()) &&
       (this.loading() || (this.error() === null && !this.isEmpty())),
   );
 
@@ -4620,20 +4634,39 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * @description
    * Keeps `endFlush` up to date: whether the table's bottom lies within 1 px of the bottom of the
    * scroller's client area, where the line under the last row meets the frame's or the
-   * pagination's border. Read on scroll, which browsers dispatch once per frame at most, and when
-   * the scroller or the table changes size, after layout; never during a render, and without
-   * scheduling a frame. A horizontal scrollbar that takes room under the rows separates that line
-   * from the border, so the table is not flush then.
+   * pagination's border; and `fillSpace`: whether the `fillHeight` filler still takes height
+   * there. Read on scroll, which browsers dispatch once per frame at most, when the scroller, the
+   * table or the filler changes size, and after a render that shows or hides the filler or
+   * changes the rows; always after layout, never during a render, and without scheduling a frame.
+   * A horizontal scrollbar that takes room under the rows separates that line from the border, so
+   * the table is not flush then.
    */
   private observeBottomEdge(): void {
     let stop: (() => void) | null = null;
+    let measureEdge: (() => void) | null = null;
     inject(DestroyRef).onDestroy((): void => {
       stop?.();
+    });
+    // Rows that fill the table's height shrink the filler without resizing the table.
+    afterRenderEffect({
+      read: (): void => {
+        this.fillShown();
+        this.displayedGroups();
+        measureEdge?.();
+      },
     });
     afterNextRender((): void => {
       const scroller: HTMLElement = this.scroller().nativeElement;
       const table: HTMLTableElement = this.tableRef().nativeElement;
+      let observedFill: HTMLElement | null = null;
       const measure: () => void = (): void => {
+        const filler: HTMLElement | null = table.querySelector<HTMLElement>('tbody[data-cw-fill]');
+        if (filler !== observedFill) {
+          if (observedFill) observer?.unobserve(observedFill);
+          if (filler) observer?.observe(filler);
+          observedFill = filler;
+        }
+        this.fillSpace.set(filler !== null && filler.getBoundingClientRect().height > 1);
         const bottom: number =
           scroller.getBoundingClientRect().top + scroller.clientTop + scroller.clientHeight;
         // A classic horizontal scrollbar takes room under the client area; an overlay one does not.
@@ -4652,7 +4685,9 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
       observer?.observe(scroller);
       observer?.observe(table);
       measure();
+      measureEdge = measure;
       stop = (): void => {
+        measureEdge = null;
         scroller.removeEventListener('scroll', measure);
         observer?.disconnect();
       };
