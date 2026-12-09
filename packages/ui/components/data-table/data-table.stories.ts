@@ -3033,7 +3033,9 @@ async function checkLastRowRing(grid: HTMLElement): Promise<void> {
  * border, or on the pagination's top border, which is drawn whole: no ancestor clips the scroller
  * or its horizontal scrollbar. Where the table meets the bottom of the scroller's client area, the
  * scroller is marked `data-cw-flush` and the line under the last row is transparent, so the border
- * is the one line; with free space or a scrollbar under the rows, that line is drawn. A footer row
+ * is the one line; with free space or a classic horizontal scrollbar under the rows, that line is
+ * drawn and the scroller is not marked; an overlay scrollbar takes no room and changes nothing. A
+ * footer row
  * ends the grid without a line under it. A play function cannot read pixels, so the pull request
  * records the pixel reads.
  *
@@ -3086,7 +3088,14 @@ async function checkBottomEdge(grid: HTMLElement, { end, ring, wide }: BottomEdg
     return;
   }
   if (end === 'gap' || scrollbar) {
-    await expect(table.bottom).toBeLessThan(clientBottom - (scrollbar ? 0 : 8));
+    if (end === 'gap') {
+      await expect(table.bottom).toBeLessThan(clientBottom - 8);
+    } else {
+      // A classic horizontal scrollbar takes room under the client area: the rows reach its
+      // bottom, and the scrollbar keeps the line under the last row off the border.
+      await expect(Math.abs(table.bottom - clientBottom)).toBeLessThan(1);
+      await expect(line - clientBottom).toBeGreaterThan(2);
+    }
     await waitFor(() => expect(scroller.hasAttribute('data-cw-flush')).toBe(false));
     await settle(scroller);
     const lines: (string | null)[] = lastRowLines(grid);
@@ -3191,6 +3200,59 @@ export const BottomEdge: Story = {
         within(light(canvasElement)).getByRole('grid', { name: edge.name }),
         edge,
       );
+    }
+  },
+};
+
+/**
+ * Constant PHONE_BOTTOM_EDGES
+ *
+ * @description
+ * The grids of the `BottomEdgePhone` story and what ends each of them.
+ *
+ * @type {BottomEdge[]}
+ */
+const PHONE_BOTTOM_EDGES: BottomEdge[] = [
+  { name: 'Bord mobile : remplissage', end: 'flush', ring: true },
+  { name: 'Bord mobile : espace libre', end: 'gap', ring: false },
+];
+
+/**
+ * The bottom edge on a 375 px phone in the default `cards` layout with `fillHeight`, which hides
+ * the filler there: the cards of a grid scrolled to its end reach the frame's bottom border, which
+ * is the only line, and a grid taller than its cards keeps the line under its last card.
+ */
+export const BottomEdgePhone: Story = {
+  parameters: { viewport: { options: SHEET_VIEWPORTS } },
+  globals: { viewport: { value: 'phone375', isRotated: false } },
+  render: () => ({
+    props: { ...SHEET_PROPS, few: (SHEET_PROPS['tasks'] as unknown[]).slice(0, 2) },
+    template: `
+      <div class="flex w-full flex-col gap-6">
+        <div class="flex h-60 flex-col">
+          <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Bord mobile : remplissage"
+                         [data]="tasks" [page]="null" [rowLabel]="rowLabel" fillHeight>
+            ${COLUMNS}
+          </cw-data-table>
+        </div>
+        <div class="flex h-120 flex-col">
+          <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Bord mobile : espace libre"
+                         [data]="few" [page]="null" [rowLabel]="rowLabel" fillHeight>
+            ${COLUMNS}
+          </cw-data-table>
+        </div>
+      </div>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    for (const edge of PHONE_BOTTOM_EDGES) {
+      const grid: HTMLElement = within(light(canvasElement)).getByRole('grid', {
+        name: edge.name,
+      });
+      // The filler stays in the DOM, hidden at this width.
+      const filler: HTMLElement | null = grid.querySelector<HTMLElement>('tbody[data-cw-fill]');
+      if (!filler) throw new Error('Filler missing');
+      await expect(getComputedStyle(filler).display).toBe('none');
+      await checkBottomEdge(grid, edge);
     }
   },
 };

@@ -8,6 +8,7 @@ top of the frame's bottom border, or of the pagination's top border, and the edg
 line. The table now measures, on scroll and on resize, whether its bottom meets the bottom of the
 scroller, marks the scroller `data-cw-flush` while it does, and then draws the line under the last
 row transparent, with or without `cellBorders`, pinned columns, groups, add rows or `virtual`, at
-fractional device pixel ratios too. Nothing is clipped: the last row's focus ring and a horizontal
-scrollbar stay whole. With free space or a horizontal scrollbar under the rows, or once scrolled
-away from the end, the last row keeps its line; a grid with a footer row is unchanged.
+fractional device pixel ratios too, and in the phone `cards` layout, where `fillHeight` hides its
+filler. Nothing is clipped: the last row's focus ring and a horizontal scrollbar stay whole. With
+free space or a classic horizontal scrollbar under the rows, or once scrolled away from the end,
+the last row keeps its line; a grid with a footer row is unchanged.

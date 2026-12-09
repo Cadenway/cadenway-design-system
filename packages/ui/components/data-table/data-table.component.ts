@@ -4232,13 +4232,28 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
   private readonly endFlush: WritableSignal<boolean> = signal(false);
 
   /**
+   * Property fillDisplayed
+   *
+   * @description
+   * Whether the `fillHeight` filler is rendered and displayed at the current breakpoint: below
+   * 768 px the `cards` layout hides it (`max-md:hidden`, the same `(width < 48rem)` query as
+   * `phoneViewport`) and the table keeps the height of its cards.
+   *
+   * @type {Signal<boolean>}
+   * @readonly
+   */
+  private readonly fillDisplayed: Signal<boolean> = computed(
+    () => this.fillShown() && !(this.cards() && this.phoneViewport()),
+  );
+
+  /**
    * Property bottomFlush
    *
    * @description
    * Whether the line under the grid's last row meets the frame's bottom border or the
    * pagination's top border (`data-cw-flush` on the scroller): the table meets the bottom of the
-   * scroller, and its rows end with a line, which a footer row, the `fillHeight` filler and the
-   * error and empty states do not draw.
+   * scroller, and its rows end with a line, which a footer row, a displayed `fillHeight` filler
+   * and the error and empty states do not draw.
    *
    * @type {Signal<boolean>}
    * @readonly
@@ -4247,7 +4262,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
     () =>
       this.endFlush() &&
       !this.footerShown() &&
-      !this.fillShown() &&
+      !this.fillDisplayed() &&
       (this.loading() || (this.error() === null && !this.isEmpty())),
   );
 

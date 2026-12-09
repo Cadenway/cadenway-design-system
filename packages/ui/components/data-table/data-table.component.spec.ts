@@ -2366,6 +2366,7 @@ describe('keyboard labels in the bulk bar', () => {
       [error]="error()"
       [phoneLayout]="phoneLayout()"
       [phoneColumns]="['estimate']"
+      [fillHeight]="fill()"
       [(collapsed)]="collapsed"
       (rowAdd)="added.push($event)"
       (nearEnd)="nearEnds.set(nearEnds() + 1)"
@@ -2400,6 +2401,17 @@ class ListHost {
    * @readonly
    */
   public readonly data: WritableSignal<readonly Task[]> = signal<readonly Task[]>(TASKS);
+
+  /**
+   * Property fill
+   *
+   * @description
+   * Whether the grid stretches to its scroll area with a filler below the rows.
+   *
+   * @type {WritableSignal<boolean>}
+   * @readonly
+   */
+  public readonly fill: WritableSignal<boolean> = signal(false);
 
   /**
    * Property virtual
@@ -2917,6 +2929,45 @@ describe('CwDataTable list view', () => {
       expect(host.querySelector('thead')?.classList).toContain('max-md:hidden');
       expect(dataRows(host)[0].classList).toContain('max-md:flex');
       expect(dataRows(host)[0].parentElement?.classList).toContain('max-md:block');
+    });
+
+    it('marks the scroller flush on a phone in cards, where the fillHeight filler is hidden', async () => {
+      const original: PropertyDescriptor | undefined = Object.getOwnPropertyDescriptor(
+        window,
+        'matchMedia',
+      );
+      let mobile: boolean = false;
+      Object.defineProperty(window, 'matchMedia', {
+        configurable: true,
+        value: () => ({ matches: mobile }),
+      });
+      try {
+        const grid: HTMLElement = one(host, 'grid', 'Liste Produit');
+        const scroller: HTMLElement = required(grid.parentElement);
+        Object.defineProperty(scroller, 'clientHeight', { configurable: true, value: 200 });
+        Object.defineProperty(scroller, 'offsetHeight', { configurable: true, value: 200 });
+        vi.spyOn(scroller, 'getBoundingClientRect').mockReturnValue({ top: 0 } as DOMRect);
+        vi.spyOn(grid, 'getBoundingClientRect').mockReturnValue({ bottom: 200 } as DOMRect);
+        component.fill.set(true);
+        window.dispatchEvent(new Event('resize'));
+        scroller.dispatchEvent(new Event('scroll'));
+        await fixture.whenStable();
+        // From 768 px up the filler ends the grid without a line under it.
+        expect(host.querySelector('tbody[data-cw-fill]')).not.toBeNull();
+        expect(scroller.hasAttribute('data-cw-flush')).toBe(false);
+        // Below 768 px the cards layout hides the filler: the last card's line meets the border.
+        mobile = true;
+        window.dispatchEvent(new Event('resize'));
+        await fixture.whenStable();
+        expect(scroller.hasAttribute('data-cw-flush')).toBe(true);
+        // The grid layout keeps its filler on a phone.
+        component.phoneLayout.set('grid');
+        await fixture.whenStable();
+        expect(scroller.hasAttribute('data-cw-flush')).toBe(false);
+      } finally {
+        if (original) Object.defineProperty(window, 'matchMedia', original);
+        else Reflect.deleteProperty(window, 'matchMedia');
+      }
     });
 
     for (const virtual of [false, true]) {
