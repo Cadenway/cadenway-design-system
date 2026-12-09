@@ -25,7 +25,7 @@ import type { CwMarkdownTaskToggle } from './markdown.types';
  *
  * @description
  * Shows stored Markdown as formatted text: a comment, a task description, a document in reading
- * mode (mockup App.dc.html, "Texte riche").
+ * mode (mockup App.dc.html, rich text section).
  *
  * Reads the Cadenway grammar (the one `cw-block-editor` writes): headings, paragraphs and line
  * breaks, `**bold**`, `*italic*`, `__underline__`, `~~strike~~`, `` `code` ``, links, bullet,

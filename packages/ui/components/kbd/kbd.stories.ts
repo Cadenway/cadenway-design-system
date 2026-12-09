@@ -93,13 +93,13 @@ export const Keys: Story = {
   render: () => ({
     template: `
       <div class="flex flex-wrap items-center gap-2">
-        <kbd cwKbd>C</kbd><kbd cwKbd>?</kbd><kbd cwKbd>Échap</kbd><kbd cwKbd>Entrée</kbd>
-        <kbd cwKbd>Tab</kbd><kbd cwKbd>Suppr</kbd><kbd cwKbd>↑</kbd><kbd cwKbd>↓</kbd>
+        <kbd cwKbd>C</kbd><kbd cwKbd>?</kbd><kbd cwKbd>Esc</kbd><kbd cwKbd>Enter</kbd>
+        <kbd cwKbd>Tab</kbd><kbd cwKbd>Del</kbd><kbd cwKbd>↑</kbd><kbd cwKbd>↓</kbd>
       </div>`,
   }),
 };
 
-/** A combination (keys side by side, no « + ») and a sequence (« puis » between the steps). */
+/** A combination (keys side by side, no “+”) and a sequence (“then” between the steps). */
 export const CombinationAndSequence: Story = {
   render: () => ({
     template: `
@@ -108,14 +108,14 @@ export const CombinationAndSequence: Story = {
         <span class="text-xs text-muted-foreground">Windows, Linux</span>
         <kbd cwKbdGroup><kbd cwKbd>⌘</kbd><kbd cwKbd>K</kbd></kbd>
         <span class="text-xs text-muted-foreground">macOS</span>
-        <kbd cwKbdGroup><kbd cwKbd>Ctrl</kbd><kbd cwKbd>Maj</kbd><kbd cwKbd>P</kbd></kbd>
-        <span class="text-xs text-muted-foreground">trois touches</span>
+        <kbd cwKbdGroup><kbd cwKbd>Ctrl</kbd><kbd cwKbd>Shift</kbd><kbd cwKbd>P</kbd></kbd>
+        <span class="text-xs text-muted-foreground">three keys</span>
         <cw-shortcut keys="g i" />
-        <span class="text-xs text-muted-foreground">séquence</span>
+        <span class="text-xs text-muted-foreground">sequence</span>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-    await expect(within(light(canvasElement)).getByText('G puis I')).toBeInTheDocument();
+    await expect(within(light(canvasElement)).getByText('G then I')).toBeInTheDocument();
   },
 };
 
@@ -139,7 +139,7 @@ export const InMenu: Story = {
     template: `
       <div class="w-60 rounded-lg border bg-popover p-1 text-popover-foreground shadow-md">
         <div class="flex items-center gap-2 rounded-md bg-accent px-2 py-1.5 text-sm">
-          Supprimer <cw-shortcut class="ml-auto" keys="delete" />
+          Delete <cw-shortcut class="ml-auto" keys="delete" />
         </div>
       </div>`,
   }),
@@ -150,43 +150,43 @@ export const InTooltip: Story = {
   render: () => ({
     template: `
       <div class="flex w-max items-center gap-2 rounded-md bg-foreground px-2.5 py-1.5 text-xs text-background dark:border dark:bg-popover dark:text-popover-foreground dark:[&_kbd]:bg-secondary dark:[&_kbd]:text-muted-foreground">
-        Rechercher <cw-shortcut keys="mod+K" variant="inverse" size="sm" />
+        Search <cw-shortcut keys="mod+K" variant="inverse" size="sm" />
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-    await expect(within(light(canvasElement)).getByText('Contrôle K')).toBeInTheDocument();
+    await expect(within(light(canvasElement)).getByText('Control K')).toBeInTheDocument();
   },
 };
 
-/** In a sentence (`align-middle`) and in the shortcuts dialog (`xl`, mockup « Raccourcis
- *  clavier »). */
+/** In a sentence (`align-middle`) and in the keyboard shortcuts dialog (`xl`, mockup
+ *  `App.dc.html`). */
 export const InText: Story = {
   render: () => ({
     template: `
       <div class="grid gap-3">
-        <p class="text-sm text-muted-foreground">Appuyez sur <kbd cwKbd>?</kbd> pour afficher tous les raccourcis.</p>
+        <p class="text-sm text-muted-foreground">Press <kbd cwKbd>?</kbd> to show all shortcuts.</p>
         <dl class="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-2 text-sm [&>dd]:justify-self-end">
-          <dt>Créer une tâche</dt><dd><cw-shortcut keys="c" size="xl" /></dd>
-          <dt>Aller à la boîte de réception</dt><dd><cw-shortcut keys="g i" size="xl" /></dd>
-          <dt>Fermer le panneau</dt><dd><cw-shortcut keys="esc" size="xl" /></dd>
+          <dt>Create a task</dt><dd><cw-shortcut keys="c" size="xl" /></dd>
+          <dt>Go to inbox</dt><dd><cw-shortcut keys="g i" size="xl" /></dd>
+          <dt>Close the panel</dt><dd><cw-shortcut keys="esc" size="xl" /></dd>
         </dl>
       </div>`,
   }),
 };
 
 /** A key inside each button variant: the solid `default` and `destructive` buttons draw it as the
- *  inverse key by themselves (mockup `App.dc.html`, « Créer la tâche Ctrl Entrée »), the others keep
+ *  inverse key by themselves (mockup `App.dc.html`, the create-task button with Ctrl Enter), the others keep
  *  the flat key. The play function checks the drawn style in both themes. */
 export const InButtons: Story = {
   render: () => ({
     template: `
       <div class="flex flex-wrap items-center gap-2">
-        <button cwButton>Créer la tâche <cw-shortcut keys="ctrl+enter" /></button>
-        <button cwButton variant="destructive">Supprimer <cw-shortcut keys="ctrl+delete" /></button>
-        <button cwButton variant="outline">Filtrer <cw-shortcut keys="f" /></button>
-        <button cwButton variant="secondary">Dupliquer <cw-shortcut keys="mod+d" /></button>
-        <button cwButton variant="ghost">Annuler <cw-shortcut keys="esc" /></button>
-        <button cwButton>Rechercher <kbd cwKbd variant="inverse">K</kbd></button>
+        <button cwButton>Create task <cw-shortcut keys="ctrl+enter" /></button>
+        <button cwButton variant="destructive">Delete <cw-shortcut keys="ctrl+delete" /></button>
+        <button cwButton variant="outline">Filter <cw-shortcut keys="f" /></button>
+        <button cwButton variant="secondary">Duplicate <cw-shortcut keys="mod+d" /></button>
+        <button cwButton variant="ghost">Cancel <cw-shortcut keys="esc" /></button>
+        <button cwButton>Search <kbd cwKbd variant="inverse">K</kbd></button>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {

@@ -127,8 +127,8 @@ describe('CwAvatar', () => {
   it('names an unknown person and a deactivated account', () => {
     const [, unknown, samuel]: HTMLElement[] = avatars();
 
-    expect(spoken(unknown)).toBe('Utilisateur inconnu');
-    expect(samuel.getAttribute('title')).toBe('Samuel Roux (désactivé)');
+    expect(spoken(unknown)).toBe('Unknown user');
+    expect(samuel.getAttribute('title')).toBe('Samuel Roux (deactivated)');
     expect(samuel.hasAttribute('data-disabled')).toBe(true);
   });
 
@@ -161,18 +161,18 @@ describe('CwAvatar', () => {
   it('reads the presence, never by color alone', async () => {
     component.presence.set('online');
     await fixture.whenStable();
-    expect(spoken(avatars()[0])).toBe('Inès Duval (en ligne)');
+    expect(spoken(avatars()[0])).toBe('Inès Duval (online)');
 
     component.presence.set('away');
     await fixture.whenStable();
-    expect(spoken(avatars()[0])).toBe('Inès Duval (absent)');
+    expect(spoken(avatars()[0])).toBe('Inès Duval (away)');
   });
 
   it('reads the do-not-disturb and invisible presences', async () => {
     component.presence.set('dnd');
     await fixture.whenStable();
-    expect(spoken(avatars()[0])).toBe('Inès Duval (ne pas déranger)');
-    expect(avatars()[0].getAttribute('title')).toBe('Inès Duval (ne pas déranger)');
+    expect(spoken(avatars()[0])).toBe('Inès Duval (do not disturb)');
+    expect(avatars()[0].getAttribute('title')).toBe('Inès Duval (do not disturb)');
 
     component.presence.set('invisible');
     await fixture.whenStable();
@@ -221,24 +221,24 @@ describe('provideCwAvatarLabels', () => {
   it('uses supplied text in the hosted declarations', () => {
     TestBed.configureTestingModule({
       imports: [Host],
-      providers: [provideCwAvatarLabels({ unknown: 'Unknown user' })],
+      providers: [provideCwAvatarLabels({ unknown: 'Someone' })],
     });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.detectChanges();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
-    expect(host.textContent).toContain('Unknown user');
+    expect(host.textContent).toContain('Someone');
   });
 
   it('reads provided presence texts', async () => {
     TestBed.configureTestingModule({
       imports: [Host],
-      providers: [provideCwAvatarLabels({ dnd: 'do not disturb', invisible: 'invisible' })],
+      providers: [provideCwAvatarLabels({ dnd: 'busy', invisible: 'hidden' })],
     });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.componentInstance.presence.set('dnd');
     fixture.detectChanges();
     await fixture.whenStable();
     const ines: Element | null = (fixture.nativeElement as HTMLElement).querySelector('cw-avatar');
-    expect(ines?.getAttribute('title')).toBe('Inès Duval (do not disturb)');
+    expect(ines?.getAttribute('title')).toBe('Inès Duval (busy)');
   });
 });

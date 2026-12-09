@@ -92,7 +92,7 @@ export const Types: Story = {
       <div class="grid max-w-2xl grid-cols-2 gap-3">
         <cw-attachment name="capture-excel.png" [fileSize]="319488" href="#capture" />
         <cw-attachment name="specs-export.pdf" [fileSize]="2516582" href="#specs" />
-        <cw-attachment name="export-taches.csv" [fileSize]="49152" href="#export" />
+        <cw-attachment name="tasks-export.csv" [fileSize]="49152" href="#export" />
         <cw-attachment name="PR #412 · Forcer l'UTF-8" type="link" href="https://github.com/cadenway/web/pull/412" />
       </div>`,
   }),
@@ -105,7 +105,7 @@ export const UploadStates: Story = {
       <div class="grid max-w-3xl grid-cols-3 gap-3">
         <cw-attachment name="export-sprint-14.csv" state="uploading" [progress]="64" />
         <cw-attachment name="guide-installation.pdf" state="processing" />
-        <cw-attachment name="demo-import.mp4" state="error" error="Trop volumineux (max. 50 Mo)" />
+        <cw-attachment name="demo-import.mp4" state="error" error="Too large (max. 50 MB)" />
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -126,7 +126,7 @@ export const Compact: Story = {
       <div class="flex max-w-2xl flex-wrap gap-2">
         <cw-attachment size="sm" name="capture-excel.png" [fileSize]="319488" />
         <cw-attachment size="sm" name="specs-export.pdf" [fileSize]="2516582" />
-        <cw-attachment size="sm" name="export-taches.csv" [fileSize]="49152" />
+        <cw-attachment size="sm" name="tasks-export.csv" [fileSize]="49152" />
         <cw-attachment size="sm" name="PR #412" type="link" href="https://github.com/cadenway/web/pull/412" />
         <cw-attachment size="sm" name="export-sprint-14.csv" state="uploading" [progress]="64" />
         <cw-attachment size="sm" name="guide-installation.pdf" state="processing" />
@@ -140,29 +140,29 @@ export const Thumbnails: Story = {
   render: () => ({
     template: `
       <div class="flex flex-wrap gap-3">
-        <cw-attachment orientation="vertical" name="maquette-calendrier.png" [fileSize]="1258291" />
+        <cw-attachment orientation="vertical" name="calendar-mockup.png" [fileSize]="1258291" />
         <cw-attachment orientation="vertical" name="specs-export.pdf" [fileSize]="2516582" />
-        <cw-attachment orientation="vertical" name="export-taches.csv" [fileSize]="49152" />
+        <cw-attachment orientation="vertical" name="tasks-export.csv" [fileSize]="49152" />
         <cw-attachment orientation="vertical" name="PR #412 · Forcer l'UTF-8" type="link" href="https://github.com/cadenway/web/pull/412" />
-        <cw-attachment orientation="vertical" name="vue-semaine.png" state="uploading" [progress]="40" />
-        <cw-attachment orientation="vertical" name="demo-import.mp4" state="error" error="Trop volumineux" />
+        <cw-attachment orientation="vertical" name="week-view.png" state="uploading" [progress]="40" />
+        <cw-attachment orientation="vertical" name="demo-import.mp4" state="error" error="Too large" />
       </div>`,
   }),
 };
 
 /**
  * Thumbnails with their uploader and upload time after the size (mockup `App.dc.html`, attachments
- * of a task: « 312 Ko · Inès · 6 nov. »); a `Date` is worded in the provided locale.
+ * of a task: “312 KB · Inès · Nov 6”); a `Date` is worded in the provided locale.
  */
 export const Uploader: Story = {
   render: () => ({
     props: { justNow: new Date(), yesterday: new Date(Date.now() - 86_400_000) },
     template: `
       <div class="flex flex-wrap gap-3">
-        <cw-attachment orientation="vertical" name="maquette-connexion.png" [fileSize]="319488" uploadedBy="Inès" uploadedAt="6 nov." />
+        <cw-attachment orientation="vertical" name="login-mockup.png" [fileSize]="319488" uploadedBy="Inès" uploadedAt="Nov 6" />
         <cw-attachment orientation="vertical" name="parcours-sso.pdf" [fileSize]="2516582" uploadedBy="Camille" [uploadedAt]="yesterday" />
-        <cw-attachment orientation="vertical" name="captures-erreurs.zip" [fileSize]="4194304" uploadedBy="Inès" [uploadedAt]="justNow" />
-        <cw-attachment class="w-72" name="specs-oidc.docx" [fileSize]="88064" uploadedBy="Hugo" uploadedAt="3 nov." />
+        <cw-attachment orientation="vertical" name="error-screenshots.zip" [fileSize]="4194304" uploadedBy="Inès" [uploadedAt]="justNow" />
+        <cw-attachment class="w-72" name="specs-oidc.docx" [fileSize]="88064" uploadedBy="Hugo" uploadedAt="Nov 3" />
       </div>`,
   }),
 };
@@ -197,15 +197,15 @@ const SCREENSHOT: string = `data:image/svg+xml,${encodeURIComponent(
  */
 const FILES: readonly CwAttachmentViewerItem[] = [
   {
-    name: 'maquette-connexion.png',
+    name: 'login-mockup.png',
     src: SCREENSHOT,
     fileSize: 319488,
     uploadedBy: 'Inès',
-    uploadedAt: '6 nov.',
+    uploadedAt: 'Nov 6',
   },
-  { name: 'parcours-sso.pdf', fileSize: 2516582, uploadedBy: 'Camille', uploadedAt: '5 nov.' },
-  { name: 'captures-erreurs.zip', fileSize: 4194304, uploadedBy: 'Inès', uploadedAt: 'hier' },
-  { name: 'specs-oidc.docx', fileSize: 88064, uploadedBy: 'Hugo', uploadedAt: '3 nov.' },
+  { name: 'parcours-sso.pdf', fileSize: 2516582, uploadedBy: 'Camille', uploadedAt: 'Nov 5' },
+  { name: 'error-screenshots.zip', fileSize: 4194304, uploadedBy: 'Inès', uploadedAt: 'yesterday' },
+  { name: 'specs-oidc.docx', fileSize: 88064, uploadedBy: 'Hugo', uploadedAt: 'Nov 3' },
 ];
 
 /**
@@ -247,31 +247,29 @@ const VIEWER: string = `
  */
 async function openViewer(canvasElement: HTMLElement, name: string): Promise<HTMLElement> {
   await userEvent.click(within(light(canvasElement)).getByRole('button', { name }));
-  return within(document.body).findByRole('dialog', { name: `Aperçu : ${name}` });
+  return within(document.body).findByRole('dialog', { name: `Preview: ${name}` });
 }
 
 /** Viewer on an image: header with size, uploader, time, position and download; image contained. */
 export const ViewerImage: Story = {
   render: () => ({ props: { files: FILES }, template: VIEWER }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-    const viewer: HTMLElement = await openViewer(canvasElement, 'maquette-connexion.png');
-    await expect(
-      within(viewer).getByRole('img', { name: 'maquette-connexion.png' }),
-    ).toBeInTheDocument();
-    await expect(within(viewer).getByRole('button', { name: 'Fichier précédent' })).toBeDisabled();
+    const viewer: HTMLElement = await openViewer(canvasElement, 'login-mockup.png');
+    await expect(within(viewer).getByRole('img', { name: 'login-mockup.png' })).toBeInTheDocument();
+    await expect(within(viewer).getByRole('button', { name: 'Previous file' })).toBeDisabled();
   },
 };
 
-/** Viewer on a file it cannot draw: icon, name, unavailable text and « Télécharger · 2,4 Mo ». */
+/** Viewer on a file it cannot draw: icon, name, unavailable text and “Download · 2.4 MB”. */
 export const ViewerFile: Story = {
   render: () => ({ props: { files: FILES }, template: VIEWER }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const viewer: HTMLElement = await openViewer(canvasElement, 'parcours-sso.pdf');
     await expect(
-      within(viewer).getByText('Aperçu indisponible pour ce type de fichier.'),
+      within(viewer).getByText('Preview not available for this file type.'),
     ).toBeInTheDocument();
     await expect(
-      within(viewer).getByRole('button', { name: 'Télécharger · 2,4 Mo' }),
+      within(viewer).getByRole('button', { name: 'Download · 2.4 MB' }),
     ).toBeInTheDocument();
   },
 };
@@ -284,16 +282,16 @@ export const ViewerKeyboard: Story = {
   render: () => ({ props: { files: FILES }, template: VIEWER }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const tile: HTMLElement = within(light(canvasElement)).getByRole('button', {
-      name: 'captures-erreurs.zip',
+      name: 'error-screenshots.zip',
     });
-    const viewer: HTMLElement = await openViewer(canvasElement, 'captures-erreurs.zip');
+    const viewer: HTMLElement = await openViewer(canvasElement, 'error-screenshots.zip');
     await waitFor(() =>
-      expect(within(viewer).getByRole('button', { name: 'Fermer l’aperçu' })).toHaveFocus(),
+      expect(within(viewer).getByRole('button', { name: 'Close preview' })).toHaveFocus(),
     );
 
     await userEvent.keyboard('{ArrowRight}');
     await expect(within(viewer).getByText('4 / 4')).toBeInTheDocument();
-    await expect(within(viewer).getByRole('button', { name: 'Fichier suivant' })).toBeDisabled();
+    await expect(within(viewer).getByRole('button', { name: 'Next file' })).toBeDisabled();
     await userEvent.keyboard('{ArrowRight}');
     await expect(within(viewer).getByText('4 / 4')).toBeInTheDocument();
     await userEvent.keyboard('{ArrowLeft}{ArrowLeft}{ArrowLeft}');
@@ -317,8 +315,8 @@ export const Keyboard: Story = {
     await userEvent.tab();
     await expect(scope.getByRole('link', { name: 'specs-export.pdf' })).toHaveFocus();
     await userEvent.tab();
-    await expect(scope.getByRole('link', { name: 'Télécharger specs-export.pdf' })).toHaveFocus();
+    await expect(scope.getByRole('link', { name: 'Download specs-export.pdf' })).toHaveFocus();
     await userEvent.tab();
-    await expect(scope.getByRole('button', { name: 'Retirer specs-export.pdf' })).toHaveFocus();
+    await expect(scope.getByRole('button', { name: 'Remove specs-export.pdf' })).toHaveFocus();
   },
 };

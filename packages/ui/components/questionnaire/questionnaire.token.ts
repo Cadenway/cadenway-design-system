@@ -167,7 +167,7 @@ export interface QuestionRef {
    * Method letterOf
    *
    * @description
-   * Letter of a choice (« A »), or empty without shortcuts.
+   * Letter of a choice (“A”), or empty without shortcuts.
    *
    * @param {ChoiceRef} choice - Choice associated with the operation.
    * @returns {string} Choice shortcut letter, or an empty string when shortcuts are disabled.
@@ -219,7 +219,7 @@ export interface QuestionRef {
    * Method answer
    *
    * @description
-   * The answer, « Autre » replaced by its text; `null` when unanswered.
+   * The answer, “Other” replaced by its text; `null` when unanswered.
    * @returns {string | string[] | null} Answer value, or null when unanswered.
    */
   answer(): string | string[] | null;

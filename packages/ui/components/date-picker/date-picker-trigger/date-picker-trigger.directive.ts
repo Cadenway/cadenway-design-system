@@ -8,8 +8,8 @@ import type { CwDatePickerTriggerContext } from '../date-picker.types';
  *
  * @description
  * Replaces the content of the `button` variant's trigger: `<ng-template cwDatePickerTrigger
- * let-value let-text="text">` inside a `cw-date-picker` draws the icon and the text (« Demain ·
- * 12 nov. » in the tone of a due date; mockup `App.dc.html`, task creation) in place of the
+ * let-value let-text="text">` inside a `cw-date-picker` draws the icon and the text (“Tomorrow ·
+ * Nov 12” in the tone of a due date; mockup `App.dc.html`, task creation) in place of the
  * calendar icon and the short date or `placeholder`. The trigger's size, states, keyboard and
  * panel stay the brick's. With `ariaLabel`, the trigger is named by that label, a comma, then the
  * template's text, so keep it meaningful (icons `aria-hidden`). The `input` variant ignores it.

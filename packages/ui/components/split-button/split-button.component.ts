@@ -53,8 +53,8 @@ const TOGGLE: string = `group/toggle relative isolate inline-flex w-6 shrink-0 i
  * choice, as the task status button of the mockup (`App.dc.html`: a click moves the status to the
  * next one, the caret lists them all). The content is the main half's visual (an icon and the
  * current value); `label` is its accessible name, since the content names the value and not the
- * action (« Statut : En cours. Passer à « En revue » »), and `tooltip` its tooltip (`label` by
- * default; « Passer à « En revue » » in the mockup). A click on the main half emits `triggered`;
+ * action (“Status: In progress. Move to ‘In review’”), and `tooltip` its tooltip (`label` by
+ * default; “Move to ‘In review’” in the mockup). A click on the main half emits `triggered`;
  * `arrow` shows a → hint on hover and keyboard focus, for an action that moves to a next value.
  * With `opensMenu`, the main half opens the menu instead (the mockup's status without a next one).
  *
@@ -62,7 +62,7 @@ const TOGGLE: string = `group/toggle relative isolate inline-flex w-6 shrink-0 i
  * placed against the whole split button (its `align` and `side` apply), and the caret behaves as a
  * menu button: `aria-haspopup`, `aria-expanded`, `aria-controls` while open, a click toggles it,
  * Enter and Space open it on its first item, ↓ on the first, ↑ on the last, Escape closes it and
- * gives the focus back. The caret is named by `menuLabel` (« Plus d’options » by default, or the
+ * gives the focus back. The caret is named by `menuLabel` (“More options” by default, or the
  * text of `provideCwSplitButtonLabels`). Both halves are their own Tab stop; `disabled` disables
  * both, dims the whole block and closes an open menu. No business logic: the consumer decides
  * what the quick action does. Style hook: `data-disabled` on the host.
@@ -84,8 +84,8 @@ export class CwSplitButton {
    * Property label
    *
    * @description
-   * Accessible name of the main half: what it does, for example « Statut : En cours. Passer à
-   * « En revue » ».
+   * Accessible name of the main half: what it does, for example “Status: In progress. Move to
+   * ‘In review’”.
    *
    * @type {InputSignal<string>}
    * @readonly
@@ -96,7 +96,7 @@ export class CwSplitButton {
    * Property tooltip
    *
    * @description
-   * Tooltip of the main half, for example « Passer à « En revue » »; `label` when not given.
+   * Tooltip of the main half, for example “Move to ‘In review’”; `label` when not given.
    *
    * @type {InputSignal<string | undefined>}
    * @readonly
@@ -107,7 +107,7 @@ export class CwSplitButton {
    * Property menuLabel
    *
    * @description
-   * Accessible name and tooltip of the caret half, for example « Choisir un statut ».
+   * Accessible name and tooltip of the caret half, for example “Choose a status”.
    *
    * @type {InputSignal<string>}
    * @readonly

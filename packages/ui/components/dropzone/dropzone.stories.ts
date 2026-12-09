@@ -115,7 +115,7 @@ function dragOver(zone: Element, files: File[]): void {
   );
 }
 
-/** At rest: icon tile, title, « parcourez » and the limit. */
+/** At rest: icon tile, title, “browse” and the limit. */
 export const Idle: Story = {
   render: () => ({
     template: `<cw-dropzone class="max-w-sm" accept=".png,.jpg,.pdf,.fig,.csv" />`,
@@ -135,7 +135,7 @@ export const Compact: Story = {
   },
 };
 
-/** Files dragged over the zone: « Relâchez pour joindre » and their number. */
+/** Files dragged over the zone: “Release to attach” and their number. */
 export const DragOver: Story = {
   render: () => ({
     template: `<cw-dropzone class="max-w-sm" accept=".png,.pdf" />`,
@@ -148,7 +148,7 @@ export const DragOver: Story = {
     ]);
 
     await waitFor(() => expect(zone).toHaveAttribute('data-state', 'over'));
-    await expect(zone).toHaveTextContent('2 fichiers');
+    await expect(zone).toHaveTextContent('2 files');
   },
 };
 
@@ -166,21 +166,21 @@ export const RejectWhileDragging: Story = {
   },
 };
 
-/** Keyboard: Tab reaches « parcourez » and the whole zone shows the focus ring. */
+/** Keyboard: Tab reaches “browse” and the whole zone shows the focus ring. */
 export const Keyboard: Story = {
   render: () => ({
     template: `<cw-dropzone class="max-w-sm" />`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const browse: HTMLElement = within(light(canvasElement)).getByRole('button', {
-      name: 'parcourez les fichiers (50 Mo max.)',
+      name: 'browse files (50 MB max.)',
     });
     await userEvent.tab();
     await expect(browse).toHaveFocus();
   },
 };
 
-/** Disabled once the limit is reached: « Limite atteinte : 10 fichiers », `aria-disabled`. */
+/** Disabled once the limit is reached: “Limit reached: 10 files”, `aria-disabled`. */
 export const LimitReached: Story = {
   render: () => ({
     template: `
@@ -196,9 +196,9 @@ export const UploadQueue: Story = {
   render: () => ({
     template: `
       <ul class="grid max-w-md gap-2">
-        <cw-dropzone-file name="maquette-accueil.fig" [size]="2516582" state="done" />
-        <cw-dropzone-file name="export-taches.csv" [size]="499712" state="uploading" [progress]="64" />
-        <cw-dropzone-file name="captures-sprint-14.zip" [size]="7340032" state="queued" />
+        <cw-dropzone-file name="home-mockup.fig" [size]="2516582" state="done" />
+        <cw-dropzone-file name="tasks-export.csv" [size]="499712" state="uploading" [progress]="64" />
+        <cw-dropzone-file name="sprint-14-screenshots.zip" [size]="7340032" state="queued" />
       </ul>`,
   }),
 };
@@ -209,8 +209,8 @@ export const Errors: Story = {
     template: `
       <ul class="grid max-w-md gap-2">
         <cw-dropzone-file name="demo-import.mp4" [size]="85983232" state="error" error="Trop volumineux : 50 Mo maximum." />
-        <cw-dropzone-file name="installateur.exe" [size]="4194304" state="error" error="Type non accepté." />
-        <cw-dropzone-file name="rapport-sprint.pdf" [size]="1153434" state="error" error="Envoi interrompu : connexion perdue." retryable />
+        <cw-dropzone-file name="installer.exe" [size]="4194304" state="error" error="File type not accepted." />
+        <cw-dropzone-file name="sprint-report.pdf" [size]="1153434" state="error" error="Upload interrupted: connection lost." retryable />
       </ul>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -218,7 +218,7 @@ export const Errors: Story = {
       light(canvasElement),
     );
     await expect(
-      scope.getByRole('button', { name: "Réessayer l'envoi de rapport-sprint.pdf" }),
+      scope.getByRole('button', { name: 'Retry upload of sprint-report.pdf' }),
     ).toBeInTheDocument();
   },
 };

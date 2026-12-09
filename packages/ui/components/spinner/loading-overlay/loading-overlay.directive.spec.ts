@@ -15,9 +15,9 @@ import { CwLoadingOverlay } from './loading-overlay.directive';
   template: `
     <section
       class="relative"
-      aria-label="Tâches"
+      aria-label="Tasks"
       [cwLoadingOverlay]="refreshing()"
-      loadingLabel="Actualisation des tâches"
+      loadingLabel="Refreshing tasks"
     ></section>
   `,
 })
@@ -43,11 +43,11 @@ describe('CwLoadingOverlay', () => {
     fixture.componentInstance.refreshing.set(true);
     fixture.detectChanges();
     const area: Element | null = (fixture.nativeElement as HTMLElement).querySelector(
-      '[aria-label="Tâches"]',
+      '[aria-label="Tasks"]',
     );
 
     expect(area?.getAttribute('aria-busy')).toBe('true');
-    expect(area?.querySelector('[aria-label="Actualisation des tâches"]')).toBeTruthy();
+    expect(area?.querySelector('[aria-label="Refreshing tasks"]')).toBeTruthy();
   });
 
   it('removes the veil when the refresh ends', () => {
@@ -57,10 +57,10 @@ describe('CwLoadingOverlay', () => {
     fixture.componentInstance.refreshing.set(false);
     fixture.detectChanges();
     const area: Element | null = (fixture.nativeElement as HTMLElement).querySelector(
-      '[aria-label="Tâches"]',
+      '[aria-label="Tasks"]',
     );
 
     expect(area?.hasAttribute('aria-busy')).toBe(false);
-    expect(area?.querySelector('[aria-label="Actualisation des tâches"]')).toBeNull();
+    expect(area?.querySelector('[aria-label="Refreshing tasks"]')).toBeNull();
   });
 });

@@ -18,8 +18,8 @@ import type { CwStatusIconSize, CwStatusKey } from './status-icon.types';
       <cw-status-icon [status]="status()" [from]="from()" [size]="size()" />
       {{ labels[status()] }}
     </span>
-    <span><cw-status-icon status="done" milestone /> Jalon</span>
-    <span><cw-status-icon status="blocked" milestone /> Jalon bloqué</span>
+    <span><cw-status-icon status="done" milestone /> Milestone</span>
+    <span><cw-status-icon status="blocked" milestone /> Blocked milestone</span>
   `,
 })
 class Host {
@@ -29,7 +29,7 @@ class Host {
    * @readonly
    *
    * @description
-   * French labels shown next to decorative icons.
+   * Default labels shown next to decorative icons.
    *
    * @type {typeof CW_STATUS_LABELS}
    */
@@ -132,7 +132,7 @@ describe('CwStatusIcon', () => {
     component = fixture.componentInstance;
   }
 
-  it('draws the status, hidden from assistive technologies, next to its French word', async () => {
+  it('draws the status, hidden from assistive technologies, next to its default word', async () => {
     create();
     fixture.autoDetectChanges();
     await fixture.whenStable();
@@ -140,27 +140,27 @@ describe('CwStatusIcon', () => {
 
     expect(icon.dataset['status']).toBe('todo');
     expect(icon.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
-    expect(icon.parentElement?.textContent.trim()).toBe('À faire');
+    expect(icon.parentElement?.textContent.trim()).toBe('To do');
 
     component.status.set('blocked');
     await fixture.whenStable();
 
     expect(icon.dataset['status']).toBe('blocked');
-    expect(icon.parentElement?.textContent.trim()).toBe('Bloqué');
+    expect(icon.parentElement?.textContent.trim()).toBe('Blocked');
   });
 
-  it('labels the ten statuses in French, from the mockup', () => {
+  it('labels the ten statuses in English, one per status of the mockup', () => {
     expect(Object.values(CW_STATUS_LABELS)).toEqual([
-      'À trier',
-      'À planifier',
-      'À faire',
-      'En cours',
-      'En revue',
-      'En validation',
-      'En attente',
-      'Bloqué',
-      'Terminé',
-      'Annulé',
+      'Triage',
+      'Backlog',
+      'To do',
+      'In progress',
+      'In review',
+      'In testing',
+      'Waiting',
+      'Blocked',
+      'Done',
+      'Canceled',
     ]);
   });
 

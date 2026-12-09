@@ -102,7 +102,7 @@ const VALUE: string =
 const REMOVE: string =
   'relative flex items-center rounded-r-[3px] border-l px-1.5 text-muted-foreground transition-colors motion-reduce:transition-none hover:bg-accent hover:text-foreground outline-hidden focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 
-/* Values shown in the segment before the summary (sheet: « 3 personnes » beyond two). */
+/* Values shown in the segment before the summary (sheet: “3 people” beyond two). */
 /**
  * Constant SHOWN_VALUES
  *
@@ -126,7 +126,7 @@ const SHOWN_MEDIA: 3 = 3;
  * Constant DAY_FORMAT
  *
  * @description
- * Day-and-month formatter of a locale for the value segment (« 18 nov. » in French), built once
+ * Day-and-month formatter of a locale for the value segment (“Nov 18” in American English), built once
  * per locale for every chip of the page.
  *
  * @type {(locale: string) => Intl.DateTimeFormat}
@@ -170,7 +170,7 @@ function formatDay(date: Date): string {
  * Component CwFilterChip
  *
  * @description
- * One active filter, as a segmented chip « field · operator · value · remove » (Filter Bar sheet of the Design System artifact). `cw-filter-bar` renders one per filter; it also works alone. `[(filter)]` is a model (`filterChange` on every edit); `field` describes the field (label, icon, type, operators, options) and is required. The field segment is plain text. The operator segment (« Opérateur : est ») opens a `cw-menu` of the field's operators, the current one checked. The value segment, absent for a `valueless` operator, opens the value editor: a menu of ticked options for `status`, `person` and `select` (it stays open while ticking), a calendar in a popover for `date` (picking a day closes it), a text field in a popover for `text` (Enter applies and closes). It shows « En cours, Bloqué », or the field's `manyLabel` beyond two values, with the options' media (`icon`, or an `ng-template[cwFilterOption]`); an `ng-template[cwFilterValue]` replaces that content. The remove segment (« Retirer le filtre Statut ») and Backspace or Delete on it emit `removed`. Renders `role="group"` named « Filtre Statut ».
+ * One active filter, as a segmented chip “field · operator · value · remove” (Filter Bar sheet of the Design System artifact). `cw-filter-bar` renders one per filter; it also works alone. `[(filter)]` is a model (`filterChange` on every edit); `field` describes the field (label, icon, type, operators, options) and is required. The field segment is plain text. The operator segment (“Operator: is”) opens a `cw-menu` of the field's operators, the current one checked. The value segment, absent for a `valueless` operator, opens the value editor: a menu of ticked options for `status`, `person` and `select` (it stays open while ticking), a calendar in a popover for `date` (picking a day closes it), a text field in a popover for `text` (Enter applies and closes). It shows “In progress, Blocked”, or the field's `manyLabel` beyond two values, with the options' media (`icon`, or an `ng-template[cwFilterOption]`); an `ng-template[cwFilterValue]` replaces that content. The remove segment (“Remove Status filter”) and Backspace or Delete on it emit `removed`. Renders `role="group"` named “Status filter”.
  */
 @Component({
   selector: 'cw-filter-chip',
@@ -304,7 +304,7 @@ export class CwFilterChip {
    * Property dayFormat
    *
    * @description
-   * Formatter of a date value in the locale given by `provideCwLocale` (`fr-FR` by default); the
+   * Formatter of a date value in the locale given by `provideCwLocale` (`en-US` by default); the
    * calendar of the chip reads the same locale.
    *
    * @type {Intl.DateTimeFormat}

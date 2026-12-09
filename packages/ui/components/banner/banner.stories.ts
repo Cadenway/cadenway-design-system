@@ -17,7 +17,7 @@ import { CwBanner } from './banner.component';
  *
  * @description
  * Banner, every state of its sheet in the Design System artifact, in the light and the dark theme.
- * Copy from the sheet's "Dans Cadenway" section (instance messages, archived copy, import).
+ * Copy from the sheet's "In Cadenway" section (instance messages, archived copy, import).
  *
  * @type {Meta}
  */
@@ -65,28 +65,28 @@ export const Tones: Story = {
   render: () => ({
     template: `
       <div class="grid w-full max-w-3xl gap-2">
-        <cw-banner title="Cadenway 1.5.0 est disponible." description="Vue Gantt et automatisations planifiées.">
+        <cw-banner title="Cadenway 1.5.0 is available." description="Gantt view and scheduled automations.">
           <cw-banner-actions>
-            <button cwButton variant="ghost" size="sm">Nouveautés</button>
-            <button cwButton variant="outline" size="sm">Mettre à jour</button>
+            <button cwButton variant="ghost" size="sm">What’s new</button>
+            <button cwButton variant="outline" size="sm">Update</button>
           </cw-banner-actions>
         </cw-banner>
-        <cw-banner tone="success" title="Import terminé." description="248 tâches ajoutées à l'espace Produit.">
+        <cw-banner tone="success" title="Import complete." description="248 tasks added to the Product space.">
           <cw-banner-actions>
-            <button cwButton variant="outline" size="sm">Voir l'espace</button>
+            <button cwButton variant="outline" size="sm">View space</button>
           </cw-banner-actions>
         </cw-banner>
-        <cw-banner tone="warning" title="Stockage presque plein." description="46 Go utilisés sur 50 Go.">
+        <cw-banner tone="warning" title="Storage almost full." description="46 GB of 50 GB used.">
           <cw-banner-actions>
-            <button cwButton variant="outline" size="sm">Gérer le stockage</button>
+            <button cwButton variant="outline" size="sm">Manage storage</button>
           </cw-banner-actions>
         </cw-banner>
-        <cw-banner tone="error" title="La sauvegarde de cette nuit a échoué." description="Espace disque insuffisant sur le serveur." [dismissible]="false">
+        <cw-banner tone="error" title="Last night’s backup failed." description="Not enough disk space on the server." [dismissible]="false">
           <cw-banner-actions>
-            <button cwButton variant="outline" size="sm">Voir le journal</button>
+            <button cwButton variant="outline" size="sm">View log</button>
           </cw-banner-actions>
         </cw-banner>
-        <cw-banner tone="neutral" icon="phosphorWrenchBold" title="Maintenance dimanche 15 nov., 02:00 – 03:00." description="L'instance sera en lecture seule." />
+        <cw-banner tone="neutral" icon="phosphorWrenchBold" title="Maintenance on Sunday, Nov 15, 2:00 – 3:00 AM." description="The instance will be read-only." />
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -95,9 +95,7 @@ export const Tones: Story = {
       getByRole(role: string): HTMLElement;
     } = within(light(canvasElement));
     await expect(scope.getAllByRole('status')).toHaveLength(4);
-    await expect(scope.getByRole('alert')).toHaveTextContent(
-      'La sauvegarde de cette nuit a échoué.',
-    );
+    await expect(scope.getByRole('alert')).toHaveTextContent('Last night’s backup failed.');
   },
 };
 
@@ -106,7 +104,7 @@ export const TitleOnly: Story = {
   render: () => ({
     template: `
       <div class="w-full max-w-xl">
-        <cw-banner tone="neutral" icon="phosphorArchiveBold" title="Copie archivée de « Sprint 12 » : modifications désactivées." [dismissible]="false" />
+        <cw-banner tone="neutral" icon="phosphorArchiveBold" title="Archived copy of “Sprint 12”: editing disabled." [dismissible]="false" />
       </div>`,
   }),
 };
@@ -116,9 +114,9 @@ export const Multiline: Story = {
   render: () => ({
     template: `
       <div class="w-full max-w-md">
-        <cw-banner multiline title="Nouvelle politique de mots de passe." description="À partir du 1er décembre : 12 caractères minimum, à changer à la prochaine connexion.">
+        <cw-banner multiline title="New password policy." description="From December 1: at least 12 characters, to change at the next sign-in.">
           <cw-banner-actions>
-            <button cwButton variant="ghost" size="sm">En savoir plus</button>
+            <button cwButton variant="ghost" size="sm">Learn more</button>
           </cw-banner-actions>
         </cw-banner>
       </div>`,
@@ -130,31 +128,31 @@ export const Top: Story = {
   render: () => ({
     template: `
       <div class="w-full max-w-3xl overflow-hidden rounded-lg border">
-        <cw-banner placement="top" tone="warning" title="Stockage presque plein." description="46 Go utilisés sur 50 Go.">
+        <cw-banner placement="top" tone="warning" title="Storage almost full." description="46 GB of 50 GB used.">
           <cw-banner-actions>
-            <button cwButton variant="outline" size="sm">Gérer le stockage</button>
+            <button cwButton variant="outline" size="sm">Manage storage</button>
           </cw-banner-actions>
         </cw-banner>
         <div class="grid h-24 content-start gap-1 p-4">
           <p class="text-base font-semibold">Sprint 14</p>
-          <p class="text-sm text-muted-foreground">12 – 26 nov. · 18 tâches ouvertes · 68 % terminé</p>
+          <p class="text-sm text-muted-foreground">Nov 12 – 26 · 18 open tasks · 68% done</p>
         </div>
       </div>`,
   }),
 };
 
-/** Keyboard: Tab reaches the action then « Masquer le bandeau »; Enter hides the banner. */
+/** Keyboard: Tab reaches the action then “Dismiss banner”; Enter hides the banner. */
 export const Dismiss: Story = {
   render: () => ({
     props: { hidden: 0 },
     template: `
       <div class="grid w-full max-w-3xl gap-3">
-        <cw-banner tone="success" title="Import terminé." description="248 tâches ajoutées à l'espace Produit." (dismissed)="hidden = hidden + 1">
+        <cw-banner tone="success" title="Import complete." description="248 tasks added to the Product space." (dismissed)="hidden = hidden + 1">
           <cw-banner-actions>
-            <button cwButton variant="outline" size="sm">Voir l'espace</button>
+            <button cwButton variant="outline" size="sm">View space</button>
           </cw-banner-actions>
         </cw-banner>
-        <p class="text-sm text-muted-foreground">{{ hidden }} bandeau(x) masqué(s)</p>
+        <p class="text-sm text-muted-foreground">{{ hidden }} banner(s) hidden</p>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -164,11 +162,11 @@ export const Dismiss: Story = {
       getByText(text: string): HTMLElement;
     } = within(light(canvasElement));
     await userEvent.tab();
-    await expect(scope.getByRole('button', { name: "Voir l'espace" })).toHaveFocus();
+    await expect(scope.getByRole('button', { name: 'View space' })).toHaveFocus();
     await userEvent.tab();
-    await expect(scope.getByRole('button', { name: 'Masquer le bandeau' })).toHaveFocus();
+    await expect(scope.getByRole('button', { name: 'Dismiss banner' })).toHaveFocus();
     await userEvent.keyboard('{Enter}');
     await expect(scope.queryByRole('status')).toBeNull();
-    await expect(scope.getByText('1 bandeau(x) masqué(s)')).toBeVisible();
+    await expect(scope.getByText('1 banner(s) hidden')).toBeVisible();
   },
 };

@@ -10,9 +10,8 @@ import { PRIORITY_LABELS } from './priority-labels.token';
  *
  * @description
  * Sets the priority words below the injector it is provided in (the application, a route or a
- * component subtree), for example the English source copy of an application translated with
- * `$localize`. `cw-priority-badge` and every reader of `injectCwPriorityLabels` use them.
- * The words are merged over those of the parent injector, then over the French defaults
+ * component subtree), for example the copy of an application translated with `$localize`. `cw-priority-badge` and every reader of `injectCwPriorityLabels` use them.
+ * The words are merged over those of the parent injector, then over the English defaults
  * (`CW_PRIORITY_LABELS`); a badge's `label` input still overrides them. A function is called once, in
  * an injection context, when the words are first read.
  *
@@ -32,7 +31,7 @@ export function provideCwPriorityLabels(
  *
  * @description
  * Returns the priority words in effect for the current injector (`provideCwPriorityLabels`, or the
- * French defaults), so a brick or a consumer writes the same word next to a priority icon. Call it in
+ * English defaults), so a brick or a consumer writes the same word next to a priority icon. Call it in
  * an injection context, such as a field initializer.
  *
  * @returns {CwPriorityLabels} The word of each priority key.

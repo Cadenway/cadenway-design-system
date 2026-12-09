@@ -39,7 +39,7 @@ interface Part {
  * Component CwCommandHighlight
  *
  * @description
- * The label of a command item with the letters that match the search in `font-semibold text-foreground` (Command sheet of the Design System artifact, "Filtré"). Renders `text` as is outside a command or without a search.
+ * The label of a command item with the letters that match the search in `font-semibold text-foreground` (Command sheet of the Design System artifact, filtered state). Renders `text` as is outside a command or without a search.
  */
 @Component({
   selector: 'cw-command-highlight',

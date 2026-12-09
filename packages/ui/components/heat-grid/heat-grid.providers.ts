@@ -9,7 +9,7 @@ import type { CwHeatGridLabels } from './heat-grid.types';
  * Function provideCwHeatGridLabels
  *
  * @description
- * Replaces the texts of every `cw-heat-grid` below this injector (the application, a route, a component subtree), merged over the parent's texts and the French defaults (`CW_HEAT_GRID_LABELS`); a grid's `labels` input still overrides them. A factory runs once, in an injection context, on first use.
+ * Replaces the texts of every `cw-heat-grid` below this injector (the application, a route, a component subtree), merged over the parent's texts and the English defaults (`CW_HEAT_GRID_LABELS`); a grid's `labels` input still overrides them. A factory runs once, in an injection context, on first use.
  *
  * @param {Partial<CwHeatGridLabels> | (() => Partial<CwHeatGridLabels>)} labels - Texts or a factory returning them.
  * @returns {Provider} Provider of the merged texts.

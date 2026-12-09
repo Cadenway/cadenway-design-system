@@ -9,7 +9,7 @@ import type { CwComboboxLabels } from './combobox.types';
  * Function provideCwComboboxLabels
  *
  * @description
- * Replaces texts below this injector, merged over parent texts and French defaults. `placeholder`, `searchPlaceholder`, `emptyText`, `createLabel`, `loadingText`, `summary`, `resultsLabel` and `disabledLabel` inputs still override these texts.
+ * Replaces texts below this injector, merged over parent texts and English defaults. `placeholder`, `searchPlaceholder`, `emptyText`, `createLabel`, `loadingText`, `summary`, `resultsLabel` and `disabledLabel` inputs still override these texts.
  * A factory runs once in an injection context on first use.
  *
  * @param {Partial<CwComboboxLabels> | (() => Partial<CwComboboxLabels>)} labels - Texts or a factory returning them.

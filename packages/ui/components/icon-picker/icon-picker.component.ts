@@ -147,9 +147,9 @@ interface ActiveSource {
  * label and the icon or short text it shows.
  *
  * `variant="popup"` (default) renders an icon-only ghost button (`size`) showing the current
- * option, named « <name> : <label>. Changer » and titled « Choisir l’icône »
+ * option, named “<name>: <label>. Change” and titled “Choose icon”
  * (`aria-haspopup="listbox"`, `aria-expanded`). A click, ↓ or ↑ opens a grid of `columns` cells
- * (`role="listbox"` named by `ariaLabel`, « Icône » by default) in a CDK overlay below the trigger,
+ * (`role="listbox"` named by `ariaLabel`, “Icon” by default) in a CDK overlay below the trigger,
  * flipped above it without room, revealed with `animate-menu-in` (none under reduced motion). The
  * focus goes to the current option; the arrows move it in two dimensions (← → by one, mirrored in
  * a right-to-left layout, ↑ ↓ by a row), Home and End to the first and last option; Enter, Space
@@ -262,7 +262,7 @@ export class CwIconPicker implements FormValueControl<string | null>, ControlVal
    * @readonly
    *
    * @description
-   * Name of the grid (« Icône du message »), also the start of the trigger's name; the provided
+   * Name of the grid (“Message icon”), also the start of the trigger's name; the provided
    * `name` text when empty.
    *
    * @type {InputSignal<string>}
@@ -335,7 +335,7 @@ export class CwIconPicker implements FormValueControl<string | null>, ControlVal
    * @readonly
    *
    * @description
-   * Texts provided by `provideCwIconPickerLabels` or the French defaults.
+   * Texts provided by `provideCwIconPickerLabels` or the English defaults.
    *
    * @type {CwIconPickerLabels}
    */
@@ -684,7 +684,7 @@ export class CwIconPicker implements FormValueControl<string | null>, ControlVal
    * @readonly
    *
    * @description
-   * Name of the trigger: the grid's name and the current option, else « Choisir l’icône ».
+   * Name of the trigger: the grid's name and the current option, else “Choose icon”.
    *
    * @type {Signal<string>}
    */

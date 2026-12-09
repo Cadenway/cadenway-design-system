@@ -8,7 +8,7 @@ import type { CwPriorityLabels } from './priority-icon.types';
  * Constant PRIORITY_LABELS
  *
  * @description
- * Priority words below the injector: the ones given by `provideCwPriorityLabels`, over the French
+ * Priority words below the injector: the ones given by `provideCwPriorityLabels`, over the English
  * defaults (`CW_PRIORITY_LABELS`) when nothing is provided.
  *
  * @type {InjectionToken<CwPriorityLabels>}

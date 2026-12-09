@@ -16,9 +16,9 @@ import type { CwMessageTone, CwMessageToneLabels } from '../message.types';
  *
  * @description
  * A state note under the bubbles of a message: private comment, converted to a task, flagged link,
- * blocked attachment, failed sending (Message sheet of the Design System artifact, « Note d'état »).
+ * blocked attachment, failed sending (Message sheet of the Design System artifact, “Status note”).
  *
- * Shows the outline icon of its `tone`, whose word is read first (« Avertissement : »), then the
+ * Shows the outline icon of its `tone`, whose word is read first (“Warning:”), then the
  * projected text and `link` buttons. `error` is an alert in `text-destructive`; `info`, `success`
  * and `warning` are statuses; `default` has no icon and no live role. Projected into a
  * `cw-message`, it replaces the note the message draws from its `title`.

@@ -16,7 +16,7 @@ import { CwMenuItemBase } from '../menu-item-base/menu-item-base.directive';
 import { CW_MENU_ITEM } from '../menu.token';
 import type { CwMenuItemVariant } from '../menu.types';
 
-/* Leading icons are muted; a destructive item is red, icon included (sheet, "États"). The icons
+/* Leading icons are muted; a destructive item is red, icon included (sheet, states section). The icons
    sit in the item's one-line row, inside its label column. Their colour goes through
    `--ng-icon__color`: a `color` utility loses to the icon's own unlayered host style. */
 /**
@@ -36,7 +36,7 @@ const VARIANTS: Record<CwMenuItemVariant, string> = {
  * Component CwMenuItem
  *
  * @description
- * An action of a `cw-menu`: Renommer, Dupliquer, Supprimer (DropdownMenu sheet of the Design System artifact). Put it on a native `<button>` inside the menu. Projected content: a leading `ng-icon` (muted), the label (an infinitive), then an optional `cw-menu-shortcut`. A click, Enter or Space emits `triggered` and closes every menu, the focus going back to the trigger. With `[cwMenuTriggerFor]` on it, the item opens a submenu instead (click, →, or 100 ms of hover) and shows a 14 px chevron at the right edge; a trailing `cw-menu-item-value` (the submenu's current choice) sits right before it (mockup App.dc.html, Statut and Thème in the account menu). `variant="destructive"` for the destructive action, last, after a separator. `inset` aligns the label with checkbox items. `selected` marks the current choice with a check on the right (`aria-current`), like the list a task already sits in under "Déplacer vers…". Trailing content that pushes itself right with `ml-auto` (a `cw-menu-shortcut`, a `cw-menu-item-value` or a muted secondary text such as the space of a list) keeps the check or the chevron after it instead of splitting the free space with it. Once the menu holds a current, checkbox or radio item, every item without a check keeps an empty 16 px slot in its place and a submenu chevron takes the same width, so trailing texts line up across the rows. `disabled` keeps it listed, skipped by the arrows.
+ * An action of a `cw-menu`: Rename, Duplicate, Delete (DropdownMenu sheet of the Design System artifact). Put it on a native `<button>` inside the menu. Projected content: a leading `ng-icon` (muted), the label (an infinitive), then an optional `cw-menu-shortcut`. A click, Enter or Space emits `triggered` and closes every menu, the focus going back to the trigger. With `[cwMenuTriggerFor]` on it, the item opens a submenu instead (click, →, or 100 ms of hover) and shows a 14 px chevron at the right edge; a trailing `cw-menu-item-value` (the submenu's current choice) sits right before it (mockup App.dc.html, Status and Theme in the account menu). `variant="destructive"` for the destructive action, last, after a separator. `inset` aligns the label with checkbox items. `selected` marks the current choice with a check on the right (`aria-current`), like the list a task already sits in under "Move to…". Trailing content that pushes itself right with `ml-auto` (a `cw-menu-shortcut`, a `cw-menu-item-value` or a muted secondary text such as the space of a list) keeps the check or the chevron after it instead of splitting the free space with it. Once the menu holds a current, checkbox or radio item, every item without a check keeps an empty 16 px slot in its place and a submenu chevron takes the same width, so trailing texts line up across the rows. `disabled` keeps it listed, skipped by the arrows.
  */
 @Component({
   selector: 'button[cwMenuItem]',

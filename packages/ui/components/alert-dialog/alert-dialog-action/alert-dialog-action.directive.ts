@@ -7,7 +7,7 @@ import { CW_ALERT_DIALOG, type CwAlertDialogContext } from '../alert-dialog.toke
  *
  * @description
  * The action of a `cw-alert-dialog` (`destructive` or `default` `cwButton`), repeating the verb of
- * the title (« Supprimer la liste »): it emits the dialog's `confirm`.
+ * the title (“Delete list”): it emits the dialog's `confirm`.
  *
  * `aria-disabled` (dimmed by `cwButton`, still focusable) while the typed text differs from
  * `confirmText` and while the dialog is `pending`; its clicks are then ignored, before the

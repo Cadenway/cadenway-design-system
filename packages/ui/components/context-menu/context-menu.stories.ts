@@ -119,18 +119,18 @@ const CARD_CLASSES: string =
  * @type {string}
  */
 const ITEMS: string = `
-  <button cwMenuItem aria-keyshortcuts="Control+Enter"><ng-icon name="phosphorArrowSquareOutBold" /> Ouvrir dans un onglet <cw-menu-shortcut>Ctrl Entrée</cw-menu-shortcut></button>
-  <button cwMenuItem [cwMenuTriggerFor]="status"><ng-icon name="phosphorCircleHalfBold" /> Statut</button>
-  <button cwMenuItem (triggered)="last = 'Copier le lien de ' + (menu.data()?.key ?? '')"><ng-icon name="phosphorLinkBold" /> Copier le lien</button>
-  <button cwMenuItem disabled>Convertir en sous-tâche</button>
+  <button cwMenuItem aria-keyshortcuts="Control+Enter"><ng-icon name="phosphorArrowSquareOutBold" /> Open in a tab <cw-menu-shortcut>Ctrl Enter</cw-menu-shortcut></button>
+  <button cwMenuItem [cwMenuTriggerFor]="status"><ng-icon name="phosphorCircleHalfBold" /> Status</button>
+  <button cwMenuItem (triggered)="last = 'Copy the link of ' + (menu.data()?.key ?? '')"><ng-icon name="phosphorLinkBold" /> Copy link</button>
+  <button cwMenuItem disabled>Convert to subtask</button>
   <cw-menu-separator />
   <cw-menu-group>
-    <cw-menu-label>Afficher sur la carte</cw-menu-label>
-    <button cwMenuItemCheckbox [checked]="true">Sous-tâches</button>
-    <button cwMenuItemCheckbox>Étiquettes</button>
+    <cw-menu-label>Show on the card</cw-menu-label>
+    <button cwMenuItemCheckbox [checked]="true">Subtasks</button>
+    <button cwMenuItemCheckbox>Labels</button>
   </cw-menu-group>
   <cw-menu-separator />
-  <button cwMenuItem variant="destructive" aria-keyshortcuts="Delete"><ng-icon name="phosphorTrashBold" /> Supprimer <cw-menu-shortcut>Suppr</cw-menu-shortcut></button>`;
+  <button cwMenuItem variant="destructive" aria-keyshortcuts="Delete"><ng-icon name="phosphorTrashBold" /> Delete <cw-menu-shortcut>Del</cw-menu-shortcut></button>`;
 
 /**
  * Constant STATUS
@@ -141,9 +141,9 @@ const ITEMS: string = `
  * @type {string}
  */
 const STATUS: string = `
-  <button cwMenuItem>À faire</button>
-  <button cwMenuItem selected>En cours</button>
-  <button cwMenuItem>Terminé</button>`;
+  <button cwMenuItem>To do</button>
+  <button cwMenuItem selected>In progress</button>
+  <button cwMenuItem>Done</button>`;
 
 /** The targeted card turns `bg-selected` while its menu is open; options-only header menu. */
 export const Targeted: Story = {
@@ -153,17 +153,17 @@ export const Targeted: Story = {
       <div class="flex flex-wrap items-start gap-4">
         <article data-state="open" class="${CARD_CLASSES}">
           <span class="font-mono text-xs text-muted-foreground">CAD-482</span>
-          <span>Page quotas organisation</span>
+          <span>Organization quotas page</span>
         </article>
-        <cw-menu #menu inline ariaLabel="Actions de CAD-482">${ITEMS}</cw-menu>
-        <cw-menu inline ariaLabel="Colonne En cours">
-          <cw-menu-radio-group value="compacte">
-            <cw-menu-label inset>Densité</cw-menu-label>
-            <button cwMenuItemRadio value="compacte">Compacte</button>
-            <button cwMenuItemRadio value="confortable">Confortable</button>
+        <cw-menu #menu inline ariaLabel="Actions for CAD-482">${ITEMS}</cw-menu>
+        <cw-menu inline ariaLabel="In progress column">
+          <cw-menu-radio-group value="compact">
+            <cw-menu-label inset>Density</cw-menu-label>
+            <button cwMenuItemRadio value="compact">Compact</button>
+            <button cwMenuItemRadio value="comfortable">Comfortable</button>
           </cw-menu-radio-group>
           <cw-menu-separator />
-          <button cwMenuItem>Masquer la colonne</button>
+          <button cwMenuItem>Hide the column</button>
         </cw-menu>
       </div>
       <cw-menu #status>${STATUS}</cw-menu>`,
@@ -179,13 +179,13 @@ export const Targeted: Story = {
  * @type {string}
  */
 const INTERACTIVE: string = `
-  <article tabindex="0" aria-label="CAD-482 Page quotas organisation" class="${CARD_CLASSES}"
+  <article tabindex="0" aria-label="CAD-482 Organization quotas page" class="${CARD_CLASSES}"
            [cwContextMenuTriggerFor]="menu" [cwContextMenuData]="{ key: 'CAD-482' }">
     <span class="font-mono text-xs text-muted-foreground">CAD-482</span>
-    <span>Page quotas organisation</span>
+    <span>Organization quotas page</span>
   </article>
-  <span class="text-sm" role="status">{{ last || 'Aucune action' }}</span>
-  <cw-menu #menu ariaLabel="Actions de CAD-482">${ITEMS}</cw-menu>
+  <span class="text-sm" role="status">{{ last || 'No action' }}</span>
+  <cw-menu #menu ariaLabel="Actions for CAD-482">${ITEMS}</cw-menu>
   <cw-menu #status>${STATUS}</cw-menu>`;
 
 /** Right click: the menu opens at the pointer and acts on the card's data. */
@@ -201,11 +201,11 @@ export const RightClick: Story = {
     await fireEvent.contextMenu(card, { clientX: left + 40, clientY: top + 20 });
     await waitFor(() => expect(card).toHaveAttribute('data-state', 'open'));
     const menu: HTMLElement = await within(document.body).findByRole('menu', {
-      name: 'Actions de CAD-482',
+      name: 'Actions for CAD-482',
     });
-    await userEvent.click(within(menu).getByRole('menuitem', { name: 'Copier le lien' }));
+    await userEvent.click(within(menu).getByRole('menuitem', { name: 'Copy link' }));
 
-    await expect(scope.getByRole('status')).toHaveTextContent('Copier le lien de CAD-482');
+    await expect(scope.getByRole('status')).toHaveTextContent('Copy the link of CAD-482');
     await expect(card).toHaveAttribute('data-state', 'closed');
   },
 };
@@ -222,10 +222,10 @@ export const Keyboard: Story = {
 
     await userEvent.keyboard('{Shift>}{F10}{/Shift}');
     const menu: HTMLElement = await within(document.body).findByRole('menu', {
-      name: 'Actions de CAD-482',
+      name: 'Actions for CAD-482',
     });
     await waitFor(() =>
-      expect(within(menu).getByRole('menuitem', { name: /Ouvrir dans un onglet/ })).toHaveFocus(),
+      expect(within(menu).getByRole('menuitem', { name: /Open in a tab/ })).toHaveFocus(),
     );
 
     await userEvent.keyboard('{Escape}');

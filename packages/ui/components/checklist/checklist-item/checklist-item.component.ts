@@ -122,7 +122,7 @@ const LINK: string =
  * Constant DUE
  *
  * @description
- * Day and abbreviated month formatter of a locale (« 18 nov. » in French), built once per locale
+ * Day and abbreviated month formatter of a locale (“Nov 18” in American English), built once per locale
  * for every item of the page.
  *
  * @type {(locale: string) => Intl.DateTimeFormat}
@@ -147,7 +147,7 @@ const DUE: (locale: string) => Intl.DateTimeFormat = ɵperLocale(
  * `disabled` locks it (`aria-disabled`, no handle nor menu). Sub-items are `cw-checklist-item`s
  * projected inside it (one level). Projected slots: `[cwChecklistItemStatus]` (the status control
  * of a `subtasks` item), `[cwChecklistItemMeta]` (custom metadata) and `[cwChecklistItemMenu]`
- * (replaces the default menu: Modifier, Ajouter un sous-élément, Convertir, Supprimer). The handle
+ * (replaces the default menu: Edit, Add a sub-item, Convert to task, Delete). The handle
  * is a button: Space grabs the item, ↑ ↓ move it, → nests it, ← brings it back, Space drops it,
  * Escape cancels; with the pointer it drags (CDK drag-drop) among the first-level items. Style
  * hooks on the host: `data-state="checked|unchecked"`, `aria-disabled`, `data-editing`,
@@ -213,7 +213,7 @@ export class CwChecklistItem implements ChecklistItemNode {
    * @readonly
    *
    * @description
-   * Text of the item (« Tester sur Safari »); an edition writes it back, `[(label)]`.
+   * Text of the item (“Test on Safari”); an edition writes it back, `[(label)]`.
    *
    * @type {ModelSignal<string>}
    */
@@ -259,7 +259,7 @@ export class CwChecklistItem implements ChecklistItemNode {
    * @readonly
    *
    * @description
-   * Due date shown on the right (« 18 nov. »).
+   * Due date shown on the right (“Nov 18”).
    *
    * @type {InputSignal<Date | null>}
    */
@@ -283,7 +283,7 @@ export class CwChecklistItem implements ChecklistItemNode {
    * @readonly
    *
    * @description
-   * `subtasks`: the reference written before the title (« CAD-483 »).
+   * `subtasks`: the reference written before the title (“CAD-483”).
    *
    * @type {InputSignal<string | null>}
    */
@@ -316,7 +316,7 @@ export class CwChecklistItem implements ChecklistItemNode {
    * @readonly
    *
    * @description
-   * Formatter of the due date in the locale given by `provideCwLocale` (`fr-FR` by default).
+   * Formatter of the due date in the locale given by `provideCwLocale` (`en-US` by default).
    *
    * @type {Intl.DateTimeFormat}
    */
@@ -694,7 +694,7 @@ export class CwChecklistItem implements ChecklistItemNode {
    */
   public constructor() {
     // The CDK drag is a host directive: only first-level items sort with the pointer, and only by
-    // their handle (sheet, "Glissé"); sub-items move with the keyboard.
+    // their handle (sheet, dragging rules); sub-items move with the keyboard.
     this.drag.lockAxis = 'y';
     effect(() => {
       this.drag.data = this.itemId();
@@ -847,7 +847,7 @@ export class CwChecklistItem implements ChecklistItemNode {
         return;
       case 'Tab': {
         // Tab nests under the previous item, Shift + Tab goes back to the first level (sheet,
-        // "Clavier"); where neither applies, Tab leaves the field as usual.
+        // "Keyboard"); where neither applies, Tab leaves the field as usual.
         const moved: boolean = event.shiftKey
           ? this.checklist.unnest(this)
           : this.checklist.nest(this);
@@ -908,7 +908,7 @@ export class CwChecklistItem implements ChecklistItemNode {
     event.preventDefault();
     const label: string = field.value.trim();
     if (!label) return;
-    // The field stays open to chain the next sub-item (sheet, "Règles").
+    // The field stays open to chain the next sub-item (sheet rules).
     this.checklist.add({ label, parentId: this.itemId() });
     field.value = '';
   }

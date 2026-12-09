@@ -29,7 +29,7 @@ import type {
  * @class CwTabs
  *
  * @description
- * Switches between the panels of one context: local views (Liste / Tableau / Calendrier), the
+ * Switches between the panels of one context: local views (List / Board / Calendar), the
  * sections of a task, the pages of the settings (Tabs sheet of the Design System artifact).
  *
  * Holds the active tab and the shared settings of a `cw-tabs-list` of `button[cwTab]` and of the

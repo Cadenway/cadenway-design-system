@@ -15,7 +15,7 @@ import { CwMenu } from '../menu.component';
  * Directive CwMenuTriggerFor
  *
  * @description
- * Opens a `cw-menu`: from a button (`…`, « Affichage », the account avatar), or from a menu item, which then opens a submenu (DropdownMenu sheet of the Design System artifact). On a button: a click toggles the menu; Enter, Space and ↓ open it on its first item, ↑ on its last. The panel is placed by the menu's `side` and `align`. On a `button[cwMenuItem]`: a click, → or 100 ms of hover open the submenu on the right of the item. Sets `aria-haspopup="menu"`, `aria-expanded`, `aria-controls` while open and `data-state="open|closed"`; the trigger turns `bg-selected` while its menu is open.
+ * Opens a `cw-menu`: from a button (`…`, “View”, the account avatar), or from a menu item, which then opens a submenu (DropdownMenu sheet of the Design System artifact). On a button: a click toggles the menu; Enter, Space and ↓ open it on its first item, ↑ on its last. The panel is placed by the menu's `side` and `align`. On a `button[cwMenuItem]`: a click, → or 100 ms of hover open the submenu on the right of the item. Sets `aria-haspopup="menu"`, `aria-expanded`, `aria-controls` while open and `data-state="open|closed"`; the trigger turns `bg-selected` while its menu is open.
  */
 @Directive({
   selector: '[cwMenuTriggerFor]',

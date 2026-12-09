@@ -70,7 +70,7 @@ export class CwCommandItem {
    * Property keywords
    *
    * @description
-   * Synonyms the filter also reads (« effacer » for « Supprimer »).
+   * Synonyms the filter also reads (“erase” for “Delete”).
    *
    * @type {InputSignal<readonly string[]>}
    * @readonly
@@ -81,7 +81,7 @@ export class CwCommandItem {
    * Property disabled
    *
    * @description
-   * Dims the item and skips it (« Assigner à moi » without an open task).
+   * Dims the item and skips it (“Assign to me” without an open task).
    *
    * @type {InputSignalWithTransform<boolean, unknown>}
    * @readonly
@@ -226,7 +226,7 @@ export class CwCommandItem {
       element: this.element,
       group: this.group,
       value: () => this.resolvedValue(),
-      // A `value` set to an id (« CAD-488 ») still lets the label match (mockup App.dc.html: the
+      // A `value` set to an id (“CAD-488”) still lets the label match (mockup App.dc.html: the
       // palette searches the label and the id).
       keywords: () =>
         this.value() ? [...this.keywords(), this.element.textContent.trim()] : this.keywords(),

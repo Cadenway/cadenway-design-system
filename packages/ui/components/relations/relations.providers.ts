@@ -8,7 +8,7 @@ import type { CwRelationsLabels } from './relations.types';
  * Function provideCwRelationsLabels
  *
  * @description
- * Sets texts below this injector, merged over parent texts and French defaults. The `labels`
+ * Sets texts below this injector, merged over parent texts and English defaults. The `labels`
  * input overrides these values. A factory runs once in an injection context when first read.
  *
  * @param {Partial<CwRelationsLabels> | (() => Partial<CwRelationsLabels>)} labels - Texts or a factory returning them.

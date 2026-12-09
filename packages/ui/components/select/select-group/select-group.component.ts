@@ -7,8 +7,8 @@ import { GROUP_TITLE } from '../select.styles';
  * Component CwSelectGroup
  *
  * @description
- * A titled run of options of a `cw-select` (statuses by category: « Pas commencé », « Actif »,
- * « Fermé »), separated from the next one by a `cw-select-separator` (Select sheet of the Design
+ * A titled run of options of a `cw-select` (statuses by category: “Not started”, “Active”,
+ * “Closed”), separated from the next one by a `cw-select-separator` (Select sheet of the Design
  * System artifact).
  *
  * Renders `role="group"` named by its visible `label`.

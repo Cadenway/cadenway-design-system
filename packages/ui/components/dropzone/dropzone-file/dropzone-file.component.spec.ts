@@ -19,7 +19,7 @@ import { CwDropzoneFile } from './dropzone-file.component';
   template: `
     <ul>
       <cw-dropzone-file
-        name="export-taches.csv"
+        name="tasks-export.csv"
         [size]="488 * 1024"
         [state]="state()"
         [progress]="64"
@@ -116,19 +116,19 @@ describe('CwDropzoneFile', () => {
     const bar: Element | null = host.querySelector('[role="progressbar"]');
 
     expect(host.querySelector('[role="listitem"]')).not.toBeNull();
-    expect(bar?.getAttribute('aria-label')).toBe('Envoi de export-taches.csv');
+    expect(bar?.getAttribute('aria-label')).toBe('Uploading tasks-export.csv');
     expect(bar?.getAttribute('aria-valuenow')).toBe('64');
-    expect(host.textContent).toContain('64 % · 312 Ko sur 488 Ko');
+    expect(host.textContent).toContain('64% · 312 KB of 488 KB');
 
-    button(host, "Annuler l'envoi de export-taches.csv").click();
+    button(host, 'Cancel upload of tasks-export.csv').click();
     expect(component.events()).toEqual(['cancel']);
   });
 
-  it('says « En attente » while queued', async () => {
+  it('says “Queued” while queued', async () => {
     component.state.set('queued');
     await fixture.whenStable();
 
-    expect(host.textContent).toContain('En attente');
+    expect(host.textContent).toContain('Queued');
     expect(host.querySelector('[role="progressbar"]')).toBeNull();
   });
 
@@ -140,38 +140,38 @@ describe('CwDropzoneFile', () => {
     component.state.set('done');
     await fixture.whenStable();
 
-    expect(announce).toHaveBeenCalledWith('export-taches.csv joint');
-    expect(host.textContent).toContain('488 Ko');
-    button(host, 'Retirer export-taches.csv').click();
+    expect(announce).toHaveBeenCalledWith('tasks-export.csv attached');
+    expect(host.textContent).toContain('488 KB');
+    button(host, 'Remove tasks-export.csv').click();
     expect(component.events()).toEqual(['remove']);
   });
 
   it('shows the error in text and offers retry for network errors only', async () => {
     component.state.set('error');
-    component.error.set('Envoi interrompu : connexion perdue.');
+    component.error.set('Upload interrupted: connection lost.');
     await fixture.whenStable();
 
-    expect(host.textContent).toContain('Envoi interrompu : connexion perdue.');
-    expect(() => button(host, "Réessayer l'envoi de export-taches.csv")).toThrow();
+    expect(host.textContent).toContain('Upload interrupted: connection lost.');
+    expect(() => button(host, 'Retry upload of tasks-export.csv')).toThrow();
 
     component.retryable.set(true);
     await fixture.whenStable();
-    button(host, "Réessayer l'envoi de export-taches.csv").click();
+    button(host, 'Retry upload of tasks-export.csv').click();
     expect(component.events()).toEqual(['retry']);
   });
 });
 
 describe('provideCwLocale', () => {
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideCwLocale('en-US')] });
+    TestBed.configureTestingModule({ providers: [provideCwLocale('de-DE')] });
   });
 
-  it('formats upload progress sizes in English while keeping French text', () => {
+  it('formats the upload progress in the provided locale while keeping the texts', () => {
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.detectChanges();
 
     expect((fixture.nativeElement as HTMLElement).textContent).toContain(
-      '64 % · 312 KB sur 488 KB',
+      '64\u00a0% · 312 KB of 488 KB',
     );
   });
 });
@@ -179,13 +179,13 @@ describe('provideCwLocale', () => {
 describe('provideCwDropzoneFileLabels', () => {
   it('replaces the accessible action name', async () => {
     TestBed.configureTestingModule({
-      providers: [provideCwDropzoneFileLabels({ cancel: 'Cancel upload of' })],
+      providers: [provideCwDropzoneFileLabels({ cancel: 'Stop uploading' })],
     });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.autoDetectChanges();
     await fixture.whenStable();
     expect(
-      button(fixture.nativeElement as HTMLElement, 'Cancel upload of export-taches.csv'),
+      button(fixture.nativeElement as HTMLElement, 'Stop uploading tasks-export.csv'),
     ).toBeTruthy();
   });
 });

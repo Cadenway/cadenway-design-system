@@ -9,7 +9,7 @@ import type { CwBadgeLabels } from './badge.types';
  *
  * @description
  * Texts of every badge below the injector: the ones given by `provideCwBadgeLabels`, over the
- * French defaults (`CW_BADGE_LABELS`) when nothing is provided.
+ * English defaults (`CW_BADGE_LABELS`) when nothing is provided.
  *
  * @type {InjectionToken<CwBadgeLabels>}
  */

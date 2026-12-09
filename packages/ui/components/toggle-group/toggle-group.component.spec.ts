@@ -78,19 +78,19 @@ function press(target: HTMLElement, key: string): void {
 @Component({
   imports: [CwToggleGroup, CwToggleGroupItem],
   template: `
-    <cw-toggle-group variant="outline" ariaLabel="Grouper par" [(value)]="groupBy">
-      <button cwToggleGroupItem value="status">Statut</button>
-      <button cwToggleGroupItem value="priority" disabled>Priorité</button>
-      <button cwToggleGroupItem value="assignee">Assigné</button>
+    <cw-toggle-group variant="outline" ariaLabel="Group by" [(value)]="groupBy">
+      <button cwToggleGroupItem value="status">Status</button>
+      <button cwToggleGroupItem value="priority" disabled>Priority</button>
+      <button cwToggleGroupItem value="assignee">Assignee</button>
     </cw-toggle-group>
-    <cw-toggle-group type="multiple" ariaLabel="Mise en forme" [(value)]="marks">
-      <button cwToggleGroupItem value="bold" aria-label="Gras"></button>
-      <button cwToggleGroupItem value="italic" aria-label="Italique"></button>
-      <button cwToggleGroupItem value="underline" aria-label="Souligné"></button>
+    <cw-toggle-group type="multiple" ariaLabel="Formatting" [(value)]="marks">
+      <button cwToggleGroupItem value="bold" aria-label="Bold"></button>
+      <button cwToggleGroupItem value="italic" aria-label="Italic"></button>
+      <button cwToggleGroupItem value="underline" aria-label="Underline"></button>
     </cw-toggle-group>
-    <cw-toggle-group ariaLabel="Densité" orientation="vertical" disabled value="compact">
-      <button cwToggleGroupItem value="compact">Compacte</button>
-      <button cwToggleGroupItem value="comfortable">Confortable</button>
+    <cw-toggle-group ariaLabel="Density" orientation="vertical" disabled value="compact">
+      <button cwToggleGroupItem value="compact">Compact</button>
+      <button cwToggleGroupItem value="comfortable">Comfortable</button>
     </cw-toggle-group>
   `,
 })
@@ -163,7 +163,7 @@ interface Option {
 @Component({
   imports: [CwToggleGroup, CwToggleGroupItem],
   template: `
-    <cw-toggle-group variant="outline" ariaLabel="Grouper par" [(value)]="groupBy">
+    <cw-toggle-group variant="outline" ariaLabel="Group by" [(value)]="groupBy">
       @for (option of options(); track option.value) {
         <button cwToggleGroupItem [value]="option.value">{{ option.label }}</button>
       }
@@ -182,9 +182,9 @@ class LoopHost {
    * @type {WritableSignal<readonly Option[]>}
    */
   public readonly options: WritableSignal<readonly Option[]> = signal<readonly Option[]>([
-    { value: 'status', label: 'Statut' },
-    { value: 'priority', label: 'Priorité' },
-    { value: 'assignee', label: 'Assigné' },
+    { value: 'status', label: 'Status' },
+    { value: 'priority', label: 'Priority' },
+    { value: 'assignee', label: 'Assignee' },
   ]);
 
   /**
@@ -211,7 +211,7 @@ class LoopHost {
 @Component({
   imports: [CwToggleGroup, CwToggleGroupItem],
   template: `
-    <cw-toggle-group variant="swatch" size="lg" ariaLabel="Couleur" [(value)]="color">
+    <cw-toggle-group variant="swatch" size="lg" ariaLabel="Color" [(value)]="color">
       <button cwToggleGroupItem value="azur" aria-label="Azur">
         <span class="bg-azur"></span>
       </button>
@@ -250,12 +250,12 @@ class SwatchHost {
       variant="segmented"
       size="lg"
       spacing="2"
-      ariaLabel="Échelle de temps"
+      ariaLabel="Time scale"
       [(value)]="scale"
     >
-      <button cwToggleGroupItem value="day">Jour</button>
-      <button cwToggleGroupItem value="week">Semaine</button>
-      <button cwToggleGroupItem value="month">Mois</button>
+      <button cwToggleGroupItem value="day">Day</button>
+      <button cwToggleGroupItem value="week">Week</button>
+      <button cwToggleGroupItem value="month">Month</button>
     </cw-toggle-group>
   `,
 })
@@ -280,9 +280,9 @@ describe('CwToggleGroup', () => {
       const fixture: ComponentFixture<SegmentedHost> = TestBed.createComponent(SegmentedHost);
       fixture.autoDetectChanges();
       await fixture.whenStable();
-      const track: HTMLElement = group(fixture.nativeElement as HTMLElement, 'Échelle de temps');
-      const week: HTMLButtonElement = item(track, 'Semaine');
-      const month: HTMLButtonElement = item(track, 'Mois');
+      const track: HTMLElement = group(fixture.nativeElement as HTMLElement, 'Time scale');
+      const week: HTMLButtonElement = item(track, 'Week');
+      const month: HTMLButtonElement = item(track, 'Month');
 
       expect(track.getAttribute('role')).toBe('radiogroup');
       for (const token of [
@@ -331,10 +331,10 @@ describe('CwToggleGroup', () => {
       const fixture: ComponentFixture<SegmentedHost> = TestBed.createComponent(SegmentedHost);
       fixture.autoDetectChanges();
       await fixture.whenStable();
-      const track: HTMLElement = group(fixture.nativeElement as HTMLElement, 'Échelle de temps');
-      const day: HTMLButtonElement = item(track, 'Jour');
-      const week: HTMLButtonElement = item(track, 'Semaine');
-      const month: HTMLButtonElement = item(track, 'Mois');
+      const track: HTMLElement = group(fixture.nativeElement as HTMLElement, 'Time scale');
+      const day: HTMLButtonElement = item(track, 'Day');
+      const week: HTMLButtonElement = item(track, 'Week');
+      const month: HTMLButtonElement = item(track, 'Month');
 
       expect(week.tabIndex).toBe(0);
       expect(day.tabIndex).toBe(-1);
@@ -374,13 +374,13 @@ describe('CwToggleGroup', () => {
       const fixture: ComponentFixture<LoopHost> = TestBed.createComponent(LoopHost);
       fixture.autoDetectChanges();
       await fixture.whenStable();
-      const groupBy: HTMLElement = group(fixture.nativeElement as HTMLElement, 'Grouper par');
+      const groupBy: HTMLElement = group(fixture.nativeElement as HTMLElement, 'Group by');
 
-      const assignee: HTMLButtonElement = item(groupBy, 'Assigné');
+      const assignee: HTMLButtonElement = item(groupBy, 'Assignee');
       expect(assignee.getAttribute('aria-checked')).toBe('true');
       expect(assignee.tabIndex).toBe(0);
-      expect(item(groupBy, 'Statut').getAttribute('aria-checked')).toBe('false');
-      expect(item(groupBy, 'Statut').tabIndex).toBe(-1);
+      expect(item(groupBy, 'Status').getAttribute('aria-checked')).toBe('false');
+      expect(item(groupBy, 'Status').tabIndex).toBe(-1);
     });
 
     it('renders when the items change and the item that is on is the third new one', async () => {
@@ -389,18 +389,18 @@ describe('CwToggleGroup', () => {
       await fixture.whenStable();
 
       fixture.componentInstance.options.set([
-        { value: 'list', label: 'Liste' },
+        { value: 'list', label: 'List' },
         { value: 'sprint', label: 'Sprint' },
-        { value: 'tag', label: 'Étiquette' },
+        { value: 'tag', label: 'Tag' },
       ]);
       fixture.componentInstance.groupBy.set('tag');
       await fixture.whenStable();
-      const groupBy: HTMLElement = group(fixture.nativeElement as HTMLElement, 'Grouper par');
+      const groupBy: HTMLElement = group(fixture.nativeElement as HTMLElement, 'Group by');
 
-      const tag: HTMLButtonElement = item(groupBy, 'Étiquette');
+      const tag: HTMLButtonElement = item(groupBy, 'Tag');
       expect(tag.getAttribute('aria-checked')).toBe('true');
       expect(tag.tabIndex).toBe(0);
-      expect(item(groupBy, 'Liste').tabIndex).toBe(-1);
+      expect(item(groupBy, 'List').tabIndex).toBe(-1);
       expect(item(groupBy, 'Sprint').tabIndex).toBe(-1);
     });
 
@@ -418,7 +418,7 @@ describe('CwToggleGroup', () => {
         })),
       );
       await fixture.whenStable();
-      const groupBy: HTMLElement = group(fixture.nativeElement as HTMLElement, 'Grouper par');
+      const groupBy: HTMLElement = group(fixture.nativeElement as HTMLElement, 'Group by');
 
       expect(item(groupBy, 'Léa').getAttribute('aria-checked')).toBe('true');
       expect(item(groupBy, 'Léa').tabIndex).toBe(0);
@@ -440,9 +440,9 @@ describe('CwToggleGroup', () => {
     });
 
     it('is a radio group in single choice and keeps one item on', async () => {
-      const groupBy: HTMLElement = group(host, 'Grouper par');
-      const status: HTMLButtonElement = item(groupBy, 'Statut');
-      const assignee: HTMLButtonElement = item(groupBy, 'Assigné');
+      const groupBy: HTMLElement = group(host, 'Group by');
+      const status: HTMLButtonElement = item(groupBy, 'Status');
+      const assignee: HTMLButtonElement = item(groupBy, 'Assignee');
       expect(groupBy.getAttribute('role')).toBe('radiogroup');
       expect(status.getAttribute('role')).toBe('radio');
       expect(status.getAttribute('aria-checked')).toBe('true');
@@ -459,9 +459,9 @@ describe('CwToggleGroup', () => {
     });
 
     it('gives one Tab stop and selects as the arrows move, skipping disabled items', async () => {
-      const groupBy: HTMLElement = group(host, 'Grouper par');
-      const status: HTMLButtonElement = item(groupBy, 'Statut');
-      const assignee: HTMLButtonElement = item(groupBy, 'Assigné');
+      const groupBy: HTMLElement = group(host, 'Group by');
+      const status: HTMLButtonElement = item(groupBy, 'Status');
+      const assignee: HTMLButtonElement = item(groupBy, 'Assignee');
       expect(status.tabIndex).toBe(0);
       expect(assignee.tabIndex).toBe(-1);
 
@@ -480,9 +480,9 @@ describe('CwToggleGroup', () => {
     });
 
     it('flips each item alone in multiple choice and only moves the focus with the arrows', async () => {
-      const marks: HTMLElement = group(host, 'Mise en forme');
-      const bold: HTMLButtonElement = item(marks, 'Gras');
-      const italic: HTMLButtonElement = item(marks, 'Italique');
+      const marks: HTMLElement = group(host, 'Formatting');
+      const bold: HTMLButtonElement = item(marks, 'Bold');
+      const italic: HTMLButtonElement = item(marks, 'Italic');
       expect(marks.getAttribute('role')).toBe('group');
       expect(bold.getAttribute('aria-pressed')).toBe('true');
       expect(bold.hasAttribute('role')).toBe(false);
@@ -495,17 +495,17 @@ describe('CwToggleGroup', () => {
       italic.focus();
       press(italic, 'End');
       await fixture.whenStable();
-      expect(document.activeElement).toBe(item(marks, 'Souligné'));
+      expect(document.activeElement).toBe(item(marks, 'Underline'));
       expect(component.marks()).toEqual(['italic']);
     });
 
     it('disables every item of a disabled group', () => {
-      const density: HTMLElement = group(host, 'Densité');
+      const density: HTMLElement = group(host, 'Density');
 
       expect(density.dataset['orientation']).toBe('vertical');
-      expect(item(density, 'Compacte').disabled).toBe(true);
-      expect(item(density, 'Confortable').disabled).toBe(true);
-      expect(item(density, 'Compacte').getAttribute('aria-checked')).toBe('true');
+      expect(item(density, 'Compact').disabled).toBe(true);
+      expect(item(density, 'Comfortable').disabled).toBe(true);
+      expect(item(density, 'Compact').getAttribute('aria-checked')).toBe('true');
     });
   });
 
@@ -519,9 +519,9 @@ describe('CwToggleGroup', () => {
     @Component({
       imports: [CwToggleGroup, CwToggleGroupItem, ReactiveFormsModule],
       template: `
-        <cw-toggle-group ariaLabel="Densité" [formControl]="density">
-          <button cwToggleGroupItem value="compact">Compacte</button>
-          <button cwToggleGroupItem value="comfortable">Confortable</button>
+        <cw-toggle-group ariaLabel="Density" [formControl]="density">
+          <button cwToggleGroupItem value="compact">Compact</button>
+          <button cwToggleGroupItem value="comfortable">Comfortable</button>
         </cw-toggle-group>
       `,
     })
@@ -545,12 +545,12 @@ describe('CwToggleGroup', () => {
     const fixture: ComponentFixture<ReactiveHost> = TestBed.createComponent(ReactiveHost);
     fixture.autoDetectChanges();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
-    const density: HTMLElement = group(host, 'Densité');
-    const compact: HTMLButtonElement = item(density, 'Compacte');
+    const density: HTMLElement = group(host, 'Density');
+    const compact: HTMLButtonElement = item(density, 'Compact');
 
     fixture.componentInstance.density.setValue('comfortable');
     await fixture.whenStable();
-    expect(item(density, 'Confortable').getAttribute('aria-checked')).toBe('true');
+    expect(item(density, 'Comfortable').getAttribute('aria-checked')).toBe('true');
 
     fixture.componentInstance.density.setValue(null);
     compact.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
@@ -577,9 +577,9 @@ describe('CwToggleGroup', () => {
     @Component({
       imports: [CwToggleGroup, CwToggleGroupItem, FormField],
       template: `
-        <cw-toggle-group type="multiple" ariaLabel="Mise en forme" [formField]="settings.marks">
-          <button cwToggleGroupItem value="bold">Gras</button>
-          <button cwToggleGroupItem value="italic">Italique</button>
+        <cw-toggle-group type="multiple" ariaLabel="Formatting" [formField]="settings.marks">
+          <button cwToggleGroupItem value="bold">Bold</button>
+          <button cwToggleGroupItem value="italic">Italic</button>
         </cw-toggle-group>
       `,
     })
@@ -619,15 +619,15 @@ describe('CwToggleGroup', () => {
     const fixture: ComponentFixture<SignalHost> = TestBed.createComponent(SignalHost);
     fixture.autoDetectChanges();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
-    const marks: HTMLElement = group(host, 'Mise en forme');
+    const marks: HTMLElement = group(host, 'Formatting');
 
-    item(marks, 'Italique').click();
+    item(marks, 'Italic').click();
     await fixture.whenStable();
     expect(fixture.componentInstance.model().marks).toEqual(['italic']);
 
     fixture.componentInstance.model.set({ marks: ['bold'] });
     await fixture.whenStable();
-    expect(item(marks, 'Gras').getAttribute('aria-pressed')).toBe('true');
-    expect(item(marks, 'Italique').getAttribute('aria-pressed')).toBe('false');
+    expect(item(marks, 'Bold').getAttribute('aria-pressed')).toBe('true');
+    expect(item(marks, 'Italic').getAttribute('aria-pressed')).toBe('false');
   });
 });

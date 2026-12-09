@@ -533,7 +533,7 @@ export interface CwKanbanLaneMarkerContext {
  * Interface CwKanbanLabels
  *
  * @description
- * The texts of the board, French by default (Kanban sheet of the Design System artifact). The braces are replaced: `{column}`, `{lane}`, `{item}`, `{count}`, `{limit}`, `{position}`, `{total}`.
+ * The texts of the board, English by default (Kanban sheet of the Design System artifact). The braces are replaced: `{column}`, `{lane}`, `{item}`, `{count}`, `{limit}`, `{position}`, `{total}`.
  */
 export interface CwKanbanLabels {
   // #region Properties
@@ -552,7 +552,7 @@ export interface CwKanbanLabels {
    * Property addIn
    *
    * @description
-   * Name of the « + » button of a column header.
+   * Name of the “+” button of a column header.
    *
    * @type {string}
    * @readonly
@@ -574,7 +574,7 @@ export interface CwKanbanLabels {
    * Property expand
    *
    * @description
-   * Name of the folded column's button: « Déplier la colonne En attente, 3 tâches ».
+   * Name of the folded column's button: “Expand column On hold, 3 tasks”.
    *
    * @type {string}
    * @readonly
@@ -585,7 +585,7 @@ export interface CwKanbanLabels {
    * Property column
    *
    * @description
-   * Name of a column group: « Colonne En cours ».
+   * Name of a column group: “Column In progress”.
    *
    * @type {string}
    * @readonly
@@ -596,7 +596,7 @@ export interface CwKanbanLabels {
    * Property cell
    *
    * @description
-   * Name of a cell list in swimlanes: « En cours, Urgente ».
+   * Name of a cell list in swimlanes: “In progress, Urgent”.
    *
    * @type {string}
    * @readonly
@@ -629,7 +629,7 @@ export interface CwKanbanLabels {
    * Property countLimit
    *
    * @description
-   * Count with a limit: « 3 tâches, limite de 2 ».
+   * Count with a limit: “3 tasks, limit 2”.
    *
    * @type {string}
    * @readonly

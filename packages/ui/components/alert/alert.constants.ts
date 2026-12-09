@@ -9,5 +9,5 @@ import type { CwAlertLabels } from './alert.types';
  * @type {CwAlertLabels}
  */
 export const CW_ALERT_LABELS: CwAlertLabels = {
-  close: 'Fermer',
+  close: 'Close',
 };

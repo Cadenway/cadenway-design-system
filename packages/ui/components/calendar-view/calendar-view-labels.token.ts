@@ -8,7 +8,7 @@ import type { CwCalendarViewProvidedLabels } from './calendar-view.types';
  * Constant CALENDAR_VIEW_LABELS
  *
  * @description
- * Texts provided to this entry, falling back to the French defaults.
+ * Texts provided to this entry, falling back to the English defaults.
  *
  * @type {InjectionToken<CwCalendarViewProvidedLabels>}
  */

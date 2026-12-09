@@ -6,8 +6,8 @@ import { CwPopover } from '../popover.component';
  * Directive CwPopoverClose
  *
  * @description
- * Closes the enclosing `cw-popover` on click: « Annuler », or « Enregistrer » once the consumer has
- * saved (Popover sheet, "Règles": close after saving). The focus returns to the trigger. Put it on
+ * Closes the enclosing `cw-popover` on click: “Cancel”, or “Save” once the consumer has
+ * saved (Popover sheet, rules: close after saving). The focus returns to the trigger. Put it on
  * a `button` projected into the popover; the button's own `(click)` still runs.
  */
 @Directive({

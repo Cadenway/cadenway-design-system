@@ -9,7 +9,7 @@ import type { CwPasswordStrengthLabels } from './password-strength.types';
  *
  * @description
  * Texts of every password strength meter below the injector: the ones given by
- * `provideCwPasswordStrengthLabels`, over the French defaults when nothing is provided.
+ * `provideCwPasswordStrengthLabels`, over the English defaults when nothing is provided.
  *
  * @type {InjectionToken<CwPasswordStrengthLabels>}
  */

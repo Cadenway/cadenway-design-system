@@ -41,9 +41,9 @@ const MENU_LEVEL: string =
  *
  * On `<a>` (with `href` or `routerLink`) it is a muted link that turns ink on hover, with an
  * optional leading `ng-icon` (16 px). On `<button>` with `[cwMenuTriggerFor]` it is a level with a
- * menu (« Sprint 14 ▾ »): a `caret-down` follows the label and the menu lists the sibling levels;
+ * menu (“Sprint 14 ▾”): a `caret-down` follows the label and the menu lists the sibling levels;
  * the button sets `type="button"`. When the trail folds, a hidden link is reached through the menu
- * of « … », which clicks it: its `routerLink` or `href` and its `(click)` keep working.
+ * of “…”, which clicks it: its `routerLink` or `href` and its `(click)` keep working.
  */
 @Component({
   selector: 'a[cwBreadcrumbLink], button[cwBreadcrumbLink]',

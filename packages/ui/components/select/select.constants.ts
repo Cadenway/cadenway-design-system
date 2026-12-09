@@ -9,6 +9,6 @@ import type { CwSelectLabels } from './select.types';
  * @type {CwSelectLabels}
  */
 export const CW_SELECT_LABELS: CwSelectLabels = {
-  placeholder: 'Choisir…',
-  emptyText: 'Aucune option',
+  placeholder: 'Select…',
+  emptyText: 'No options',
 };

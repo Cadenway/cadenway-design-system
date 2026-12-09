@@ -10,7 +10,7 @@ import type { CwSplitButtonLabels } from './split-button.types';
  *
  * @description
  * Sets the texts of every `cw-split-button` below the injector it is provided in (the application,
- * a route or a component subtree), merged over those of the parent injector, then over the French
+ * a route or a component subtree), merged over those of the parent injector, then over the English
  * defaults (`CW_SPLIT_BUTTON_LABELS`). A split button's `menuLabel` input still wins. A function is
  * called once, in an injection context, when a split button first reads its texts.
  *

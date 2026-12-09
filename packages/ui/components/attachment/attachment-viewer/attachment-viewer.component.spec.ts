@@ -38,14 +38,14 @@ interface StoredFile extends CwAttachmentViewerItem {
 const FILES: readonly StoredFile[] = [
   {
     id: 'a1',
-    name: 'maquette-connexion.png',
+    name: 'login-mockup.png',
     src: 'data:image/gif;base64,R0lGODlhAQABAAAAACw=',
     fileSize: 319488,
     uploadedBy: 'Inès',
-    uploadedAt: '6 nov.',
+    uploadedAt: 'Nov 6',
   },
   { id: 'a2', name: 'parcours-sso.pdf', fileSize: 2516582, uploadedBy: 'Camille' },
-  { id: 'a3', name: 'vue-semaine.png', fileSize: 1258291 },
+  { id: 'a3', name: 'week-view.png', fileSize: 1258291 },
 ];
 
 /**
@@ -57,7 +57,7 @@ const FILES: readonly StoredFile[] = [
 @Component({
   imports: [CwAttachmentViewer],
   template: `
-    <button type="button" (click)="open.set(true)">Ouvrir l’aperçu</button>
+    <button type="button" (click)="open.set(true)">Open the preview</button>
     <cw-attachment-viewer
       [items]="items()"
       [(open)]="open"
@@ -216,7 +216,10 @@ describe('CwAttachmentViewer', () => {
     fixture = TestBed.createComponent(Host);
     fixture.autoDetectChanges();
     host = fixture.componentInstance;
-    trigger = control(fixture.nativeElement as HTMLElement, 'Ouvrir l’aperçu') as HTMLButtonElement;
+    trigger = control(
+      fixture.nativeElement as HTMLElement,
+      'Open the preview',
+    ) as HTMLButtonElement;
   });
 
   it('renders nothing while closed, then a modal named after the shown file', async () => {
@@ -225,10 +228,10 @@ describe('CwAttachmentViewer', () => {
     const window: HTMLElement = await openViewer();
 
     expect(window.getAttribute('aria-modal')).toBe('true');
-    expect(nameOf()).toBe('Aperçu : maquette-connexion.png');
-    expect(window.textContent).toContain('312 Ko · Inès · 6 nov.');
+    expect(nameOf()).toBe('Preview: login-mockup.png');
+    expect(window.textContent).toContain('312 KB · Inès · Nov 6');
     expect(window.textContent).toContain('1 / 3');
-    expect(window.querySelector('img')?.getAttribute('alt')).toBe('maquette-connexion.png');
+    expect(window.querySelector('img')?.getAttribute('alt')).toBe('login-mockup.png');
     expect(window.contains(document.activeElement)).toBe(true);
   });
 
@@ -242,15 +245,15 @@ describe('CwAttachmentViewer', () => {
 
   it('disables previous at the start and next at the end, and steps between them', async () => {
     const window: HTMLElement = await openViewer();
-    const previous: HTMLElement = control(window, 'Fichier précédent');
-    const next: HTMLElement = control(window, 'Fichier suivant');
+    const previous: HTMLElement = control(window, 'Previous file');
+    const next: HTMLElement = control(window, 'Next file');
     expect(previous.hasAttribute('disabled')).toBe(true);
     expect(next.hasAttribute('disabled')).toBe(false);
 
     next.click();
     await fixture.whenStable();
     expect(host.index()).toBe(1);
-    expect(nameOf()).toBe('Aperçu : parcours-sso.pdf');
+    expect(nameOf()).toBe('Preview: parcours-sso.pdf');
 
     next.click();
     await fixture.whenStable();
@@ -262,7 +265,7 @@ describe('CwAttachmentViewer', () => {
 
   it('moves with ArrowLeft and ArrowRight, staying within the list', async () => {
     const window: HTMLElement = await openViewer(1);
-    const close: HTMLElement = control(window, 'Fermer l’aperçu');
+    const close: HTMLElement = control(window, 'Close preview');
 
     press(close, 'ArrowRight');
     await fixture.whenStable();
@@ -281,9 +284,9 @@ describe('CwAttachmentViewer', () => {
   it('says a file without a preview is unavailable and downloads the consumer record', async () => {
     const window: HTMLElement = await openViewer(1);
 
-    expect(window.textContent).toContain('Aperçu indisponible pour ce type de fichier.');
-    control(window, 'Télécharger · 2,4 Mo').click();
-    control(window, 'Télécharger parcours-sso.pdf').click();
+    expect(window.textContent).toContain('Preview not available for this file type.');
+    control(window, 'Download · 2.4 MB').click();
+    control(window, 'Download parcours-sso.pdf').click();
 
     expect(host.downloads).toEqual(['a2', 'a2']);
   });
@@ -301,7 +304,7 @@ describe('CwAttachmentViewer', () => {
     ]);
     await fixture.whenStable();
     expect(window.querySelector('[aria-busy="true"]')).toBeNull();
-    expect(window.querySelector('img')?.getAttribute('alt')).toBe('vue-semaine.png');
+    expect(window.querySelector('img')?.getAttribute('alt')).toBe('week-view.png');
   });
 
   it('shows the unavailable panel for an image that fails to load', async () => {
@@ -311,13 +314,13 @@ describe('CwAttachmentViewer', () => {
     await fixture.whenStable();
 
     expect(window.querySelector('img')).toBeNull();
-    expect(window.textContent).toContain('Aperçu indisponible pour ce type de fichier.');
+    expect(window.textContent).toContain('Preview not available for this file type.');
   });
 
   it('closes on Escape, emits closed and gives the focus back to the trigger', async () => {
     const window: HTMLElement = await openViewer();
 
-    press(control(window, 'Fermer l’aperçu'), 'Escape');
+    press(control(window, 'Close preview'), 'Escape');
     await fixture.whenStable();
 
     expect(viewer()).toBeNull();
@@ -329,7 +332,7 @@ describe('CwAttachmentViewer', () => {
   it('closes from its close button', async () => {
     const window: HTMLElement = await openViewer();
 
-    control(window, 'Fermer l’aperçu').click();
+    control(window, 'Close preview').click();
     await fixture.whenStable();
 
     expect(viewer()).toBeNull();
@@ -380,15 +383,15 @@ describe('CwAttachmentViewer', () => {
 describe('CwAttachmentViewer labels', () => {
   it('uses the texts of provideCwAttachmentLabels', async () => {
     TestBed.configureTestingModule({
-      providers: [provideCwAttachmentLabels({ preview: 'Preview:', closePreview: 'Close' })],
+      providers: [provideCwAttachmentLabels({ preview: 'Viewing', closePreview: 'Back' })],
     });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.autoDetectChanges();
     fixture.componentInstance.open.set(true);
     await fixture.whenStable();
 
-    expect(nameOf()).toBe('Preview: maquette-connexion.png');
-    expect(control(viewer() ?? document, 'Close')).toBeTruthy();
+    expect(nameOf()).toBe('Viewing login-mockup.png');
+    expect(control(viewer() ?? document, 'Back')).toBeTruthy();
     fixture.componentInstance.open.set(false);
     await fixture.whenStable();
   });

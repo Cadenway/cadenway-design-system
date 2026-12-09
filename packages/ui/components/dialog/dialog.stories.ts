@@ -107,7 +107,7 @@ const PAGE: string = `
   </div>
   <div class="absolute inset-0 bg-black/30 dark:bg-black/60" aria-hidden="true"></div>`;
 
-/** Simple (`default` size): header, one field, footer with « Annuler » and the action, close button. */
+/** Simple (`default` size): header, one field, footer with “Cancel” and the action, close button. */
 export const Simple: Story = {
   render: () => ({
     template: `
@@ -115,19 +115,19 @@ export const Simple: Story = {
         ${PAGE}
         <div class="absolute top-1/2 left-1/2 grid w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl border bg-popover p-6 text-popover-foreground shadow-xl">
           <cw-dialog-header class="pr-6">
-            <h2 cwDialogTitle>Renommer la liste</h2>
-            <p cwDialogDescription>Le nouveau nom est visible par tous les membres de l'espace Produit.</p>
+            <h2 cwDialogTitle>Rename the list</h2>
+            <p cwDialogDescription>The new name is visible to every member of the Product space.</p>
           </cw-dialog-header>
           <cw-field>
-            <label cwFieldLabel>Nom</label>
+            <label cwFieldLabel>Name</label>
             <input cwInput value="Sprint 14 — export CSV" />
           </cw-field>
           <cw-dialog-footer>
-            <button cwButton variant="outline">Annuler</button>
-            <button cwButton>Renommer</button>
+            <button cwButton variant="outline">Cancel</button>
+            <button cwButton>Rename</button>
           </cw-dialog-footer>
           <span class="absolute top-3 right-3 flex">
-            <button cwButton variant="ghost" size="icon-sm" class="text-muted-foreground" aria-label="Fermer">
+            <button cwButton variant="ghost" size="icon-sm" class="text-muted-foreground" aria-label="Close">
               <ng-icon name="phosphorXBold" aria-hidden="true" />
             </button>
           </span>
@@ -136,15 +136,15 @@ export const Simple: Story = {
   }),
 };
 
-/** Footer while `pending`: « Annuler » dimmed, the action shows the spinner and keeps its width. */
+/** Footer while `pending`: “Cancel” dimmed, the action shows the spinner and keeps its width. */
 export const PendingFooter: Story = {
   render: () => ({
     template: `
       <div class="flex w-full max-w-md items-center justify-between gap-2 rounded-xl border bg-popover px-6 py-4">
-        <span class="text-xs text-muted-foreground">Échap et clic sur le voile ignorés</span>
+        <span class="text-xs text-muted-foreground">Escape and backdrop click ignored</span>
         <cw-dialog-footer>
-          <button cwButton variant="outline" disabled>Annuler</button>
-          <button cwButton loading>Renommer</button>
+          <button cwButton variant="outline" disabled>Cancel</button>
+          <button cwButton loading>Rename</button>
         </cw-dialog-footer>
       </div>`,
   }),
@@ -154,31 +154,33 @@ export const PendingFooter: Story = {
 export const Keyboard: Story = {
   render: () => ({
     template: `
-      <button cwButton variant="outline" [cwDialogTrigger]="rename">Renommer</button>
+      <button cwButton variant="outline" [cwDialogTrigger]="rename">Rename</button>
       <cw-dialog #rename>
         <cw-dialog-header>
-          <h2 cwDialogTitle>Renommer la liste</h2>
-          <p cwDialogDescription>Le nouveau nom est visible par tous les membres de l'espace Produit.</p>
+          <h2 cwDialogTitle>Rename the list</h2>
+          <p cwDialogDescription>The new name is visible to every member of the Product space.</p>
         </cw-dialog-header>
         <cw-field>
-          <label cwFieldLabel>Nom</label>
+          <label cwFieldLabel>Name</label>
           <input cwInput value="Sprint 14" />
         </cw-field>
         <cw-dialog-footer>
-          <button cwButton variant="outline" cwDialogClose>Annuler</button>
-          <button cwButton (click)="rename.close()">Renommer</button>
+          <button cwButton variant="outline" cwDialogClose>Cancel</button>
+          <button cwButton (click)="rename.close()">Rename</button>
         </cw-dialog-footer>
       </cw-dialog>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const trigger: HTMLElement = within(light(canvasElement)).getByRole('button', {
-      name: 'Renommer',
+      name: 'Rename',
     });
     await userEvent.click(trigger);
     const dialog: HTMLElement = await within(document.body).findByRole('dialog', {
-      name: 'Renommer la liste',
+      name: 'Rename the list',
     });
-    await waitFor(() => expect(within(dialog).getByRole('textbox', { name: 'Nom' })).toHaveFocus());
+    await waitFor(() =>
+      expect(within(dialog).getByRole('textbox', { name: 'Name' })).toHaveFocus(),
+    );
 
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(document.body.querySelector('[role="dialog"]')).toBeNull());
@@ -188,28 +190,28 @@ export const Keyboard: Story = {
 
 /**
  * Scrollable body without a close button (`lg`, `scrollable`, `showClose=false`): header and footer
- * stay in place, the body scrolls; « Fermer » in the footer closes it.
+ * stay in place, the body scrolls; “Close” in the footer closes it.
  */
 export const ScrollableWithoutClose: Story = {
   render: () => ({
     props: {
       shortcuts: [
-        ['Ouvrir la palette de commandes', 'Ctrl K'],
-        ['Afficher les raccourcis', '?'],
-        ['Créer une tâche', 'C'],
-        ['Changer le statut', 'S'],
-        ['Assigner à moi', 'I'],
-        ["Fixer l'échéance", 'D'],
-        ['Aller à la boîte de réception', 'G I'],
-        ['Aller à mes tâches', 'G M'],
+        ['Open the command palette', 'Ctrl K'],
+        ['Show the shortcuts', '?'],
+        ['Create a task', 'C'],
+        ['Change the status', 'S'],
+        ['Assign to me', 'I'],
+        ['Set the due date', 'D'],
+        ['Go to the inbox', 'G I'],
+        ['Go to my tasks', 'G M'],
       ],
     },
     template: `
-      <button cwButton variant="outline" [cwDialogTrigger]="keys">Raccourcis clavier</button>
+      <button cwButton variant="outline" [cwDialogTrigger]="keys">Keyboard shortcuts</button>
       <cw-dialog #keys size="lg" scrollable showClose="false">
         <cw-dialog-header>
-          <h2 cwDialogTitle>Raccourcis clavier</h2>
-          <p cwDialogDescription>Disponibles dans toutes les vues.</p>
+          <h2 cwDialogTitle>Keyboard shortcuts</h2>
+          <p cwDialogDescription>Available in every view.</p>
         </cw-dialog-header>
         @for (shortcut of shortcuts; track shortcut[0]) {
           <div class="flex h-8 items-center justify-between gap-4 text-sm">
@@ -217,21 +219,21 @@ export const ScrollableWithoutClose: Story = {
           </div>
         }
         <cw-dialog-footer>
-          <span class="mr-auto flex items-center gap-1.5 text-xs text-muted-foreground"><kbd cwKbd>?</kbd> rouvre cette fenêtre</span>
-          <button cwButton variant="outline" cwDialogClose>Fermer</button>
+          <span class="mr-auto flex items-center gap-1.5 text-xs text-muted-foreground"><kbd cwKbd>?</kbd> reopens this window</span>
+          <button cwButton variant="outline" cwDialogClose>Close</button>
         </cw-dialog-footer>
       </cw-dialog>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     await userEvent.click(
-      within(light(canvasElement)).getByRole('button', { name: 'Raccourcis clavier' }),
+      within(light(canvasElement)).getByRole('button', { name: 'Keyboard shortcuts' }),
     );
     const dialog: HTMLElement = await within(document.body).findByRole('dialog', {
-      name: 'Raccourcis clavier',
+      name: 'Keyboard shortcuts',
     });
-    await expect(within(dialog).queryAllByRole('button', { name: 'Fermer' })).toHaveLength(1);
+    await expect(within(dialog).queryAllByRole('button', { name: 'Close' })).toHaveLength(1);
 
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Fermer' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
     await waitFor(() => expect(document.body.querySelector('[role="dialog"]')).toBeNull());
   },
 };
@@ -249,11 +251,11 @@ export const Sizes: Story = {
           <button cwButton variant="outline" [cwDialogTrigger]="sized">{{ size }}</button>
           <cw-dialog #sized [size]="size">
             <cw-dialog-header>
-              <h2 cwDialogTitle>Taille {{ size }}</h2>
-              <p cwDialogDescription>La fenêtre garde 16 px de marge avec les bords de l'écran.</p>
+              <h2 cwDialogTitle>Size {{ size }}</h2>
+              <p cwDialogDescription>The window keeps a 16 px margin from the screen edges.</p>
             </cw-dialog-header>
             <cw-dialog-footer>
-              <button cwButton variant="outline" cwDialogClose>Fermer</button>
+              <button cwButton variant="outline" cwDialogClose>Close</button>
             </cw-dialog-footer>
           </cw-dialog>
         }
@@ -262,7 +264,7 @@ export const Sizes: Story = {
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     await userEvent.click(within(light(canvasElement)).getByRole('button', { name: 'lg' }));
     const dialog: HTMLElement = await within(document.body).findByRole('dialog', {
-      name: 'Taille lg',
+      name: 'Size lg',
     });
     await expect(dialog.firstElementChild).toHaveAttribute('data-size', 'lg');
 
@@ -271,7 +273,7 @@ export const Sizes: Story = {
 
     await userEvent.click(within(light(canvasElement)).getByRole('button', { name: 'md' }));
     const medium: HTMLElement = await within(document.body).findByRole('dialog', {
-      name: 'Taille md',
+      name: 'Size md',
     });
     await expect(medium.firstElementChild).toHaveAttribute('data-size', 'md');
 
@@ -280,7 +282,7 @@ export const Sizes: Story = {
 
     await userEvent.click(within(light(canvasElement)).getByRole('button', { name: 'xl' }));
     const wide: HTMLElement = await within(document.body).findByRole('dialog', {
-      name: 'Taille xl',
+      name: 'Size xl',
     });
     await expect(wide.firstElementChild).toHaveAttribute('data-size', 'xl');
 
@@ -296,28 +298,28 @@ export const Sizes: Story = {
 export const PinnedWithBarHeader: Story = {
   render: () => ({
     template: `
-      <button cwButton variant="outline" [cwDialogTrigger]="create">Créer une tâche</button>
+      <button cwButton variant="outline" [cwDialogTrigger]="create">Create a task</button>
       <cw-dialog #create size="xl" placement="top" padding="none" scrollable>
         <cw-dialog-header variant="bar" class="px-5">
-          <h2 cwDialogTitle>Créer une tâche</h2>
-          <span class="text-sm text-muted-foreground">dans</span>
+          <h2 cwDialogTitle>Create a task</h2>
+          <span class="text-sm text-muted-foreground">in</span>
           <button cwButton variant="outline" size="sm">Sprint 14</button>
         </cw-dialog-header>
         <div class="flex flex-col gap-3 px-5 py-4">
-          <p class="text-sm text-muted-foreground">Titre, description et propriétés de la tâche.</p>
+          <p class="text-sm text-muted-foreground">Title, description and properties of the task.</p>
         </div>
         <cw-dialog-footer class="px-5">
-          <button cwButton variant="outline" cwDialogClose>Annuler</button>
-          <button cwButton cwDialogClose>Créer la tâche</button>
+          <button cwButton variant="outline" cwDialogClose>Cancel</button>
+          <button cwButton cwDialogClose>Create the task</button>
         </cw-dialog-footer>
       </cw-dialog>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     await userEvent.click(
-      within(light(canvasElement)).getByRole('button', { name: 'Créer une tâche' }),
+      within(light(canvasElement)).getByRole('button', { name: 'Create a task' }),
     );
     const dialog: HTMLElement = await within(document.body).findByRole('dialog', {
-      name: 'Créer une tâche',
+      name: 'Create a task',
     });
     const top: number = dialog.getBoundingClientRect().top;
     await expect(Math.abs(top - window.innerHeight * 0.08)).toBeLessThan(2);
@@ -335,23 +337,23 @@ export const PinnedWithBarHeader: Story = {
 export const Tall: Story = {
   render: () => ({
     template: `
-      <button cwButton variant="outline" [cwDialogTrigger]="sheet">Ouvrir CAD-482</button>
+      <button cwButton variant="outline" [cwDialogTrigger]="sheet">Open CAD-482</button>
       <cw-dialog #sheet size="tall" padding="none">
         <cw-dialog-header variant="bar">
-          <h2 cwDialogTitle>Page quotas organisation</h2>
+          <h2 cwDialogTitle>Organization quotas page</h2>
         </cw-dialog-header>
         <div class="grid h-full grid-cols-[1fr_18rem] max-md:grid-cols-1">
-          <div class="p-4 text-sm">Description et activité.</div>
-          <div class="border-l p-4 text-sm max-md:border-t max-md:border-l-0">Propriétés.</div>
+          <div class="p-4 text-sm">Description and activity.</div>
+          <div class="border-l p-4 text-sm max-md:border-t max-md:border-l-0">Properties.</div>
         </div>
       </cw-dialog>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     await userEvent.click(
-      within(light(canvasElement)).getByRole('button', { name: 'Ouvrir CAD-482' }),
+      within(light(canvasElement)).getByRole('button', { name: 'Open CAD-482' }),
     );
     const dialog: HTMLElement = await within(document.body).findByRole('dialog', {
-      name: 'Page quotas organisation',
+      name: 'Organization quotas page',
     });
     await expect(dialog.firstElementChild).toHaveAttribute('data-size', 'tall');
 
@@ -444,29 +446,29 @@ export const Pending: Story = {
     return {
       props: { pending, save },
       template: `
-      <button cwButton variant="outline" [cwDialogTrigger]="busy">Renommer</button>
+      <button cwButton variant="outline" [cwDialogTrigger]="busy">Rename</button>
       <cw-dialog #busy [pending]="pending()">
         <cw-dialog-header>
-          <h2 cwDialogTitle>Renommer la liste</h2>
+          <h2 cwDialogTitle>Rename the list</h2>
         </cw-dialog-header>
         <cw-dialog-footer>
-          <button cwButton variant="outline" cwDialogClose>Annuler</button>
-          <button cwButton [loading]="pending()" (click)="save(busy)">Renommer</button>
+          <button cwButton variant="outline" cwDialogClose>Cancel</button>
+          <button cwButton [loading]="pending()" (click)="save(busy)">Rename</button>
         </cw-dialog-footer>
       </cw-dialog>`,
     };
   },
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
-    await userEvent.click(within(light(canvasElement)).getByRole('button', { name: 'Renommer' }));
+    await userEvent.click(within(light(canvasElement)).getByRole('button', { name: 'Rename' }));
     const dialog: HTMLElement = await within(document.body).findByRole('dialog', {
-      name: 'Renommer la liste',
+      name: 'Rename the list',
     });
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Renommer' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Rename' }));
     await waitFor(() => expect(dialog.firstElementChild).toHaveAttribute('aria-busy', 'true'));
 
     await userEvent.keyboard('{Escape}');
     await expect(within(document.body).getByRole('dialog')).toBeInTheDocument();
-    await expect(within(dialog).getByRole('button', { name: 'Annuler' })).toHaveAttribute(
+    await expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveAttribute(
       'aria-disabled',
       'true',
     );
@@ -477,11 +479,11 @@ export const Pending: Story = {
 };
 
 /**
- * Provided labels: an application that writes its source copy in English provides the texts once
- * (`provideCwDialogLabels`, translated with `$localize`); the close button is then « Close ».
+ * Provided labels: an application replaces the default texts once (`provideCwDialogLabels`,
+ * translated with `$localize`); the close button is then named “Dismiss”.
  */
 export const ProvidedLabels: Story = {
-  decorators: [applicationConfig({ providers: [provideCwDialogLabels({ close: 'Close' })] })],
+  decorators: [applicationConfig({ providers: [provideCwDialogLabels({ close: 'Dismiss' })] })],
   render: () => ({
     template: `
       <button cwButton variant="outline" [cwDialogTrigger]="rename">Rename</button>
@@ -499,7 +501,7 @@ export const ProvidedLabels: Story = {
     const dialog: HTMLElement = await within(document.body).findByRole('dialog', {
       name: 'Rename the list',
     });
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Close' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Dismiss' }));
     await waitFor(() => expect(document.body.querySelector('[role="dialog"]')).toBeNull());
   },
 };

@@ -18,7 +18,7 @@ import { NgIcon } from '@ng-icons/core';
 import { ɵCW_DATA_TABLE, type ɵCwDataTableContext } from '../data-table.token';
 import type { CwBulkAction } from '../data-table.types';
 
-/* Literal class strings (DataTableComplete sheet and preview, "Barre d'actions de sélection"). */
+/* Literal class strings (DataTableComplete sheet and preview, selection action bar). */
 /**
  * Constant ACTION
  *
@@ -89,7 +89,7 @@ interface FocusableButton {
  * Component CwDataTableBulkBar
  *
  * @description
- * The floating toolbar of a selection: « 3 tâches sélectionnées », the consumer's `bulkActions` with their shortcut, then « Désélectionner » (DataTableComplete sheet, "Actions groupées"). `cw-data-table` renders it when it has `bulkActions`; place one inside `cw-data-table` to add projected buttons after the generated actions. It appears with the first selected row, centred 12 px above the bottom of the grid (`animate-item-in`), never takes the focus by itself and is a single tab stop: ← → Home End move between its buttons. Each action button carries `aria-keyshortcuts` and `data-cw-bulk-action`; pressing it emits the table's `bulkAction` with the button as `trigger`, so the consumer anchors its picker on it.
+ * The floating toolbar of a selection: “3 tasks selected”, the consumer's `bulkActions` with their shortcut, then “Deselect” (DataTableComplete sheet, bulk actions). `cw-data-table` renders it when it has `bulkActions`; place one inside `cw-data-table` to add projected buttons after the generated actions. It appears with the first selected row, centred 12 px above the bottom of the grid (`animate-item-in`), never takes the focus by itself and is a single tab stop: ← → Home End move between its buttons. Each action button carries `aria-keyshortcuts` and `data-cw-bulk-action`; pressing it emits the table's `bulkAction` with the button as `trigger`, so the consumer anchors its picker on it.
  */
 @Component({
   selector: 'cw-data-table-bulk-bar',
@@ -117,7 +117,7 @@ export class CwDataTableBulkBar {
    * Property ariaLabel
    *
    * @description
-   * Accessible name of the toolbar; « Actions sur la sélection » by default.
+   * Accessible name of the toolbar; “Selection actions” by default.
    *
    * @type {InputSignal<string | null>}
    * @readonly

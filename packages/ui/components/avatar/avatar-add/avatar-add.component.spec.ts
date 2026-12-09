@@ -49,7 +49,7 @@ describe('CwAvatarAdd', () => {
     fixture.autoDetectChanges();
     const add: HTMLButtonElement | null = (
       fixture.nativeElement as HTMLElement
-    ).querySelector<HTMLButtonElement>('button[aria-label="Assigner"]');
+    ).querySelector<HTMLButtonElement>('button[aria-label="Assign"]');
 
     add?.click();
 

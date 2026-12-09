@@ -29,7 +29,7 @@ import {
  * Component CwQuestionnaireChoice
  *
  * @description
- * One answer card of a question: a hidden native radio or checkbox, its indicator, the title, an optional description and the letter key (Questionnaire sheet of the Design System artifact). Put it on a native `<label>` inside a `fieldset[cwQuestionnaireQuestion]`; its content is the title. The native input keeps the role, the state and the arrow keys of a radio group; the card reads `:checked` and `:disabled` (`has-checked:bg-selected`). The letter (« B ») is read before the title and drawn as a key on the right. `other` adds a text field shown while the choice is ticked; its text is `[(otherText)]` and replaces the value in the answers; Escape in it gives the focus back to the choice. `disabled` dims the card and ignores its letter.
+ * One answer card of a question: a hidden native radio or checkbox, its indicator, the title, an optional description and the letter key (Questionnaire sheet of the Design System artifact). Put it on a native `<label>` inside a `fieldset[cwQuestionnaireQuestion]`; its content is the title. The native input keeps the role, the state and the arrow keys of a radio group; the card reads `:checked` and `:disabled` (`has-checked:bg-selected`). The letter (“B”) is read before the title and drawn as a key on the right. `other` adds a text field shown while the choice is ticked; its text is `[(otherText)]` and replaces the value in the answers; Escape in it gives the focus back to the choice. `disabled` dims the card and ignores its letter.
  */
 @Component({
   selector: 'label[cwQuestionnaireChoice]',

@@ -412,7 +412,7 @@ export class CwDialog implements CwDialogContext {
    *
    * @description
    * Accessible name of the close button; by default the `close` text of `provideCwDialogLabels`
-   * (« Fermer »).
+   * (“Close”).
    *
    * @type {InputSignal<string>}
    */

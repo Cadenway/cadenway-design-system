@@ -128,17 +128,17 @@ function frame(window: string): string {
     </div>`;
 }
 
-/** `destructive`: the action is a `destructive` button with the trash icon; focus starts on Annuler. */
+/** `destructive`: the action is a `destructive` button with the trash icon; focus starts on Cancel. */
 export const Destructive: Story = {
   render: () => ({
     template: frame(`
       <div class="flex flex-col gap-2">
-        <h2 cwAlertDialogTitle>Supprimer la liste « Backlog » ?</h2>
-        <p cwAlertDialogDescription>Ses 64 tâches, leurs sous-tâches et leurs commentaires seront supprimés définitivement.</p>
+        <h2 cwAlertDialogTitle>Delete the “Backlog” list?</h2>
+        <p cwAlertDialogDescription>Its 64 tasks, their subtasks and their comments will be permanently deleted.</p>
       </div>
       <div class="flex justify-end gap-2">
-        <button cwButton variant="outline">Annuler</button>
-        <button cwButton variant="destructive"><ng-icon name="phosphorTrashBold" /> Supprimer la liste</button>
+        <button cwButton variant="outline">Cancel</button>
+        <button cwButton variant="destructive"><ng-icon name="phosphorTrashBold" /> Delete list</button>
       </div>`),
   }),
 };
@@ -148,12 +148,12 @@ export const Default: Story = {
   render: () => ({
     template: frame(`
       <div class="flex flex-col gap-2">
-        <h2 cwAlertDialogTitle>Archiver le sprint 13 ?</h2>
-        <p cwAlertDialogDescription>Ses 4 tâches non terminées passeront dans le sprint 14. Le sprint archivé reste consultable.</p>
+        <h2 cwAlertDialogTitle>Archive sprint 13?</h2>
+        <p cwAlertDialogDescription>Its 4 unfinished tasks will move to sprint 14. The archived sprint stays available.</p>
       </div>
       <div class="flex justify-end gap-2">
-        <button cwButton variant="outline">Annuler</button>
-        <button cwButton><ng-icon name="phosphorArchiveBold" /> Archiver le sprint</button>
+        <button cwButton variant="outline">Cancel</button>
+        <button cwButton><ng-icon name="phosphorArchiveBold" /> Archive sprint</button>
       </div>`),
   }),
 };
@@ -163,9 +163,9 @@ export const ActionStates: Story = {
   render: () => ({
     template: `
       <div class="flex flex-wrap items-start gap-6">
-        <button cwButton variant="destructive"><ng-icon name="phosphorTrashBold" /> Supprimer</button>
-        <button cwButton variant="destructive" disabled><ng-icon name="phosphorTrashBold" /> Supprimer</button>
-        <button cwButton variant="destructive" loading><ng-icon name="phosphorTrashBold" /> Suppression…</button>
+        <button cwButton variant="destructive"><ng-icon name="phosphorTrashBold" /> Delete</button>
+        <button cwButton variant="destructive" disabled><ng-icon name="phosphorTrashBold" /> Delete</button>
+        <button cwButton variant="destructive" loading><ng-icon name="phosphorTrashBold" /> Deleting…</button>
       </div>`,
   }),
 };
@@ -175,24 +175,24 @@ export const LongAccountName: Story = {
   render: () => ({
     props: { name: 'W'.repeat(200) },
     template: `
-      <button cwButton variant="outline" [cwAlertDialogTrigger]="remove">Supprimer le compte</button>
-      <cw-alert-dialog #remove variant="destructive" [confirmText]="name" confirmLabel="Saisissez « {text} » pour confirmer.">
-        <h2 cwAlertDialogTitle>Supprimer le compte de {{ name }} ?</h2>
-        <p cwAlertDialogDescription>Vous quitterez votre organisation.</p>
-        <button cwButton variant="outline" cwAlertDialogCancel>Annuler</button>
-        <button cwButton variant="destructive" cwAlertDialogAction>Supprimer définitivement le compte de {{ name }}</button>
+      <button cwButton variant="outline" [cwAlertDialogTrigger]="remove">Delete account</button>
+      <cw-alert-dialog #remove variant="destructive" [confirmText]="name" confirmLabel="Type “{text}” to confirm.">
+        <h2 cwAlertDialogTitle>Delete the account of {{ name }}?</h2>
+        <p cwAlertDialogDescription>You will leave your organization.</p>
+        <button cwButton variant="outline" cwAlertDialogCancel>Cancel</button>
+        <button cwButton variant="destructive" cwAlertDialogAction>Permanently delete the account of {{ name }}</button>
       </cw-alert-dialog>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const trigger: HTMLElement = within(light(canvasElement)).getByRole('button', {
-      name: 'Supprimer le compte',
+      name: 'Delete account',
     });
     await userEvent.click(trigger);
     const dialog: HTMLElement = await within(document.body).findByRole('alertdialog');
     const field: HTMLElement = within(dialog).getByRole('textbox');
-    const cancel: HTMLElement = within(dialog).getByRole('button', { name: 'Annuler' });
+    const cancel: HTMLElement = within(dialog).getByRole('button', { name: 'Cancel' });
     const action: HTMLElement = within(dialog).getByRole('button', {
-      name: /^Supprimer définitivement le compte/,
+      name: /^Permanently delete the account/,
     });
     await waitFor(() => expect(field).toHaveFocus());
     await expect(dialog.scrollWidth).toBe(dialog.clientWidth);
@@ -223,28 +223,28 @@ export const LongAccountName: Story = {
   },
 };
 
-/** Keyboard: focus on Annuler at opening, Escape cancels and gives the focus back to the trigger. */
+/** Keyboard: focus on Cancel at opening, Escape cancels and gives the focus back to the trigger. */
 export const Keyboard: Story = {
   render: () => ({
     template: `
-      <button cwButton variant="outline" [cwAlertDialogTrigger]="remove">Supprimer la liste</button>
+      <button cwButton variant="outline" [cwAlertDialogTrigger]="remove">Delete list</button>
       <cw-alert-dialog #remove variant="destructive">
-        <h2 cwAlertDialogTitle>Supprimer la liste « Backlog » ?</h2>
-        <p cwAlertDialogDescription>Ses 64 tâches, leurs sous-tâches et leurs commentaires seront supprimés définitivement.</p>
-        <button cwButton variant="outline" cwAlertDialogCancel>Annuler</button>
-        <button cwButton variant="destructive" cwAlertDialogAction><ng-icon name="phosphorTrashBold" /> Supprimer la liste</button>
+        <h2 cwAlertDialogTitle>Delete the “Backlog” list?</h2>
+        <p cwAlertDialogDescription>Its 64 tasks, their subtasks and their comments will be permanently deleted.</p>
+        <button cwButton variant="outline" cwAlertDialogCancel>Cancel</button>
+        <button cwButton variant="destructive" cwAlertDialogAction><ng-icon name="phosphorTrashBold" /> Delete list</button>
       </cw-alert-dialog>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const trigger: HTMLElement = within(light(canvasElement)).getByRole('button', {
-      name: 'Supprimer la liste',
+      name: 'Delete list',
     });
     await userEvent.click(trigger);
     const dialog: HTMLElement = await within(document.body).findByRole('alertdialog', {
-      name: 'Supprimer la liste « Backlog » ?',
+      name: 'Delete the “Backlog” list?',
     });
     await waitFor(() =>
-      expect(within(dialog).getByRole('button', { name: 'Annuler' })).toHaveFocus(),
+      expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveFocus(),
     );
 
     await userEvent.keyboard('{Escape}');
@@ -257,70 +257,70 @@ export const Keyboard: Story = {
 export const SmallWithMedia: Story = {
   render: () => ({
     template: `
-      <button cwButton variant="outline" [cwAlertDialogTrigger]="leave">Retirer Samuel Roux</button>
+      <button cwButton variant="outline" [cwAlertDialogTrigger]="leave">Remove Samuel Roux</button>
       <cw-alert-dialog #leave variant="destructive" size="sm">
         <cw-alert-dialog-media><ng-icon name="phosphorWarningCircleBold" /></cw-alert-dialog-media>
-        <h2 cwAlertDialogTitle>Retirer Samuel Roux ?</h2>
-        <p cwAlertDialogDescription>Il perd l'accès à l'espace Produit. Ses 6 tâches restent assignées.</p>
-        <button cwButton variant="outline" cwAlertDialogCancel>Annuler</button>
-        <button cwButton variant="destructive" cwAlertDialogAction>Retirer</button>
+        <h2 cwAlertDialogTitle>Remove Samuel Roux?</h2>
+        <p cwAlertDialogDescription>He loses access to the Product space. His 6 tasks stay assigned.</p>
+        <button cwButton variant="outline" cwAlertDialogCancel>Cancel</button>
+        <button cwButton variant="destructive" cwAlertDialogAction>Remove</button>
       </cw-alert-dialog>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     await userEvent.click(
-      within(light(canvasElement)).getByRole('button', { name: 'Retirer Samuel Roux' }),
+      within(light(canvasElement)).getByRole('button', { name: 'Remove Samuel Roux' }),
     );
     const dialog: HTMLElement = await within(document.body).findByRole('alertdialog', {
-      name: 'Retirer Samuel Roux ?',
+      name: 'Remove Samuel Roux?',
     });
     await expect(dialog.firstElementChild).toHaveAttribute('data-size', 'sm');
 
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Retirer' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Remove' }));
     await closed();
   },
 };
 
 /**
- * Typed confirmation (`confirmText`): the action stays disabled until « Marketing » is typed;
- * Enter in the field then confirms. The spaces concerned are listed, eight then « + n autres ».
+ * Typed confirmation (`confirmText`): the action stays disabled until “Marketing” is typed;
+ * Enter in the field then confirms. The spaces concerned are listed, eight then “+ n more”.
  */
 export const ConfirmText: Story = {
   render: () => ({
     props: {
       lists: [
-        'Campagnes',
-        'Contenus',
-        'Événements',
-        'Partenariats',
-        'Presse',
-        'Réseaux sociaux',
-        'Salons',
-        'Site',
+        'Campaigns',
+        'Content',
+        'Events',
+        'Partnerships',
+        'Press',
+        'Social media',
+        'Trade shows',
+        'Website',
         'Newsletters',
-        'Vidéos',
+        'Videos',
       ],
     },
     template: `
-      <button cwButton variant="outline" [cwAlertDialogTrigger]="space">Supprimer l'espace</button>
+      <button cwButton variant="outline" [cwAlertDialogTrigger]="space">Delete space</button>
       <cw-alert-dialog #space variant="destructive" confirmText="Marketing" [items]="lists">
-        <h2 cwAlertDialogTitle>Supprimer l'espace « Marketing » ?</h2>
-        <p cwAlertDialogDescription>Ses 10 listes et 32 tâches seront supprimées définitivement.</p>
-        <button cwButton variant="outline" cwAlertDialogCancel>Annuler</button>
-        <button cwButton variant="destructive" cwAlertDialogAction><ng-icon name="phosphorTrashBold" /> Supprimer l'espace</button>
+        <h2 cwAlertDialogTitle>Delete the “Marketing” space?</h2>
+        <p cwAlertDialogDescription>Its 10 lists and 32 tasks will be permanently deleted.</p>
+        <button cwButton variant="outline" cwAlertDialogCancel>Cancel</button>
+        <button cwButton variant="destructive" cwAlertDialogAction><ng-icon name="phosphorTrashBold" /> Delete space</button>
       </cw-alert-dialog>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     await userEvent.click(
-      within(light(canvasElement)).getByRole('button', { name: "Supprimer l'espace" }),
+      within(light(canvasElement)).getByRole('button', { name: 'Delete space' }),
     );
     const dialog: HTMLElement = await within(document.body).findByRole('alertdialog', {
-      name: "Supprimer l'espace « Marketing » ?",
+      name: 'Delete the “Marketing” space?',
     });
-    await expect(within(dialog).getByText('+ 2 autres')).toBeInTheDocument();
+    await expect(within(dialog).getByText('+ 2 more')).toBeInTheDocument();
     const field: HTMLElement = within(dialog).getByRole('textbox', {
-      name: 'Pour confirmer, saisissez Marketing',
+      name: 'To confirm, type Marketing',
     });
-    const action: HTMLElement = within(dialog).getByRole('button', { name: "Supprimer l'espace" });
+    const action: HTMLElement = within(dialog).getByRole('button', { name: 'Delete space' });
     await waitFor(() => expect(field).toHaveFocus());
     await expect(action).toHaveAttribute('aria-disabled', 'true');
 
@@ -333,7 +333,7 @@ export const ConfirmText: Story = {
   },
 };
 
-/** Running action (`pending`): spinner and participle label, Annuler and Escape blocked. */
+/** Running action (`pending`): spinner and participle label, Cancel and Escape blocked. */
 export const Pending: Story = {
   render: () => {
     const pending: WritableSignal<boolean> = signal(false);
@@ -348,28 +348,28 @@ export const Pending: Story = {
     return {
       props: { pending, remove },
       template: `
-        <button cwButton variant="outline" [cwAlertDialogTrigger]="automation">Supprimer l'automatisation</button>
+        <button cwButton variant="outline" [cwAlertDialogTrigger]="automation">Delete automation</button>
         <cw-alert-dialog #automation variant="destructive" [pending]="pending()" (confirm)="remove(automation)">
-          <h2 cwAlertDialogTitle>Supprimer l'automatisation ?</h2>
-          <p cwAlertDialogDescription>Elle ne s'exécutera plus sur les nouvelles tâches.</p>
-          <button cwButton variant="outline" cwAlertDialogCancel>Annuler</button>
+          <h2 cwAlertDialogTitle>Delete the automation?</h2>
+          <p cwAlertDialogDescription>It will no longer run on new tasks.</p>
+          <button cwButton variant="outline" cwAlertDialogCancel>Cancel</button>
           <button cwButton variant="destructive" cwAlertDialogAction [loading]="pending()">
-            <ng-icon name="phosphorTrashBold" /> {{ pending() ? 'Suppression…' : 'Supprimer' }}
+            <ng-icon name="phosphorTrashBold" /> {{ pending() ? 'Deleting…' : 'Delete' }}
           </button>
         </cw-alert-dialog>`,
     };
   },
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     await userEvent.click(
-      within(light(canvasElement)).getByRole('button', { name: "Supprimer l'automatisation" }),
+      within(light(canvasElement)).getByRole('button', { name: 'Delete automation' }),
     );
     const dialog: HTMLElement = await within(document.body).findByRole('alertdialog');
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Supprimer' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
     await waitFor(() => expect(dialog.firstElementChild).toHaveAttribute('aria-busy', 'true'));
 
     await userEvent.keyboard('{Escape}');
     await expect(within(document.body).getByRole('alertdialog')).toBeInTheDocument();
-    await expect(within(dialog).getByRole('button', { name: 'Annuler' })).toHaveAttribute(
+    await expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveAttribute(
       'aria-disabled',
       'true',
     );
@@ -379,37 +379,37 @@ export const Pending: Story = {
 
 /**
  * Organization deletion (`Organisation.dc.html` lines 703-710): the name sits inside the label
- * (`{text}` in `confirmLabel`) and the focus starts on Annuler (`initialFocus="cancel"`).
+ * (`{text}` in `confirmLabel`) and the focus starts on Cancel (`initialFocus="cancel"`).
  */
 export const NameInsideLabel: Story = {
   render: () => ({
     template: `
-      <button cwButton variant="outline" [cwAlertDialogTrigger]="organization">Supprimer l'organisation</button>
+      <button cwButton variant="outline" [cwAlertDialogTrigger]="organization">Delete organization</button>
       <cw-alert-dialog
         #organization
         variant="destructive"
         confirmText="Atelier Nord"
-        confirmLabel="Saisissez « {text} » pour confirmer"
+        confirmLabel="Type “{text}” to confirm"
         initialFocus="cancel"
       >
-        <h2 cwAlertDialogTitle>Supprimer Atelier Nord ?</h2>
-        <p cwAlertDialogDescription>16 membres et 2 invités perdront l'accès à 6 espaces et 1 284 tâches. Restauration possible pendant 30 jours, puis suppression définitive.</p>
-        <button cwButton variant="outline" cwAlertDialogCancel>Annuler</button>
-        <button cwButton variant="destructive" cwAlertDialogAction><ng-icon name="phosphorTrashBold" /> Supprimer l'organisation</button>
+        <h2 cwAlertDialogTitle>Delete Atelier Nord?</h2>
+        <p cwAlertDialogDescription>16 members and 2 guests will lose access to 6 spaces and 1,284 tasks. It can be restored for 30 days, then it is permanently deleted.</p>
+        <button cwButton variant="outline" cwAlertDialogCancel>Cancel</button>
+        <button cwButton variant="destructive" cwAlertDialogAction><ng-icon name="phosphorTrashBold" /> Delete organization</button>
       </cw-alert-dialog>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     await userEvent.click(
-      within(light(canvasElement)).getByRole('button', { name: "Supprimer l'organisation" }),
+      within(light(canvasElement)).getByRole('button', { name: 'Delete organization' }),
     );
     const dialog: HTMLElement = await within(document.body).findByRole('alertdialog', {
-      name: 'Supprimer Atelier Nord ?',
+      name: 'Delete Atelier Nord?',
     });
     await waitFor(() =>
-      expect(within(dialog).getByRole('button', { name: 'Annuler' })).toHaveFocus(),
+      expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveFocus(),
     );
     await expect(
-      within(dialog).getByRole('textbox', { name: 'Saisissez « Atelier Nord » pour confirmer' }),
+      within(dialog).getByRole('textbox', { name: 'Type “Atelier Nord” to confirm' }),
     ).toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
     await closed();
@@ -432,24 +432,24 @@ export const RefusedAction: Story = {
     return {
       props: { pending, refused, remove },
       template: `
-        <button cwButton variant="outline" [cwAlertDialogTrigger]="token">Révoquer le jeton</button>
+        <button cwButton variant="outline" [cwAlertDialogTrigger]="token">Revoke token</button>
         <cw-alert-dialog #token variant="destructive" [closeOnConfirm]="false" [pending]="pending()" (confirm)="remove()">
-          <h2 cwAlertDialogTitle>Révoquer le jeton « CI » ?</h2>
-          <p cwAlertDialogDescription>Les intégrations qui l'utilisent cesseront de fonctionner.</p>
+          <h2 cwAlertDialogTitle>Revoke the “CI” token?</h2>
+          <p cwAlertDialogDescription>The integrations that use it will stop working.</p>
           @if (refused()) {
-            <p class="text-sm text-destructive" role="alert">Le jeton n'a pas pu être révoqué.</p>
+            <p class="text-sm text-destructive" role="alert">The token could not be revoked.</p>
           }
-          <button cwButton variant="outline" cwAlertDialogCancel>Annuler</button>
-          <button cwButton variant="destructive" cwAlertDialogAction [loading]="pending()">Révoquer</button>
+          <button cwButton variant="outline" cwAlertDialogCancel>Cancel</button>
+          <button cwButton variant="destructive" cwAlertDialogAction [loading]="pending()">Revoke</button>
         </cw-alert-dialog>`,
     };
   },
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     await userEvent.click(
-      within(light(canvasElement)).getByRole('button', { name: 'Révoquer le jeton' }),
+      within(light(canvasElement)).getByRole('button', { name: 'Revoke token' }),
     );
     const dialog: HTMLElement = await within(document.body).findByRole('alertdialog');
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Révoquer' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Revoke' }));
     await expect(await within(dialog).findByRole('alert')).toBeInTheDocument();
     await expect(within(document.body).getByRole('alertdialog')).toBeInTheDocument();
     await userEvent.keyboard('{Escape}');

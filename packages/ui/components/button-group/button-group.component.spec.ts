@@ -14,13 +14,13 @@ import { CwButtonGroup } from './button-group.component';
 @Component({
   imports: [CwButton, CwButtonGroup],
   template: `
-    <cw-button-group ariaLabel="Créer">
-      <button cwButton (click)="created.set(true)">Créer une tâche</button>
-      <button cwButton size="icon" aria-label="Modèles de tâche"></button>
+    <cw-button-group ariaLabel="Create">
+      <button cwButton (click)="created.set(true)">Create task</button>
+      <button cwButton size="icon" aria-label="Task templates"></button>
     </cw-button-group>
-    <cw-button-group ariaLabel="Ordre" orientation="vertical">
-      <button cwButton variant="outline" size="icon" aria-label="Monter"></button>
-      <button cwButton variant="outline" size="icon" aria-label="Descendre"></button>
+    <cw-button-group ariaLabel="Order" orientation="vertical">
+      <button cwButton variant="outline" size="icon" aria-label="Move up"></button>
+      <button cwButton variant="outline" size="icon" aria-label="Move down"></button>
     </cw-button-group>
   `,
 })
@@ -73,10 +73,10 @@ describe('CwButtonGroup', () => {
   });
 
   it('is a named group whose buttons keep their own click and Tab stop', () => {
-    const create: HTMLElement = group(host, 'Créer');
+    const create: HTMLElement = group(host, 'Create');
     const button: HTMLButtonElement | undefined = Array.from(
       create.querySelectorAll('button'),
-    ).find((element) => element.textContent.trim() === 'Créer une tâche');
+    ).find((element) => element.textContent.trim() === 'Create task');
 
     button?.click();
 
@@ -86,6 +86,6 @@ describe('CwButtonGroup', () => {
   });
 
   it('takes its orientation from the input', () => {
-    expect(group(host, 'Ordre').dataset['orientation']).toBe('vertical');
+    expect(group(host, 'Order').dataset['orientation']).toBe('vertical');
   });
 });

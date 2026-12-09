@@ -61,17 +61,17 @@ describe('CwPriorityBadge', () => {
     return Array.from(host.querySelectorAll<HTMLElement>('cw-priority-badge'));
   }
 
-  it('writes the French word of the priority, the bars hidden', async () => {
+  it('writes the word of the priority, the bars hidden', async () => {
     const [badge]: HTMLElement[] = priorityBadges();
 
-    expect(badge.textContent.trim()).toBe('Urgente');
+    expect(badge.textContent.trim()).toBe('Urgent');
     expect(badge.getAttribute('role')).toBeNull();
     expect(badge.querySelector('cw-priority-icon')?.getAttribute('data-priority')).toBe('urgente');
 
     component.priority.set('basse');
     await fixture.whenStable();
 
-    expect(badge.textContent.trim()).toBe('Basse');
+    expect(badge.textContent.trim()).toBe('Low');
   });
 
   it('names a priority badge without its word as an image', () => {
@@ -79,7 +79,7 @@ describe('CwPriorityBadge', () => {
 
     expect(badge.textContent.trim()).toBe('');
     expect(badge.getAttribute('role')).toBe('img');
-    expect(badge.getAttribute('aria-label')).toBe('Priorité haute');
+    expect(badge.getAttribute('aria-label')).toBe('High priority');
   });
 
   it('reads moyenne for an unknown priority', async () => {
@@ -87,7 +87,7 @@ describe('CwPriorityBadge', () => {
     await fixture.whenStable();
     const [badge]: HTMLElement[] = priorityBadges();
 
-    expect(badge.textContent.trim()).toBe('Moyenne');
+    expect(badge.textContent.trim()).toBe('Medium');
     expect(badge.dataset['priority']).toBe('moyenne');
   });
 });
@@ -96,15 +96,15 @@ describe('provideCwBadgeLabels and provideCwPriorityLabels', () => {
   it('replaces visible priority words and icon-only accessible names', async () => {
     TestBed.configureTestingModule({
       providers: [
-        provideCwPriorityLabels({ urgente: 'Urgent' }),
-        provideCwBadgeLabels({ haute: 'High priority' }),
+        provideCwPriorityLabels({ urgente: 'Critical' }),
+        provideCwBadgeLabels({ haute: 'Priority: high' }),
       ],
     });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.autoDetectChanges();
     await fixture.whenStable();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
-    expect(host.textContent).toContain('Urgent');
-    expect(host.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe('High priority');
+    expect(host.textContent).toContain('Critical');
+    expect(host.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe('Priority: high');
   });
 });

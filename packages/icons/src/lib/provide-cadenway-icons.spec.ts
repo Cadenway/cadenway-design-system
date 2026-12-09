@@ -32,7 +32,7 @@ describe('provideCadenwayIcons', () => {
     const host = render();
     const svg = host.querySelector('[aria-label="GitHub"] svg');
 
-    // Integration guide, "Icônes": the GitHub logo follows the text color.
+    // Integration guide, "Icons": the GitHub logo follows the text color.
     expect(svg?.getAttribute('fill')).toBe('currentColor');
   });
 

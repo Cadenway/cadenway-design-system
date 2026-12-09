@@ -74,22 +74,22 @@ const QUESTION_PARTS: (
 @Component({
   imports: PARTS,
   template: `
-    <form cwQuestionnaire title="Signaler un bug" [(step)]="step" (submitted)="answers.set($event)">
+    <form cwQuestionnaire title="Report a bug" [(step)]="step" (submitted)="answers.set($event)">
       <cw-questionnaire-progress />
       <fieldset cwQuestionnaireQuestion name="type" required>
-        <legend cwQuestionnaireTitle>Quel type de demande ?</legend>
+        <legend cwQuestionnaireTitle>What kind of request?</legend>
         <label cwQuestionnaireChoice value="bug">Bug</label>
-        <label cwQuestionnaireChoice value="feature">Nouvelle fonctionnalité</label>
-        <label cwQuestionnaireChoice value="access" disabled>Demande d'accès</label>
+        <label cwQuestionnaireChoice value="feature">New feature</label>
+        <label cwQuestionnaireChoice value="access" disabled>Access request</label>
       </fieldset>
       <fieldset cwQuestionnaireQuestion name="views" type="multiple">
-        <legend cwQuestionnaireTitle>Quelles vues sont concernées ?</legend>
-        <label cwQuestionnaireChoice value="list">Liste</label>
-        <label cwQuestionnaireChoice value="calendar">Calendrier</label>
-        <label cwQuestionnaireChoice value="other" other [(otherText)]="otherView">Autre</label>
+        <legend cwQuestionnaireTitle>Which views are affected?</legend>
+        <label cwQuestionnaireChoice value="list">List</label>
+        <label cwQuestionnaireChoice value="calendar">Calendar</label>
+        <label cwQuestionnaireChoice value="other" other [(otherText)]="otherView">Other</label>
       </fieldset>
       <cw-questionnaire-actions />
-      <cw-questionnaire-done>Elle devient une tâche.</cw-questionnaire-done>
+      <cw-questionnaire-done>It becomes a task.</cw-questionnaire-done>
     </form>
   `,
 })
@@ -201,18 +201,18 @@ describe('CwQuestionnaire', () => {
 
     expect(first.hidden).toBe(false);
     expect(second.hidden).toBe(true);
-    expect(bar?.getAttribute('aria-valuetext')).toBe('Question 1 sur 2');
-    expect(host.textContent).toContain('Signaler un bug');
+    expect(bar?.getAttribute('aria-valuetext')).toBe('Question 1 of 2');
+    expect(host.textContent).toContain('Report a bug');
   });
 
   it('blocks a required question without answer and says why', async () => {
-    button(host, 'Suivant').click();
+    button(host, 'Next').click();
     await fixture.whenStable();
 
     const fieldset: HTMLFieldSetElement = present(host.querySelector('fieldset'));
     expect(component.step()).toBe(0);
     expect(fieldset.getAttribute('aria-invalid')).toBe('true');
-    expect(host.textContent).toContain('Choisissez une réponse pour continuer.');
+    expect(host.textContent).toContain('Choose an answer to continue.');
     expect(document.activeElement).toBe(radio(host, 'Bug'));
     expect(radio(host, 'Bug').getAttribute('aria-invalid')).toBe('true');
   });
@@ -222,11 +222,11 @@ describe('CwQuestionnaire', () => {
 
     key(radio(host, 'Bug'), 'b');
     await fixture.whenStable();
-    expect(radio(host, 'Nouvelle fonctionnalité').checked).toBe(true);
+    expect(radio(host, 'New feature').checked).toBe(true);
 
     key(radio(host, 'Bug'), 'c');
     await fixture.whenStable();
-    expect(radio(host, "Demande d'accès").checked).toBe(false);
+    expect(radio(host, 'Access request').checked).toBe(false);
   });
 
   it('moves on with Enter, focuses the next legend, and sends the answers', async () => {
@@ -235,27 +235,27 @@ describe('CwQuestionnaire', () => {
     await fixture.whenStable();
 
     expect(component.step()).toBe(1);
-    expect(document.activeElement?.textContent).toBe('Quelles vues sont concernées ?');
-    expect(button(host, 'Précédent')).toBeTruthy();
+    expect(document.activeElement?.textContent).toBe('Which views are affected?');
+    expect(button(host, 'Back')).toBeTruthy();
 
-    radio(host, 'Liste').click();
-    radio(host, 'Autre').click();
+    radio(host, 'List').click();
+    radio(host, 'Other').click();
     component.otherView.set('Vue Gantt');
     await fixture.whenStable();
-    button(host, 'Envoyer').click();
+    button(host, 'Submit').click();
     await fixture.whenStable();
 
     expect(component.answers()).toEqual({ type: 'bug', views: ['list', 'Vue Gantt'] });
     expect(host.querySelector('[role="status"]')?.hasAttribute('hidden')).toBe(false);
-    expect(host.querySelector('[role="status"]')?.textContent).toContain('Demande envoyée');
+    expect(host.querySelector('[role="status"]')?.textContent).toContain('Request sent');
   });
 
   it('skips an optional question', async () => {
     radio(host, 'Bug').click();
-    button(host, 'Suivant').click();
+    button(host, 'Next').click();
     await fixture.whenStable();
 
-    button(host, 'Passer').click();
+    button(host, 'Skip').click();
     await fixture.whenStable();
 
     expect(component.answers()).toEqual({ type: 'bug' });
@@ -272,9 +272,9 @@ describe('CwQuestionnaire', () => {
       imports: [...QUESTION_PARTS, ReactiveFormsModule],
       template: `
         <fieldset cwQuestionnaireQuestion [formControl]="severity">
-          <legend cwQuestionnaireTitle>Quelle gravité ?</legend>
-          <label cwQuestionnaireChoice value="blocking">Bloquant</label>
-          <label cwQuestionnaireChoice value="minor">Mineur</label>
+          <legend cwQuestionnaireTitle>How severe?</legend>
+          <label cwQuestionnaireChoice value="blocking">Blocking</label>
+          <label cwQuestionnaireChoice value="minor">Minor</label>
         </fieldset>
       `,
     })
@@ -298,13 +298,13 @@ describe('CwQuestionnaire', () => {
     const reactive: ComponentFixture<ReactiveHost> = TestBed.createComponent(ReactiveHost);
     reactive.autoDetectChanges();
     const element: HTMLElement = reactive.nativeElement as HTMLElement;
-    expect(radio(element, 'Mineur').checked).toBe(true);
+    expect(radio(element, 'Minor').checked).toBe(true);
 
-    radio(element, 'Bloquant').click();
+    radio(element, 'Blocking').click();
     await reactive.whenStable();
     expect(reactive.componentInstance.severity.value).toBe('blocking');
 
-    key(radio(element, 'Bloquant'), 'b');
+    key(radio(element, 'Blocking'), 'b');
     await reactive.whenStable();
     expect(reactive.componentInstance.severity.value).toBe('minor');
   });
@@ -320,9 +320,9 @@ describe('CwQuestionnaire', () => {
       imports: [...QUESTION_PARTS, FormField],
       template: `
         <fieldset cwQuestionnaireQuestion type="multiple" [formField]="request.views">
-          <legend cwQuestionnaireTitle>Quelles vues ?</legend>
-          <label cwQuestionnaireChoice value="list">Liste</label>
-          <label cwQuestionnaireChoice value="board">Tableau</label>
+          <legend cwQuestionnaireTitle>Which views?</legend>
+          <label cwQuestionnaireChoice value="list">List</label>
+          <label cwQuestionnaireChoice value="board">Board</label>
         </fieldset>
       `,
     })
@@ -362,9 +362,9 @@ describe('CwQuestionnaire', () => {
     const signalHost: ComponentFixture<SignalHost> = TestBed.createComponent(SignalHost);
     signalHost.autoDetectChanges();
     const element: HTMLElement = signalHost.nativeElement as HTMLElement;
-    expect(radio(element, 'Tableau').checked).toBe(true);
+    expect(radio(element, 'Board').checked).toBe(true);
 
-    radio(element, 'Liste').click();
+    radio(element, 'List').click();
     await signalHost.whenStable();
     expect(signalHost.componentInstance.model().views).toEqual(['board', 'list']);
   });
@@ -373,13 +373,13 @@ describe('CwQuestionnaire', () => {
 describe('provideCwQuestionnaireLabels', () => {
   it('uses provided texts in the rendered fixture', async () => {
     TestBed.configureTestingModule({
-      providers: [provideCwQuestionnaireLabels({ nextLabel: 'Next' })],
+      providers: [provideCwQuestionnaireLabels({ nextLabel: 'Continue' })],
     });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.autoDetectChanges();
     await fixture.whenStable();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
-    expect(host.textContent).toContain('Next');
-    expect(host.textContent).not.toContain('Suivant');
+    expect(host.textContent).toContain('Continue');
+    expect(host.textContent).not.toContain('Next');
   });
 });

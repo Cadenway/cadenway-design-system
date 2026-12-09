@@ -22,7 +22,7 @@ const CLASSES: Readonly<Record<'simple' | 'scrollable', string>> = {
  * Component CwDialogFooter
  *
  * @description
- * The bottom of a `cw-dialog`: `outline` « Annuler » (`button[cwDialogClose]`), then the one
+ * The bottom of a `cw-dialog`: `outline` “Cancel” (`button[cwDialogClose]`), then the one
  * `default` action, whose label repeats the verb of the title.
  *
  * Projected last in the window, whatever its place in the content. A hint before the buttons takes

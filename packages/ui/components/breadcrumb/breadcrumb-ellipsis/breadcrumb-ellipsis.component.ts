@@ -11,12 +11,12 @@ import { BREADCRUMB_LABELS } from '../breadcrumb-labels.token';
  * @class CwBreadcrumbEllipsis
  *
  * @description
- * The « … » of a folded breadcrumb: a `ghost` `icon-xs` button that opens the menu of the hidden
+ * The “…” of a folded breadcrumb: a `ghost` `icon-xs` button that opens the menu of the hidden
  * levels (Breadcrumb sheet of the Design System artifact, anatomy 4).
  *
  * `menu` is the `cw-menu` to open; the button is its trigger (`aria-haspopup="menu"`,
  * `aria-expanded`, `data-state="open|closed"`, `bg-selected` while open) and names it, so the menu
- * reads « Niveaux masqués » too. Enter, Space and ↓ open the menu on its first level.
+ * reads “Hidden levels” too. Enter, Space and ↓ open the menu on its first level.
  * `nav[cwBreadcrumb]` draws it when it folds; it is exported for a trail laid out by hand.
  */
 @Component({
@@ -47,7 +47,7 @@ export class CwBreadcrumbEllipsis {
    * Accessible name of the ellipsis button and the menu it opens.
    *
    * @type {InputSignal<string>}
-   * @default 'Niveaux masqués'
+   * @default 'Hidden levels'
    */
   public readonly label: InputSignal<string> = input<string>(inject(BREADCRUMB_LABELS).ellipsis);
   // #endregion

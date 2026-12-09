@@ -9,7 +9,7 @@ import type { CwDialogLabels } from './dialog.types';
  *
  * @description
  * Texts of every dialog below the injector: the ones given by `provideCwDialogLabels`, over the
- * French defaults (`CW_DIALOG_LABELS`) when nothing is provided.
+ * English defaults (`CW_DIALOG_LABELS`) when nothing is provided.
  *
  * @type {InjectionToken<CwDialogLabels>}
  */

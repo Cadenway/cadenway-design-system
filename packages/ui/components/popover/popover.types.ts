@@ -22,7 +22,7 @@ export type CwPopoverAlign = 'start' | 'center' | 'end';
  * Type CwPopoverSize
  *
  * @description
- * Width of the panel (Popover sheet, "Tailles"): `sm` 224 px (a small form such as an estimate),
+ * Width of the panel (Popover sheet, "Sizes"): `sm` 224 px (a small form such as an estimate),
  * `default` 288 px (contextual help, settings), `lg` 320 px (sharing with a link), `xl` 384 px
  * (the inbox panel of the rail, mockup `App.dc.html`).
  *

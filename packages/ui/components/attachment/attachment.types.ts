@@ -42,7 +42,7 @@ export type CwAttachmentOrientation = 'horizontal' | 'vertical';
  * Interface CwAttachmentLabels
  *
  * @description
- * The French texts of an attachment; each one can be replaced through the `labels` input. The texts
+ * The English default texts of an attachment; each one can be replaced through the `labels` input. The texts
  * added after the first release (from `justNow`) are optional in the type so existing label objects
  * stay valid; `CW_ATTACHMENT_LABELS` always defines them.
  */
@@ -53,7 +53,7 @@ export interface CwAttachmentLabels {
    * @readonly
    *
    * @description
-   * Type word of an image on the second line (« 312 Ko · Image »).
+   * Type word of an image on the second line (“312 KB · Image”).
    *
    * @type {string}
    */
@@ -207,7 +207,7 @@ export interface CwAttachmentLabels {
    * @readonly
    *
    * @description
-   * Upload time of a file uploaded less than a minute ago (« à l’instant »).
+   * Upload time of a file uploaded less than a minute ago (“just now”).
    *
    * @type {string | undefined}
    */
@@ -218,7 +218,7 @@ export interface CwAttachmentLabels {
    * @readonly
    *
    * @description
-   * Accessible name of the viewer, before the shown name (« Aperçu : maquette.png »).
+   * Accessible name of the viewer, before the shown name (“Preview: mockup.png”).
    *
    * @type {string | undefined}
    */

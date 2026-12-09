@@ -92,7 +92,7 @@ export const ListRows: Story = {
   render: () => ({
     props: { widths: ['w-[62%]', 'w-[44%]', 'w-[56%]', 'w-[38%]'] },
     template: `
-      <div role="status" aria-busy="true" aria-label="Chargement des tâches" class="w-[28rem] overflow-hidden rounded-lg border">
+      <div role="status" aria-busy="true" aria-label="Loading tasks" class="w-[28rem] overflow-hidden rounded-lg border">
         @for (width of widths; track width) {
           <div class="flex h-9 items-center gap-3 border-b px-3 last:border-0">
             <div cwSkeleton class="size-4 rounded-[4px]"></div>
@@ -107,7 +107,7 @@ export const ListRows: Story = {
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const status: HTMLElement = within(light(canvasElement)).getByRole('status', {
-      name: 'Chargement des tâches',
+      name: 'Loading tasks',
     });
     await expect(status).toHaveAttribute('aria-busy', 'true');
   },
@@ -117,7 +117,7 @@ export const ListRows: Story = {
 export const Card: Story = {
   render: () => ({
     template: `
-      <div role="status" aria-busy="true" aria-label="Chargement de la carte" class="flex w-64 flex-col gap-2.5 rounded-xl border bg-card p-3">
+      <div role="status" aria-busy="true" aria-label="Loading the card" class="flex w-64 flex-col gap-2.5 rounded-xl border bg-card p-3">
         <div cwSkeleton class="h-3 w-16"></div>
         <div cwSkeleton class="h-3.5 w-[84%]"></div>
         <div cwSkeleton class="h-3.5 w-[48%]"></div>
@@ -134,7 +134,7 @@ export const Card: Story = {
 export const Comment: Story = {
   render: () => ({
     template: `
-      <div role="status" aria-busy="true" aria-label="Chargement des commentaires" class="flex w-80 items-start gap-2.5">
+      <div role="status" aria-busy="true" aria-label="Loading comments" class="flex w-80 items-start gap-2.5">
         <div cwSkeleton class="size-8 shrink-0 rounded-full"></div>
         <div class="grid flex-1 gap-2 pt-1">
           <div cwSkeleton class="h-3.5 w-28"></div>
@@ -149,7 +149,7 @@ export const Comment: Story = {
 export const DashboardWidget: Story = {
   render: () => ({
     template: `
-      <div role="status" aria-busy="true" aria-label="Chargement du graphique" class="flex w-80 flex-col gap-3 rounded-xl border bg-card p-4">
+      <div role="status" aria-busy="true" aria-label="Loading the chart" class="flex w-80 flex-col gap-3 rounded-xl border bg-card p-4">
         <div class="grid gap-1.5">
           <div cwSkeleton animation="shimmer" class="h-3.5 w-32"></div>
           <div cwSkeleton animation="shimmer" class="h-3 w-44"></div>

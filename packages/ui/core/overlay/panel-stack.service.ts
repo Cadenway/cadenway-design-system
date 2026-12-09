@@ -42,7 +42,7 @@ export interface ɵStackedPanel {
  *
  * @description
  * The floating panels the user opened, so that one is open at a time (integration guide,
- * "Placement des menus": « Un seul menu ouvert à la fois »). Tooltips stay out of it.
+ * "Menu placement": "Only one menu open at a time"). Tooltips stay out of it.
  *
  * Owners call `open` when the user opens their panel from a trigger (pointer or keyboard): every
  * other open panel closes, except those that hold the trigger, so a select or a menu opened inside

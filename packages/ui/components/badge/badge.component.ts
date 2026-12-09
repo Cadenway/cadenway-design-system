@@ -20,14 +20,14 @@ import type { CwBadgeSize, CwBadgeVariant } from './badge.types';
  * @class CwBadge
  *
  * @description
- * A short label: a tag, a counter, a « Nouveau » mention, a status or a priority (Badge sheet of the
+ * A short label: a tag, a counter, a “New” mention, a status or a priority (Badge sheet of the
  * Design System artifact). Not interactive by default.
  *
  * Put it on a `<span>`; on an `<a>` or a `<button>` when it leads somewhere or acts, and only then
  * does it take the hover veil and the keyboard focus ring. On `<button>` it sets `type="button"` when
  * no type is given. `disabled` is native on `<button>`; on `<a>` it sets `aria-disabled`, removes the
  * link from the tab order and swallows clicks. A counter doubles its number with a visually hidden
- * text (« 12 commentaires »). Listen to the native `(click)`. No animation (sheet, "Mouvement").
+ * text (“12 comments”). Listen to the native `(click)`. No animation (sheet, "Motion").
  */
 @Component({
   selector: 'span[cwBadge], a[cwBadge], button[cwBadge]',

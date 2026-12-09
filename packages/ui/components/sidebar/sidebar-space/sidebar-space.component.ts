@@ -31,7 +31,7 @@ import { CwSidebar } from '../sidebar.component';
 import { SIDEBAR_COLORS } from '../sidebar.styles';
 import type { CwSidebarSpaceColor } from '../sidebar.types';
 
-/* Mockup App.dc.html, « Navigation des espaces »: chevron, colored mark, name, total. */
+/* Mockup App.dc.html, space navigation: chevron, colored mark, name, total. */
 /**
  * Constant TRIGGER
  *
@@ -46,8 +46,8 @@ const TRIGGER: string =
   ɵFOCUS_INSET;
 
 /* In the rail a space is one 32 px button; when it holds the current page it takes the violet
-   tint of a current item, `bg-primary/5` (Sidebar sheet, "États": « Courant dans un espace
-   replié »; mockup App.dc.html: selected is violet). */
+   tint of a current item, `bg-primary/5` (Sidebar sheet, states: current in a collapsed space;
+   mockup App.dc.html: selected is violet). */
 /**
  * Constant RAIL
  *
@@ -60,7 +60,7 @@ const RAIL: string =
   'relative isolate flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md transition-colors hover:bg-accent data-[active=true]:bg-primary/5 data-[active=true]:hover:bg-primary/10 ' +
   ɵFOCUS;
 
-/* Sidebar sheet, "Mouvement": grid rows from 0fr to 1fr with a fade, 300 ms `ease-snap`. */
+/* Sidebar sheet, "Motion": grid rows from 0fr to 1fr with a fade, 300 ms `ease-snap`. */
 /**
  * Constant CONTENT
  *
@@ -98,7 +98,7 @@ export class CwSidebarSpace {
    * Property name
    *
    * @description
-   * Name of the space (« Produit »).
+   * Name of the space (“Product”).
    *
    * @type {InputSignal<string>}
    * @readonly
@@ -384,7 +384,7 @@ export class CwSidebarSpace {
    */
   protected onKeydown(event: KeyboardEvent): void {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    // Sidebar sheet, "Clavier": → opens, ← closes the space.
+    // Sidebar sheet, "Keyboard": → opens, ← closes the space.
     if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
       event.preventDefault();
       this.expanded.set(event.key === 'ArrowRight');

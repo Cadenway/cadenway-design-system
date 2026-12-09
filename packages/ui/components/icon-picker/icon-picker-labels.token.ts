@@ -8,7 +8,7 @@ import type { CwIconPickerLabels } from './icon-picker.types';
  * Constant ICON_PICKER_LABELS
  *
  * @description
- * Texts inherited from the provider or the French defaults.
+ * Texts inherited from the provider or the English defaults.
  *
  * @type {InjectionToken<CwIconPickerLabels>}
  */

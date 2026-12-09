@@ -17,24 +17,24 @@ import { CwCollapsible } from './collapsible.component';
   imports: [CwCollapsible, CwCollapsibleTrigger, CwCollapsibleContent, CwCollapsibleChevron],
   template: `
     <cw-collapsible [(expanded)]="subtasks">
-      <h4>Sous-tâches 2 / 5</h4>
+      <h4>Subtasks 2 / 5</h4>
       <button
         cwCollapsibleTrigger
-        [attr.aria-label]="subtasks() ? 'Replier les sous-tâches' : 'Déplier les sous-tâches'"
+        [attr.aria-label]="subtasks() ? 'Collapse subtasks' : 'Expand subtasks'"
       >
         <cw-collapsible-chevron />
       </button>
       <cw-collapsible-content>
-        <a href="/t/CAD-490">Tester LibreOffice</a>
+        <a href="/t/CAD-490">Test LibreOffice</a>
       </cw-collapsible-content>
     </cw-collapsible>
 
     <cw-collapsible disabled>
       <button cwCollapsibleTrigger variant="row" (click)="clicks.set(clicks() + 1)">
         <cw-collapsible-chevron direction="right" />
-        Bloqué 0
+        Blocked 0
       </button>
-      <cw-collapsible-content>Aucune tâche</cw-collapsible-content>
+      <cw-collapsible-content>No tasks</cw-collapsible-content>
     </cw-collapsible>
   `,
 })
@@ -98,7 +98,7 @@ describe('CwCollapsible', () => {
   });
 
   it('starts closed, its content inert and controlled by the trigger', () => {
-    const trigger: HTMLButtonElement = button(host, 'Déplier les sous-tâches');
+    const trigger: HTMLButtonElement = button(host, 'Expand subtasks');
     const content: Element | null = host.querySelector('cw-collapsible-content');
 
     expect(trigger.getAttribute('type')).toBe('button');
@@ -109,10 +109,10 @@ describe('CwCollapsible', () => {
   });
 
   it('toggles on click and writes the two-way binding', async () => {
-    button(host, 'Déplier les sous-tâches').click();
+    button(host, 'Expand subtasks').click();
     await fixture.whenStable();
 
-    const trigger: HTMLButtonElement = button(host, 'Replier les sous-tâches');
+    const trigger: HTMLButtonElement = button(host, 'Collapse subtasks');
     const content: Element | null = host.querySelector('cw-collapsible-content');
     expect(fixture.componentInstance.subtasks()).toBe(true);
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
@@ -128,11 +128,11 @@ describe('CwCollapsible', () => {
     fixture.componentInstance.subtasks.set(true);
     await fixture.whenStable();
 
-    expect(button(host, 'Replier les sous-tâches').getAttribute('aria-expanded')).toBe('true');
+    expect(button(host, 'Collapse subtasks').getAttribute('aria-expanded')).toBe('true');
   });
 
   it('does not toggle nor let the click through when disabled', async () => {
-    const trigger: HTMLButtonElement = button(host, 'Bloqué 0');
+    const trigger: HTMLButtonElement = button(host, 'Blocked 0');
     expect(trigger.getAttribute('aria-disabled')).toBe('true');
 
     trigger.click();

@@ -33,7 +33,7 @@ const BASE: string =
 const ALIGNS: Record<CwInputGroupAddonAlign, string> = {
   'inline-start': 'h-full gap-1.5 text-sm',
   'inline-end': 'h-full gap-1.5 text-sm',
-  // The row above a text area: « En réponse à … » and its cancel button.
+  // The row above a text area: “Replying to …” and its cancel button.
   'block-start':
     'h-auto w-full justify-between gap-1.5 border-b px-2.5 py-1.5 text-xs [&>button]:-my-1 [&>button]:-me-1.5',
   'block-end': 'h-auto w-full gap-1 px-1.5 pb-1.5 text-sm',

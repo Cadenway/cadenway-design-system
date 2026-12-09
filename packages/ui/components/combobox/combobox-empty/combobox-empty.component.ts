@@ -6,7 +6,7 @@ import { EMPTY } from '../combobox.styles';
  * Component CwComboboxEmpty
  *
  * @description
- * The message a `cw-combobox` shows when its search matches nothing (« Aucune personne trouvée »),
+ * The message a `cw-combobox` shows when its search matches nothing (“No one found”),
  * in place of its `emptyText` (Combobox sheet of the Design System artifact).
  *
  * Put it directly inside `cw-combobox`; the combobox shows it only while no option matches.

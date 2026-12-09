@@ -26,7 +26,7 @@ const HEADINGS: Record<CwPageHeaderSize, string> = {
  * The title of a `cw-page-header`: renders the page's single `h1` around its content.
  *
  * Project the text, or a `cw-inline-edit` for a title that can be renamed (Page Header sheet,
- * « Titre »). Its size follows the header's.
+ * “Title”). Its size follows the header's.
  */
 @Component({
   selector: 'cw-page-header-title',

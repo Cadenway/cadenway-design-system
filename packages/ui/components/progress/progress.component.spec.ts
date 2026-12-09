@@ -1,5 +1,6 @@
 import { Component, signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideCwLocale } from '@cadenway/ui/core';
 
 import { CwProgress } from './progress.component';
 
@@ -18,12 +19,12 @@ import { CwProgress } from './progress.component';
       size="sm"
       [value]="done()"
       [max]="5"
-      ariaLabel="Sous-tâches terminées"
-      valueText="2 sur 5"
+      ariaLabel="Subtasks done"
+      valueText="2 of 5"
     />
-    <cw-progress [value]="sprint()" ariaLabel="Avancement du sprint 14" />
-    <cw-progress [value]="null" ariaLabel="Analyse du fichier" />
-    <cw-progress variant="primary" [value]="40" ariaLabel="Prise en main" />
+    <cw-progress [value]="sprint()" ariaLabel="Sprint 14 progress" />
+    <cw-progress [value]="null" ariaLabel="File analysis" />
+    <cw-progress variant="primary" [value]="40" ariaLabel="Onboarding" />
   `,
 })
 class Host {
@@ -88,46 +89,57 @@ describe('CwProgress', () => {
   });
 
   it('exposes the range, the value and the given value text', () => {
-    const subtasks: HTMLElement = bar(host, 'Sous-tâches terminées');
+    const subtasks: HTMLElement = bar(host, 'Subtasks done');
 
     expect(subtasks.getAttribute('aria-valuemin')).toBe('0');
     expect(subtasks.getAttribute('aria-valuemax')).toBe('5');
     expect(subtasks.getAttribute('aria-valuenow')).toBe('2');
-    expect(subtasks.getAttribute('aria-valuetext')).toBe('2 sur 5');
+    expect(subtasks.getAttribute('aria-valuetext')).toBe('2 of 5');
     expect(subtasks.dataset['state']).toBe('loading');
     expect(subtasks.dataset['variant']).toBe('success');
     expect(subtasks.dataset['size']).toBe('sm');
   });
 
   it('fills a primary bar in violet', () => {
-    const start: HTMLElement = bar(host, 'Prise en main');
+    const start: HTMLElement = bar(host, 'Onboarding');
 
     expect(start.dataset['variant']).toBe('primary');
     expect(start.querySelector('.bg-primary')).not.toBeNull();
   });
 
   it('reads the rounded percentage by default', () => {
-    expect(bar(host, 'Avancement du sprint 14').getAttribute('aria-valuetext')).toBe('68 %');
+    expect(bar(host, 'Sprint 14 progress').getAttribute('aria-valuetext')).toBe('68%');
+  });
+
+  it('writes the default percentage in the provided locale', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [provideCwLocale('de-DE')] });
+    const german: ComponentFixture<Host> = TestBed.createComponent(Host);
+    await german.whenStable();
+
+    expect(
+      bar(german.nativeElement as HTMLElement, 'Sprint 14 progress').getAttribute('aria-valuetext'),
+    ).toBe('68 %');
   });
 
   it('is complete at the maximum and clamps an overrun', async () => {
     component.done.set(7);
     await fixture.whenStable();
-    const subtasks: HTMLElement = bar(host, 'Sous-tâches terminées');
+    const subtasks: HTMLElement = bar(host, 'Subtasks done');
 
     expect(subtasks.getAttribute('aria-valuenow')).toBe('5');
     expect(subtasks.dataset['state']).toBe('complete');
   });
 
   it('has no value while indeterminate', async () => {
-    const analysis: HTMLElement = bar(host, 'Analyse du fichier');
+    const analysis: HTMLElement = bar(host, 'File analysis');
     expect(analysis.dataset['state']).toBe('indeterminate');
     expect(analysis.hasAttribute('aria-valuenow')).toBe(false);
     expect(analysis.hasAttribute('aria-valuetext')).toBe(false);
 
     component.sprint.set(null);
     await fixture.whenStable();
-    expect(bar(host, 'Avancement du sprint 14').hasAttribute('aria-valuenow')).toBe(false);
+    expect(bar(host, 'Sprint 14 progress').hasAttribute('aria-valuenow')).toBe(false);
   });
 });
 
@@ -144,8 +156,8 @@ describe('CwProgress', () => {
     <cw-progress
       [value]="40"
       [expected]="expected()"
-      ariaLabel="Avancement"
-      valueText="40 %, attendu 55 %"
+      ariaLabel="Progress"
+      valueText="40%, expected 55%"
     />
   `,
 })
@@ -170,13 +182,13 @@ describe('CwProgress expected progress', () => {
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
     fixture.autoDetectChanges();
     await fixture.whenStable();
-    const progress: HTMLElement = bar(host, 'Avancement');
+    const progress: HTMLElement = bar(host, 'Progress');
     const tick: HTMLElement | null = progress.querySelector('[data-expected]');
 
     expect(tick?.getAttribute('aria-hidden')).toBe('true');
     expect(tick?.style.left).toBe('55%');
     expect(progress.getAttribute('aria-valuenow')).toBe('40');
-    expect(progress.getAttribute('aria-valuetext')).toBe('40 %, attendu 55 %');
+    expect(progress.getAttribute('aria-valuetext')).toBe('40%, expected 55%');
 
     fixture.componentInstance.expected.set(140);
     await fixture.whenStable();

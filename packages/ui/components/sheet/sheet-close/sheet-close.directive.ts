@@ -6,7 +6,7 @@ import { CW_SHEET, type CwSheetContext } from '../sheet.token';
  * Directive CwSheetClose
  *
  * @description
- * Closes the `cw-sheet` it is in on click, with the reason `close` (a « Fermer » or « Annuler »
+ * Closes the `cw-sheet` it is in on click, with the reason `close` (a “Close” or “Cancel”
  * button of the footer).
  */
 @Directive({

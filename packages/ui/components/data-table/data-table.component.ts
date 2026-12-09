@@ -714,7 +714,7 @@ const MENU_POSITIONS: readonly ConnectedPosition[] = [
  * Constant LONG_PRESS
  *
  * @description
- * Touch hold, in milliseconds, that opens the row context menu (ContextMenu sheet, "États").
+ * Touch hold, in milliseconds, that opens the row context menu (ContextMenu sheet, states).
  *
  * @type {number}
  */
@@ -759,7 +759,7 @@ const DEFAULT_MIN_WIDTH: 64 = 64;
  * @type {480}
  */
 const DEFAULT_MAX_WIDTH: 480 = 480;
-/* Sheet DataTableComplete, "Colonnes": ← → by 8 px, Shift + arrow by 32 px. */
+/* Sheet DataTableComplete, "Columns": ← → by 8 px, Shift + arrow by 32 px. */
 /**
  * Constant RESIZE_STEP
  *
@@ -778,7 +778,7 @@ const RESIZE_STEP: 8 = 8;
  * @type {32}
  */
 const RESIZE_STEP_LARGE: 32 = 32;
-/* Pg préc. / Pg suiv. move "one view height"; ten rows of 36 px are about one. */
+/* Page Up / Page Down move "one view height"; ten rows of 36 px are about one. */
 /**
  * Constant PAGE_STEP
  *
@@ -788,7 +788,7 @@ const RESIZE_STEP_LARGE: 32 = 32;
  * @type {10}
  */
 const PAGE_STEP: 10 = 10;
-/* Sheet DataTableComplete, "Chargement": eight rows. */
+/* Sheet DataTableComplete, "Loading": eight rows. */
 /**
  * Constant SKELETON_ROWS
  *
@@ -1216,7 +1216,7 @@ const SELECT_WIDTH: 40 = 40;
  */
 const PHONE_PINNED_WIDTH: 176 = 176;
 
-/* Mockup `App.dc.html`, the sheet (« Feuille »): `border-r border-border` on every header, body and
+/* Mockup `App.dc.html`, the sheet view: `border-r border-border` on every header, body and
    footer cell. The last cell drops it against the grid's own border. */
 /**
  * Constant CELL_BORDER
@@ -1622,8 +1622,8 @@ function compareValues(a: unknown, b: unknown, collator: Intl.Collator): number 
  * Function toText
  *
  * @description
- * Formats a cell value for default display; a date is written in the locale (« 18/11/2026 » in
- * French).
+ * Formats a cell value for default display; a date is written in the locale (“11/18/2026” in
+ * American English).
  *
  * @param {unknown} value - Value to inspect or convert.
  * @param {string} locale - BCP 47 language tag of the dates.
@@ -1670,7 +1670,7 @@ function defaultRowDepth(row: unknown): number {
  * Component CwDataTable
  *
  * @description
- * The list of a view: a grid that sorts, groups, selects, edits and pages generic rows of 32, 36 or 44 px (DataTable and DataTableComplete sheets of the Design System artifact; mockup `App.dc.html` list view, `Organisation.dc.html` members). Columns come from `columns` (`CwColumnDef<T>[]`) or from `cw-data-table-column` children, which also bring the `ng-template[cwCell]`, `ng-template[cwCellEditor]` and `ng-template[cwFooterCell]` templates. A column `footer` function or `cwFooterCell` template adds a footer row, sticky at the bottom of the grid, that aggregates every row of `data` (counts, sums). `rowContextMenu` opens a `cw-menu` on a data row: right click at the pointer, a 500 ms long press on touch screens, Shift + F10 or the Menu key on the focused cell (first item focused); the menu reads the row through `data()`, the row carries `data-context-menu="open"` meanwhile, and an inner trigger that handles the event first, or an editable field, keeps its own menu. Rows are identified by `trackBy` (`row.id` by default); `sort`, `selection`, `collapsed`, `density`, `page`, `pageSize`, `columnWidths`, `columnOrder` and `columnVisibility` are models. Without `manual` the table sorts (`value(row)` or `row[key]`, French collation, empty values last) and pages `data` itself; with `manual` the consumer sorts and pages on the server, passes the page in `data` and the count in `total`. `groupBy` folds rows by the displayed group key (empty for null or undefined; dates formatted in the configured locale), groups in `groupOrder` then in order of appearance; `groups` declares groups ahead of them, rendered even when empty and counted with their declared `count`; `ng-template[cwDataTableGroup]` draws the group label; `addRow` ends each open group with an « Ajouter une tâche » row that emits `rowAdd`. Bulk actions, statuses and labels belong to the consumer: the selection bar appears with `bulkActions` (or a projected `cw-data-table-bulk-bar`) and emits `bulkAction`. Keyboard (one tab stop, roving over the cells): arrows, Home / End, Ctrl + Home / End, Page Up / Down; Space ticks the row, Shift + Space or Shift + click selects a range from the anchor, Shift + ↑ ↓ extends, Ctrl + A ticks the page, Escape empties the selection; Enter opens the row or the editor of an editable cell, F2 the editor; in an editor Escape cancels and Tab moves to the next editable cell, except in an overlay opened from the cell (a select, a popover), which keeps its own keys; ← → fold a group row; Enter / Space on a header sorts, Shift adds a criterion; Ctrl + Shift + ← → moves a column. The controls of the active cell are reached with Tab. A resize handle takes ← → (8 px, Shift 32 px), Home / End and Enter (fit to content). Announcements go through the CDK `LiveAnnouncer`. `rowMotion` requests the row entrance animation. `foldMotion`, on by default, animates group folds and the nested rows that grouped tables recognize by `row.depth` (or `rowDepth`); `[foldMotion]="false"` or reduced motion keeps folds immediate. In `virtual` mode `nearEnd` asks for the next page when the window nears the last line. Under 768 px the rows become cards, or with `phoneLayout="grid"` a compact grid of the first data column and the `phoneColumns`, under its header, or with `phoneLayout="scroll"` the whole grid scrolling sideways. The sheet of the mockup (`App.dc.html`, « Feuille ») combines `cellBorders` (a vertical line on every cell), `stickyColumns` (leading columns, and the selection column, pinned at the left with the header and footer cells), `phoneLayout="scroll"` and `ng-template[cwHeaderCell]` (a header label with an icon, inside the built-in sort button).
+ * The list of a view: a grid that sorts, groups, selects, edits and pages generic rows of 32, 36 or 44 px (DataTable and DataTableComplete sheets of the Design System artifact; mockup `App.dc.html` list view, `Organisation.dc.html` members). Columns come from `columns` (`CwColumnDef<T>[]`) or from `cw-data-table-column` children, which also bring the `ng-template[cwCell]`, `ng-template[cwCellEditor]` and `ng-template[cwFooterCell]` templates. A column `footer` function or `cwFooterCell` template adds a footer row, sticky at the bottom of the grid, that aggregates every row of `data` (counts, sums). `rowContextMenu` opens a `cw-menu` on a data row: right click at the pointer, a 500 ms long press on touch screens, Shift + F10 or the Menu key on the focused cell (first item focused); the menu reads the row through `data()`, the row carries `data-context-menu="open"` meanwhile, and an inner trigger that handles the event first, or an editable field, keeps its own menu. Rows are identified by `trackBy` (`row.id` by default); `sort`, `selection`, `collapsed`, `density`, `page`, `pageSize`, `columnWidths`, `columnOrder` and `columnVisibility` are models. Without `manual` the table sorts (`value(row)` or `row[key]`, collation of the provided locale, empty values last) and pages `data` itself; with `manual` the consumer sorts and pages on the server, passes the page in `data` and the count in `total`. `groupBy` folds rows by the displayed group key (empty for null or undefined; dates formatted in the configured locale), groups in `groupOrder` then in order of appearance; `groups` declares groups ahead of them, rendered even when empty and counted with their declared `count`; `ng-template[cwDataTableGroup]` draws the group label; `addRow` ends each open group with an “Add a task” row that emits `rowAdd`. Bulk actions, statuses and labels belong to the consumer: the selection bar appears with `bulkActions` (or a projected `cw-data-table-bulk-bar`) and emits `bulkAction`. Keyboard (one tab stop, roving over the cells): arrows, Home / End, Ctrl + Home / End, Page Up / Down; Space ticks the row, Shift + Space or Shift + click selects a range from the anchor, Shift + ↑ ↓ extends, Ctrl + A ticks the page, Escape empties the selection; Enter opens the row or the editor of an editable cell, F2 the editor; in an editor Escape cancels and Tab moves to the next editable cell, except in an overlay opened from the cell (a select, a popover), which keeps its own keys; ← → fold a group row; Enter / Space on a header sorts, Shift adds a criterion; Ctrl + Shift + ← → moves a column. The controls of the active cell are reached with Tab. A resize handle takes ← → (8 px, Shift 32 px), Home / End and Enter (fit to content). Announcements go through the CDK `LiveAnnouncer`. `rowMotion` requests the row entrance animation. `foldMotion`, on by default, animates group folds and the nested rows that grouped tables recognize by `row.depth` (or `rowDepth`); `[foldMotion]="false"` or reduced motion keeps folds immediate. In `virtual` mode `nearEnd` asks for the next page when the window nears the last line. Under 768 px the rows become cards, or with `phoneLayout="grid"` a compact grid of the first data column and the `phoneColumns`, under its header, or with `phoneLayout="scroll"` the whole grid scrolling sideways. The sheet of the mockup (`App.dc.html`, sheet view) combines `cellBorders` (a vertical line on every cell), `stickyColumns` (leading columns, and the selection column, pinned at the left with the header and footer cells), `phoneLayout="scroll"` and `ng-template[cwHeaderCell]` (a header label with an icon, inside the built-in sort button).
  */
 @Component({
   selector: 'cw-data-table',
@@ -1795,7 +1795,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * Property rowLabel
    *
    * @description
-   * Short name of a row for the checkbox label (« Sélectionner CAD-482 »); the id by default.
+   * Short name of a row for the checkbox label (“Select CAD-482”); the id by default.
    *
    * @type {InputSignal<((row: T) => string) | null>}
    * @readonly
@@ -1882,7 +1882,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * Property groupLabel
    *
    * @description
-   * Label of a group value (« En cours » for `progress`); the value itself by default.
+   * Label of a group value (“In progress” for `progress`); the value itself by default.
    *
    * @type {InputSignal<(key: string) => string>}
    * @readonly
@@ -1906,7 +1906,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * Property groupAddable
    *
    * @description
-   * Shows the « + » of each group row (`groupAdd`), when the table is editable.
+   * Shows the “+” of each group row (`groupAdd`), when the table is editable.
    *
    * @type {InputSignalWithTransform<boolean, unknown>}
    * @readonly
@@ -1933,7 +1933,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * Property addRow
    *
    * @description
-   * Ends each open group (the whole list when flat) with an « Ajouter une tâche » row, when the
+   * Ends each open group (the whole list when flat) with an “Add a task” row, when the
    * table is editable (mockup `App.dc.html`, list view); pressing it emits `rowAdd`. Its label is
    * `addRow` of the texts (`provideCwDataTableTexts`, `texts`).
    *
@@ -2086,7 +2086,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * Property error
    *
    * @description
-   * Message of the error state (« Impossible de charger les tâches »); `null` when none.
+   * Message of the error state (“Couldn’t load the tasks”); `null` when none.
    *
    * @type {InputSignal<string | null>}
    * @readonly
@@ -2119,7 +2119,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * Property pageSizes
    *
    * @description
-   * Choices of « Lignes par page ».
+   * Choices of rows per page.
    *
    * @type {InputSignal<readonly number[]>}
    * @readonly
@@ -2168,7 +2168,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * Property editable
    *
    * @description
-   * Allows the inline editors and the « + » of the groups (`false`: read only).
+   * Allows the inline editors and the “+” of the groups (`false`: read only).
    *
    * @type {InputSignalWithTransform<boolean, unknown>}
    * @readonly
@@ -2182,7 +2182,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    *
    * @description
    * The pointer gesture that opens the editor of an editable cell: `dblclick` (default) or
-   * `click` (mockup `App.dc.html`, the sheet view: « Cliquez sur une cellule pour la modifier »).
+   * `click` (mockup `App.dc.html`, the sheet view: click a cell to edit it).
    * F2 opens it either way. Enter opens it on an editable cell, except on the first cell in
    * `dblclick` mode, where Enter opens the row; with `click`, Enter edits an editable first cell
    * too. A click or Enter on a non-editable first cell still opens the row.
@@ -2297,7 +2297,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * Property ariaLabel
    *
    * @description
-   * Accessible name of the grid (« Tâches de Produit »).
+   * Accessible name of the grid (“Product tasks”).
    *
    * @type {InputSignal<string>}
    * @readonly
@@ -2364,7 +2364,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * Property groupAdd
    *
    * @description
-   * The « + » of a group row was pressed; the payload is the group value.
+   * The “+” of a group row was pressed; the payload is the group value.
    *
    * @type {OutputEmitterRef<string>}
    * @readonly
@@ -2401,7 +2401,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * Property retry
    *
    * @description
-   * « Réessayer » of the error state was pressed.
+   * “Retry” of the error state was pressed.
    *
    * @type {OutputEmitterRef<void>}
    * @readonly
@@ -2520,7 +2520,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * Property locale
    *
    * @description
-   * Locale of the default cell dates, given by `provideCwLocale` (`fr-FR` by default).
+   * Locale of the default cell dates, given by `provideCwLocale` (`en-US` by default).
    *
    * @type {string}
    * @readonly
@@ -3065,7 +3065,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * Property addRowLabel
    *
    * @description
-   * Label of the add rows, from the texts, « Ajouter une tâche » by default.
+   * Label of the add rows, from the texts, “Add a task” by default.
    *
    * @type {Signal<string>}
    * @readonly
@@ -4049,7 +4049,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * Property bannerState
    *
    * @description
-   * « Sélectionner les 128 tâches » once the page is ticked and more rows match.
+   * “Select all 128 tasks” once the page is ticked and more rows match.
    *
    * @type {Signal<"all" | "offer" | null>}
    * @readonly
@@ -5120,7 +5120,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
   protected toggleSort(column: ResolvedColumn<T>, additive: boolean): void {
     if (!column.sortable) return;
     const current: CwSortDirection | null = this.sortDir(column.key);
-    // Click: ascending, then descending, then no sort (sheet DataTableComplete, "Tri").
+    // Click: ascending, then descending, then no sort (sheet DataTableComplete, "Sorting").
     const next: CwSortDirection | null =
       current === null ? 'asc' : current === 'asc' ? 'desc' : null;
     let sort: CwSort[];
@@ -5302,7 +5302,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
     const target: Element = event.target as Element;
     const cell: HTMLElement | null = target.closest<HTMLElement>('[data-cw-cell]');
     const interactive: Element | null = target.closest(INTERACTIVE);
-    // A click on a control of the row (checkbox, link, « … ») belongs to that control.
+    // A click on a control of the row (checkbox, link, “…”) belongs to that control.
     if (interactive && interactive !== cell && cell?.contains(interactive)) return;
     if (event.shiftKey && this.selectable()) {
       this.selectRange(entry.id);
@@ -5780,7 +5780,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
       !isEditableTarget(target)
     ) {
       event.preventDefault();
-      // ContextMenu sheet, "Clavier": the menu opens on the focused element's top-left corner.
+      // ContextMenu sheet, "Keyboard": the menu opens on the focused element's top-left corner.
       const { left, top }: DOMRect = target.getBoundingClientRect();
       this.swallowUntil = performance.now() + SWALLOW_AFTER_OPEN;
       this.openRowMenu({ x: left, y: top }, target, 'first', entry);

@@ -80,7 +80,7 @@ export interface CwToastOptions {
    * Property undo
    *
    * @description
-   * Creates an action labelled « Annuler » unless an explicit action is supplied.
+   * Creates an action labelled “Undo” unless an explicit action is supplied.
    * @type {(() => void) | undefined}
    * @readonly
    */

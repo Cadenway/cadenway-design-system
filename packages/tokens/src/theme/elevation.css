@@ -1,6 +1,6 @@
 /* @cadenway/tokens: layered shadows (imported by theme.css). Elevation: a sharp contact shadow plus
    one or two wide ambient ones, offset downwards only, tinted like the surfaces (artifact README,
-   "Élévation"): xs slider thumb, switch knob; sm tooltip; md menus, Select, Popover; lg toasts, lifted
+   "Elevation"): xs slider thumb, switch knob; sm tooltip; md menus, Select, Popover; lg toasts, lifted
    card; xl Dialog, Alert Dialog, command palette. */
 
 @theme {

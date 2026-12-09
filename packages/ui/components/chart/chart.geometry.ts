@@ -1,6 +1,6 @@
 /*
  * Pure geometry of `cw-chart`: scales and SVG paths, kept apart from the component so the drawing
- * rules of the Chart sheet (Design System artifact, "Anatomie") read in one place. Internal: not
+ * rules of the Chart sheet (Design System artifact, "Anatomy") read in one place. Internal: not
  * exported by the entry point.
  */
 
@@ -21,7 +21,7 @@ export function round(value: number): number {
  * Interface ValueScale
  *
  * @description
- * A value scale that starts at zero (bars always start at zero, sheet "Règles").
+ * A value scale that starts at zero (bars always start at zero, sheet rules).
  */
 export interface ValueScale {
   // #region Properties
@@ -132,7 +132,7 @@ export interface Corners {
  * Function roundedRect
  *
  * @description
- * The path of a rectangle with some corners rounded: a stacked bar rounds only its outer end (sheet: « empilées : seul le segment du haut est arrondi »).
+ * The path of a rectangle with some corners rounded: a stacked bar rounds only its outer end (sheet: only the top segment of a stack is rounded).
  *
  * @param {number} x - Horizontal position.
  * @param {number} y - Vertical position.

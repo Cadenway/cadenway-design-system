@@ -24,7 +24,7 @@ import type { CwSpinnerSize } from '../spinner.types';
  * A spinner with its optional visible label, shown only when a wait lasts: it appears after `delay`
  * (300 ms) to avoid a flicker, then stays at least `minDuration` (500 ms) once shown.
  *
- * Bind `active` to the wait. The label (« Chargement » by default) is the accessible name; with
+ * Bind `active` to the wait. The label (“Loading” by default) is the accessible name; with
  * `showLabel` it is also written next to the ring, in `text-muted-foreground`.
  */
 @Component({
@@ -73,7 +73,7 @@ export class CwSpinnerIndicator {
    * Accessible name of the wait, also displayed when `showLabel` is true.
    *
    * @type {InputSignal<string>}
-   * @default 'Chargement'
+   * @default 'Loading'
    */
   public readonly label: InputSignal<string> = input<string>(inject(SPINNER_LABELS).loading);
 

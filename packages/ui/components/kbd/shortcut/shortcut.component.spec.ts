@@ -15,12 +15,10 @@ import { CwShortcut } from './shortcut.component';
   imports: [CwShortcut],
   template: `
     <button type="button" [attr.aria-keyshortcuts]="search.ariaKeyShortcuts()">
-      Rechercher <cw-shortcut #search keys="mod+K" />
+      Search <cw-shortcut #search keys="mod+K" />
     </button>
-    <button type="button">
-      Aller à la boîte de réception <cw-shortcut #inbox keys="g i" variant="inverse" />
-    </button>
-    <button type="button">Fermer le panneau <cw-shortcut keys="esc" size="sm" /></button>
+    <button type="button">Go to inbox <cw-shortcut #inbox keys="g i" variant="inverse" /></button>
+    <button type="button">Close the panel <cw-shortcut keys="esc" size="sm" /></button>
   `,
 })
 class Host {
@@ -63,29 +61,29 @@ describe('CwShortcut', () => {
   it('spells a combination out for assistive technologies and hides the drawn keys', () => {
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.detectChanges();
-    const search: HTMLButtonElement = button(fixture.nativeElement as HTMLElement, 'Rechercher');
+    const search: HTMLButtonElement = button(fixture.nativeElement as HTMLElement, 'Search');
     const drawn: Element | null = search.querySelector('[aria-hidden="true"]');
 
-    expect(search.textContent).toContain('Contrôle K');
+    expect(search.textContent).toContain('Control K');
     expect(drawn?.textContent.replace(/\s+/g, ' ').trim()).toBe('CtrlK');
     expect(search.getAttribute('aria-keyshortcuts')).toBe('Control+K');
   });
 
-  it('writes a sequence with « puis » and has no aria-keyshortcuts form for it', () => {
+  it('writes a sequence with “then” and has no aria-keyshortcuts form for it', () => {
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.detectChanges();
-    const inbox: HTMLButtonElement = button(fixture.nativeElement as HTMLElement, 'Aller');
+    const inbox: HTMLButtonElement = button(fixture.nativeElement as HTMLElement, 'Go to');
 
-    expect(inbox.textContent).toContain('G puis I');
+    expect(inbox.textContent).toContain('G then I');
     expect(fixture.componentInstance.inbox().ariaKeyShortcuts()).toBe('');
   });
 
-  it('gives the named keys their French label', () => {
+  it('gives the named keys their default label', () => {
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.detectChanges();
-    const close: HTMLButtonElement = button(fixture.nativeElement as HTMLElement, 'Fermer');
+    const close: HTMLButtonElement = button(fixture.nativeElement as HTMLElement, 'Close');
 
-    expect(close.querySelector('kbd[cwKbd]')?.textContent).toBe('Échap');
+    expect(close.querySelector('kbd[cwKbd]')?.textContent).toBe('Esc');
     expect(close.querySelector('kbd[cwKbd]')?.getAttribute('data-size')).toBe('sm');
   });
 });
@@ -93,11 +91,11 @@ describe('CwShortcut', () => {
 describe('provideCwKbdLabels', () => {
   it('renders provided text', () => {
     TestBed.configureTestingModule({
-      providers: [provideCwKbdLabels({ escape: 'Escape', then: 'then' })],
+      providers: [provideCwKbdLabels({ escape: 'Escape', then: 'and then' })],
     });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Escape');
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('then');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('and then');
   });
 });

@@ -9,13 +9,13 @@ import type { CwStepperProvidedLabels } from './stepper.types';
  * @type {CwStepperProvidedLabels}
  */
 export const CW_STEPPER_LABELS: CwStepperProvidedLabels = {
-  step: 'étape',
-  done: 'terminée',
-  current: 'en cours',
-  todo: 'à venir',
-  error: 'en erreur',
-  optional: '(optionnelle)',
-  position: 'Étape',
-  of: 'sur',
-  ariaLabel: 'Progression',
+  step: 'step',
+  done: 'done',
+  current: 'current',
+  todo: 'upcoming',
+  error: 'error',
+  optional: '(optional)',
+  position: 'Step',
+  of: 'of',
+  ariaLabel: 'Progress',
 };

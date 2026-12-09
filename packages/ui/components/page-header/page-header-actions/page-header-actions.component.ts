@@ -21,9 +21,9 @@ const ACTIONS: Record<CwPageHeaderSize, string> = {
  * @class CwPageHeaderActions
  *
  * @description
- * The actions of a `cw-page-header`, on the right: an avatar group, an `outline` button (Partager),
- * the one `default` action (Créer une tâche), then a `ghost` « … » for the rest (Page Header sheet,
- * « Actions »; at most three visible).
+ * The actions of a `cw-page-header`, on the right: an avatar group, an `outline` button (Share),
+ * the one `default` action (Create task), then a `ghost` “…” for the rest (Page Header sheet,
+ * “Actions”; at most three visible).
  *
  * Project the buttons; on a `compact` header give them their `sm` sizes (`sm`, `icon-sm`).
  */

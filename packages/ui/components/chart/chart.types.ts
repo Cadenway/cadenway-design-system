@@ -44,7 +44,7 @@ export type CwChartSize = 'sm' | 'default' | 'lg';
  *
  * @description
  * Which vertical bars carry their value above them: none, every bar, or the highlights the mockup
- * labels (App.dc.html, « Tâches terminées par semaine »): the highest bars and the `current`
+ * labels (App.dc.html, the weekly completed tasks chart): the highest bars and the `current`
  * category. One label per category: a stacked column shows its total, grouped bars their highest
  * value over the bar that holds it; 0 sits on the baseline, and a label that would overlap its left neighbour is dropped.
  * Negative values are neither drawn nor labelled: a category whose highest value is negative, or a
@@ -113,7 +113,7 @@ export interface CwChartSeries {
  * Type CwChartDatum
  *
  * @description
- * One entry of `data`: the category under the `x` key (« S45 »), and one value per series key. A missing or non-numeric value is a gap: no bar, a break in the line.
+ * One entry of `data`: the category under the `x` key (“W45”), and one value per series key. A missing or non-numeric value is a gap: no bar, a break in the line.
  *
  * @type {Readonly<Record<string, number | string | null | undefined>>}
  */
@@ -124,7 +124,7 @@ export type CwChartDatum = Readonly<Record<string, number | string | null | unde
  *
  * @description
  * Chooses the data color of one bar from its entry of `data` (the caller's own object, also past
- * `maxSeries`, so it can be looked up by identity), its series (the « Others » series for the summed
+ * `maxSeries`, so it can be looked up by identity), its series (the “Others” series for the summed
  * bar) and the entry's index in `data`; `null` or `undefined` keeps the series' color (the current sprint of the mockup's
  * velocity chart in `chart-1`, the others in their series' `chart-2`). The legend, the tooltip and
  * the data table keep the series' color.
@@ -161,7 +161,7 @@ export type CwChartValueFormat = (value: number) => string;
  * Type CwChartCategoryFormat
  *
  * @description
- * Formats a category for the tooltip title and the announcement (« S45 » → « Semaine 45 »).
+ * Formats a category for the tooltip title and the announcement (“W45” → “Week 45”).
  *
  * @type {(category: string) => string}
  */
@@ -255,7 +255,7 @@ export interface CwChartLabels {
    * Property marker
    *
    * @description
-   * Description of a reference marker read by screen readers, from its label and its formatted category (« Aujourd’hui : Jour 7 »).
+   * Description of a reference marker read by screen readers, from its label and its formatted category (“Today: Day 7”).
    *
    * @type {((label: string, category: string) => string) | undefined}
    * @readonly
@@ -290,7 +290,7 @@ export interface CwChartLabels {
  * Interface CwChartMarker
  *
  * @description
- * A vertical reference line drawn across the plot of a vertical bar, line or area chart, at the center of the category whose key is `x` (« today » on a burndown). A marker whose category is not in `data` is not drawn.
+ * A vertical reference line drawn across the plot of a vertical bar, line or area chart, at the center of the category whose key is `x` (“today” on a burndown). A marker whose category is not in `data` is not drawn.
  */
 export interface CwChartMarker {
   // #region Properties
@@ -309,7 +309,7 @@ export interface CwChartMarker {
    * Property label
    *
    * @description
-   * Short text written at the top of the line and read by screen readers (« Today »).
+   * Short text written at the top of the line and read by screen readers (“Today”).
    *
    * @type {string}
    * @readonly

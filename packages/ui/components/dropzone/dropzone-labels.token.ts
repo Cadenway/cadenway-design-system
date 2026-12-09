@@ -9,7 +9,7 @@ import type { CwDropzoneProvidedLabels } from './dropzone.types';
  *
  * @description
  * Texts of every dropzone below the injector: the ones given by `provideCwDropzoneLabels`, over the
- * French defaults (`CW_DROPZONE_LABELS`) when nothing is provided.
+ * English defaults (`CW_DROPZONE_LABELS`) when nothing is provided.
  *
  * @type {InjectionToken<CwDropzoneProvidedLabels>}
  */

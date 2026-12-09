@@ -22,7 +22,7 @@ export interface CwPasswordRule {
    * Property label
    *
    * @description
-   * Text of the rule (« 12 caractères minimum »).
+   * Text of the rule (“At least 12 characters”).
    *
    * @type {string}
    * @readonly
@@ -46,8 +46,8 @@ export interface CwPasswordRule {
  * Interface CwPasswordStrengthLabels
  *
  * @description
- * The texts of the password strength meter, French by default (`CW_PASSWORD_STRENGTH_LABELS`, word
- * for word from the mockup `Inscription.dc.html`), replaced for an application or a subtree with
+ * The texts of the password strength meter, English by default (`CW_PASSWORD_STRENGTH_LABELS`, from
+ * the mockup `Inscription.dc.html`), replaced for an application or a subtree with
  * `provideCwPasswordStrengthLabels`.
  */
 export interface CwPasswordStrengthLabels {
@@ -80,8 +80,8 @@ export interface CwPasswordStrengthLabels {
    * Property met
    *
    * @description
-   * Hidden text read right after a rule that the password meets; it carries its own separator
-   * (« : respecté »), since nothing is inserted between the rule and this text.
+   * Hidden text read right after a rule that the password meets; it carries its own leading
+   * space (“ (met)”), since nothing is inserted between the rule and this text.
    *
    * @type {string}
    * @readonly
@@ -93,7 +93,7 @@ export interface CwPasswordStrengthLabels {
    *
    * @description
    * Hidden text read right after a rule that the password does not meet yet; it carries its own
-   * separator (« : non respecté »).
+   * leading space (“ (not met)”).
    *
    * @type {string}
    * @readonly

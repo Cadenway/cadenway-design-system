@@ -18,27 +18,27 @@ import { CwBubbleReactions } from './bubble-reactions/bubble-reactions.component
 @Component({
   imports: [CwBubble, CwBubbleGroup, CwBubbleQuote, CwBubbleReaction, CwBubbleReactions],
   template: `
-    <cw-bubble id="plain">Correctif en revue.</cw-bubble>
+    <cw-bubble id="plain">Fix in review.</cw-bubble>
     <cw-bubble id="reply" variant="secondary" align="end" (reactionAdd)="adds.set(adds() + 1)">
       <cw-bubble-quote author="Karim Benali" (navigate)="navigated.set(true)"
-        >J'ai reproduit le bug.</cw-bubble-quote
+        >I reproduced the bug.</cw-bubble-quote
       >
-      Bien vu. On force l'UTF-8 avec BOM ?
+      Good catch. Shall we force UTF-8 with a BOM?
       <cw-bubble-reactions>
         <button
           cwBubbleReaction
           icon="thumbs-up"
-          label="D'accord"
+          label="Agree"
           [count]="2"
           [(pressed)]="liked"
         ></button>
       </cw-bubble-reactions>
     </cw-bubble>
-    <cw-bubble id="warning" tone="warning" title="Réponse incomplète">Limite atteinte.</cw-bubble>
+    <cw-bubble id="warning" tone="warning" title="Incomplete answer">Limit reached.</cw-bubble>
     <cw-bubble-group>
-      <cw-bubble>La maquette est prête.</cw-bubble>
-      <cw-bubble>Vue semaine ajoutée.</cw-bubble>
-      <cw-bubble>Retours avant jeudi ?</cw-bubble>
+      <cw-bubble>The mockup is ready.</cw-bubble>
+      <cw-bubble>Week view added.</cw-bubble>
+      <cw-bubble>Feedback before Thursday?</cw-bubble>
     </cw-bubble-group>
   `,
 })
@@ -121,13 +121,11 @@ describe('CwBubble', () => {
   });
 
   it('reads the tone word before the title', () => {
-    expect(host.querySelector('#warning')?.textContent).toContain(
-      'Avertissement : Réponse incomplète',
-    );
+    expect(host.querySelector('#warning')?.textContent).toContain('Warning: Incomplete answer');
   });
 
   it('toggles a reaction and names it with its count', async () => {
-    const reaction: HTMLButtonElement = buttonNamed(host, "D'accord : 2");
+    const reaction: HTMLButtonElement = buttonNamed(host, 'Agree: 2');
     expect(reaction.getAttribute('aria-pressed')).toBe('false');
     expect(reaction.getAttribute('type')).toBe('button');
 
@@ -136,16 +134,16 @@ describe('CwBubble', () => {
 
     expect(component.liked()).toBe(true);
     expect(reaction.getAttribute('aria-pressed')).toBe('true');
-    expect(reaction.getAttribute('aria-label')).toBe("D'accord : 2, dont vous");
+    expect(reaction.getAttribute('aria-label')).toBe('Agree: 2, including you');
   });
 
   it('emits reactionAdd from the add button and navigate from the quote', () => {
-    buttonNamed(host, 'Ajouter une réaction').click();
+    buttonNamed(host, 'Add reaction').click();
     buttonNamed(host, 'Karim Benali').click();
 
     expect(component.adds()).toBe(1);
     expect(component.navigated()).toBe(true);
-    expect(host.querySelector('blockquote')?.textContent).toContain("J'ai reproduit le bug.");
+    expect(host.querySelector('blockquote')?.textContent).toContain('I reproduced the bug.');
   });
 
   it('gives the bubbles of a group their positions', () => {
@@ -176,7 +174,7 @@ describe('CwBubble', () => {
           },
         },
       ],
-      template: `<cw-bubble>Je relis ce soir.</cw-bubble>`,
+      template: `<cw-bubble>I’ll review it tonight.</cw-bubble>`,
     })
     class Container {}
 
@@ -196,11 +194,11 @@ describe('provideCwBubbleLabels', () => {
   it('uses supplied text in the hosted declarations', () => {
     TestBed.configureTestingModule({
       imports: [Host],
-      providers: [provideCwBubbleLabels({ addReaction: 'Add reaction' })],
+      providers: [provideCwBubbleLabels({ addReaction: 'React' })],
     });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.detectChanges();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
-    expect(host.querySelector('[aria-label="Add reaction"]')).not.toBeNull();
+    expect(host.querySelector('[aria-label="React"]')).not.toBeNull();
   });
 });

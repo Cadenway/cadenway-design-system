@@ -356,7 +356,7 @@ export interface DayView {
    *
    * @description
    * Short month name drawn beside the number of the first day of a month in the `outlined`
-   * variant (« nov. »), whose circle holds the number alone; null otherwise.
+   * variant (“Nov”), whose circle holds the number alone; null otherwise.
    *
    * @type {string | null}
    * @readonly
@@ -367,7 +367,7 @@ export interface DayView {
    * Property headClass
    *
    * @description
-   * Classes for the row holding the day number and its « + » button.
+   * Classes for the row holding the day number and its “+” button.
    *
    * @type {string}
    * @readonly
@@ -378,7 +378,7 @@ export interface DayView {
    * Property addClass
    *
    * @description
-   * Classes for the day's « + » button.
+   * Classes for the day's “+” button.
    *
    * @type {string}
    * @readonly

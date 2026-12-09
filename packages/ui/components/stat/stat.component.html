@@ -22,7 +22,7 @@
       @if (delta()) {
         <span [class]="deltaClasses()">
           <ng-icon [name]="icon()" aria-hidden="true" />
-          <span class="sr-only">{{ trendText() }} : </span>{{ delta() }}
+          <span class="sr-only">{{ trendText() }}: </span>{{ delta() }}
         </span>
       }
       @if (comparison()) {

@@ -120,7 +120,7 @@ const MINUTE: 60000 = 60_000;
  * Constant CLOCK
  *
  * @description
- * Formatter of a session start time in a locale (« 14:05 » in French), built once per locale.
+ * Formatter of a session start time in a locale (“02:05 PM” in American English), built once per locale.
  *
  * @type {(locale: string) => Intl.DateTimeFormat}
  */
@@ -132,7 +132,7 @@ const CLOCK: (locale: string) => Intl.DateTimeFormat = ɵperLocale(
  * Component CwTimeTracker
  *
  * @description
- * The time tracked on an item: a timer to start, pause and stop, its total against the estimate, the billable part, and the entry to add by hand (Time Tracker sheet of the Design System artifact). `full` (default) renders the 40 px timer: the round main button (« Démarrer le minuteur », then « Arrêter le minuteur et enregistrer » in ink while it runs, « Reprendre le minuteur » paused), the jade dot while running, the `h:mm:ss` duration in a `role="timer"` that moves every second, and on the right « Total 3 h 33 », « depuis 14:05 » with « Mettre en pause », or « En pause » with « Arrêter ». With an `estimate`, a `cw-meter` sets the total against it (« 1 h 45 / 3 h », « 1 h 15 restantes »); over it, the mark at the estimate, the excess in grenat and « +33 min ». `billableTotal` adds the « Facturable » line. Projected content (a `cw-time-entry-list`) follows; a projected `cw-time-entry-form` opens in a popover under « Ajouter du temps » and closes when it submits or cancels. `compact` renders one 28 px chip that starts, stops or resumes. `[(state)]` is the timer state; `elapsed` is the session's duration at the last update (pauses deducted): the timer counts on from it while running. `start`, `pause`, `resume` and `stop` (`{ duration, startedAt }`, rounded to the minute) report each action; the consumer persists them. The start, the pause and the saved duration are announced. `readonly` hides the timer and the addition. Style hooks on the host: `data-state`, `data-over`, `data-variant`.
+ * The time tracked on an item: a timer to start, pause and stop, its total against the estimate, the billable part, and the entry to add by hand (Time Tracker sheet of the Design System artifact). `full` (default) renders the 40 px timer: the round main button (“Start timer”, then “Stop timer and save” in ink while it runs, “Resume timer” paused), the jade dot while running, the `h:mm:ss` duration in a `role="timer"` that moves every second, and on the right “Total 3 h 33”, “since 02:05 PM” with “Pause”, or “Paused” with “Stop”. With an `estimate`, a `cw-meter` sets the total against it (“1 h 45 / 3 h”, “1 h 15 left”); over it, the mark at the estimate, the excess in grenat and “+33 min”. `billableTotal` adds the “Billable” line. Projected content (a `cw-time-entry-list`) follows; a projected `cw-time-entry-form` opens in a popover under “Add time” and closes when it submits or cancels. `compact` renders one 28 px chip that starts, stops or resumes. `[(state)]` is the timer state; `elapsed` is the session's duration at the last update (pauses deducted): the timer counts on from it while running. `start`, `pause`, `resume` and `stop` (`{ duration, startedAt }`, rounded to the minute) report each action; the consumer persists them. The start, the pause and the saved duration are announced. `readonly` hides the timer and the addition. Style hooks on the host: `data-state`, `data-over`, `data-variant`.
  */
 @Component({
   selector: 'cw-time-tracker',
@@ -173,7 +173,7 @@ export class CwTimeTracker {
    * Property startedAt
    *
    * @description
-   * Start of the running session (« depuis 14:05 »).
+   * Start of the running session (“since 02:05 PM”).
    *
    * @type {InputSignal<Date | null>}
    * @readonly
@@ -221,7 +221,7 @@ export class CwTimeTracker {
    * Property billableTotal
    *
    * @description
-   * Billable part of the total, in milliseconds; shows the « Facturable » line.
+   * Billable part of the total, in milliseconds; shows the “Billable” line.
    *
    * @type {InputSignalWithTransform<number, unknown>}
    * @readonly
@@ -326,7 +326,7 @@ export class CwTimeTracker {
    * Property startFormat
    *
    * @description
-   * Formatter of the session start time in the locale given by `provideCwLocale` (`fr-FR` by
+   * Formatter of the session start time in the locale given by `provideCwLocale` (`en-US` by
    * default).
    *
    * @type {Intl.DateTimeFormat}
@@ -720,7 +720,7 @@ export class CwTimeTracker {
    */
   public constructor() {
     // The duration moves every second while the timer runs, without announcing it (sheet,
-    // "Accessibilité": the timer region is not live).
+    // accessibility: the timer region is not live).
     effect((onCleanup) => {
       if (this.state() !== 'running') return;
       untracked(() => {

@@ -7,7 +7,7 @@ import type { CwTimelineLabels } from './timeline.types';
  * Constant TIMELINE_LABELS
  *
  * @description
- * Timeline texts inherited from the injector or French defaults.
+ * Timeline texts inherited from the injector or English defaults.
  *
  * @type {InjectionToken<CwTimelineLabels>}
  */

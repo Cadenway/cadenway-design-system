@@ -272,7 +272,7 @@ const UNIT_WIDTHS: Record<CwTimelineScale, number> = { day: 36, week: 76, month:
  * @type {number}
  */
 const ROW_HEIGHT: number = 36;
-// Integration guide, Gantt: « zoom sur 8 crans (boutons, Ctrl + molette, Ctrl + et −) »; the steps
+// Integration guide, Gantt: zoom in 8 steps (buttons, Ctrl + wheel, Ctrl + and −); the steps
 // of the mockup (`App.dc.html`, `G_LADDER`): month to day, each widening its columns.
 /**
  * Constant ZOOM_LADDER
@@ -303,7 +303,7 @@ const ZOOM_LADDER: readonly (readonly [CwTimelineScale, number])[] = [
  * @type {number}
  */
 const WHEEL_THROTTLE: number = 160;
-// Under these widths the name leaves the bar, then the percentage appears (sheet, "Barre").
+// Under these widths the name leaves the bar, then the percentage appears (sheet, "Bar").
 /**
  * Constant NAME_INSIDE
  *
@@ -1478,7 +1478,7 @@ const CHIP: string =
  * Constant FIT_MARGIN
  *
  * @description
- * Days kept before the first and after the last item by `fit()` (mockup `App.dc.html`, « Ajuster »).
+ * Days kept before the first and after the last item by `fit()` (mockup `App.dc.html`, fit action).
  *
  * @type {number}
  */
@@ -1489,7 +1489,7 @@ const FIT_MARGIN: number = 2;
  *
  * @description
  * Rows of the loading skeleton: name width, bar start and bar width in percent (mockup
- * `App.dc.html`, « Chargement du diagramme de Gantt »).
+ * `App.dc.html`, Gantt loading state).
  *
  * @type {readonly { readonly name: number; readonly left: number; readonly width: number }[]}
  */
@@ -1671,7 +1671,7 @@ function rounded(value: number): string {
  * Function dependencySegments
  *
  * @description
- * The elbow of a finish-to-start dependency (sheet, "Dépendance"): out of the end of the
+ * The elbow of a finish-to-start dependency (sheet, dependencies): out of the end of the
  * predecessor, down to the row of the successor, into its start. When the successor starts too
  * early, the line goes back through the gap between the rows. The motion rule animates transform
  * and opacity only, so the elbow is cut into fixed corners that translate and scale (their bend
@@ -1760,7 +1760,7 @@ function arrowHead(x: number, y: number): DependencySegment {
  *
  * Controlled: a move or a resize never changes `items`; it emits `itemChange` (pointer release, or
  * each arrow press) and the consumer writes the new dates back. `schedule` asks for dates for an
- * undated item (« Planifier », one day), `dependencyCreate` for a link drawn with Alt from the end
+ * undated item (“Schedule”, one day), `dependencyCreate` for a link drawn with Alt from the end
  * handle of a bar to another bar, `open` for a double click or Enter on a bar. `conflict` reports a
  * move or resize that makes a successor start on or before its predecessor ends for a link with
  * overlap checking enabled. The date change still takes effect.
@@ -1770,12 +1770,12 @@ function arrowHead(x: number, y: number): DependencySegment {
  * and Ctrl + / Ctrl − walk the eight zoom steps of the integration guide, from month to day, and
  * Ctrl + 0 resets the column width.
  *
- * Planning: `showDuration` adds a duration to each dated row (« 3 j ») under a « Durée » header;
+ * Planning: `showDuration` adds a duration to each dated row (“3 d”) under a “Duration” header;
  * `ng-template[cwTimelineName]` (`CwTimelineNameDef`) replaces the content of the name cells;
  * `fit()` picks the scale and the window that show every dated item; `milestoneDisplay="lines"`
  * draws milestones as dashed lines across the grid with a marker in the ruler instead of rows;
- * `showOffWindow` marks the rows whose bar is outside the window with a chip (« ‹ 3 nov. »,
- * « 2 déc. › ») that brings it into view, also with Enter on the row; `fillWidth` adds columns
+ * `showOffWindow` marks the rows whose bar is outside the window with a chip (“‹ Nov 3”,
+ * “Dec 2 ›”) that brings it into view, also with Enter on the row; `fillWidth` adds columns
  * after the end of the window until the ruler reaches the right edge; `loading` draws a skeleton
  * named by the `loading` text. The name column, durations included, stays pinned at the same width
  * in the header and every row while the grid scrolls sideways. The grid fills the height of the
@@ -1790,7 +1790,7 @@ function arrowHead(x: number, y: number): DependencySegment {
  * changes its end and Alt its start. Either modifier moves a milestone as a single date.
  * Space selects (Ctrl + Space adds), Enter opens, Escape cancels a
  * drag or clears the selection, T goes back to today, J, S and M pick the scale, Page Up and Page
- * Down change the period. Every bar is named (« CAD-482, 40 %, En cours, du 10 au 13 nov. »), late
+ * Down change the period. Every bar is named (“CAD-482, 40%, In progress, Nov 10 to Nov 13”), late
  * and conflicts included; moves, conflicts and scale changes are announced politely. Arrows,
  * weekends and the today line are decorative. Bars glide when the scale or the period changes,
  * not under reduced motion. Style hooks: `data-scale` on the host; `data-status`, `data-late`,
@@ -1962,7 +1962,7 @@ export class CwTimeline {
    * @readonly
    *
    * @description
-   * The day of the « Aujourd'hui » line; `null` takes the current day.
+   * The day of the today line; `null` takes the current day.
    *
    * @type {InputSignal<Date | null>}
    */
@@ -1986,7 +1986,7 @@ export class CwTimeline {
    * @readonly
    *
    * @description
-   * No move, no resize, no « Planifier ».
+   * No move, no resize, no “Schedule”.
    *
    * @type {InputSignalWithTransform<boolean, unknown>}
    */
@@ -1999,7 +1999,7 @@ export class CwTimeline {
    * @readonly
    *
    * @description
-   * Accessible name of the grid (« Timeline de Produit »).
+   * Accessible name of the grid (“Product timeline”).
    *
    * @type {InputSignal<string>}
    */
@@ -2011,8 +2011,8 @@ export class CwTimeline {
    *
    * @description
    * Empty state drawn centred over the grid when there is no row and nothing loads, usually an
-   * `ng-template` holding a `cw-empty` with its icon, title, description and way out (« Effacer
-   * les filtres » when filters hide every task, « Créer une tâche » otherwise). Null draws a
+   * `ng-template` holding a `cw-empty` with its icon, title, description and way out (“Clear
+   * filters” when filters hide every task, “Create task” otherwise). Null draws a
    * `cw-empty` titled with the `empty` text.
    *
    * @type {InputSignal<TemplateRef<unknown> | null>}
@@ -2065,7 +2065,7 @@ export class CwTimeline {
    *
    * @description
    * Adds the duration of each dated item, in calendar days with both ends included, at the end of
-   * its name cell, under the `durationHeader` text (mockup `App.dc.html`, Gantt « Durée »). Off by
+   * its name cell, under the `durationHeader` text (mockup `App.dc.html`, Gantt duration column). Off by
    * default.
    *
    * @type {InputSignalWithTransform<boolean, unknown>}
@@ -2149,7 +2149,7 @@ export class CwTimeline {
    * @readonly
    *
    * @description
-   * « Planifier » on an undated item.
+   * “Schedule” on an undated item.
    *
    * @type {OutputEmitterRef<CwTimelineSchedule>}
    */
@@ -2275,7 +2275,7 @@ export class CwTimeline {
    * Property locale
    *
    * @description
-   * Locale of the ruler, the periods and the announced dates, given by `provideCwLocale` (`fr-FR`
+   * Locale of the ruler, the periods and the announced dates, given by `provideCwLocale` (`en-US`
    * by default).
    *
    * @type {string}
@@ -2312,7 +2312,7 @@ export class CwTimeline {
    * Property statusLabels
    *
    * @description
-   * Status words given by `provideCwStatusLabels`, or the French defaults, written in the bars'
+   * Status words given by `provideCwStatusLabels`, or the English defaults, written in the bars'
    * accessible names.
    *
    * @type {CwStatusLabels}
@@ -2536,7 +2536,7 @@ export class CwTimeline {
       level: 1 | 2,
       visible: boolean,
     ): Row[] => {
-      // Undated items come last in their group (sheet, "Dans Cadenway").
+      // Undated items come last in their group (sheet, "In Cadenway" section).
       const dated: CwTimelineItem[] = members.filter((item) => datesOf(item));
       const undated: CwTimelineItem[] = members.filter((item) => !datesOf(item));
       return [
@@ -3147,7 +3147,7 @@ export class CwTimeline {
   protected onBarPointerMove(event: PointerEvent): void {
     const drag: Drag | null = this.drag();
     if (!drag || drag.mode === 'link') return;
-    // Steps of one day whatever the scale (sheet, "Barre en déplacement").
+    // Steps of one day whatever the scale (sheet, moving bar).
     const delta: number = Math.round((event.clientX - drag.originX) / this.axis().dayWidth);
     if (delta !== drag.delta) this.drag.set({ ...drag, delta, moved: true });
   }
@@ -3235,7 +3235,7 @@ export class CwTimeline {
    * @method statusLabel
    *
    * @description
-   * Returns the provided word for an item status (`provideCwStatusLabels`, French by default).
+   * Returns the provided word for an item status (`provideCwStatusLabels`, English by default).
    *
    * @param {CwTimelineItem} item - Item whose status is labeled.
    *
@@ -3566,8 +3566,8 @@ export class CwTimeline {
    *
    * @description
    * Text of the duration column (`showDuration`): the day count of a dated item, `milestoneDuration`
-   * for a milestone, `undatedDuration` for an undated item (mockup `App.dc.html`, Gantt: « 3 j »,
-   * « Jalon », « — »).
+   * for a milestone, `undatedDuration` for an undated item (mockup `App.dc.html`, Gantt: “3 d”,
+   * “Milestone”, “—”).
    *
    * @param {CwTimelineItem} item - Item of the row.
    * @param {Dates | null} dates - Its dates as drawn, or null when undated.
@@ -3661,7 +3661,7 @@ export class CwTimeline {
    * @method fit
    *
    * @description
-   * Fits the window to the dated items (mockup `App.dc.html`, « Ajuster »): the first scale whose
+   * Fits the window to the dated items (mockup `App.dc.html`, fit action): the first scale whose
    * window holds them all with `FIT_MARGIN` days on each side (day, then week, then month,
    * stretched when even that is too short), at zoom 1, from two days before the first start.
    * Announces the `fitted` text. Does nothing without a dated item.
@@ -3720,7 +3720,7 @@ export class CwTimeline {
       top,
       milestone: mark,
       x: inside ? center : null,
-      // Near the right edge the label goes left of the diamond (sheet, "Jalon").
+      // Near the right edge the label goes left of the diamond (sheet, "Milestone").
       before: center > axis.width - Math.min(160, axis.width / 2),
       dateText: dayMonth(date, this.locale),
       ariaLabel: this.providedLabels.milestone(mark.label, dayMonth(date, this.locale)),

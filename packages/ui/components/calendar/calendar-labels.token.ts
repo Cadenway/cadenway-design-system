@@ -8,7 +8,7 @@ import type { CwCalendarLabels } from './calendar.types';
  * Constant CALENDAR_LABELS
  *
  * @description
- * Injector-scoped texts with French defaults.
+ * Injector-scoped texts with English defaults.
  *
  * @type {InjectionToken<CwCalendarLabels>}
  */

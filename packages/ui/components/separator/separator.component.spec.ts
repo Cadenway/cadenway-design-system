@@ -15,7 +15,7 @@ import { CwSeparator } from './separator.component';
   template: `
     <cw-separator class="my-3" />
     <cw-separator orientation="vertical" [decorative]="false" class="h-4" />
-    <cw-separator [decorative]="false">Aujourd'hui</cw-separator>
+    <cw-separator [decorative]="false">Today</cw-separator>
   `,
 })
 class Host {}
@@ -40,6 +40,6 @@ describe('CwSeparator', () => {
     expect(vertical.getAttribute('aria-orientation')).toBe('vertical');
     expect(vertical.getAttribute('data-orientation')).toBe('vertical');
     expect(labelled.getAttribute('aria-orientation')).toBeNull();
-    expect(labelled.textContent).toBe("Aujourd'hui");
+    expect(labelled.textContent).toBe('Today');
   });
 });

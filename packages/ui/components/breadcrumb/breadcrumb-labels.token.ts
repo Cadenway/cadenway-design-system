@@ -8,7 +8,7 @@ import type { CwBreadcrumbLabels } from './breadcrumb.types';
  * Constant BREADCRUMB_LABELS
  *
  * @description
- * Injector-scoped texts with French defaults.
+ * Injector-scoped texts with English defaults.
  *
  * @type {InjectionToken<CwBreadcrumbLabels>}
  */

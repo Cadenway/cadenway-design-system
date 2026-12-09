@@ -22,7 +22,7 @@ import { OPTION, OPTION_ENTER } from '../select.styles';
  * Component CwSelectOption
  *
  * @description
- * A choice of a `cw-select`: a glyph and a word (« En cours »), with the check on the right when it
+ * A choice of a `cw-select`: a glyph and a word (“In progress”), with the check on the right when it
  * is the select's value (Select sheet of the Design System artifact).
  *
  * `value` is what the select takes when the option is chosen; its content (glyph and text) is

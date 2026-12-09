@@ -19,7 +19,7 @@ import type { CwSheetCloseReason, CwSheetSide } from './sheet.types';
  *
  * @description
  * The task detail of the Sheet sheet: a trigger, a header with the identifier, the title and a
- * description, a body and a footer with a « Fermer » button.
+ * description, a body and a footer with a “Close details” button.
  */
 @Component({
   imports: [
@@ -34,7 +34,7 @@ import type { CwSheetCloseReason, CwSheetSide } from './sheet.types';
     CwSheetTrigger,
   ],
   template: `
-    <button cwButton variant="outline" [cwSheetTrigger]="detail">Ouvrir CAD-482</button>
+    <button cwButton variant="outline" [cwSheetTrigger]="detail">Open CAD-482</button>
     <cw-sheet
       #detail
       [(open)]="open"
@@ -44,12 +44,12 @@ import type { CwSheetCloseReason, CwSheetSide } from './sheet.types';
     >
       <cw-sheet-header>
         <span>CAD-482</span>
-        <h2 cwSheetTitle>Corriger l'export CSV des tâches</h2>
-        <p cwSheetDescription>Dans Produit › Sprint 14</p>
+        <h2 cwSheetTitle>Fix the task CSV export</h2>
+        <p cwSheetDescription>In Product › Sprint 14</p>
       </cw-sheet-header>
-      <cw-sheet-body><p>Description de la tâche.</p></cw-sheet-body>
+      <cw-sheet-body><p>Task description.</p></cw-sheet-body>
       <cw-sheet-footer>
-        <button cwButton variant="outline" cwSheetClose>Fermer le détail</button>
+        <button cwButton variant="outline" cwSheetClose>Close details</button>
       </cw-sheet-footer>
     </cw-sheet>
   `,
@@ -178,7 +178,7 @@ describe('CwSheet', () => {
     fixture = TestBed.createComponent(Host);
     fixture.autoDetectChanges();
     host = fixture.componentInstance;
-    trigger = button(fixture.nativeElement as HTMLElement, 'Ouvrir CAD-482');
+    trigger = button(fixture.nativeElement as HTMLElement, 'Open CAD-482');
   });
 
   afterEach(() => {
@@ -196,11 +196,11 @@ describe('CwSheet', () => {
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
     expect(window.getAttribute('aria-modal')).toBe('true');
     expect(document.getElementById(window.getAttribute('aria-labelledby') ?? '')?.textContent).toBe(
-      "Corriger l'export CSV des tâches",
+      'Fix the task CSV export',
     );
     expect(
       document.getElementById(window.getAttribute('aria-describedby') ?? '')?.textContent,
-    ).toBe('Dans Produit › Sprint 14');
+    ).toBe('In Product › Sprint 14');
     expect(window.querySelector('[data-side]')?.getAttribute('data-side')).toBe('right');
     expect(window.contains(document.activeElement)).toBe(true);
   });
@@ -220,12 +220,12 @@ describe('CwSheet', () => {
 
   it('closes from the close button and from cwSheetClose with the reason close', async () => {
     let window: HTMLElement = await openFromTrigger();
-    button(window, 'Fermer').click();
+    button(window, 'Close').click();
     await fixture.whenStable();
     expect(sheet()).toBeNull();
 
     window = await openFromTrigger();
-    button(window, 'Fermer le détail').click();
+    button(window, 'Close details').click();
     await fixture.whenStable();
 
     expect(sheet()).toBeNull();
@@ -277,7 +277,7 @@ describe('CwSheet', () => {
     window.dispatchEvent(new PopStateEvent('popstate'));
     await fixture.whenStable();
     const elsewhere: HTMLButtonElement = document.createElement('button');
-    elsewhere.textContent = 'Ailleurs';
+    elsewhere.textContent = 'Elsewhere';
     document.body.append(elsewhere);
     elsewhere.focus();
 
@@ -317,15 +317,15 @@ describe('CwSheet', () => {
 
 describe('provideCwSheetLabels', () => {
   it('names the close button of the sheets below it', async () => {
-    TestBed.configureTestingModule({ providers: [provideCwSheetLabels({ close: 'Close' })] });
+    TestBed.configureTestingModule({ providers: [provideCwSheetLabels({ close: 'Dismiss' })] });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.autoDetectChanges();
-    button(fixture.nativeElement as HTMLElement, 'Ouvrir CAD-482').click();
+    button(fixture.nativeElement as HTMLElement, 'Open CAD-482').click();
     await fixture.whenStable();
     const window: HTMLElement | null = sheet();
     if (!window) throw new Error('Sheet not open');
 
-    expect(button(window, 'Close')).toBeTruthy();
+    expect(button(window, 'Dismiss')).toBeTruthy();
     fixture.destroy();
   });
 });
@@ -337,7 +337,7 @@ describe('DEFAULT_DIALOG_CONFIG', () => {
     });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.autoDetectChanges();
-    button(fixture.nativeElement as HTMLElement, 'Ouvrir CAD-482').click();
+    button(fixture.nativeElement as HTMLElement, 'Open CAD-482').click();
     await fixture.whenStable();
 
     window.dispatchEvent(new PopStateEvent('popstate'));

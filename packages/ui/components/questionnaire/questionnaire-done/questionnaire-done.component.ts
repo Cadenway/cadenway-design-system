@@ -11,7 +11,7 @@ import type { CwQuestionnaireSummaryItem } from '../questionnaire.types';
  * Component CwQuestionnaireDone
  *
  * @description
- * The confirmation screen shown in place of the questions once the answers are sent (Questionnaire sheet of the Design System artifact, « Confirmation »). Put it in a `form[cwQuestionnaire]`; it shows when the questionnaire is `done`, as a `role="status"` whose `title` is also announced. Project the sentence that says what the request became (« Elle devient la tâche CAD-491 dans Produit. ») and, as `button[cwButton]` or `a`, its action (« Voir la tâche »); `summary` lists the answers.
+ * The confirmation screen shown in place of the questions once the answers are sent (Questionnaire sheet of the Design System artifact, “Confirmation”). Put it in a `form[cwQuestionnaire]`; it shows when the questionnaire is `done`, as a `role="status"` whose `title` is also announced. Project the sentence that says what the request became (“It becomes task CAD-491 in Product.”) and, as `button[cwButton]` or `a`, its action (“View task”); `summary` lists the answers.
  */
 @Component({
   selector: 'cw-questionnaire-done',

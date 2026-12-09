@@ -33,8 +33,8 @@ const TONES: Readonly<Record<CwPasswordStrengthTone, string>> = {
  * Component CwPasswordStrengthLevel
  *
  * @description
- * The level of a `cw-password-strength` (« Trop court », « Faible », « Moyen », « Bon »,
- * « Excellent »), written where the consumer places it, next to the field label in the mockup
+ * The level of a `cw-password-strength` (“Too short”, “Weak”, “Fair”, “Good”,
+ * “Excellent”), written where the consumer places it, next to the field label in the mockup
  * (`Inscription.dc.html`). It is a polite live region, so a screen reader hears the level change
  * while the password is typed; it is hidden while the field is empty.
  */

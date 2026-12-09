@@ -11,5 +11,5 @@ import type { CwSheetLabels } from './sheet.types';
  * @type {CwSheetLabels}
  */
 export const CW_SHEET_LABELS: CwSheetLabels = {
-  close: 'Fermer',
+  close: 'Close',
 };

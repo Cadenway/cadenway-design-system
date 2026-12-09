@@ -8,7 +8,7 @@ import { phosphorArrowBendUpLeftBold } from '@ng-icons/phosphor-icons/bold';
  *
  * @description
  * The quoted message a reply answers, at the top of its bubble (Bubble sheet of the Design System
- * artifact, « Citation »).
+ * artifact, “Quote”).
  *
  * A `blockquote` (with `cite` when given) lighter than the bubble: the `author` first, then the
  * projected excerpt cut after two lines. The author is a button stretched over the whole quote:

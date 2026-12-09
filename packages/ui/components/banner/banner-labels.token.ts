@@ -8,7 +8,7 @@ import type { CwBannerLabels } from './banner.types';
  * Constant BANNER_LABELS
  *
  * @description
- * Injector-scoped texts with French defaults.
+ * Injector-scoped texts with English defaults.
  *
  * @type {InjectionToken<CwBannerLabels>}
  */

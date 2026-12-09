@@ -72,19 +72,19 @@ function control(host: HTMLElement, name: string): HTMLElement {
       [(showEmpty)]="showEmpty"
       (addField)="added.set(added() + 1)"
     >
-      <cw-property-group label="Propriétés">
-        <cw-property label="Statut">
-          <cw-select cwPropertyValue [(value)]="status" [(open)]="statusOpen" placeholder="Vide">
-            <cw-select-option value="progress">En cours</cw-select-option>
-            <cw-select-option value="done">Terminé</cw-select-option>
+      <cw-property-group label="Properties">
+        <cw-property label="Status">
+          <cw-select cwPropertyValue [(value)]="status" [(open)]="statusOpen" placeholder="None">
+            <cw-select-option value="progress">In progress</cw-select-option>
+            <cw-select-option value="done">Done</cw-select-option>
           </cw-select>
         </cw-property>
-        <cw-property label="Estimation" [error]="estimateError()">
+        <cw-property label="Estimate" [error]="estimateError()">
           <cw-inline-edit
             cwPropertyValue
             [(value)]="estimate"
-            placeholder="Vide"
-            ariaLabel="Estimation"
+            placeholder="None"
+            ariaLabel="Estimate"
           />
         </cw-property>
         <cw-property label="Sprint" readonly>
@@ -93,9 +93,9 @@ function control(host: HTMLElement, name: string): HTMLElement {
           </cw-select>
         </cw-property>
       </cw-property-group>
-      <cw-property-group label="Champs personnalisés">
+      <cw-property-group label="Custom fields">
         <cw-property label="Version">
-          <cw-select cwPropertyValue [(value)]="version" placeholder="Vide">
+          <cw-select cwPropertyValue [(value)]="version" placeholder="None">
             <cw-select-option value="2.4">2.4</cw-select-option>
           </cw-select>
         </cw-property>
@@ -212,14 +212,14 @@ describe('CwPropertyList', () => {
     const terms: string[] = Array.from(host.querySelectorAll('dt')).map((term) =>
       term.textContent.trim(),
     );
-    expect(terms).toEqual(['Statut', 'Estimation', 'Sprint', 'Version']);
+    expect(terms).toEqual(['Status', 'Estimate', 'Sprint', 'Version']);
     const groups: string[] = Array.from(host.querySelectorAll('[role="group"]')).map(nameOf);
-    expect(groups).toEqual(['Propriétés', 'Champs personnalisés']);
+    expect(groups).toEqual(['Properties', 'Custom fields']);
   });
 
-  it('names each value « label value » and keeps the control working', async () => {
-    const status: HTMLElement = control(host, 'Statut En cours');
-    expect(control(host, 'Estimation 3 h').tagName).toBe('BUTTON');
+  it('names each value “label value” and keeps the control working', async () => {
+    const status: HTMLElement = control(host, 'Status In progress');
+    expect(control(host, 'Estimate 3 h').tagName).toBe('BUTTON');
 
     status.click();
     await fixture.whenStable();
@@ -227,11 +227,11 @@ describe('CwPropertyList', () => {
     expect(component.statusOpen()).toBe(true);
   });
 
-  it('folds the empty properties behind « Champs vides » and shows them back', async () => {
+  it('folds the empty properties behind “Empty fields” and shows them back', async () => {
     const toggle: HTMLButtonElement | undefined = Array.from(host.querySelectorAll('button')).find(
-      (button) => button.textContent.includes('Champs vides'),
+      (button) => button.textContent.includes('Empty fields'),
     );
-    expect(toggle?.textContent.replace(/\s+/g, ' ').trim()).toBe('Champs vides1');
+    expect(toggle?.textContent.replace(/\s+/g, ' ').trim()).toBe('Empty fields1');
     expect(toggle?.getAttribute('aria-expanded')).toBe('false');
     expect(host.querySelector('cw-property[data-empty]')?.hasAttribute('hidden')).toBe(true);
 
@@ -246,7 +246,7 @@ describe('CwPropertyList', () => {
   it('keeps a read-only value out of the tab order and closed', async () => {
     const sprint: HTMLElement = control(host, 'Sprint Sprint 14');
     expect(sprint.tabIndex).toBe(-1);
-    expect(host.textContent).toContain('Lecture seule');
+    expect(host.textContent).toContain('Read-only');
 
     sprint.click();
     sprint.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
@@ -256,18 +256,18 @@ describe('CwPropertyList', () => {
   });
 
   it('marks the value invalid and describes it by the error', async () => {
-    component.estimateError.set('Saisissez une durée.');
+    component.estimateError.set('Enter a duration.');
     await fixture.whenStable();
 
-    const estimate: HTMLElement = control(host, 'Estimation 3 h');
+    const estimate: HTMLElement = control(host, 'Estimate 3 h');
     expect(estimate.getAttribute('aria-invalid')).toBe('true');
     const described: string = (estimate.getAttribute('aria-describedby') ?? '').split(' ')[0] ?? '';
-    expect(document.getElementById(described)?.textContent.trim()).toBe('Saisissez une durée.');
+    expect(document.getElementById(described)?.textContent.trim()).toBe('Enter a duration.');
   });
 
-  it('emits addField from « Ajouter un champ »', () => {
+  it('emits addField from “Add field”', () => {
     Array.from(host.querySelectorAll('button'))
-      .find((button) => button.textContent.trim() === 'Ajouter un champ')
+      .find((button) => button.textContent.trim() === 'Add field')
       ?.click();
 
     expect(component.added()).toBe(1);
@@ -277,13 +277,13 @@ describe('CwPropertyList', () => {
 describe('provideCwPropertyListLabels', () => {
   it('uses provided texts in the rendered fixture', async () => {
     TestBed.configureTestingModule({
-      providers: [provideCwPropertyListLabels({ addFieldLabel: 'Add field' })],
+      providers: [provideCwPropertyListLabels({ addFieldLabel: 'New field' })],
     });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.autoDetectChanges();
     await fixture.whenStable();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
-    expect(host.textContent).toContain('Add field');
-    expect(host.textContent).not.toContain('Ajouter un champ');
+    expect(host.textContent).toContain('New field');
+    expect(host.textContent).not.toContain('Add field');
   });
 });

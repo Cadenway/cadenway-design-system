@@ -220,7 +220,7 @@ const SKELETON_ROWS: readonly string[] = ['w-2/3', 'w-1/2', 'w-3/4', 'w-2/5', 'w
  * Constant TIME_FORMAT
  *
  * @description
- * Time of day of a locale (« 14:05 »), for grouped entries.
+ * Time of day of a locale (“2:05 PM”), for grouped entries.
  *
  * @type {(locale: string) => Intl.DateTimeFormat}
  */
@@ -232,7 +232,7 @@ const TIME_FORMAT: (locale: string) => Intl.DateTimeFormat = ɵperLocale(
  * Constant DATE_TIME_FORMAT
  *
  * @description
- * Short date and time of a locale (« 23 nov., 14:05 »), for ungrouped entries.
+ * Short date and time of a locale (“Nov 23, 2:05 PM”), for ungrouped entries.
  *
  * @type {(locale: string) => Intl.DateTimeFormat}
  */
@@ -250,7 +250,7 @@ const DATE_TIME_FORMAT: (locale: string) => Intl.DateTimeFormat = ɵperLocale(
  * Constant DAY_FORMAT
  *
  * @description
- * Long day of a locale (« lundi 23 novembre »), for the heading of an older group.
+ * Long day of a locale (“Monday, November 23”), for the heading of an older group.
  *
  * @type {(locale: string) => Intl.DateTimeFormat}
  */
@@ -294,7 +294,7 @@ function toDate(at: Date | string | number): Date {
  * Component CwActivityFeed
  *
  * @description
- * A log of what happened, newest first as given: the list's Activity view and the task detail's Activity tab (mockup `App.dc.html`, list activity). Each entry shows its actor (a `cw-avatar`, or an icon for a form, an automation or a Git provider), the actor's name followed by a rich-text `summary` (plain text muted, `strong` or `code` parts emphasized; `ng-template[cwActivitySummary]` replaces the segments for richer content), an optional `quote`, content from `ng-template[cwActivityDetail]` (a task chip) and its time in a `time[datetime]`, linked by a thread line. With `groupByDay`, consecutive entries of the same local day form a group under a heading (« Today », « Yesterday », or the long day, with the year when it differs) and its count; times are then times of day, otherwise a short date and time; `timeFormat` replaces both. Days are read against `now` (the current time by default) in the locale of `provideCwLocale`. Accessibility: an ordered list per group, each day a `role="group"` named by its heading (`headingLevel`, 3 by default; a group, not a landmark, so that several feeds of a page stay distinct); avatars are hidden since the name is written. `loading` draws skeleton entries with a status; without entries the empty state shows `emptyText` and the projected `[cwActivityFeedEmpty]` content. Texts come from `provideCwActivityFeedLabels` and the `labels` input (French defaults from the mockup). An entry row takes the muted hover of the mockup (`hover:bg-muted`).
+ * A log of what happened, newest first as given: the list's Activity view and the task detail's Activity tab (mockup `App.dc.html`, list activity). Each entry shows its actor (a `cw-avatar`, or an icon for a form, an automation or a Git provider), the actor's name followed by a rich-text `summary` (plain text muted, `strong` or `code` parts emphasized; `ng-template[cwActivitySummary]` replaces the segments for richer content), an optional `quote`, content from `ng-template[cwActivityDetail]` (a task chip) and its time in a `time[datetime]`, linked by a thread line. With `groupByDay`, consecutive entries of the same local day form a group under a heading (“Today”, “Yesterday”, or the long day, with the year when it differs) and its count; times are then times of day, otherwise a short date and time; `timeFormat` replaces both. Days are read against `now` (the current time by default) in the locale of `provideCwLocale`. Accessibility: an ordered list per group, each day a `role="group"` named by its heading (`headingLevel`, 3 by default; a group, not a landmark, so that several feeds of a page stay distinct); avatars are hidden since the name is written. `loading` draws skeleton entries with a status; without entries the empty state shows `emptyText` and the projected `[cwActivityFeedEmpty]` content. Texts come from `provideCwActivityFeedLabels` and the `labels` input (English defaults). An entry row takes the muted hover of the mockup (`hover:bg-muted`).
  */
 @Component({
   selector: 'cw-activity-feed',
@@ -337,7 +337,7 @@ export class CwActivityFeed<T> {
    * Property now
    *
    * @description
-   * Reference time for « Today » and « Yesterday »; `null` (the default) reads the clock when the groups are built.
+   * Reference time for “Today” and “Yesterday”; `null` (the default) reads the clock when the groups are built.
    *
    * @type {InputSignal<Date | null>}
    * @readonly
@@ -348,7 +348,7 @@ export class CwActivityFeed<T> {
    * Property timeFormat
    *
    * @description
-   * Writes the time of an entry (relative times: « 2 min ago »); `null` (the default) writes a time of day when grouped, a short date and time otherwise, in the provided locale.
+   * Writes the time of an entry (relative times: “2 min ago”); `null` (the default) writes a time of day when grouped, a short date and time otherwise, in the provided locale.
    *
    * @type {InputSignal<((at: Date) => string) | null>}
    * @readonly
@@ -374,7 +374,7 @@ export class CwActivityFeed<T> {
    * Property ariaLabel
    *
    * @description
-   * Accessible name of the list without grouping (« Activity of CAD-482 »); none by default.
+   * Accessible name of the list without grouping (“Activity of CAD-482”); none by default.
    *
    * @type {InputSignal<string | null>}
    * @readonly
@@ -602,7 +602,7 @@ export class CwActivityFeed<T> {
    * Method dayLabel
    *
    * @description
-   * Heading of a day group: « Today », « Yesterday », or the long day capitalized, with its year when it is not the year of `now`.
+   * Heading of a day group: “Today”, “Yesterday”, or the long day capitalized, with its year when it is not the year of `now`.
    *
    * @param {Date | null} day - A time of the day, `null` for an unreadable date.
    * @param {Date} now - Reference time.

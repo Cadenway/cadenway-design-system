@@ -114,14 +114,14 @@ export const Variants: Story = {
           <cw-item-media variant="icon"><ng-icon name="phosphorPlugsBold" /></cw-item-media>
           <cw-item-content>
             <cw-item-title>Webhook sortant</cw-item-title>
-            <cw-item-description>Changements de statut</cw-item-description>
+            <cw-item-description>Status changes</cw-item-description>
           </cw-item-content>
           <cw-item-actions><button cwButton variant="outline" size="sm">Configurer</button></cw-item-actions>
         </cw-item>
         <cw-item variant="outline">
           <cw-item-media variant="icon"><ng-icon name="phosphorEnvelopeBold" /></cw-item-media>
           <cw-item-content>
-            <cw-item-title>Serveur SMTP</cw-item-title>
+            <cw-item-title>SMTP server</cw-item-title>
             <cw-item-description>smtp.exemple.fr:587</cw-item-description>
           </cw-item-content>
           <cw-item-actions><button cwButton variant="outline" size="sm">Configurer</button></cw-item-actions>
@@ -130,7 +130,7 @@ export const Variants: Story = {
           <cw-item-media variant="icon"><ng-icon name="phosphorLightningBold" /></cw-item-media>
           <cw-item-content>
             <cw-item-title>Sauvegardes S3</cw-item-title>
-            <cw-item-description>Chaque nuit à 02:00</cw-item-description>
+            <cw-item-description>Every night at 02:00</cw-item-description>
           </cw-item-content>
           <cw-item-actions><button cwButton variant="outline" size="sm">Configurer</button></cw-item-actions>
         </cw-item>
@@ -152,7 +152,7 @@ export const Sizes: Story = {
         </cw-item>
         <cw-item variant="outline" size="sm">
           <cw-item-media variant="icon"><ng-icon name="phosphorPlugsBold" /></cw-item-media>
-          <cw-item-content><cw-item-title>Import depuis un export JSON</cw-item-title></cw-item-content>
+          <cw-item-content><cw-item-title>Import from a JSON export</cw-item-title></cw-item-content>
         </cw-item>
         <cw-item variant="outline" size="xs">
           <cw-item-media variant="image">
@@ -162,11 +162,11 @@ export const Sizes: Story = {
             </svg>
           </cw-item-media>
           <cw-item-content>
-            <cw-item-title>export-taches.csv</cw-item-title>
+            <cw-item-title>tasks-export.csv</cw-item-title>
             <cw-item-description>12 Ko</cw-item-description>
           </cw-item-content>
           <cw-item-actions>
-            <button cwButton variant="ghost" size="icon-xs" aria-label="Télécharger export-taches.csv">
+            <button cwButton variant="ghost" size="icon-xs" aria-label="Download tasks-export.csv">
               <ng-icon name="phosphorDownloadSimpleBold" />
             </button>
           </cw-item-actions>
@@ -199,7 +199,7 @@ export const States: Story = {
   },
 };
 
-/** The inbox: links in a group, unread rows `muted` with a dot and a hidden « (non lu) ». */
+/** The inbox: links in a group, unread rows `muted` with a dot and a hidden “(unread)”. */
 export const Inbox: Story = {
   render: () => ({
     template: `
@@ -207,16 +207,16 @@ export const Inbox: Story = {
         <a cwItem unread href="#CAD-482">
           <cw-item-media><span class="${INITIALS}">KB</span></cw-item-media>
           <cw-item-content>
-            <cw-item-title>Karim Benali vous a mentionné</cw-item-title>
-            <cw-item-description>« &#64;Léa tu peux relire l'export ? » — CAD-482</cw-item-description>
+            <cw-item-title>Karim Benali mentioned you</cw-item-title>
+            <cw-item-description>“&#64;Léa can you review the export?” — CAD-482</cw-item-description>
           </cw-item-content>
           <cw-item-actions><span class="text-xs text-muted-foreground">10:42</span></cw-item-actions>
         </a>
         <a cwItem unread href="#CAD-479">
           <cw-item-media><span class="${INITIALS}">ID</span></cw-item-media>
           <cw-item-content>
-            <cw-item-title>Inès Duval vous a assigné CAD-479</cw-item-title>
-            <cw-item-description>Maquetter la vue Calendrier · échéance le 18 nov.</cw-item-description>
+            <cw-item-title>Inès Duval assigned you CAD-479</cw-item-title>
+            <cw-item-description>Mock up the Calendar view · due Nov 18</cw-item-description>
           </cw-item-content>
           <cw-item-actions><span class="text-xs text-muted-foreground">09:15</span></cw-item-actions>
         </a>
@@ -224,10 +224,10 @@ export const Inbox: Story = {
         <a cwItem href="#automatisations">
           <cw-item-media variant="icon"><ng-icon name="phosphorLightningBold" /></cw-item-media>
           <cw-item-content>
-            <cw-item-title>Automatisation exécutée</cw-item-title>
-            <cw-item-description>« Clore les tâches terminées » a déplacé 4 tâches vers Terminé.</cw-item-description>
+            <cw-item-title>Automation ran</cw-item-title>
+            <cw-item-description>“Close completed tasks” moved 4 tasks to Done.</cw-item-description>
           </cw-item-content>
-          <cw-item-actions><span class="text-xs text-muted-foreground">Hier</span></cw-item-actions>
+          <cw-item-actions><span class="text-xs text-muted-foreground">Yesterday</span></cw-item-actions>
         </a>
       </cw-item-group>`,
   }),
@@ -240,7 +240,7 @@ export const Inbox: Story = {
 
     await userEvent.tab();
     await expect(first).toHaveFocus();
-    await expect(first).toHaveAccessibleName(expect.stringContaining('(non lu)'));
+    await expect(first).toHaveAccessibleName(expect.stringContaining('(unread)'));
     await userEvent.keyboard('{ArrowDown}');
     await expect(second).toHaveFocus();
     await userEvent.keyboard('{End}');
@@ -254,7 +254,7 @@ export const Inbox: Story = {
 export const Members: Story = {
   render: () => ({
     template: `
-      <cw-item-group aria-label="Membres" class="w-[28rem]">
+      <cw-item-group aria-label="Members" class="w-[28rem]">
         <cw-item size="sm">
           <cw-item-media><span class="${INITIALS}">LM</span></cw-item-media>
           <cw-item-content>
@@ -269,7 +269,7 @@ export const Members: Story = {
           <cw-item-media><span class="${INITIALS}">KB</span></cw-item-media>
           <cw-item-content>
             <cw-item-title>Karim Benali</cw-item-title>
-            <cw-item-description>Membre</cw-item-description>
+            <cw-item-description>Member</cw-item-description>
           </cw-item-content>
           <cw-item-actions>
             <button cwButton variant="ghost" size="icon-sm" aria-label="Actions de Karim Benali"><ng-icon name="phosphorDotsThreeBold" /></button>
@@ -297,9 +297,9 @@ export const Members: Story = {
 export const Selectable: Story = {
   render: () => ({
     template: `
-      <cw-item-group aria-label="Pièces jointes" selectable class="w-80">
+      <cw-item-group aria-label="Attachments" selectable class="w-80">
         <cw-item size="xs">
-          <cw-item-content><cw-item-title>export-taches.csv</cw-item-title></cw-item-content>
+          <cw-item-content><cw-item-title>tasks-export.csv</cw-item-title></cw-item-content>
         </cw-item>
         <cw-item size="xs" [selected]="true">
           <cw-item-content><cw-item-title>maquette-calendrier.png</cw-item-title></cw-item-content>

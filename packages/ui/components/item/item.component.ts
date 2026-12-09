@@ -105,7 +105,7 @@ const DISABLED: string = 'pointer-events-none opacity-50';
  * Home End) and, in a `selectable` group, it is an option: click (on `cw-item`) or Space toggles
  * `[(selected)]`. `selected` lays `bg-selected` and is announced through `aria-selected` in a
  * selectable group only. `unread` takes the `muted` look and makes `cw-item-title` show a dot and
- * a hidden « (non lu) ». `disabled` sets `aria-disabled`, dims the row, ignores clicks and leaves
+ * a hidden “(unread)”. `disabled` sets `aria-disabled`, dims the row, ignores clicks and leaves
  * the roving focus. Never nest a focusable control in an `<a>`/`<button>` item or in an option:
  * put the actions on a `cw-item`.
  */
@@ -199,7 +199,7 @@ export class CwItem {
    *
    * @type {InputSignal<string>}
    */
-  public readonly unreadLabel: InputSignal<string> = input('(non lu)');
+  public readonly unreadLabel: InputSignal<string> = input('(unread)');
 
   /**
    * Property element

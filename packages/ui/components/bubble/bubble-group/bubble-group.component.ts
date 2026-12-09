@@ -9,7 +9,7 @@ import type { CwBubbleAlign, CwBubblePosition } from '../bubble.types';
  *
  * @description
  * Stacks consecutive bubbles of one person 2 px apart and tightens their inner corners (Bubble
- * sheet of the Design System artifact, "Groupée").
+ * sheet of the Design System artifact, "Grouped").
  *
  * Each `cw-bubble` inside gets `data-position="first|middle|last"` (a lone bubble keeps its round
  * corners); the stack aligns to the side of its first bubble (`data-align`).

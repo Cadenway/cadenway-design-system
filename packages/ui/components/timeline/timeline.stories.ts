@@ -190,7 +190,7 @@ const ITEMS: CwTimelineItem[] = [
   },
   {
     id: 'CAD-471',
-    name: 'Migrer vers S3',
+    name: 'Migrate to S3',
     status: 'blocked',
     progress: 30,
     start: day(9),
@@ -200,7 +200,7 @@ const ITEMS: CwTimelineItem[] = [
   },
   {
     id: 'CAD-482',
-    name: "Corriger l'export CSV",
+    name: 'Fix the CSV export',
     status: 'progress',
     progress: 40,
     start: day(10),
@@ -210,7 +210,7 @@ const ITEMS: CwTimelineItem[] = [
   },
   {
     id: 'CAD-479',
-    name: 'Maquetter la vue Calendrier',
+    name: 'Mock up the Calendar view',
     status: 'progress',
     progress: 60,
     start: day(11),
@@ -220,7 +220,7 @@ const ITEMS: CwTimelineItem[] = [
   },
   {
     id: 'CAD-488',
-    name: 'Importer les espaces',
+    name: 'Import spaces',
     status: 'todo',
     progress: 0,
     start: day(16),
@@ -230,7 +230,7 @@ const ITEMS: CwTimelineItem[] = [
   },
   {
     id: 'CAD-503',
-    name: 'Notifications de mention',
+    name: 'Mention notifications',
     status: 'todo',
     progress: 0,
     start: day(16),
@@ -240,14 +240,14 @@ const ITEMS: CwTimelineItem[] = [
   },
   {
     id: 'CAD-485',
-    name: 'Notifications e-mail',
+    name: 'Email notifications',
     status: 'todo',
     progress: 0,
     start: day(24),
     end: day(26),
     group: 's15',
   },
-  { id: 'CAD-490', name: 'Raccourcis de la Liste', status: 'todo', group: 's15' },
+  { id: 'CAD-490', name: 'List shortcuts', status: 'todo', group: 's15' },
 ];
 
 /**
@@ -272,7 +272,7 @@ const DEPENDENCIES: CwDependency[] = [
  * @type {CwMilestone[]}
  */
 const MILESTONES: CwMilestone[] = [
-  { id: 'review-14', label: 'Revue de sprint 14', date: day(20), group: 's14' },
+  { id: 'review-14', label: 'Sprint review', date: day(20), group: 's14' },
   { id: 'v09', label: 'Version 0.9', date: day(27), group: 's15' },
 ];
 
@@ -341,8 +341,8 @@ const PROPS: {
 
 /**
  * Day scale by sprint with its toolbar: progress by status, milestones, dependencies, a conflict
- * (« Notifications de mention » starts before the end of « Maquetter la vue Calendrier »), a link
- * with overlap checking disabled, a late bar, an undated item with « Planifier », weekends and today.
+ * (“Mention notifications” starts before the end of “Mock up the Calendar view”), a link
+ * with overlap checking disabled, a late bar, an undated item with “Schedule”, weekends and today.
  */
 export const Default: Story = {
   render: () => ({
@@ -354,30 +354,30 @@ export const Default: Story = {
       range: { start: day(9), end: day(29) },
     },
     template: `
-      <cw-timeline class="w-full" ariaLabel="Timeline de Produit" [items]="items" [groups]="groups"
+      <cw-timeline class="w-full" ariaLabel="Product timeline" [items]="items" [groups]="groups"
                    [dependencies]="dependencies" [milestones]="milestones" [today]="today"
                    [(scale)]="scale" [(range)]="range" [(showDependencies)]="showDependencies"
                    (itemChange)="items = move(items, $event)" (schedule)="items = schedule(items, $event)">
         <div cwTimelineToolbar class="flex flex-wrap items-center gap-2">
-          <cw-toggle-group variant="outline" ariaLabel="Échelle" [(value)]="scale">
-            <button cwToggleGroupItem value="day">Jour</button>
-            <button cwToggleGroupItem value="week">Semaine</button>
-            <button cwToggleGroupItem value="month">Mois</button>
+          <cw-toggle-group variant="outline" ariaLabel="Scale" [(value)]="scale">
+            <button cwToggleGroupItem value="day">Day</button>
+            <button cwToggleGroupItem value="week">Week</button>
+            <button cwToggleGroupItem value="month">Month</button>
           </cw-toggle-group>
-          <button cwButton variant="outline" (click)="range = null">Aujourd'hui</button>
+          <button cwButton variant="outline" (click)="range = null">Today</button>
           <span class="flex-1"></span>
-          <button cwToggle variant="outline" [(pressed)]="showDependencies">Dépendances</button>
+          <button cwToggle variant="outline" [(pressed)]="showDependencies">Dependencies</button>
         </div>
       </cw-timeline>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: { getByRole(role: string, options?: { name?: string | RegExp }): HTMLElement } =
       within(light(canvasElement));
-    const grid: HTMLElement = scope.getByRole('treegrid', { name: 'Timeline de Produit' });
+    const grid: HTMLElement = scope.getByRole('treegrid', { name: 'Product timeline' });
     await expect(grid).toBeVisible();
     await expect(
       scope.getByRole('button', {
-        name: 'Notifications de mention, 0 %, À faire, du 16 au 19 nov., commence avant la fin de Maquetter la vue Calendrier',
+        name: 'Mention notifications, 0%, To do, Nov 16 to Nov 19, starts before Mock up the Calendar view ends',
       }),
     ).toHaveAttribute('data-conflict', '');
     const uncheckedConnector: Element | null = grid.querySelector(
@@ -385,7 +385,7 @@ export const Default: Story = {
     );
     await expect(uncheckedConnector).toBeVisible();
     await expect(uncheckedConnector).toHaveClass('stroke-muted-foreground');
-    await expect(scope.getByRole('button', { name: /^Importer les espaces/ })).not.toHaveAttribute(
+    await expect(scope.getByRole('button', { name: /^Import spaces/ })).not.toHaveAttribute(
       'data-conflict',
     );
   },
@@ -396,7 +396,7 @@ export const WeekScale: Story = {
   render: () => ({
     props: { ...PROPS, range: { start: day(2), end: day(13, 11) } },
     template: `
-      <cw-timeline class="w-full" ariaLabel="Timeline de Produit, par semaine" scale="week" [items]="items"
+      <cw-timeline class="w-full" ariaLabel="Product timeline, by week" scale="week" [items]="items"
                    [groups]="groups" [dependencies]="dependencies" [milestones]="milestones" [today]="today"
                    [range]="range" (itemChange)="items = move(items, $event)" />`,
   }),
@@ -407,17 +407,17 @@ export const MonthScale: Story = {
   render: () => ({
     props: { ...PROPS, range: { start: day(1, 9), end: day(31, 0) } },
     template: `
-      <cw-timeline class="w-full" ariaLabel="Feuille de route de Produit" scale="month" [items]="items"
+      <cw-timeline class="w-full" ariaLabel="Product roadmap" scale="month" [items]="items"
                    [groups]="groups" [milestones]="milestones" [today]="today" [range]="range" />`,
   }),
 };
 
-/** Flat and read-only (« Mes tâches »): no group row, no move, no « Planifier », working days only. */
+/** Flat and read-only (“My tasks”): no group row, no move, no “Schedule”, working days only. */
 export const FlatReadonly: Story = {
   render: () => ({
     props: { ...PROPS, range: { start: day(9), end: day(22) } },
     template: `
-      <cw-timeline class="w-full" ariaLabel="Mes tâches" readonly [showWeekends]="false" [items]="items"
+      <cw-timeline class="w-full" ariaLabel="My tasks" readonly [showWeekends]="false" [items]="items"
                    [today]="today" [range]="range" />`,
   }),
 };
@@ -427,7 +427,7 @@ export const Keyboard: Story = {
   render: () => ({
     props: { ...PROPS, range: { start: day(9), end: day(29) }, selection: [] },
     template: `
-      <cw-timeline class="w-full" ariaLabel="Timeline au clavier" [items]="items" [groups]="groups"
+      <cw-timeline class="w-full" ariaLabel="Keyboard timeline" [items]="items" [groups]="groups"
                    [dependencies]="dependencies" [milestones]="milestones" [today]="today" [range]="range"
                    [(selection)]="selection" (itemChange)="items = move(items, $event)" />`,
   }),
@@ -441,7 +441,7 @@ export const Keyboard: Story = {
     await expect(bar).toHaveFocus();
     await userEvent.keyboard('{ArrowRight}');
     await expect(scope.getByRole('button', { name: /^Doc Docker/ })).toHaveAccessibleName(
-      'Doc Docker, 100 %, Terminé, du 10 au 11 nov.',
+      'Doc Docker, 100%, Done, Nov 10 to Nov 11',
     );
     await userEvent.keyboard(' ');
     await expect(scope.getByRole('button', { name: /^Doc Docker/ })).toHaveAttribute(
@@ -453,20 +453,20 @@ export const Keyboard: Story = {
 
 /**
  * The Gantt of a list (mockup `App.dc.html`): a `cwTimelineName` cell with the task key, the
- * « Durée » column, milestones as dashed lines with a ruler marker, a chip for « Notifications
- * e-mail » outside the window, and « Ajuster » calling `fit()` from the toolbar.
+ * “Duration” column, milestones as dashed lines with a ruler marker, a chip for “Email
+ * notifications” outside the window, and “Fit” calling `fit()` from the toolbar.
  */
 export const GanttPlanning: Story = {
   render: () => ({
     props: { ...PROPS, range: { start: day(9), end: day(22) }, scale: 'day' },
     template: `
-      <cw-timeline #timeline class="w-full" ariaLabel="Diagramme de Gantt" showDuration showOffWindow
+      <cw-timeline #timeline class="w-full" ariaLabel="Gantt chart" showDuration showOffWindow
                    milestoneDisplay="lines" [items]="items" [dependencies]="dependencies"
                    [milestones]="milestones" [today]="today" [(scale)]="scale" [(range)]="range"
                    (itemChange)="items = move(items, $event)" (schedule)="items = schedule(items, $event)">
         <div cwTimelineToolbar class="flex flex-wrap items-center gap-2">
-          <button cwButton variant="ghost" (click)="timeline.fit()">Ajuster</button>
-          <button cwButton variant="outline" (click)="range = null">Aujourd'hui</button>
+          <button cwButton variant="ghost" (click)="timeline.fit()">Fit</button>
+          <button cwButton variant="outline" (click)="range = null">Today</button>
         </div>
         <ng-template cwTimelineName let-item>
           <span class="min-w-0 flex-1 truncate text-sm font-medium">{{ item.name }}</span>
@@ -479,12 +479,8 @@ export const GanttPlanning: Story = {
       getByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement;
       queryByRole: (role: string, options?: { name?: string | RegExp }) => HTMLElement | null;
     } = within(light(canvasElement));
-    await expect(
-      scope.getByRole('img', { name: 'Jalon Revue de sprint 14, 20 nov.' }),
-    ).toBeVisible();
-    await expect(
-      scope.getByRole('button', { name: /^Afficher Notifications e-mail/ }),
-    ).toBeVisible();
+    await expect(scope.getByRole('img', { name: 'Milestone Sprint review, Nov 20' })).toBeVisible();
+    await expect(scope.getByRole('button', { name: /^Show Email notifications/ })).toBeVisible();
     for (const theme of canvasElement.querySelectorAll<HTMLElement>('[data-theme]')) {
       const completed: HTMLElement = within(theme).getByRole('button', { name: /^Doc Docker/ });
       const disc: Element | null = completed.querySelector('.cw-status-disc');
@@ -517,7 +513,7 @@ export const GanttPlanning: Story = {
         0,
       );
     }
-    await userEvent.click(scope.getByRole('button', { name: 'Ajuster' }));
+    await userEvent.click(scope.getByRole('button', { name: 'Fit' }));
     const animations: Animation[] = grid.getAnimations({ subtree: true });
     // The motion rule animates transform and opacity only: no transition redraws a path (`d`).
     await expect(
@@ -540,9 +536,7 @@ export const GanttPlanning: Story = {
     const tip: DOMPoint = dependencyEnds(grid, 'CAD-482>CAD-488').end;
     await expect(tip.x).toBeCloseTo(successor.getBoundingClientRect().left, 0);
     for (const transition of transitions) transition.play();
-    await expect(
-      scope.queryByRole('button', { name: /^Afficher Notifications e-mail/ }),
-    ).toBeNull();
+    await expect(scope.queryByRole('button', { name: /^Show Email notifications/ })).toBeNull();
   },
 };
 
@@ -558,14 +552,14 @@ export const DependencyTurnsBack: Story = {
       items: [
         {
           id: 'CAD-482',
-          name: "Corriger l'export CSV",
+          name: 'Fix the CSV export',
           status: 'progress',
           start: day(10),
           end: day(13),
         },
         {
           id: 'CAD-488',
-          name: 'Importer les espaces',
+          name: 'Import spaces',
           status: 'todo',
           start: day(16),
           end: day(18),
@@ -579,11 +573,11 @@ export const DependencyTurnsBack: Story = {
         items.map((item) => (item.id === 'CAD-488' ? { ...item, start: day(13) } : item)),
     },
     template: `
-      <cw-timeline class="w-full" ariaLabel="Diagramme de Gantt" scale="day" [range]="range"
+      <cw-timeline class="w-full" ariaLabel="Gantt chart" scale="day" [range]="range"
                    [items]="items" [dependencies]="dependencies" [today]="today">
         <div cwTimelineToolbar class="flex items-center gap-2">
           <button cwButton variant="outline" (click)="items = advance(items)">
-            Avancer « Importer les espaces »
+            Move “Import spaces” earlier
           </button>
         </div>
       </cw-timeline>`,
@@ -623,7 +617,7 @@ export const DependencyTurnsBack: Story = {
         );
       });
     };
-    await userEvent.click(scope.getByRole('button', { name: 'Avancer « Importer les espaces »' }));
+    await userEvent.click(scope.getByRole('button', { name: 'Move “Import spaces” earlier' }));
     if (
       window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
       document.documentElement.hasAttribute('data-reduced-motion')
@@ -663,8 +657,8 @@ export const StatusGroups: Story = {
     props: {
       ...PROPS,
       groups: [
-        { id: 'todo', label: 'À faire', status: 'todo' },
-        { id: 'progress', label: 'En cours', status: 'progress' },
+        { id: 'todo', label: 'To do', status: 'todo' },
+        { id: 'progress', label: 'In progress', status: 'progress' },
       ] satisfies CwTimelineGroup[],
       todo: (items: readonly CwTimelineItem[]): CwTimelineItem[] =>
         items.map((item) =>
@@ -677,16 +671,16 @@ export const StatusGroups: Story = {
       ).map((item: CwTimelineItem): CwTimelineItem => ({ ...item, group: item.status })),
     },
     template: `
-      <cw-timeline class="w-full" ariaLabel="Diagramme de Gantt par statut"
+      <cw-timeline class="w-full" ariaLabel="Gantt chart by status"
                    [items]="items" [groups]="groups" [today]="today">
         <div cwTimelineToolbar>
-          <button cwButton variant="outline" (click)="items = todo(items)">Remettre CAD-482 à faire</button>
+          <button cwButton variant="outline" (click)="items = todo(items)">Move CAD-482 back to To do</button>
         </div>
       </cw-timeline>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const group: HTMLElement = within(light(canvasElement)).getByRole('button', {
-      name: 'En cours',
+      name: 'In progress',
     });
     await expect(group.querySelector('cw-status-icon[data-status="progress"]')).toBeVisible();
     const grid: HTMLElement = within(light(canvasElement)).getByRole('treegrid');
@@ -699,7 +693,7 @@ export const StatusGroups: Story = {
     grid.addEventListener('transitionrun', onTransition);
     try {
       await userEvent.click(
-        within(light(canvasElement)).getByRole('button', { name: 'Remettre CAD-482 à faire' }),
+        within(light(canvasElement)).getByRole('button', { name: 'Move CAD-482 back to To do' }),
       );
       const bar: Element | null = grid.querySelector('[data-bar-id="CAD-482"]');
       const icons: NodeListOf<Element> | undefined = bar
@@ -726,22 +720,23 @@ export const StatusGroups: Story = {
   },
 };
 
-/** Loading: a skeleton of rows and bars named « Chargement du diagramme de Gantt »; the toolbar stays. */
+/** Loading: a skeleton of rows and bars named “Loading Gantt chart”; the toolbar stays. */
 export const Loading: Story = {
   render: () => ({
     props: PROPS,
     template: `
-      <cw-timeline class="w-full" ariaLabel="Diagramme de Gantt" loading [items]="[]" [today]="today">
-        <div cwTimelineToolbar><button cwButton variant="outline" disabled>Aujourd'hui</button></div>
+      <cw-timeline class="w-full" ariaLabel="Gantt chart" loading [items]="[]" [today]="today">
+        <div cwTimelineToolbar><button cwButton variant="outline" disabled>Today</button></div>
       </cw-timeline>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: { getByRole: (role: string, options?: { name?: string }) => HTMLElement } = within(
       light(canvasElement),
     );
-    await expect(
-      scope.getByRole('status', { name: 'Chargement du diagramme de Gantt' }),
-    ).toHaveAttribute('aria-busy', 'true');
+    await expect(scope.getByRole('status', { name: 'Loading Gantt chart' })).toHaveAttribute(
+      'aria-busy',
+      'true',
+    );
   },
 };
 
@@ -773,7 +768,7 @@ const MANY_ITEMS: CwTimelineItem[] = Array.from(
   { length: 24 },
   (_: unknown, index: number): CwTimelineItem => ({
     id: `CAD-${String(600 + index)}`,
-    name: `Tâche ${String(index + 1)}`,
+    name: `Task ${String(index + 1)}`,
     status: index % 3 === 0 ? 'done' : index % 3 === 1 ? 'progress' : 'todo',
     progress: (index * 13) % 100,
     start: day(9 + (index % 10)),
@@ -794,11 +789,11 @@ const EMPTY_FILTERED: string = `
   <cw-empty size="sm" role="status">
     <cw-empty-header>
       <cw-empty-media><ng-icon name="phosphorFunnelSimpleBold" aria-hidden="true" /></cw-empty-media>
-      <cw-empty-title>Aucune tâche ne correspond à la recherche ou aux filtres.</cw-empty-title>
-      <cw-empty-description>2 filtres actifs</cw-empty-description>
+      <cw-empty-title>No tasks match the search or filters.</cw-empty-title>
+      <cw-empty-description>2 active filters</cw-empty-description>
     </cw-empty-header>
     <cw-empty-content>
-      <button cwButton variant="outline" size="sm">Effacer les filtres</button>
+      <button cwButton variant="outline" size="sm">Clear filters</button>
     </cw-empty-content>
   </cw-empty>
   </ng-template>`;
@@ -854,29 +849,29 @@ export const Empty: Story = {
   render: () => ({
     props: { ...PROPS, range: { start: day(9), end: day(22) } },
     template: frame(`
-      <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" [items]="[]" [today]="today"
+      <cw-timeline class="min-h-0 flex-1" ariaLabel="Gantt chart" [items]="[]" [today]="today"
                    [range]="range" />`),
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     await expect(within(light(canvasElement)).getByRole('status')).toHaveTextContent(
-      'Aucune tâche ne correspond à la recherche ou aux filtres.',
+      'No tasks match the search or filters.',
     );
     await checkFill(canvasElement);
     await checkCentred(canvasElement);
   },
 };
 
-/** Empty and filtered: an `emptyTemplate` holding a `cw-empty` with its icon, description and « Effacer les filtres ». */
+/** Empty and filtered: an `emptyTemplate` holding a `cw-empty` with its icon, description and “Clear filters”. */
 export const EmptyFiltered: Story = {
   render: () => ({
     props: { ...PROPS, range: { start: day(9), end: day(22) } },
     template: frame(`
-      <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" [items]="[]" [today]="today"
+      <cw-timeline class="min-h-0 flex-1" ariaLabel="Gantt chart" [items]="[]" [today]="today"
                    [range]="range" [emptyTemplate]="filteredEmpty" />${EMPTY_FILTERED}`),
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     await expect(
-      within(light(canvasElement)).getByRole('button', { name: 'Effacer les filtres' }),
+      within(light(canvasElement)).getByRole('button', { name: 'Clear filters' }),
     ).toBeVisible();
     await checkFill(canvasElement);
     await checkCentred(canvasElement);
@@ -889,7 +884,7 @@ export const EmptyPhone: Story = {
     props: { ...PROPS, range: { start: day(9), end: day(22) } },
     template: frame(
       `
-      <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" [nameColumnWidth]="176"
+      <cw-timeline class="min-h-0 flex-1" ariaLabel="Gantt chart" [nameColumnWidth]="176"
                    [items]="[]" [today]="today" [range]="range" [emptyTemplate]="filteredEmpty" />${EMPTY_FILTERED}`,
       true,
     ),
@@ -909,9 +904,9 @@ export const EmptyAutoHeight: Story = {
     props: { ...PROPS, range: { start: day(9), end: day(22) } },
     template: `
       <div class="flex w-full flex-col gap-2">
-        <cw-timeline ariaLabel="Diagramme de Gantt" [items]="[]" [today]="today" [range]="range"
+        <cw-timeline ariaLabel="Gantt chart" [items]="[]" [today]="today" [range]="range"
                      [emptyTemplate]="filteredEmpty" />${EMPTY_FILTERED}
-        <p data-after class="text-sm text-muted-foreground">Contenu suivant</p>
+        <p data-after class="text-sm text-muted-foreground">Following content</p>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -938,7 +933,7 @@ export const EmptyWheel: Story = {
     props: { ...PROPS, range: { start: day(9), end: day(22) } },
     template: frame(
       `
-      <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" [nameColumnWidth]="176"
+      <cw-timeline class="min-h-0 flex-1" ariaLabel="Gantt chart" [nameColumnWidth]="176"
                    [items]="[]" [today]="today" [range]="range" [emptyTemplate]="filteredEmpty" />${EMPTY_FILTERED}`,
       true,
     ),
@@ -946,7 +941,7 @@ export const EmptyWheel: Story = {
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: HTMLElement = light(canvasElement);
     const grid: HTMLElement = within(scope).getByRole('treegrid');
-    const action: HTMLElement = within(scope).getByRole('button', { name: 'Effacer les filtres' });
+    const action: HTMLElement = within(scope).getByRole('button', { name: 'Clear filters' });
     const box: DOMRect = action.getBoundingClientRect();
     const hit: Element | null = document.elementFromPoint(
       (box.left + box.right) / 2,
@@ -981,11 +976,11 @@ const EMPTY_TALL: string = `
   <cw-empty size="sm" role="status">
     <cw-empty-header>
       <cw-empty-media><ng-icon name="phosphorChartBarHorizontalBold" aria-hidden="true" /></cw-empty-media>
-      <cw-empty-title>Aucune tâche ne correspond à la recherche ou aux filtres.</cw-empty-title>
-      <cw-empty-description>Modifiez ou effacez les filtres pour retrouver les tâches de la liste.</cw-empty-description>
+      <cw-empty-title>No tasks match the current search or the active filters.</cw-empty-title>
+      <cw-empty-description>Change or clear the active filters to see the tasks of the list again.</cw-empty-description>
     </cw-empty-header>
     <cw-empty-content>
-      <button cwButton variant="outline" size="sm">Effacer les filtres</button>
+      <button cwButton variant="outline" size="sm">Clear filters</button>
     </cw-empty-content>
   </cw-empty>
   </ng-template>`;
@@ -1025,7 +1020,7 @@ export const EmptyShort: Story = {
     props: { ...PROPS, range: { start: day(9), end: day(22) } },
     template: `
       <div data-frame class="flex h-[240px] w-[375px] max-w-full flex-col">
-        <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" [nameColumnWidth]="176"
+        <cw-timeline class="min-h-0 flex-1" ariaLabel="Gantt chart" [nameColumnWidth]="176"
                      [items]="[]" [today]="today" [range]="range" [emptyTemplate]="tallEmpty" />
       </div>${EMPTY_TALL}`,
   }),
@@ -1034,7 +1029,7 @@ export const EmptyShort: Story = {
     const grid: HTMLElement = within(scope).getByRole('treegrid');
     const ruler: DOMRect = within(grid).getAllByRole('row')[0].getBoundingClientRect();
     const empty: HTMLElement = within(scope).getByRole('status');
-    const action: HTMLElement = within(scope).getByRole('button', { name: 'Effacer les filtres' });
+    const action: HTMLElement = within(scope).getByRole('button', { name: 'Clear filters' });
     await expect(grid.scrollHeight).toBeGreaterThan(grid.clientHeight);
     await expect(grid.scrollTop).toBe(0);
     await expect(empty.getBoundingClientRect().top).toBeGreaterThanOrEqual(ruler.bottom);
@@ -1094,13 +1089,13 @@ export const EmptyFieldKeys: Story = {
   render: () => ({
     props: { ...PROPS, range: { start: day(9), end: day(22) } },
     template: frame(`
-      <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" [items]="[]" [today]="today"
+      <cw-timeline class="min-h-0 flex-1" ariaLabel="Gantt chart" [items]="[]" [today]="today"
                    [range]="range" [emptyTemplate]="searchEmpty" />
       <ng-template #searchEmpty>
         <cw-empty size="sm" role="status">
-          <cw-empty-header><cw-empty-title>Aucune tâche planifiée</cw-empty-title></cw-empty-header>
+          <cw-empty-header><cw-empty-title>No scheduled tasks</cw-empty-title></cw-empty-header>
           <cw-empty-content>
-            <input aria-label="Rechercher" class="rounded-md border px-2 py-1 text-sm" />
+            <input aria-label="Search" class="rounded-md border px-2 py-1 text-sm" />
           </cw-empty-content>
         </cw-empty>
       </ng-template>`),
@@ -1108,7 +1103,7 @@ export const EmptyFieldKeys: Story = {
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: HTMLElement = light(canvasElement);
     const field: HTMLInputElement = within(scope).getByRole<HTMLInputElement>('textbox', {
-      name: 'Rechercher',
+      name: 'Search',
     });
     await userEvent.click(field);
     await userEvent.keyboard('abc{ArrowLeft}{ArrowLeft}-{Home}+');
@@ -1139,10 +1134,10 @@ export const LoadingThenEmpty: Story = {
     props: { ...PROPS, range: { start: day(9), end: day(22) }, loading: true },
     template: `
       <button data-finish type="button" class="mb-2 text-sm underline" (click)="loading = false">
-        Terminer le chargement
+        Finish loading
       </button>
       ${frame(`
-      <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" [items]="[]" [today]="today"
+      <cw-timeline class="min-h-0 flex-1" ariaLabel="Gantt chart" [items]="[]" [today]="today"
                    [range]="range" [loading]="loading" [emptyTemplate]="filteredEmpty" />${EMPTY_FILTERED}`)}`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -1231,22 +1226,29 @@ export const BarHandles: Story = {
       items: [
         {
           id: 'p',
-          name: 'En cours',
+          name: 'In progress',
           status: 'progress',
           progress: 40,
           start: day(10),
           end: day(13),
         },
-        { id: 'd', name: 'Terminée', status: 'done', progress: 100, start: day(10), end: day(13) },
-        { id: 'b', name: 'Bloquée', status: 'blocked', progress: 30, start: day(10), end: day(13) },
-        { id: 't', name: 'À faire', status: 'todo', progress: 0, start: day(10), end: day(13) },
-        { id: 'r', name: 'En revue', status: 'review', progress: 80, start: day(10), end: day(13) },
+        { id: 'd', name: 'Done', status: 'done', progress: 100, start: day(10), end: day(13) },
+        { id: 'b', name: 'Blocked', status: 'blocked', progress: 30, start: day(10), end: day(13) },
+        { id: 't', name: 'To do', status: 'todo', progress: 0, start: day(10), end: day(13) },
+        {
+          id: 'r',
+          name: 'In review',
+          status: 'review',
+          progress: 80,
+          start: day(10),
+          end: day(13),
+        },
       ],
       selection: ['d'],
       range: { start: day(9), end: day(22) },
     },
     template: `
-      <cw-timeline class="w-full" ariaLabel="Poignées des barres" [items]="items" [today]="today"
+      <cw-timeline class="w-full" ariaLabel="Bar handles" [items]="items" [today]="today"
                    [range]="range" [(selection)]="selection" (itemChange)="items = move(items, $event)" />`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -1270,7 +1272,7 @@ export const FewRows: Story = {
   render: () => ({
     props: { ...PROPS, items: ITEMS.slice(0, 3), range: { start: day(9), end: day(22) } },
     template: frame(`
-      <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" [items]="items" [today]="today"
+      <cw-timeline class="min-h-0 flex-1" ariaLabel="Gantt chart" [items]="items" [today]="today"
                    [range]="range" (itemChange)="items = move(items, $event)" />`),
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -1284,7 +1286,7 @@ export const FewRowsPhone: Story = {
     props: { ...PROPS, items: ITEMS.slice(0, 3), range: { start: day(9), end: day(22) } },
     template: frame(
       `
-      <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" [nameColumnWidth]="176"
+      <cw-timeline class="min-h-0 flex-1" ariaLabel="Gantt chart" [nameColumnWidth]="176"
                    [items]="items" [today]="today" [range]="range" />`,
       true,
     ),
@@ -1299,7 +1301,7 @@ export const ManyRows: Story = {
   render: () => ({
     props: { ...PROPS, items: MANY_ITEMS, range: { start: day(9), end: day(22) } },
     template: frame(`
-      <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" [items]="items" [today]="today"
+      <cw-timeline class="min-h-0 flex-1" ariaLabel="Gantt chart" [items]="items" [today]="today"
                    [range]="range" (itemChange)="items = move(items, $event)" />`),
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -1313,7 +1315,7 @@ export const ManyRowsPhone: Story = {
     props: { ...PROPS, items: MANY_ITEMS, range: { start: day(9), end: day(22) } },
     template: frame(
       `
-      <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" [nameColumnWidth]="176"
+      <cw-timeline class="min-h-0 flex-1" ariaLabel="Gantt chart" [nameColumnWidth]="176"
                    [items]="items" [today]="today" [range]="range" />`,
       true,
     ),
@@ -1325,7 +1327,7 @@ export const ManyRowsPhone: Story = {
 
 /**
  * The Gantt of the mockup with subtasks, a milestone task and assignees: a subtask row one level
- * down (`depth`), « Jalon » and « — » in the duration column (`milestone`, an undated item), and
+ * down (`depth`), “Milestone” and “—” in the duration column (`milestone`, an undated item), and
  * the assignees' avatars beside each bar (`cwTimelineBarLabel`). The bar label is decorative, so the
  * name template also gives the assignee to assistive technologies (`sr-only`), in the row's name cell.
  */
@@ -1337,7 +1339,7 @@ export const SubtasksAndBarLabels: Story = {
       items: [
         {
           id: 'CAD-482',
-          name: 'Corriger l’export CSV',
+          name: 'Fix the CSV export',
           status: 'progress',
           progress: 40,
           start: day(10),
@@ -1346,7 +1348,7 @@ export const SubtasksAndBarLabels: Story = {
         },
         {
           id: 'CAD-483',
-          name: 'Écrire les tests de l’export',
+          name: 'Write the export tests',
           status: 'todo',
           start: day(12),
           end: day(13),
@@ -1355,7 +1357,7 @@ export const SubtasksAndBarLabels: Story = {
         },
         {
           id: 'CAD-484',
-          name: 'Relire l’export',
+          name: 'Review the export',
           status: 'todo',
           start: day(14),
           end: day(14),
@@ -1364,16 +1366,16 @@ export const SubtasksAndBarLabels: Story = {
         },
         {
           id: 'CAD-490',
-          name: 'Mise en production',
+          name: 'Production rollout',
           status: 'todo',
           end: day(18),
           milestone: true,
         },
-        { id: 'CAD-491', name: 'Raccourcis de la Liste', status: 'todo' },
+        { id: 'CAD-491', name: 'List shortcuts', status: 'todo' },
       ] satisfies CwTimelineItem[],
     },
     template: `
-      <cw-timeline class="w-full" ariaLabel="Diagramme de Gantt" showDuration [items]="items"
+      <cw-timeline class="w-full" ariaLabel="Gantt chart" showDuration [items]="items"
                    [today]="today" [range]="range" (itemChange)="items = move(items, $event)">
         <ng-template cwTimelineName let-item>
           <span class="min-w-0 flex-1 truncate text-sm font-medium">{{ item.name }}</span>
@@ -1395,12 +1397,12 @@ export const SubtasksAndBarLabels: Story = {
     } = within(light(canvasElement));
     const rows: HTMLElement[] = scope.getAllByRole('row');
     const subtask: HTMLElement | undefined = rows.find((row) =>
-      row.textContent.includes('Écrire les tests de l’export'),
+      row.textContent.includes('Write the export tests'),
     );
     await expect(subtask).toHaveAttribute('aria-level', '2');
     // The decorative bar label is hidden; the name cell carries the assignee instead.
     const task: HTMLElement | undefined = rows.find((row) =>
-      row.textContent.includes('Corriger l’export CSV'),
+      row.textContent.includes('Fix the CSV export'),
     );
     const nameCell: HTMLElement | undefined = task
       ? within(task).getAllByRole('gridcell')[0]
@@ -1425,14 +1427,14 @@ const GANTT_NAME: string = `
   </ng-template>`;
 
 /**
- * Scrolled sideways, as on the Gantt page: the name column, its « Durée » included, stays pinned
+ * Scrolled sideways, as on the Gantt page: the name column, its “Duration” included, stays pinned
  * at the same width in the header, the group rows and the task rows, opaque over the bars.
  */
 export const StickyNameColumn: Story = {
   render: () => ({
     props: { ...PROPS, range: { start: day(16), end: new Date(2027, 1, 7) } },
     template: frame(`
-      <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" showDuration
+      <cw-timeline class="min-h-0 flex-1" ariaLabel="Gantt chart" showDuration
                    [nameColumnWidth]="288" [items]="items" [groups]="groups" [today]="today"
                    [range]="range" (itemChange)="items = move(items, $event)">${GANTT_NAME}
       </cw-timeline>`),
@@ -1461,7 +1463,7 @@ export const FillWidth: Story = {
   render: () => ({
     props: { ...PROPS, range: { start: day(16), end: day(29) } },
     template: frame(`
-      <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" scale="week" showDuration
+      <cw-timeline class="min-h-0 flex-1" ariaLabel="Gantt chart" scale="week" showDuration
                    fillWidth [nameColumnWidth]="288" [items]="items" [groups]="groups" [today]="today"
                    [range]="range" (itemChange)="items = move(items, $event)">${GANTT_NAME}
       </cw-timeline>`),
@@ -1486,7 +1488,7 @@ export const ScrolledRulers: Story = {
     },
     template: frame(
       `@for (scale of scales; track scale) {
-         <cw-timeline class="min-h-0 flex-1" ariaLabel="Diagramme de Gantt" [scale]="scale" [nameColumnWidth]="176"
+         <cw-timeline class="min-h-0 flex-1" ariaLabel="Gantt chart" [scale]="scale" [nameColumnWidth]="176"
                       [items]="items" [today]="today" [range]="range" />
        }`,
       true,
@@ -1496,10 +1498,8 @@ export const ScrolledRulers: Story = {
     const grids: HTMLElement[] = within(light(canvasElement)).getAllByRole('treegrid');
     for (const [index, grid] of grids.entries()) {
       const [name, ruler]: HTMLElement[] = within(grid).getAllByRole('columnheader');
-      const firstLabel: HTMLElement = within(ruler).getByTitle(
-        index === 0 ? 'S47 16 nov.' : 'nov.',
-      );
-      const firstPeriod: HTMLElement = within(ruler).getByTitle(index === 0 ? 'nov. 2026' : '2026');
+      const firstLabel: HTMLElement = within(ruler).getByTitle(index === 0 ? 'W47 Nov 16' : 'Nov');
+      const firstPeriod: HTMLElement = within(ruler).getByTitle(index === 0 ? 'Nov 2026' : '2026');
       const firstPeriodLabel: Element | null = firstPeriod.firstElementChild;
       const separators: NodeListOf<HTMLElement> = grid.querySelectorAll(
         '[data-timeline-columns] .bg-border',
@@ -1538,26 +1538,26 @@ export const LongLabels: Story = {
       ...PROPS,
       range: { start: day(1), end: day(30, 11) },
       milestones: [
-        { id: 'phase-start', label: 'OuvertureDeLaPhaseDeValidation'.repeat(12), date: day(1) },
-        { id: 'phase-end', label: 'ClôtureDeLaPhaseDeValidation'.repeat(12), date: day(30, 11) },
+        { id: 'phase-start', label: 'OpeningOfTheValidationPhase'.repeat(12), date: day(1) },
+        { id: 'phase-end', label: 'ClosingOfTheValidationPhase'.repeat(12), date: day(30, 11) },
       ] satisfies CwMilestone[],
       items: [
         {
           id: 'release-start',
-          name: 'Début de la mise en production '.repeat(12),
+          name: 'Start of the production rollout '.repeat(12),
           end: day(1),
           milestone: true,
         },
         {
           id: 'release-end',
-          name: 'FinDeLaMiseEnProduction'.repeat(12),
+          name: 'EndOfTheProductionRollout'.repeat(12),
           end: day(30, 11),
           milestone: true,
         },
       ] satisfies CwTimelineItem[],
     },
     template: `
-      <cw-timeline class="w-[320px] max-w-full" ariaLabel="Diagramme de Gantt"
+      <cw-timeline class="w-[320px] max-w-full" ariaLabel="Gantt chart"
         scale="month" [nameColumnWidth]="176" [items]="items" [milestones]="milestones"
         [today]="today" [range]="range" />`,
   }),

@@ -7,7 +7,7 @@ import { CW_DIALOG } from '../dialog.token';
  * Directive CwDialogTitle
  *
  * @description
- * The title of a `cw-dialog`, an infinitive or a question (« Renommer la liste »); required, it
+ * The title of a `cw-dialog`, an infinitive or a question (“Rename the list”); required, it
  * names the window (`aria-labelledby`).
  *
  * Put it on an `h2` inside `cw-dialog-header`; its `id` is set by the dialog.

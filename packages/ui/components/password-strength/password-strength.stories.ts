@@ -54,10 +54,10 @@ type Story = StoryObj;
 const FIELD: string = `
   <div class="grid w-full max-w-sm gap-2">
     <div class="flex h-4 items-center justify-between gap-3">
-      <label cwLabel [for]="'password-' + cwTheme">Mot de passe</label>
+      <label cwLabel [for]="'password-' + cwTheme">Password</label>
       <cw-password-strength-level [for]="strength" />
     </div>
-    <input cwInput type="password" autocomplete="new-password" placeholder="12 caractères minimum"
+    <input cwInput type="password" autocomplete="new-password" placeholder="At least 12 characters"
            [id]="'password-' + cwTheme" [attr.aria-describedby]="strength.rulesId"
            [value]="password" (input)="password = $any($event.target).value" />
     <cw-password-strength #strength="cwPasswordStrength" [value]="password" [rules]="rules" />
@@ -91,33 +91,33 @@ export const SignUpField: Story = {
       getByRole(role: string, options?: { name?: string }): HTMLElement;
       getByText(text: string, options?: { selector?: string }): HTMLElement;
     } = within(light(canvasElement));
-    const field: HTMLElement = scope.getByLabelText('Mot de passe');
-    const meter: HTMLElement = scope.getByRole('meter', { name: 'Robustesse du mot de passe' });
+    const field: HTMLElement = scope.getByLabelText('Password');
+    const meter: HTMLElement = scope.getByRole('meter', { name: 'Password strength' });
 
-    await expect(meter).toHaveAttribute('aria-valuetext', 'Trop court');
+    await expect(meter).toHaveAttribute('aria-valuetext', 'Too short');
     await expect(field).toHaveAccessibleDescription(
       [
-        '12 caractères minimum : non respecté',
-        'Majuscules et minuscules : non respecté',
-        'Au moins un chiffre : non respecté',
-        'Au moins un symbole : non respecté',
+        'At least 12 characters (not met)',
+        'Upper and lower case letters (not met)',
+        'At least one digit (not met)',
+        'At least one symbol (not met)',
       ].join(' '),
     );
     await userEvent.type(field, 'Durable2');
-    await expect(meter).toHaveAttribute('aria-valuetext', 'Moyen');
+    await expect(meter).toHaveAttribute('aria-valuetext', 'Fair');
     await expect(
-      scope.getByText('Moyen', { selector: 'cw-password-strength-level' }),
+      scope.getByText('Fair', { selector: 'cw-password-strength-level' }),
     ).not.toHaveAttribute('aria-hidden');
     await userEvent.type(field, '026!');
     await expect(meter).toHaveAttribute('aria-valuetext', 'Excellent');
     await expect(meter).toHaveAttribute('aria-valuenow', '4');
-    await expect(scope.getByText('Au moins un symbole').parentElement).toHaveTextContent(
-      'Au moins un symbole : respecté',
+    await expect(scope.getByText('At least one symbol').parentElement).toHaveTextContent(
+      'At least one symbol (met)',
     );
   },
 };
 
-/** Every level, from an empty field to « Excellent », with its tone. */
+/** Every level, from an empty field to “Excellent”, with its tone. */
 export const Levels: Story = {
   render: () => ({
     props: {
@@ -128,7 +128,7 @@ export const Levels: Story = {
         @for (password of passwords; track password) {
           <div class="grid gap-2">
             <div class="flex h-4 items-center justify-between gap-3 text-xs text-muted-foreground">
-              <code>{{ password || '(vide)' }}</code>
+              <code>{{ password || '(empty)' }}</code>
               <cw-password-strength-level [for]="strength" />
             </div>
             <cw-password-strength #strength="cwPasswordStrength" [value]="password" />
@@ -140,11 +140,11 @@ export const Levels: Story = {
     const meters: HTMLElement[] = within(light(canvasElement)).getAllByRole('meter');
 
     await expect(meters.map((meter: HTMLElement) => meter.getAttribute('aria-valuetext'))).toEqual([
-      'Trop court',
-      'Trop court',
-      'Faible',
-      'Moyen',
-      'Bon',
+      'Too short',
+      'Too short',
+      'Weak',
+      'Fair',
+      'Good',
       'Excellent',
     ]);
   },
@@ -154,19 +154,19 @@ export const Levels: Story = {
 export const CustomRules: Story = {
   render: () => ({
     props: {
-      password: 'cheval correct',
+      password: 'correct horse',
       rules: [
         {
           id: 'length',
-          label: '16 caractères minimum',
+          label: '16 characters or more',
           test: (value: string) => value.length >= 16,
         },
         {
           id: 'words',
-          label: 'Au moins deux mots',
+          label: 'At least two words',
           test: (value: string) => /\S\s+\S/.test(value),
         },
-        { id: 'digit', label: 'Au moins un chiffre', test: (value: string) => /\d/.test(value) },
+        { id: 'digit', label: 'At least one digit', test: (value: string) => /\d/.test(value) },
       ] satisfies CwPasswordRule[],
     },
     template: FIELD,
@@ -179,20 +179,20 @@ export const CustomRules: Story = {
   },
 };
 
-/** English texts given by `provideCwPasswordStrengthLabels`, as an English application would. */
-export const EnglishLabels: Story = {
+/** Texts given by `provideCwPasswordStrengthLabels`, as an application with its own wording would. */
+export const ProvidedLabels: Story = {
   decorators: [
     applicationConfig({
       providers: [
         provideCwPasswordStrengthLabels({
-          meter: 'Password strength',
-          levels: ['Too short', 'Weak', 'Fair', 'Good', 'Excellent'],
-          met: ': met',
-          unmet: ': not met',
-          minLength: (count: number): string => `At least ${String(count)} characters`,
-          mixedCase: 'Upper and lower case letters',
-          digit: 'At least one digit',
-          symbol: 'At least one symbol',
+          meter: 'Password quality',
+          levels: ['Very weak', 'Poor', 'Okay', 'Strong', 'Very strong'],
+          met: ' — OK',
+          unmet: ' — missing',
+          minLength: (count: number): string => `${String(count)}+ characters`,
+          mixedCase: 'Mixed case',
+          digit: 'A number',
+          symbol: 'A symbol',
         }),
       ],
     }),
@@ -207,9 +207,9 @@ export const EnglishLabels: Story = {
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const meter: HTMLElement = within(light(canvasElement)).getByRole('meter', {
-      name: 'Password strength',
+      name: 'Password quality',
     });
 
-    await expect(meter).toHaveAttribute('aria-valuetext', 'Fair');
+    await expect(meter).toHaveAttribute('aria-valuetext', 'Okay');
   },
 };

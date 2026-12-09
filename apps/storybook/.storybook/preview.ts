@@ -18,7 +18,7 @@ const inBothThemes: Decorator = (storyFn, context) => {
     template: `
       <div class="grid gap-4 lg:grid-cols-2">
         @for (cwTheme of ['light', 'dark']; track cwTheme) {
-          <section [attr.data-theme]="cwTheme" [attr.aria-label]="cwTheme === 'light' ? 'Thème clair' : 'Thème sombre'"
+          <section [attr.data-theme]="cwTheme" [attr.aria-label]="cwTheme === 'light' ? 'Light theme' : 'Dark theme'"
                    class="flex min-w-0 flex-col items-start gap-4 rounded-xl bg-background p-6 text-foreground">
             ${story.template ?? ''}
           </section>

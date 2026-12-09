@@ -10,9 +10,9 @@ import { MESSAGE_LABELS } from '../message-labels.token';
  *
  * @description
  * The action bar next to a bubble: React, Reply, More (Message sheet of the Design System artifact,
- * « Barre d'actions »).
+ * “Action bar”).
  *
- * A `role="toolbar"` named « Actions du message », hidden by opacity only (so the keyboard still
+ * A `role="toolbar"` named “Message actions”, hidden by opacity only (so the keyboard still
  * reaches it) until the row is hovered or holds the focus. Left and right arrows, Home and End move
  * between its buttons. Projected into a `cw-message` with your own `button[cwButton]`s, it replaces
  * the default bar.
@@ -38,7 +38,7 @@ export class CwMessageActions {
    * Accessible name of the action bar.
    *
    * @type {InputSignal<string>}
-   * @default 'Actions du message'
+   * @default 'Message actions'
    */
   public readonly ariaLabel: InputSignal<string> = input<string>(inject(MESSAGE_LABELS).actions);
 

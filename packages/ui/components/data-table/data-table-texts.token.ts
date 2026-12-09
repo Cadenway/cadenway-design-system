@@ -9,7 +9,7 @@ import type { CwDataTableProvidedTexts } from './data-table.types';
  *
  * @description
  * Texts of every data-table below the injector: the ones given by `provideCwDataTableTexts`, over the
- * French defaults (`CW_DATA_TABLE_PROVIDED_TEXTS`) when nothing is provided.
+ * English defaults (`CW_DATA_TABLE_PROVIDED_TEXTS`) when nothing is provided.
  *
  * @type {InjectionToken<CwDataTableProvidedTexts>}
  */

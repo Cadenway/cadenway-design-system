@@ -14,9 +14,9 @@ import { CwToggle } from './toggle.component';
   imports: [CwToggle],
   template: `
     <form (submit)="$event.preventDefault(); submitted.set(true)">
-      <button cwToggle variant="outline" [(pressed)]="onlyMine">Moi uniquement</button>
-      <button cwToggle size="sm" aria-label="Gras" [(pressed)]="bold"></button>
-      <button cwToggle disabled [pressed]="true">Masquer les terminées</button>
+      <button cwToggle variant="outline" [(pressed)]="onlyMine">Only mine</button>
+      <button cwToggle size="sm" aria-label="Bold" [(pressed)]="bold"></button>
+      <button cwToggle disabled [pressed]="true">Hide completed</button>
     </form>
   `,
 })
@@ -94,7 +94,7 @@ describe('CwToggle', () => {
   });
 
   it('flips the pressed model on click without submitting the form', async () => {
-    const onlyMine: HTMLButtonElement = byName(host, 'Moi uniquement');
+    const onlyMine: HTMLButtonElement = byName(host, 'Only mine');
     expect(onlyMine.getAttribute('aria-pressed')).toBe('false');
     expect(onlyMine.dataset['state']).toBe('off');
 
@@ -109,7 +109,7 @@ describe('CwToggle', () => {
   });
 
   it('reflects a pressed model given by the consumer and flips it back', async () => {
-    const bold: HTMLButtonElement = byName(host, 'Gras');
+    const bold: HTMLButtonElement = byName(host, 'Bold');
     expect(bold.getAttribute('aria-pressed')).toBe('true');
 
     bold.click();
@@ -120,7 +120,7 @@ describe('CwToggle', () => {
   });
 
   it('stays pressed and inert when disabled', () => {
-    const hide: HTMLButtonElement = byName(host, 'Masquer les terminées');
+    const hide: HTMLButtonElement = byName(host, 'Hide completed');
 
     expect(hide.disabled).toBe(true);
     expect(hide.getAttribute('aria-pressed')).toBe('true');

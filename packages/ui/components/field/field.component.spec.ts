@@ -70,9 +70,9 @@ describe('CwField', () => {
       ],
       template: `
         <cw-field>
-          <label cwFieldLabel>Préfixe des identifiants</label>
+          <label cwFieldLabel>Identifier prefix</label>
           <input cwInput [formControl]="prefix" />
-          <cw-field-description>2 à 6 lettres majuscules.</cw-field-description>
+          <cw-field-description>2 to 6 capital letters.</cw-field-description>
           <cw-field-error [errors]="prefix.errors" [messages]="messages" />
         </cw-field>
       `,
@@ -102,7 +102,7 @@ describe('CwField', () => {
        *
        * @type {Record<string, string>}
        */
-      public readonly messages: Record<string, string> = { required: 'Indiquez un préfixe.' };
+      public readonly messages: Record<string, string> = { required: 'Enter a prefix.' };
       // #endregion
     }
 
@@ -110,10 +110,10 @@ describe('CwField', () => {
     fixture.autoDetectChanges();
     await fixture.whenStable();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
-    const prefix: HTMLElement = labelled(host, 'Préfixe des identifiants');
+    const prefix: HTMLElement = labelled(host, 'Identifier prefix');
     const field: Element | null = prefix.closest('cw-field');
 
-    expect(description(host, prefix)).toBe('2 à 6 lettres majuscules.');
+    expect(description(host, prefix)).toBe('2 to 6 capital letters.');
     expect(field?.hasAttribute('data-invalid')).toBe(false);
 
     prefix.dispatchEvent(new FocusEvent('blur'));
@@ -121,7 +121,7 @@ describe('CwField', () => {
 
     expect(field?.getAttribute('data-invalid')).toBe('true');
     expect(prefix.getAttribute('aria-invalid')).toBe('true');
-    expect(description(host, prefix)).toBe('2 à 6 lettres majuscules. | Indiquez un préfixe.');
+    expect(description(host, prefix)).toBe('2 to 6 capital letters. | Enter a prefix.');
 
     fixture.componentInstance.prefix.disable();
     await fixture.whenStable();
@@ -139,10 +139,10 @@ describe('CwField', () => {
       imports: [CwField, CwFieldLabel, CwFieldError, CwInput],
       template: `
         <cw-field [invalid]="taken()">
-          <label cwFieldLabel for="space-prefix">Préfixe</label>
+          <label cwFieldLabel for="space-prefix">Prefix</label>
           <input cwInput id="space-prefix" aria-describedby="prefix-hint" />
-          <p id="prefix-hint">Utilisé dans CAD-482.</p>
-          <cw-field-error>Ce préfixe est déjà utilisé par l'espace « Plateforme ».</cw-field-error>
+          <p id="prefix-hint">Used in CAD-482.</p>
+          <cw-field-error>This prefix is already used by the “Platform” space.</cw-field-error>
         </cw-field>
       `,
     })
@@ -165,17 +165,17 @@ describe('CwField', () => {
     fixture.autoDetectChanges();
     await fixture.whenStable();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
-    const prefix: HTMLElement = labelled(host, 'Préfixe');
+    const prefix: HTMLElement = labelled(host, 'Prefix');
 
     expect(prefix.id).toBe('space-prefix');
-    expect(description(host, prefix)).toBe('Utilisé dans CAD-482.');
+    expect(description(host, prefix)).toBe('Used in CAD-482.');
 
     fixture.componentInstance.taken.set(true);
     await fixture.whenStable();
 
     expect(prefix.getAttribute('aria-invalid')).toBe('true');
     expect(description(host, prefix)).toBe(
-      "Utilisé dans CAD-482. | Ce préfixe est déjà utilisé par l'espace « Plateforme ».",
+      'Used in CAD-482. | This prefix is already used by the “Platform” space.',
     );
 
     fixture.componentInstance.taken.set(false);
@@ -194,7 +194,7 @@ describe('CwField', () => {
       imports: [CwField, CwFieldLabel, CwFieldError, CwInput, FormField],
       template: `
         <cw-field>
-          <label cwFieldLabel>Nom</label>
+          <label cwFieldLabel>Name</label>
           <input cwInput [formField]="space.name" />
           <cw-field-error [errors]="space.name().errors()" />
         </cw-field>
@@ -223,7 +223,7 @@ describe('CwField', () => {
        * @type {FieldTree<{ name: string }>}
        */
       public readonly space: FieldTree<{ name: string }> = form(this.model, (path) => {
-        required(path.name, { message: "Donnez un nom à l'espace." });
+        required(path.name, { message: 'Give the space a name.' });
       });
       // #endregion
     }
@@ -232,13 +232,13 @@ describe('CwField', () => {
     fixture.autoDetectChanges();
     await fixture.whenStable();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
-    const name: HTMLElement = labelled(host, 'Nom');
+    const name: HTMLElement = labelled(host, 'Name');
 
     name.dispatchEvent(new FocusEvent('blur'));
     await fixture.whenStable();
 
     expect(name.closest('cw-field')?.getAttribute('data-invalid')).toBe('true');
-    expect(description(host, name)).toBe("Donnez un nom à l'espace.");
+    expect(description(host, name)).toBe('Give the space a name.');
   });
 
   it('names a control a label cannot point at through aria-labelledby', async () => {
@@ -253,7 +253,7 @@ describe('CwField', () => {
       template: `
         <cw-field orientation="horizontal">
           <cw-field-content>
-            <label cwFieldLabel>Vue par défaut</label>
+            <label cwFieldLabel>Default view</label>
             <cw-field-description>Ouverte en premier.</cw-field-description>
           </cw-field-content>
           <div role="radiogroup"></div>
@@ -269,7 +269,7 @@ describe('CwField', () => {
     const group: HTMLElement | null = host.querySelector<HTMLElement>('[role="radiogroup"]');
     const labelId: string = group?.getAttribute('aria-labelledby') ?? '';
 
-    expect(host.querySelector(`#${labelId}`)?.textContent.trim()).toBe('Vue par défaut');
+    expect(host.querySelector(`#${labelId}`)?.textContent.trim()).toBe('Default view');
     expect(group && description(host, group)).toBe('Ouverte en premier.');
     expect(group?.closest('cw-field')?.getAttribute('data-orientation')).toBe('horizontal');
   });

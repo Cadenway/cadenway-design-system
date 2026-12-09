@@ -261,7 +261,7 @@ describe('CwHeatGrid', () => {
     const headers: string[] = Array.from(host.querySelectorAll('[role="columnheader"]')).map((th) =>
       th.textContent.replace(/\s+/g, ' ').trim(),
     );
-    expect(headers).toEqual(['Personne', 'Monday 23Mon.23', 'Tuesday 24Tue.24', 'Total']);
+    expect(headers).toEqual(['Person', 'Monday 23Mon.23', 'Tuesday 24Tue.24', 'Total']);
     const rowHeaders: HTMLElement[] = Array.from(
       host.querySelectorAll<HTMLElement>('[role="rowheader"]'),
     );
@@ -277,18 +277,16 @@ describe('CwHeatGrid', () => {
     expect(
       cell('Ana Martin, Monday 23')
         .textContent.trim()
-        .startsWith('Ana Martin, Monday 23 : 4 h sur 6 h, 1 tâche'),
+        .startsWith('Ana Martin, Monday 23: 4 h of 6 h, 1 task'),
     ).toBe(true);
     expect(
       cell('Ana Martin, Tuesday 24')
         .textContent.trim()
-        .startsWith('Ana Martin, Tuesday 24 : 7 h sur 6 h, surcharge, 3 tâches'),
+        .startsWith('Ana Martin, Tuesday 24: 7 h of 6 h, overloaded, 3 tasks'),
     ).toBe(true);
     expect(cell('Ben Roux, Monday 23').dataset['level']).toBe('available');
     expect(
-      cell('Ben Roux, Tuesday 24')
-        .textContent.trim()
-        .startsWith('Ben Roux, Tuesday 24 : aucune tâche'),
+      cell('Ben Roux, Tuesday 24').textContent.trim().startsWith('Ben Roux, Tuesday 24: no tasks'),
     ).toBe(true);
     // A placeholder row has no capacity, hence no level.
     expect(cell('Unassigned, Tuesday 24').dataset['level']).toBe('neutral');
@@ -303,19 +301,19 @@ describe('CwHeatGrid', () => {
     const more: HTMLButtonElement | undefined = Array.from(tuesday.querySelectorAll('button')).at(
       -1,
     );
-    expect(more?.textContent.replace(/\s+/g, ' ').trim()).toBe('+1, Voir les 3 tâches');
+    expect(more?.textContent.replace(/\s+/g, ' ').trim()).toBe('+1, View 3 tasks');
   });
 
   it('sums each row in the total, with its note, its extra line and its meter', () => {
     const totals: string[] = Array.from(host.querySelectorAll('[data-cw-col="__total"]')).map(
       (total) => total.textContent.replace(/\s+/g, ' ').replace(/ ,/g, ',').trim(),
     );
-    expect(totals[0]).toBe('11 h / 12 h, Charge élevée Spent on Ana Martin');
-    expect(totals[2]).toBe('2 h, À répartir Spent on Unassigned');
+    expect(totals[0]).toBe('11 h / 12 h, High load Spent on Ana Martin');
+    expect(totals[2]).toBe('2 h, To assign Spent on Unassigned');
     const meters: HTMLElement[] = Array.from(host.querySelectorAll<HTMLElement>('[role="meter"]'));
     expect(meters.map((meter) => meter.getAttribute('aria-label'))).toEqual([
-      'Charge de Ana Martin : 11 h sur 12 h',
-      'Charge de Ben Roux : 4 h sur 12 h',
+      'Workload for Ana Martin: 11 h of 12 h',
+      'Workload for Ben Roux: 4 h of 12 h',
     ]);
   });
 
@@ -327,7 +325,7 @@ describe('CwHeatGrid', () => {
     expect(tuesday.getAttribute('aria-expanded')).toBe('true');
     const panel: HTMLElement | null = popover();
     expect(panel?.getAttribute('aria-label')).toBe('Ana Martin · Tuesday 24');
-    expect(panel?.textContent).toContain('7 h sur 6 h');
+    expect(panel?.textContent).toContain('7 h of 6 h');
     const items: string[] = Array.from(
       panel?.querySelectorAll('[data-placement="popover"]') ?? [],
     ).map((item) => item.textContent.trim());
@@ -339,7 +337,7 @@ describe('CwHeatGrid', () => {
   it('says so in the popover of a cell without items', async () => {
     cell('Ben Roux, Tuesday 24').click();
     await fixture.whenStable();
-    expect(popover()?.textContent).toContain('Aucune tâche ce jour-là.');
+    expect(popover()?.textContent).toContain('No tasks that day.');
   });
 
   it('keeps one tab stop and moves it with the arrows, Home and End', async () => {
@@ -388,15 +386,13 @@ describe('CwHeatGrid', () => {
     await fixture.whenStable();
     expect(host.querySelector('cw-heat-grid')?.getAttribute('aria-busy')).toBe('true');
     expect(host.querySelector('[role="rowheader"]')).toBeNull();
-    expect(host.querySelector('[role="status"]')?.textContent.trim()).toBe(
-      'Chargement de la charge de travail',
-    );
+    expect(host.querySelector('[role="status"]')?.textContent.trim()).toBe('Loading workload');
 
     component.loading.set(false);
     component.rows.set([]);
     await fixture.whenStable();
     expect(host.querySelector('[role="status"]')?.textContent.trim()).toBe(
-      'Aucune tâche ne correspond à la recherche ou aux filtres.',
+      'No tasks match the search or filters.',
     );
   });
 });
@@ -497,13 +493,13 @@ describe('CwHeatGrid with editable items', () => {
 describe('provideCwHeatGridLabels', () => {
   it('replaces the texts of the grid', () => {
     TestBed.configureTestingModule({
-      providers: [provideCwHeatGridLabels({ rowHeader: 'Person', high: 'High load' })],
+      providers: [provideCwHeatGridLabels({ rowHeader: 'Teammate', high: 'Busy' })],
     });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.detectChanges();
     const text: string = (fixture.nativeElement as HTMLElement).textContent;
-    expect(text).toContain('Person');
-    expect(text).toContain('High load');
+    expect(text).toContain('Teammate');
+    expect(text).toContain('Busy');
   });
 });
 
@@ -528,9 +524,7 @@ describe('provideCwHeatGridLabels', () => {
       <ng-template cwHeatGridChip let-item let-move="move">
         <button type="button">{{ item.key }}</button>
         @if (move) {
-          <button type="button" [attr.aria-label]="'Déplacer ' + item.key" (click)="move()">
-            …
-          </button>
+          <button type="button" [attr.aria-label]="'Move ' + item.key" (click)="move()">…</button>
         }
       </ng-template>
     </cw-heat-grid>
@@ -772,7 +766,7 @@ describe('CwHeatGrid drag and drop', () => {
 
   it('moves a chip with the keyboard: arrows to the target cell, Enter to drop', async () => {
     const start: HTMLButtonElement | null = cellOf('Ana Martin', 0).querySelector(
-      'button[aria-label="Déplacer CAD-1"]',
+      'button[aria-label="Move CAD-1"]',
     );
     start?.focus();
     start?.click();
@@ -780,7 +774,7 @@ describe('CwHeatGrid drag and drop', () => {
 
     expect(document.activeElement).toBe(cellOf('Ana Martin', 0));
     expect(announce).toHaveBeenLastCalledWith(
-      'Déplacement : choisissez une case avec les flèches, Entrée pour déposer, Échap pour annuler.',
+      'Moving: choose a cell with the arrow keys, Enter to drop, Esc to cancel.',
       'polite',
     );
     key(cellOf('Ana Martin', 0), { key: 'ArrowDown' });
@@ -798,7 +792,7 @@ describe('CwHeatGrid drag and drop', () => {
         target: { row: ROWS[1], column: COLUMNS[1] },
       },
     ]);
-    expect(announce).toHaveBeenLastCalledWith('Déposée dans Ben Roux · Tuesday 24.', 'polite');
+    expect(announce).toHaveBeenLastCalledWith('Dropped in Ben Roux · Tuesday 24.', 'polite');
     expect(cellOf('Ben Roux', 1).hasAttribute('data-drop-target')).toBe(false);
     expect(cellOf('Ben Roux', 1).getAttribute('aria-expanded')).toBe('false');
   });
@@ -807,7 +801,7 @@ describe('CwHeatGrid drag and drop', () => {
     'cancels a keyboard drop after %s is revoked',
     async (revoked) => {
       cellOf('Ana Martin', 0)
-        .querySelector<HTMLButtonElement>('button[aria-label="Déplacer CAD-1"]')
+        .querySelector<HTMLButtonElement>('button[aria-label="Move CAD-1"]')
         ?.click();
       await fixture.whenStable();
       key(cellOf('Ana Martin', 0), { key: 'ArrowDown' });
@@ -818,21 +812,21 @@ describe('CwHeatGrid drag and drop', () => {
       key(cellOf('Ben Roux', 0), { key: 'Enter' });
       await fixture.whenStable();
       expect(fixture.componentInstance.drops).toEqual([]);
-      expect(announce).toHaveBeenLastCalledWith('Déplacement annulé.', 'polite');
+      expect(announce).toHaveBeenLastCalledWith('Move canceled.', 'polite');
       expect(cellOf('Ben Roux', 0).hasAttribute('data-drop-target')).toBe(false);
     },
   );
 
   it('cancels a keyboard move when rows are replaced', async () => {
     cellOf('Ana Martin', 0)
-      .querySelector<HTMLButtonElement>('button[aria-label="Déplacer CAD-1"]')
+      .querySelector<HTMLButtonElement>('button[aria-label="Move CAD-1"]')
       ?.click();
     await fixture.whenStable();
     key(cellOf('Ana Martin', 0), { key: 'ArrowDown' });
     await fixture.whenStable();
     fixture.componentInstance.rows.set(ROWS.map((row) => ({ ...row })));
     await fixture.whenStable();
-    expect(announce).toHaveBeenLastCalledWith('Déplacement annulé.', 'polite');
+    expect(announce).toHaveBeenLastCalledWith('Move canceled.', 'polite');
     key(cellOf('Ben Roux', 0), { key: 'Enter' });
     await fixture.whenStable();
     expect(fixture.componentInstance.drops).toEqual([]);
@@ -841,7 +835,7 @@ describe('CwHeatGrid drag and drop', () => {
 
   it('cancels a keyboard move with Escape, back on the chip cell, and with Enter on its own cell', async () => {
     cellOf('Ana Martin', 0)
-      .querySelector<HTMLButtonElement>('button[aria-label="Déplacer CAD-1"]')
+      .querySelector<HTMLButtonElement>('button[aria-label="Move CAD-1"]')
       ?.click();
     await fixture.whenStable();
     key(cellOf('Ana Martin', 0), { key: 'ArrowDown' });
@@ -851,17 +845,17 @@ describe('CwHeatGrid drag and drop', () => {
 
     expect(fixture.componentInstance.drops).toEqual([]);
     expect(document.activeElement).toBe(cellOf('Ana Martin', 0));
-    expect(announce).toHaveBeenLastCalledWith('Déplacement annulé.', 'polite');
+    expect(announce).toHaveBeenLastCalledWith('Move canceled.', 'polite');
     expect(cellOf('Ben Roux', 0).hasAttribute('data-drop-target')).toBe(false);
 
     cellOf('Ana Martin', 0)
-      .querySelector<HTMLButtonElement>('button[aria-label="Déplacer CAD-1"]')
+      .querySelector<HTMLButtonElement>('button[aria-label="Move CAD-1"]')
       ?.click();
     await fixture.whenStable();
     key(cellOf('Ana Martin', 0), { key: 'Enter' });
     await fixture.whenStable();
     expect(fixture.componentInstance.drops).toEqual([]);
-    expect(announce).toHaveBeenLastCalledWith('Déplacement annulé.', 'polite');
+    expect(announce).toHaveBeenLastCalledWith('Move canceled.', 'polite');
   });
 
   it('disables pointer drag and omits the keyboard move for an excluded item', async () => {
@@ -885,15 +879,15 @@ describe('CwHeatGrid drag and drop', () => {
     document.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
     expect(started).not.toHaveBeenCalled();
     expect(listOf('ana', 'tue').getSortedItems()[0].disabled).toBe(false);
-    expect(host.querySelector('button[aria-label="Déplacer CAD-1"]')).toBeNull();
-    expect(host.querySelector('button[aria-label="Déplacer CAD-2"]')).not.toBeNull();
+    expect(host.querySelector('button[aria-label="Move CAD-1"]')).toBeNull();
+    expect(host.querySelector('button[aria-label="Move CAD-2"]')).not.toBeNull();
     expect(fixture.componentInstance.drops).toEqual([]);
   });
 
   it('keeps the chips still without dragItems', async () => {
     fixture.componentInstance.drag.set(false);
     await fixture.whenStable();
-    expect(host.querySelector('button[aria-label="Déplacer CAD-1"]')).toBeNull();
+    expect(host.querySelector('button[aria-label="Move CAD-1"]')).toBeNull();
     expect(listOf('ana', 'tue').disabled).toBe(true);
     expect(
       listOf('ana', 'tue')

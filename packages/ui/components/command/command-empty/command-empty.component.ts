@@ -9,7 +9,7 @@ import { CommandState } from '../command-state/command-state.service';
  * Component CwCommandEmpty
  *
  * @description
- * What a command shows when nothing matches and no search is running (Command sheet of the Design System artifact): an icon, `emptyText` (`{search}` becomes the typed text), then the projected fallback action (« Créer la tâche « … » », a `button[cwButton]` `outline` `sm`). Place it in `cw-command-list`.
+ * What a command shows when nothing matches and no search is running (Command sheet of the Design System artifact): an icon, `emptyText` (`{search}` becomes the typed text), then the projected fallback action (Create task “…”, a `button[cwButton]` `outline` `sm`). Place it in `cw-command-list`.
  */
 @Component({
   selector: 'cw-command-empty',

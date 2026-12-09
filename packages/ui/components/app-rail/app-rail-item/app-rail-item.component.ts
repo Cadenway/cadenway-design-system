@@ -85,7 +85,7 @@ function filled(icon: string): string {
  * @description
  * An icon button or link of `nav[cwAppRail]` (mockup `App.dc.html`). Put it on an `<a>` for a page
  * or on a `<button>` for a panel or a menu (it then gets `type="button"`, and it is tinted while
- * `aria-expanded` is true). Its content is its label (« Accueil »): hidden on screen, it names the
+ * `aria-expanded` is true). Its content is its label (“Home”): hidden on screen, it names the
  * item and is its tooltip, shown on the right on hover and keyboard focus (`tooltip` replaces the
  * bubble text, `shortcut` adds keys to it). `icon` is an ng-icons name of the Bold weight; the item
  * marked `current` shows `activeIcon` (by default the Fill weight of `icon`: register both with
@@ -95,7 +95,7 @@ function filled(icon: string): string {
  * assistive technologies. A projected image, directly or inside the marked element, follows the
  * rail item's rounded corners. An avatar keeps its own shape and overhanging presence indicator.
  * `badge` writes a count at the top right and is read after the label as
- * `badgeLabel` (« 3 non lues »), or as the count. `variant="primary"` is the filled square of the
+ * `badgeLabel` (“3 unread”), or as the count. `variant="primary"` is the filled square of the
  * organization switcher. `desktopOnly` keeps the item out of the tab bar below 768 px.
  */
 @Component({
@@ -170,7 +170,7 @@ export class CwAppRailItem {
    * Property badgeLabel
    *
    * @description
-   * Words read after the label for the badge (« 3 non lues »); by default the count itself.
+   * Words read after the label for the badge (“3 unread”); by default the count itself.
    *
    * @type {InputSignal<string | undefined>}
    * @readonly
@@ -181,7 +181,7 @@ export class CwAppRailItem {
    * Property tooltip
    *
    * @description
-   * Bubble text replacing the label (« Rechercher » next to the Ctrl K keys in the mockup); the
+   * Bubble text replacing the label (“Search” next to the Ctrl K keys in the mockup); the
    * accessible name stays the label.
    *
    * @type {InputSignal<string | undefined>}
@@ -274,7 +274,7 @@ export class CwAppRailItem {
    * Property label
    *
    * @description
-   * Text of the projected label (« Accueil »), the item's name and default tooltip.
+   * Text of the projected label (“Home”), the item's name and default tooltip.
    *
    * @type {WritableSignal<string>}
    * @readonly

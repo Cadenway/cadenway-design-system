@@ -64,9 +64,9 @@ const FOOTER_BUTTON: string =
  * Holds `cw-property` rows, directly or in titled `cw-property-group`s. `vertical` (default) lays
  * out a label column of `labelWidth` and a value column, 32 px rows that grow with long values;
  * `inline` lays out chips without visible labels (the label stays in each chip's accessible name).
- * `readonly` makes every value read-only. `hideEmpty` folds the empty rows behind « Champs vides
- * N »; unfolding (`[(showEmpty)]`) shows them back in place. `canAddField` adds « Ajouter un
- * champ » (a `plus` icon button ending the row of chips in `inline`), which emits `addField`. The
+ * `readonly` makes every value read-only. `hideEmpty` folds the empty rows behind “Empty
+ * fields N”; unfolding (`[(showEmpty)]`) shows them back in place. `canAddField` adds “Add
+ * field” (a `plus` icon button ending the row of chips in `inline`), which emits `addField`. The
  * values save on every choice, from their own controls. Style hook: `data-orientation`.
  */
 @Component({

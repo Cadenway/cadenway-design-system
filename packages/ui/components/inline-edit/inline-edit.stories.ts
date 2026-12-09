@@ -51,9 +51,9 @@ export const Reading: Story = {
   render: () => ({
     template: `
       <div class="grid w-80 gap-3">
-        <p class="text-2xl font-semibold tracking-tight"><cw-inline-edit value="Sprint 14" ariaLabel="Nom du sprint" /></p>
-        <p class="text-lg font-semibold"><cw-inline-edit value="Corriger l'export CSV des tâches" ariaLabel="Titre de la tâche" /></p>
-        <p class="text-sm font-medium"><cw-inline-edit value="En revue" ariaLabel="Nom de la colonne" /></p>
+        <p class="text-2xl font-semibold tracking-tight"><cw-inline-edit value="Sprint 14" ariaLabel="Sprint name" /></p>
+        <p class="text-lg font-semibold"><cw-inline-edit value="Fix the CSV export for tasks" ariaLabel="Task title" /></p>
+        <p class="text-sm font-medium"><cw-inline-edit value="In review" ariaLabel="Column name" /></p>
       </div>`,
   }),
 };
@@ -63,7 +63,7 @@ export const Empty: Story = {
   render: () => ({
     template: `
       <p class="w-80 text-sm">
-        <cw-inline-edit placeholder="Ajouter une description…" ariaLabel="Description" />
+        <cw-inline-edit placeholder="Add a description…" ariaLabel="Description" />
       </p>`,
   }),
 };
@@ -73,17 +73,17 @@ export const Editing: Story = {
   render: () => ({
     template: `
       <p class="w-80 text-lg font-semibold">
-        <cw-inline-edit value="Corriger l'export CSV des tâches (UTF-8)" [editing]="true" ariaLabel="Titre de la tâche" />
+        <cw-inline-edit value="Fix the CSV export for tasks (UTF-8)" [editing]="true" ariaLabel="Task title" />
       </p>`,
   }),
 };
 
-/** Saving: the text with the spinner and « Enregistrement… », `aria-busy`, not clickable. */
+/** Saving: the text with the spinner and “Saving…”, `aria-busy`, not clickable. */
 export const Saving: Story = {
   render: () => ({
     template: `
       <p class="w-80 text-lg font-semibold">
-        <cw-inline-edit value="Corriger l'export CSV des tâches" saving ariaLabel="Titre de la tâche" />
+        <cw-inline-edit value="Fix the CSV export for tasks" saving ariaLabel="Task title" />
       </p>`,
   }),
 };
@@ -93,8 +93,8 @@ export const ServerError: Story = {
   render: () => ({
     template: `
       <p class="w-80 text-lg font-semibold">
-        <cw-inline-edit value="" required placeholder="Titre de la tâche" ariaLabel="Titre de la tâche"
-          [editing]="true" error="Le titre ne peut pas être vide." />
+        <cw-inline-edit value="" required placeholder="Task title" ariaLabel="Task title"
+          [editing]="true" error="The title is required." />
       </p>`,
   }),
 };
@@ -104,7 +104,7 @@ export const ReadOnly: Story = {
   render: () => ({
     template: `
       <p class="w-80 text-lg font-semibold">
-        <cw-inline-edit value="Rédiger la doc d'installation Docker" readonly />
+        <cw-inline-edit value="Write the Docker install guide" readonly />
       </p>`,
   }),
 };
@@ -115,9 +115,9 @@ export const Multiline: Story = {
     template: `
       <div class="grid w-80 gap-4 text-sm">
         <cw-inline-edit multiline ariaLabel="Description"
-          value="L'export coupe les accents des titres. Forcer l'UTF-8 avec BOM pour Excel." />
-        <cw-inline-edit multiline [editing]="true" ariaLabel="Description de la liste"
-          value="L'export coupe les accents des titres. Forcer l'UTF-8 avec BOM pour Excel, et garder la virgule comme séparateur." />
+          value="The export drops accents from titles. Force UTF-8 with a BOM for Excel." />
+        <cw-inline-edit multiline [editing]="true" ariaLabel="List description"
+          value="The export drops accents from titles. Force UTF-8 with a BOM for Excel, and keep the comma as the separator." />
       </div>`,
   }),
 };
@@ -129,7 +129,7 @@ export const Keyboard: Story = {
     template: `
       <div class="grid w-80 gap-2">
         <p class="text-lg font-semibold">
-          <cw-inline-edit value="Corriger l'export CSV" ariaLabel="Titre de la tâche" (save)="saved = $event" />
+          <cw-inline-edit value="Fix the CSV export" ariaLabel="Task title" (save)="saved = $event" />
         </p>
         <p class="text-xs text-muted-foreground" role="status">{{ saved }}</p>
       </div>`,
@@ -138,15 +138,13 @@ export const Keyboard: Story = {
     const scope: { getByRole: (role: string, options?: { name: string }) => HTMLElement } = within(
       light(canvasElement),
     );
-    const read: HTMLElement = scope.getByRole('button', { name: "Corriger l'export CSV" });
+    const read: HTMLElement = scope.getByRole('button', { name: 'Fix the CSV export' });
 
     await userEvent.click(read);
-    const input: HTMLElement = scope.getByRole('textbox', { name: 'Titre de la tâche' });
+    const input: HTMLElement = scope.getByRole('textbox', { name: 'Task title' });
     await expect(input).toHaveFocus();
-    await userEvent.keyboard('{End} des tâches{Enter}');
-    await expect(scope.getByRole('status')).toHaveTextContent("Corriger l'export CSV des tâches");
-    await expect(
-      scope.getByRole('button', { name: "Corriger l'export CSV des tâches" }),
-    ).toHaveFocus();
+    await userEvent.keyboard('{End} for tasks{Enter}');
+    await expect(scope.getByRole('status')).toHaveTextContent('Fix the CSV export for tasks');
+    await expect(scope.getByRole('button', { name: 'Fix the CSV export for tasks' })).toHaveFocus();
   },
 };

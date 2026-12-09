@@ -15,7 +15,7 @@ export interface CwIconPickerOption {
    *
    * @description
    * Value written to the picker's `value` when this option is chosen. `null` is the choice of no
-   * icon (the space look's « Initiale »); give such an option a `text` or an `icon` to show.
+   * icon (the space look's initial); give such an option a `text` or an `icon` to show.
    *
    * @type {string | null}
    */
@@ -26,7 +26,7 @@ export interface CwIconPickerOption {
    * @readonly
    *
    * @description
-   * Accessible name and tooltip of the option (« Réunion »), also read in the trigger's name.
+   * Accessible name and tooltip of the option (“Meeting”), also read in the trigger's name.
    *
    * @type {string}
    */
@@ -49,8 +49,8 @@ export interface CwIconPickerOption {
    * @readonly
    *
    * @description
-   * A short text shown in place of an icon, one or two characters (« P » for the initial of
-   * « Produit »).
+   * A short text shown in place of an icon, one or two characters (“P” for the initial of
+   * “Product”).
    *
    * @type {string | undefined}
    */
@@ -85,7 +85,7 @@ export type CwIconPickerSize = 'icon-xs' | 'icon-sm' | 'icon';
  * Interface CwIconPickerLabels
  *
  * @description
- * Texts of the icon picker, French by default (`CW_ICON_PICKER_LABELS`), replaced through
+ * Texts of the icon picker, English by default (`CW_ICON_PICKER_LABELS`), replaced through
  * `provideCwIconPickerLabels`; the `ariaLabel` input still overrides `name`.
  */
 export interface CwIconPickerLabels {

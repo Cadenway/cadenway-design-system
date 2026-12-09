@@ -122,7 +122,7 @@ describe('encodeQrCode', () => {
   });
 
   it('computes the Reed-Solomon codewords of a byte-mode block', () => {
-    // « Cadenway » at 1-M: mode 0100, count 8, the bytes, terminator and padding; error correction
+    // “Cadenway” at 1-M: mode 0100, count 8, the bytes, terminator and padding; error correction
     // from python-qrcode 8.2.
     expect(
       reedSolomonRemainder(hex('40 84 36 16 46 56 E7 76 17 90 EC 11 EC 11 EC 11'), 10),
@@ -201,7 +201,7 @@ describe('encodeQrCode', () => {
   // The two reference matrices come from python-qrcode 8.2 in byte mode, built with each of the 8
   // masks; the mask kept is the lowest score of the four penalty rules, recomputed outside this
   // encoder with the same reading of rule 3 (python-qrcode's own choice ignores the quiet zone
-  // there, so it keeps mask 0 for « Cadenway »; any mask decodes).
+  // there, so it keeps mask 0 for “Cadenway”; any mask decodes).
   it('matches the reference matrix of a short text (1-M, mask 1)', () => {
     const symbol: QrSymbol = encodeQrCode('Cadenway');
 

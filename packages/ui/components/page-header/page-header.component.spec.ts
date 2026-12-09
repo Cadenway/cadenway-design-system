@@ -68,18 +68,18 @@ function named(scope: ParentNode, selector: string, name: string): HTMLElement {
     <cw-page-header [size]="size()">
       <cw-page-header-title>Sprint 14</cw-page-header-title>
       <cw-page-header-favorite [(favorite)]="favorite" />
-      <cw-page-header-description>12 – 26 nov. · 18 tâches ouvertes</cw-page-header-description>
+      <cw-page-header-description>Nov 12 – 26 · 18 open tasks</cw-page-header-description>
       <cw-page-header-actions>
-        <button cwButton>Créer une tâche</button>
+        <button cwButton>Create task</button>
       </cw-page-header-actions>
       <cw-page-header-tabs>
         <cw-tabs [(value)]="view">
-          <cw-tabs-list ariaLabel="Vues">
-            <button cwTab value="liste">Liste</button>
-            <button cwTab value="tableau">Tableau</button>
+          <cw-tabs-list ariaLabel="Views">
+            <button cwTab value="list">List</button>
+            <button cwTab value="board">Board</button>
           </cw-tabs-list>
         </cw-tabs>
-        <button cwButton variant="ghost" size="xs">Vue</button>
+        <button cwButton variant="ghost" size="xs">View</button>
       </cw-page-header-tabs>
     </cw-page-header>
   `,
@@ -118,9 +118,9 @@ class ViewHeaderHost {
    * Selected view value updated by the tab list.
    *
    * @type {WritableSignal<string>}
-   * @default 'liste'
+   * @default 'list'
    */
-  public readonly view: WritableSignal<string> = signal('liste');
+  public readonly view: WritableSignal<string> = signal('list');
   // #endregion
 }
 
@@ -135,8 +135,8 @@ class ViewHeaderHost {
   imports: [CwPageHeader, CwPageHeaderTitle, CwPageHeaderFavorite],
   template: `
     <cw-page-header>
-      <cw-page-header-title>Membres</cw-page-header-title>
-      <cw-page-header-favorite ariaLabel="Ajouter aux favoris" [favorite]="true" />
+      <cw-page-header-title>Members</cw-page-header-title>
+      <cw-page-header-favorite ariaLabel="Add to favorites" [favorite]="true" />
     </cw-page-header>
   `,
 })
@@ -159,7 +159,7 @@ describe('CwPageHeader', () => {
   });
 
   it('flips the favorite on click, under a fixed name', async () => {
-    const star: HTMLElement = named(host, 'button', 'Favori');
+    const star: HTMLElement = named(host, 'button', 'Favorite');
     expect(star.getAttribute('aria-pressed')).toBe('false');
     expect(star.getAttribute('type')).toBe('button');
 
@@ -167,7 +167,7 @@ describe('CwPageHeader', () => {
     await fixture.whenStable();
     expect(fixture.componentInstance.favorite()).toBe(true);
     expect(star.getAttribute('aria-pressed')).toBe('true');
-    expect(star.getAttribute('aria-label')).toBe('Favori');
+    expect(star.getAttribute('aria-label')).toBe('Favorite');
 
     star.click();
     await fixture.whenStable();
@@ -177,18 +177,18 @@ describe('CwPageHeader', () => {
   it('follows the favorite model', async () => {
     fixture.componentInstance.favorite.set(true);
     await fixture.whenStable();
-    expect(named(host, 'button', 'Favori').getAttribute('aria-pressed')).toBe('true');
+    expect(named(host, 'button', 'Favorite').getAttribute('aria-pressed')).toBe('true');
   });
 
   it('renders the view tabs in the bar variant', async () => {
-    const list: HTMLElement = named(host, '[role="tablist"]', 'Vues');
+    const list: HTMLElement = named(host, '[role="tablist"]', 'Views');
     expect(list.closest('cw-tabs')?.getAttribute('data-variant')).toBe('bar');
-    // The « + Vue » action stays outside the tab list.
-    expect(list.contains(named(host, 'button', 'Vue'))).toBe(false);
+    // The “+ View” action stays outside the tab list.
+    expect(list.contains(named(host, 'button', 'View'))).toBe(false);
 
-    named(list, '[role="tab"]', 'Tableau').click();
+    named(list, '[role="tab"]', 'Board').click();
     await fixture.whenStable();
-    expect(fixture.componentInstance.view()).toBe('tableau');
+    expect(fixture.componentInstance.view()).toBe('board');
   });
 
   it('exposes its size', async () => {
@@ -205,7 +205,7 @@ describe('CwPageHeader', () => {
     const star: HTMLElement = named(
       plain.nativeElement as HTMLElement,
       'button',
-      'Ajouter aux favoris',
+      'Add to favorites',
     );
     expect(star.getAttribute('aria-pressed')).toBe('true');
   });
@@ -214,12 +214,12 @@ describe('CwPageHeader', () => {
 describe('provideCwPageHeaderLabels', () => {
   it('renders provided text', () => {
     TestBed.configureTestingModule({
-      providers: [provideCwPageHeaderLabels({ favorite: 'Favorite' })],
+      providers: [provideCwPageHeaderLabels({ favorite: 'Starred' })],
     });
     const fixture: ComponentFixture<ViewHeaderHost> = TestBed.createComponent(ViewHeaderHost);
     fixture.detectChanges();
     expect(
-      (fixture.nativeElement as HTMLElement).querySelector('button[aria-label=Favorite]'),
+      (fixture.nativeElement as HTMLElement).querySelector('button[aria-label=Starred]'),
     ).not.toBeNull();
   });
 });

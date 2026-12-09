@@ -10,7 +10,7 @@ import { CwAvatar } from './avatar.component';
  *
  * @description
  * Avatar, every state of its sheet in the Design System artifact, in the light and the dark theme.
- * Names and copy from the sheet's preview (comment author, Assignés field).
+ * Names and copy from the sheet's preview (comment author, Assignees field).
  *
  * @type {Meta}
  */
@@ -77,7 +77,7 @@ export const Sizes: Story = {
   }),
 };
 
-/** Photo, initials, fallback icon and the « Non assigné » button. */
+/** Photo, initials, fallback icon and the “Unassigned” button. */
 export const Content: Story = {
   render: () => ({
     props: { photo: PHOTO },
@@ -117,7 +117,7 @@ export const Disabled: Story = {
   }),
   parameters: {
     // The Avatar sheet dims a deactivated account to 50 %. The initials are decorative
-    // (aria-hidden): the name and « (désactivé) » reach assistive technologies through the hidden
+    // (aria-hidden): the name and “(deactivated)” reach assistive technologies through the hidden
     // text, so the dimmed initials are exempt from the text contrast rule.
     a11y: {
       config: {
@@ -127,7 +127,7 @@ export const Disabled: Story = {
   },
 };
 
-/** Stacks of every size: three at most, then « +N » naming the hidden people. */
+/** Stacks of every size: three at most, then “+N” naming the hidden people. */
 export const Group: Story = {
   render: () => ({
     template: `
@@ -148,27 +148,27 @@ export const Group: Story = {
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const stacks: HTMLElement[] = within(light(canvasElement)).getAllByRole('group', {
-      name: 'Assignés',
+      name: 'Assignees',
     });
 
-    await expect(stacks[0]).toHaveTextContent('et Samuel Roux');
-    await expect(stacks[2]).toHaveTextContent('et Karim Benali, Samuel Roux');
+    await expect(stacks[0]).toHaveTextContent('and Samuel Roux');
+    await expect(stacks[2]).toHaveTextContent('and Karim Benali, Samuel Roux');
   },
 };
 
-/** The Assignés field: a stack, or « Non assigné » when nobody is assigned. */
+/** The Assignees field: a stack, or “Unassigned” when nobody is assigned. */
 export const AssigneesField: Story = {
   render: () => ({
     template: `
       <div class="grid gap-3">
         <div class="flex items-center gap-3">
-          <span class="w-20 text-sm text-muted-foreground">Assignés</span>
+          <span class="w-20 text-sm text-muted-foreground">Assignees</span>
           <cw-avatar-group>
             <cw-avatar name="Léa Martin" /><cw-avatar name="Karim Benali" />
           </cw-avatar-group>
         </div>
         <div class="flex items-center gap-3">
-          <span class="w-20 text-sm text-muted-foreground">Assignés</span>
+          <span class="w-20 text-sm text-muted-foreground">Assignees</span>
           <cw-avatar-group><button cwAvatarAdd></button></cw-avatar-group>
         </div>
       </div>`,
@@ -184,15 +184,15 @@ export const CommentAuthor: Story = {
         <div class="grid min-w-0 gap-0.5">
           <div class="flex items-center gap-2">
             <span class="text-sm font-medium">Inès Duval</span>
-            <span class="text-xs text-muted-foreground">il y a 5 min</span>
+            <span class="text-xs text-muted-foreground">5 min ago</span>
           </div>
-          <p class="text-sm">L'export est relu : il manque la colonne Échéance.</p>
+          <p class="text-sm">The export is reviewed: the Due date column is missing.</p>
         </div>
       </div>`,
   }),
 };
 
-/** Keyboard: Tab reaches « Non assigné », Enter activates it; a plain avatar is not focusable. */
+/** Keyboard: Tab reaches “Unassigned”, Enter activates it; a plain avatar is not focusable. */
 export const Keyboard: Story = {
   render: () => ({
     props: { picks: 0 },
@@ -200,7 +200,7 @@ export const Keyboard: Story = {
       <div class="flex items-center gap-3">
         <cw-avatar name="Inès Duval" />
         <button cwAvatarAdd (click)="picks = picks + 1"></button>
-        <span class="text-sm text-muted-foreground" role="status">{{ picks }} ouverture(s)</span>
+        <span class="text-sm text-muted-foreground" role="status">{{ picks }} opening(s)</span>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -209,9 +209,9 @@ export const Keyboard: Story = {
     );
 
     await userEvent.tab();
-    await expect(scope.getByRole('button', { name: 'Assigner' })).toHaveFocus();
+    await expect(scope.getByRole('button', { name: 'Assign' })).toHaveFocus();
     await userEvent.keyboard('{Enter}');
-    await expect(scope.getByRole('status')).toHaveTextContent('1 ouverture(s)');
+    await expect(scope.getByRole('status')).toHaveTextContent('1 opening(s)');
   },
 };
 
@@ -225,14 +225,14 @@ export const Keyboard: Story = {
  * @type {readonly (readonly [string, string])[]}
  */
 const PRESENCE_FILLS: readonly (readonly [string, string])[] = [
-  ['Camille Martin (en ligne)', 'bg-jade'],
-  ['Hugo Dubois (absent)', 'bg-balise'],
-  ['Léa Petit (ne pas déranger)', 'bg-grenat'],
+  ['Camille Martin (online)', 'bg-jade'],
+  ['Hugo Dubois (away)', 'bg-balise'],
+  ['Léa Petit (do not disturb)', 'bg-grenat'],
   ['Inès Roux (invisible)', 'bg-ink-muted/50'],
 ];
 
 /**
- * The four presences of the user menu (mockup `App.dc.html`, « Statut »), side by side: online in
+ * The four presences of the user menu (mockup `App.dc.html`, status menu), side by side: online in
  * jade, away in balise, do not disturb in grenat with its bar, invisible in the dimmed offline
  * gray; at every size, always read in the hidden text.
  */
@@ -266,7 +266,7 @@ export const PresenceStates: Story = {
           await expect(getComputedStyle(dot).backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
         }
       }
-      for (const label of within(scope).getAllByText('Léa Petit (ne pas déranger)')) {
+      for (const label of within(scope).getAllByText('Léa Petit (do not disturb)')) {
         const dot: HTMLElement | null = label.nextElementSibling as HTMLElement | null;
         const bar: HTMLElement | null = dot?.firstElementChild as HTMLElement | null;
         if (!dot || !bar) throw new Error('Presence bar missing');

@@ -7,7 +7,7 @@ assistants follow here are in [AGENTS.md](../AGENTS.md).
 
 - **Link your work to a task.** Every change starts from a Cadenway task (`CAD-482`); its id goes in
   the branch name and in the pull request.
-- Screens, states and French copy come from the interactive mockup, word for word. When the code and the mockup disagree on behavior, the mockup wins until a decision says otherwise.
+- Screens and states come from the interactive mockup; default texts are English, and consumers supply the mockup's French copy through their own i18n. When the code and the mockup disagree on behavior, the mockup wins until a decision says otherwise.
 - What this repository owns, and what it must not touch, is in [AGENTS.md](../AGENTS.md).
 
 ## Local setup

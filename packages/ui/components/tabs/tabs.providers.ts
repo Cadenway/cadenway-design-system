@@ -10,7 +10,7 @@ import type { CwTabsConfig } from './tabs.types';
  * Sets the default `variant` and `size` of every `cw-tabs` below the injector it is provided in (a
  * component subtree, usually). A tab set that binds the input still wins. `cw-page-header-tabs`
  * provides `{ variant: 'bar' }`: the views of a page header are underlined tabs (Page Header sheet
- * of the Design System artifact, "Onglets de vues").
+ * of the Design System artifact, "View tabs").
  *
  * @param {CwTabsConfig} config - Default variant and size for the injector subtree.
  *

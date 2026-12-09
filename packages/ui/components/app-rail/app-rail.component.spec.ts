@@ -44,21 +44,21 @@ import type { CwAppRailPhoneLayout } from './app-rail.types';
       </cw-app-rail-group>
       <cw-app-rail-separator />
       <cw-app-rail-group>
-        <a cwAppRailItem href="/home" icon="phosphorHouseBold" [current]="home()">Accueil</a>
-        <button cwAppRailItem icon="phosphorTrayBold" [badge]="unread()" badgeLabel="3 non lues">
-          Boîte de réception
+        <a cwAppRailItem href="/home" icon="phosphorHouseBold" [current]="home()">Home</a>
+        <button cwAppRailItem icon="phosphorTrayBold" [badge]="unread()" badgeLabel="3 unread">
+          Inbox
         </button>
       </cw-app-rail-group>
       <cw-app-rail-footer>
         <button
           cwAppRailItem
           icon="phosphorMagnifyingGlassBold"
-          tooltip="Rechercher"
+          tooltip="Search"
           [shortcut]="['Ctrl', 'K']"
         >
-          Rechercher (Ctrl K)
+          Search (Ctrl K)
         </button>
-        <button cwAppRailItem icon="phosphorMoonBold" desktopOnly>Thème sombre</button>
+        <button cwAppRailItem icon="phosphorMoonBold" desktopOnly>Dark theme</button>
       </cw-app-rail-footer>
     </nav>
   `,
@@ -135,7 +135,7 @@ describe('CwAppRail', () => {
   });
 
   it('marks the current page and shows its filled icon', async () => {
-    const home: HTMLElement = item(host, 'Accueil');
+    const home: HTMLElement = item(host, 'Home');
     const icon: () => string | undefined = (): string | undefined =>
       fixture.debugElement
         .queryAll(By.directive(NgIcon))
@@ -153,19 +153,19 @@ describe('CwAppRail', () => {
   });
 
   it('writes the badge and reads it after the label', async () => {
-    const inbox: HTMLElement = item(host, 'Boîte de réception, 3 non lues');
-    expect(inbox.textContent.trim()).toMatch(/^Boîte de réception\s*, 3 non lues3$/);
+    const inbox: HTMLElement = item(host, 'Inbox, 3 unread');
+    expect(inbox.textContent.trim()).toMatch(/^Inbox\s*, 3 unread3$/);
 
     fixture.componentInstance.unread.set(null);
     await fixture.whenStable();
 
-    expect(inbox.getAttribute('aria-label')).toBe('Boîte de réception');
-    expect(inbox.textContent.trim()).toBe('Boîte de réception');
+    expect(inbox.getAttribute('aria-label')).toBe('Inbox');
+    expect(inbox.textContent.trim()).toBe('Inbox');
   });
 
   it('gives buttons type="button" and leaves links without a type', () => {
-    expect(item(host, 'Rechercher (Ctrl K)').getAttribute('type')).toBe('button');
-    expect(item(host, 'Accueil').hasAttribute('type')).toBe(false);
+    expect(item(host, 'Search (Ctrl K)').getAttribute('type')).toBe('button');
+    expect(item(host, 'Home').hasAttribute('type')).toBe(false);
   });
 
   it('shows the media of an item without icon before its hidden label', () => {
@@ -173,13 +173,13 @@ describe('CwAppRail', () => {
   });
 
   it('shows the tooltip text and its shortcut on keyboard focus', async () => {
-    const search: HTMLElement = item(host, 'Rechercher (Ctrl K)');
+    const search: HTMLElement = item(host, 'Search (Ctrl K)');
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
     search.focus();
     await fixture.whenStable();
 
     const bubble: Element | null = document.querySelector('[role="tooltip"]');
-    expect(bubble?.textContent).toContain('Rechercher');
+    expect(bubble?.textContent).toContain('Search');
     expect(bubble?.querySelectorAll('kbd').length).toBeGreaterThan(0);
 
     search.blur();
@@ -187,8 +187,8 @@ describe('CwAppRail', () => {
   });
 
   it('flags the groups and items kept out of the phone tab bar', () => {
-    expect(item(host, 'Thème sombre').getAttribute('data-desktop-only')).toBe('true');
-    expect(item(host, 'Accueil').hasAttribute('data-desktop-only')).toBe(false);
+    expect(item(host, 'Dark theme').getAttribute('data-desktop-only')).toBe('true');
+    expect(item(host, 'Home').hasAttribute('data-desktop-only')).toBe(false);
     expect(host.querySelector('cw-app-rail-group')?.getAttribute('data-desktop-only')).toBe('true');
     expect(host.querySelector('cw-app-rail-separator')?.getAttribute('aria-hidden')).toBe('true');
   });
@@ -206,7 +206,7 @@ describe('CwAppRail', () => {
         ?.classList.contains('max-md:group-data-[phone-layout=tab-bar]/rail:hidden'),
     ).toBe(true);
     expect(
-      item(host, 'Thème sombre').classList.contains(
+      item(host, 'Dark theme').classList.contains(
         'max-md:group-data-[phone-layout=tab-bar]/rail:hidden',
       ),
     ).toBe(true);
@@ -236,12 +236,12 @@ describe('CwAppRail', () => {
   });
 
   it('describes the item with what its tooltip adds to the label', () => {
-    const search: HTMLElement = item(host, 'Rechercher (Ctrl K)');
+    const search: HTMLElement = item(host, 'Search (Ctrl K)');
     const description: HTMLElement | null = document.getElementById(
       search.getAttribute('aria-describedby') ?? '',
     );
 
-    expect(description?.textContent).toBe('Rechercher, Ctrl K');
-    expect(item(host, 'Accueil').hasAttribute('aria-describedby')).toBe(false);
+    expect(description?.textContent).toBe('Search, Ctrl K');
+    expect(item(host, 'Home').hasAttribute('aria-describedby')).toBe(false);
   });
 });

@@ -9,7 +9,7 @@ import type { CwStatLabels } from './stat.types';
  *
  * @description
  * Texts of every stat below the injector: the ones given by `provideCwStatLabels`, over the
- * French defaults (`CW_STAT_LABELS`) when nothing is provided.
+ * English defaults (`CW_STAT_LABELS`) when nothing is provided.
  *
  * @type {InjectionToken<CwStatLabels>}
  */

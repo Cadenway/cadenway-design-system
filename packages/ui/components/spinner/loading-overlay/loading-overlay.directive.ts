@@ -25,7 +25,7 @@ import { CwLoadingVeil } from '../loading-veil/loading-veil.component';
  * "Surimpression").
  *
  * The host must be positioned (`relative`). Bind the wait: `<section class="relative"
- * [cwLoadingOverlay]="refreshing()" loadingLabel="Actualisation des tâches">`.
+ * [cwLoadingOverlay]="refreshing()" loadingLabel="Refreshing tasks">`.
  */
 @Directive({
   selector: '[cwLoadingOverlay]',
@@ -57,7 +57,7 @@ export class CwLoadingOverlay {
    * Accessible name supplied to the spinner inside the loading veil.
    *
    * @type {InputSignal<string>}
-   * @default 'Chargement'
+   * @default 'Loading'
    */
   public readonly loadingLabel: InputSignal<string> = input<string>(inject(SPINNER_LABELS).loading);
 

@@ -9,7 +9,7 @@ import type { CwQrCodeLabels } from './qr-code.types';
  * Function provideCwQrCodeLabels
  *
  * @description
- * Sets texts for the injector subtree, merged over parent and French defaults. The `ariaLabel`
+ * Sets texts for the injector subtree, merged over parent and English defaults. The `ariaLabel`
  * input overrides the provided value. A factory runs once in an injection context.
  *
  * @param {Partial<CwQrCodeLabels> | (() => Partial<CwQrCodeLabels>)} labels - Texts or a factory returning them.

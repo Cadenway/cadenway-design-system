@@ -6,7 +6,7 @@ import { CwMenuLabel } from '../menu-label/menu-label.component';
  * Component CwMenuGroup
  *
  * @description
- * A named part of a `cw-menu`, such as the « Afficher » checkboxes (DropdownMenu sheet of the Design System artifact): a `cw-menu-label` followed by items. Renders `role="group"`, named by its `cw-menu-label`. Separate groups with `cw-menu-separator`.
+ * A named part of a `cw-menu`, such as the “Show” checkboxes (DropdownMenu sheet of the Design System artifact): a `cw-menu-label` followed by items. Renders `role="group"`, named by its `cw-menu-label`. Separate groups with `cw-menu-separator`.
  */
 @Component({
   selector: 'cw-menu-group',

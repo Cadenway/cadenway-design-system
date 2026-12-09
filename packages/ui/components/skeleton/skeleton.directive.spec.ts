@@ -14,7 +14,7 @@ import type { CwSkeletonAnimation } from './skeleton.types';
 @Component({
   imports: [CwSkeleton],
   template: `
-    <div role="status" aria-busy="true" aria-label="Chargement des tâches">
+    <div role="status" aria-busy="true" aria-label="Loading tasks">
       <div cwSkeleton class="size-4 rounded-full"></div>
       <div cwSkeleton class="h-3.5 w-[62%]" [animation]="animation()"></div>
     </div>
@@ -46,7 +46,7 @@ describe('CwSkeleton', () => {
     );
     const shapes: Element[] = Array.from(container?.children ?? []);
 
-    expect(container?.getAttribute('aria-label')).toBe('Chargement des tâches');
+    expect(container?.getAttribute('aria-label')).toBe('Loading tasks');
     expect(shapes).toHaveLength(2);
     expect(shapes.every((shape) => shape.getAttribute('aria-hidden') === 'true')).toBe(true);
   });

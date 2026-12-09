@@ -4,27 +4,28 @@ import type { CwKbdLabels } from './kbd.types';
  * Constant CW_KBD_LABELS
  *
  * @description
- * French shortcut names from the Kbd sheet of the Design System artifact.
+ * English shortcut names, the keys of the Kbd sheet of the Design System artifact. An application
+ * in another language replaces them with `provideCwKbdLabels`.
  *
  * @type {CwKbdLabels}
  */
 export const CW_KBD_LABELS: CwKbdLabels = {
-  then: 'puis',
+  then: 'then',
   control: 'Ctrl',
-  controlSpoken: 'Contrôle',
-  commandSpoken: 'Commande',
-  shift: 'Maj',
-  shiftSpoken: 'Majuscule',
+  controlSpoken: 'Control',
+  commandSpoken: 'Command',
+  shift: 'Shift',
+  shiftSpoken: 'Shift',
   optionSpoken: 'Option',
   alt: 'Alt',
-  escape: 'Échap',
-  enter: 'Entrée',
+  escape: 'Esc',
+  enter: 'Enter',
   tab: 'Tab',
-  delete: 'Suppr',
-  backspace: 'Retour',
-  space: 'Espace',
-  upSpoken: 'Flèche haut',
-  downSpoken: 'Flèche bas',
-  leftSpoken: 'Flèche gauche',
-  rightSpoken: 'Flèche droite',
+  delete: 'Del',
+  backspace: 'Backspace',
+  space: 'Space',
+  upSpoken: 'Up arrow',
+  downSpoken: 'Down arrow',
+  leftSpoken: 'Left arrow',
+  rightSpoken: 'Right arrow',
 };

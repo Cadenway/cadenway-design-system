@@ -14,7 +14,7 @@ export type CwBlockKind = 'p' | 'h1' | 'h2' | 'h3' | 'li' | 'ol' | 'todo' | 'quo
  * Interface CwBlockType
  *
  * @description
- * An entry of the « / » menu: the block it inserts, its label, icon and Markdown hint.
+ * An entry of the “/” menu: the block it inserts, its label, icon and Markdown hint.
  */
 export interface CwBlockType {
   // #region Properties
@@ -33,7 +33,7 @@ export interface CwBlockType {
    * Property label
    *
    * @description
-   * Visible label (« Titre 1 »); the menu filters on it.
+   * Visible label (“Heading 1”); the menu filters on it.
    *
    * @type {string}
    * @readonly
@@ -97,7 +97,7 @@ export interface CwInlineMarkButton {
    * Property label
    *
    * @description
-   * Accessible name and tooltip (« Gras »).
+   * Accessible name and tooltip (“Bold”).
    *
    * @type {string}
    * @readonly
@@ -132,7 +132,7 @@ export interface CwInlineMarkButton {
  * Interface CwMentionPerson
  *
  * @description
- * A person offered after « @ »: inserted as `@[name](id)`.
+ * A person offered after “@”: inserted as `@[name](id)`.
  */
 export interface CwMentionPerson {
   // #region Properties
@@ -162,7 +162,7 @@ export interface CwMentionPerson {
    * Property role
    *
    * @description
-   * Short role shown on the right of the option (« Design »).
+   * Short role shown on the right of the option (“Design”).
    *
    * @type {string | undefined}
    * @readonly
@@ -186,7 +186,7 @@ export interface CwMentionPerson {
  * Type CwMentionSearch
  *
  * @description
- * Looks people up for the « @ » menu; the first emitted list is shown.
+ * Looks people up for the “@” menu; the first emitted list is shown.
  *
  * @type {(query: string) => Observable<readonly CwMentionPerson[]>}
  */
@@ -206,7 +206,7 @@ export type CwBlockEditorVariant = 'document' | 'field' | 'line';
  * Interface CwBlockEditorLabels
  *
  * @description
- * French texts of the editor, all overridable through `labels`.
+ * English default texts of the editor, all overridable through `labels`.
  */
 export interface CwBlockEditorLabels {
   // #region Properties
@@ -236,7 +236,7 @@ export interface CwBlockEditorLabels {
    * Property blockMenu
    *
    * @description
-   * Title of the « / » menu.
+   * Title of the “/” menu.
    *
    * @type {string}
    * @readonly
@@ -247,7 +247,7 @@ export interface CwBlockEditorLabels {
    * Property mentionMenu
    *
    * @description
-   * Title of the « @ » menu.
+   * Title of the “@” menu.
    *
    * @type {string}
    * @readonly
@@ -291,7 +291,7 @@ export interface CwBlockEditorLabels {
    * Property choose
    *
    * @description
-   * Keyboard help of the « @ » menu: the arrows.
+   * Keyboard help of the “@” menu: the arrows.
    *
    * @type {string}
    * @readonly
@@ -302,7 +302,7 @@ export interface CwBlockEditorLabels {
    * Property insert
    *
    * @description
-   * Keyboard help of the « @ » menu: Enter.
+   * Keyboard help of the “@” menu: Enter.
    *
    * @type {string}
    * @readonly

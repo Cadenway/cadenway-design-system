@@ -96,18 +96,18 @@ export const Variants: Story = {
     template: `
       <div class="grid gap-3">
         <div class="flex flex-wrap items-start gap-3">
-          <cw-bubble variant="default">Créer une sous-tâche</cw-bubble>
-          <cw-bubble variant="secondary">Je relis ce soir.</cw-bubble>
-          <cw-bubble variant="muted">Correctif en revue.</cw-bubble>
-          <cw-bubble variant="outline">Message transféré</cw-bubble>
-          <cw-bubble variant="ghost">Épinglé par Léa</cw-bubble>
+          <cw-bubble variant="default">Create a subtask</cw-bubble>
+          <cw-bubble variant="secondary">I’ll review it tonight.</cw-bubble>
+          <cw-bubble variant="muted">Fix in review.</cw-bubble>
+          <cw-bubble variant="outline">Forwarded message</cw-bubble>
+          <cw-bubble variant="ghost">Pinned by Léa</cw-bubble>
         </div>
         <div class="flex flex-wrap items-start gap-3">
-          <cw-bubble size="sm" variant="default">Créer une sous-tâche</cw-bubble>
-          <cw-bubble size="sm" variant="secondary">Je relis ce soir.</cw-bubble>
-          <cw-bubble size="sm" variant="muted">Correctif en revue.</cw-bubble>
-          <cw-bubble size="sm" variant="outline">Message transféré</cw-bubble>
-          <cw-bubble size="sm" variant="ghost">Épinglé par Léa</cw-bubble>
+          <cw-bubble size="sm" variant="default">Create a subtask</cw-bubble>
+          <cw-bubble size="sm" variant="secondary">I’ll review it tonight.</cw-bubble>
+          <cw-bubble size="sm" variant="muted">Fix in review.</cw-bubble>
+          <cw-bubble size="sm" variant="outline">Forwarded message</cw-bubble>
+          <cw-bubble size="sm" variant="ghost">Pinned by Léa</cw-bubble>
         </div>
       </div>`,
   }),
@@ -118,11 +118,11 @@ export const Tones: Story = {
   render: () => ({
     template: `
       <div class="flex flex-wrap items-start gap-3">
-        <cw-bubble tone="info" title="Lecture seule">Vous êtes invité sur ce fil.</cw-bubble>
-        <cw-bubble tone="success" title="Sous-tâche créée">CAD-492 ajoutée au sprint.</cw-bubble>
-        <cw-bubble tone="warning" title="Réponse tronquée">Limite de contexte atteinte.</cw-bubble>
-        <cw-bubble tone="error" title="Action impossible">Droits insuffisants sur cette liste.</cw-bubble>
-        <cw-bubble size="sm" tone="warning" title="Réponse tronquée">Limite de contexte atteinte.</cw-bubble>
+        <cw-bubble tone="info" title="Read-only">You are a guest in this thread.</cw-bubble>
+        <cw-bubble tone="success" title="Subtask created">CAD-492 added to the sprint.</cw-bubble>
+        <cw-bubble tone="warning" title="Truncated answer">Context limit reached.</cw-bubble>
+        <cw-bubble tone="error" title="Action not allowed">Insufficient permissions on this list.</cw-bubble>
+        <cw-bubble size="sm" tone="warning" title="Truncated answer">Context limit reached.</cw-bubble>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -145,14 +145,14 @@ export const Groups: Story = {
     template: `
       <div class="grid max-w-md gap-4">
         <cw-bubble-group>
-          <cw-bubble>La maquette est prête.</cw-bubble>
-          <cw-bubble>Vue semaine ajoutée.</cw-bubble>
-          <cw-bubble>Retours avant jeudi ?</cw-bubble>
+          <cw-bubble>The mockup is ready.</cw-bubble>
+          <cw-bubble>Week view added.</cw-bubble>
+          <cw-bubble>Feedback before Thursday?</cw-bubble>
         </cw-bubble-group>
         <cw-bubble-group>
-          <cw-bubble variant="secondary" align="end">Vu, merci.</cw-bubble>
-          <cw-bubble variant="secondary" align="end">Je regarde la vue semaine.</cw-bubble>
-          <cw-bubble variant="secondary" align="end">Retour jeudi matin.</cw-bubble>
+          <cw-bubble variant="secondary" align="end">Seen, thanks.</cw-bubble>
+          <cw-bubble variant="secondary" align="end">I’m looking at the week view.</cw-bubble>
+          <cw-bubble variant="secondary" align="end">Feedback Thursday morning.</cw-bubble>
         </cw-bubble-group>
       </div>`,
   }),
@@ -165,12 +165,12 @@ export const QuoteAndCode: Story = {
       <div class="grid max-w-md gap-3">
         <div class="flex justify-end">
           <cw-bubble variant="secondary" align="end">
-            <cw-bubble-quote author="Karim Benali">J'ai reproduit le bug : Excel ouvre le CSV en Windows-1252.</cw-bubble-quote>
-            Bien vu. On force l'UTF-8 avec BOM ?
+            <cw-bubble-quote author="Karim Benali">I reproduced the bug: Excel opens the CSV as Windows-1252.</cw-bubble-quote>
+            Good catch. Shall we force UTF-8 with a BOM?
           </cw-bubble>
         </div>
-        <cw-bubble><a href="#karim">@Karim Benali</a> ajoutez <code>charset=utf-8</code> à <code>Content-Type</code>.</cw-bubble>
-        <cw-bubble variant="default">Lancer <code>cadenway export --bom</code></cw-bubble>
+        <cw-bubble><a href="#karim">@Karim Benali</a> add <code>charset=utf-8</code> to <code>Content-Type</code>.</cw-bubble>
+        <cw-bubble variant="default">Run <code>cadenway export --bom</code></cw-bubble>
       </div>`,
   }),
 };
@@ -181,12 +181,12 @@ export const Reactions: Story = {
     props: { liked: true, clapped: false },
     template: `
       <cw-bubble>
-        Export corrigé et déployé.
+        Export fixed and deployed.
         <cw-bubble-reactions>
-          <button cwBubbleReaction icon="thumbs-up" label="D'accord" [count]="3" [(pressed)]="liked"></button>
+          <button cwBubbleReaction icon="thumbs-up" label="Agree" [count]="3" [(pressed)]="liked"></button>
           <button cwBubbleReaction icon="hands-clapping" label="Bravo" [count]="2" [(pressed)]="clapped"></button>
-          <button cwBubbleReaction icon="eyes" label="Je regarde" [count]="1"></button>
-          <button cwBubbleReaction icon="heart" label="J'aime" [count]="1"></button>
+          <button cwBubbleReaction icon="eyes" label="Looking" [count]="1"></button>
+          <button cwBubbleReaction icon="heart" label="Love" [count]="1"></button>
         </cw-bubble-reactions>
       </cw-bubble>`,
   }),
@@ -194,8 +194,8 @@ export const Reactions: Story = {
     const scope: { getByRole(role: string, options?: { name?: string }): HTMLElement } = within(
       light(canvasElement),
     );
-    const bravo: HTMLElement = scope.getByRole('button', { name: 'Bravo : 2' });
-    await expect(scope.getByRole('button', { name: "D'accord : 3, dont vous" })).toHaveAttribute(
+    const bravo: HTMLElement = scope.getByRole('button', { name: 'Bravo: 2' });
+    await expect(scope.getByRole('button', { name: 'Agree: 3, including you' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );

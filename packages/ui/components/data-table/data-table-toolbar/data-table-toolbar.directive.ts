@@ -4,7 +4,7 @@ import { Directive } from '@angular/core';
  * Directive CwDataTableToolbar
  *
  * @description
- * Marks the content projected above the grid: the view's toolbar and filter bar (DataTable sheets, "Barre d'outils"). The table only places it; its controls stay 32 px and the consumer's.
+ * Marks the content projected above the grid: the view's toolbar and filter bar (DataTable sheets, "Toolbar"). The table only places it; its controls stay 32 px and the consumer's.
  */
 @Directive({
   selector: '[cwDataTableToolbar]',

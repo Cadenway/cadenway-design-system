@@ -79,7 +79,7 @@ function emptyDraft(): CwTimeEntryDraft {
  * Component CwTimeEntryForm
  *
  * @description
- * The form that adds time by hand: shortcuts (« + 15 min » … « + 2 h »), a duration read as it is typed (« = 90 min »), a date, a note and « Facturable » (Time Tracker sheet of the Design System artifact). `cw-time-tracker` opens it in a popover under « Ajouter du temps »; it also works alone. The duration accepts every format of `parseDuration`, a bare number in minutes; an unreadable duration sets `aria-invalid` and writes « Format non reconnu : essayez « 1 h 30 » ou « 90 min ». » on Ajouter. Ajouter or Enter emits `submit` with the draft and empties the form; a shortcut emits `submit` at once with its duration; Annuler or Escape emits `cancel`. `[(value)]` is the draft (today, billable, no duration by default); the form is a Signal Forms value control and a `ControlValueAccessor`.
+ * The form that adds time by hand: shortcuts (“+ 15 min” … “+ 2 h”), a duration read as it is typed (“= 90 min”), a date, a note and “Billable” (Time Tracker sheet of the Design System artifact). `cw-time-tracker` opens it in a popover under “Add time”; it also works alone. The duration accepts every format of `parseDuration`, a bare number in minutes; an unreadable duration sets `aria-invalid` and writes “Unrecognized format: try ‘1 h 30’ or ‘90 min’.” on Add. Add or Enter emits `submit` with the draft and empties the form; a shortcut emits `submit` at once with its duration; Cancel or Escape emits `cancel`. `[(value)]` is the draft (today, billable, no duration by default); the form is a Signal Forms value control and a `ControlValueAccessor`.
  */
 @Component({
   selector: 'cw-time-entry-form',
@@ -159,7 +159,7 @@ export class CwTimeEntryForm implements FormValueControl<CwTimeEntryDraft>, Cont
    * Property cancel
    *
    * @description
-   * Emits on Annuler or Escape.
+   * Emits on Cancel or Escape.
    *
    * @type {OutputEmitterRef<void>}
    * @readonly

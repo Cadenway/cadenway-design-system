@@ -232,11 +232,11 @@ function colorOf(element: Element | null): string {
  * @type {CwKanbanColumn[]}
  */
 const columns: CwKanbanColumn[] = [
-  { id: 'todo', label: 'À faire', status: 'todo' },
-  { id: 'progress', label: 'En cours', status: 'progress' },
-  { id: 'blocked', label: 'Bloqué', status: 'blocked' },
-  { id: 'done', label: 'Terminé', status: 'done' },
-  { id: 'waiting', label: 'En attente', status: 'waiting' },
+  { id: 'todo', label: 'To do', status: 'todo' },
+  { id: 'progress', label: 'In progress', status: 'progress' },
+  { id: 'blocked', label: 'Blocked', status: 'blocked' },
+  { id: 'done', label: 'Done', status: 'done' },
+  { id: 'waiting', label: 'On hold', status: 'waiting' },
 ];
 
 /**
@@ -248,10 +248,10 @@ const columns: CwKanbanColumn[] = [
  * @type {CwKanbanLane[]}
  */
 const lanes: CwKanbanLane[] = [
-  { id: 'urgente', label: 'Urgente' },
-  { id: 'haute', label: 'Haute' },
-  { id: 'moyenne', label: 'Normale' },
-  { id: 'basse', label: 'Basse' },
+  { id: 'urgente', label: 'Urgent' },
+  { id: 'haute', label: 'High' },
+  { id: 'moyenne', label: 'Normal' },
+  { id: 'basse', label: 'Low' },
 ];
 
 /**
@@ -265,75 +265,75 @@ const lanes: CwKanbanLane[] = [
 const tasks: StoryTask[] = [
   {
     id: 'CAD-488',
-    name: 'Importer les espaces depuis un export JSON',
+    name: 'Import spaces from a JSON export',
     status: 'todo',
     priority: 'moyenne',
     tags: ['Import'],
-    due: '26 nov.',
+    due: 'Nov 26',
     assignees: ['Inès Duval', 'Léa Martin', 'Karim Benali', 'Samuel Roux'],
   },
   {
     id: 'CAD-485',
-    name: 'Ajouter les notifications par e-mail',
+    name: 'Add email notifications',
     status: 'todo',
     priority: 'basse',
     tags: [],
-    due: '24 nov.',
+    due: 'Nov 24',
     assignees: [],
   },
   {
     id: 'CAD-482',
-    name: "Corriger l'export CSV des tâches",
+    name: 'Fix the task CSV export',
     status: 'progress',
     priority: 'haute',
     tags: ['API'],
-    due: "Aujourd'hui",
+    due: 'Today',
     assignees: ['Léa Martin', 'Karim Benali'],
   },
   {
     id: 'CAD-479',
-    name: 'Maquetter la vue Calendrier',
+    name: 'Mock up the Calendar view',
     status: 'progress',
     priority: 'moyenne',
     tags: ['Design'],
-    due: '18 nov.',
+    due: 'Nov 18',
     assignees: ['Inès Duval'],
   },
   {
     id: 'CAD-471',
-    name: 'Migrer les pièces jointes vers un stockage compatible S3',
+    name: 'Move attachments to S3-compatible storage',
     status: 'progress',
     priority: 'urgente',
     tags: [],
-    due: '9 nov.',
+    due: 'Nov 9',
     late: true,
     assignees: ['Karim Benali'],
   },
   {
     id: 'CAD-466',
-    name: "Rédiger la doc d'installation Docker",
+    name: 'Write the Docker install guide',
     status: 'done',
     priority: 'basse',
     tags: ['Docs'],
-    due: '7 nov.',
+    due: 'Nov 7',
     assignees: ['Léa Martin'],
   },
   {
     id: 'CAD-462',
-    name: 'Corriger le tri des sous-tâches',
+    name: 'Fix subtask sorting',
     status: 'done',
     priority: 'moyenne',
     tags: [],
-    due: '5 nov.',
+    due: 'Nov 5',
     assignees: ['Samuel Roux'],
   },
   {
     id: 'CAD-458',
-    name: 'Valider le contrat du stockage',
+    name: 'Approve the storage contract',
     status: 'waiting',
     priority: 'moyenne',
     tags: [],
-    due: '30 nov.',
+    due: 'Nov 30',
     assignees: ['Inès Duval'],
   },
 ];
@@ -383,7 +383,7 @@ const props: typeof accessors & {
   priorityLabels: CW_PRIORITY_LABELS,
 };
 
-/* The card content, as the webapp's task card draws it (mockup `App.dc.html`, vue Tableau). */
+/* The card content, as the webapp's task card draws it (mockup `App.dc.html`, Board view). */
 /**
  * Constant CARD
  *
@@ -432,9 +432,9 @@ const CARD: string = `
  *
  * @type {string}
  */
-const NAME: string = `[ariaLabel]="'Tableau de Sprint 14' + (cwTheme === 'dark' ? ', thème sombre' : '')"`;
+const NAME: string = `[ariaLabel]="'Sprint 14 board' + (cwTheme === 'dark' ? ', dark theme' : '')"`;
 
-/** Detailed board: limit of 2 exceeded on « En cours », an empty column, « En attente » folded. */
+/** Detailed board: limit of 2 exceeded on “In progress”, an empty column, “On hold” folded. */
 export const Detailed: Story = {
   render: () => ({
     props: { ...props, collapsed: ['waiting'] },
@@ -443,7 +443,7 @@ export const Detailed: Story = {
         [itemLabel]="label" [dimmedBy]="done" [wipLimits]="limits" [columnWidth]="236"
         [collapsedColumns]="collapsed" class="w-full">
         ${CARD}
-        <ng-template cwKanbanEmpty><div class="text-sm font-medium">Aucune tâche bloquée</div></ng-template>
+        <ng-template cwKanbanEmpty><div class="text-sm font-medium">No blocked tasks</div></ng-template>
       </cw-kanban>`,
   }),
 };
@@ -517,7 +517,7 @@ export const DragPreview: Story = {
           window.matchMedia('(prefers-reduced-motion: reduce)').matches ? '0deg' : '1deg',
         );
         await expect(preview.textContent).toContain('CAD-488');
-        await expect(preview.textContent).toContain('Importer les espaces depuis un export JSON');
+        await expect(preview.textContent).toContain('Import spaces from a JSON export');
       } finally {
         document.dispatchEvent(mouse('mouseup', end));
       }
@@ -563,7 +563,7 @@ export const Compact: Story = {
   }),
 };
 
-/** A selected card: selected veil and stronger border, its name ends with « sélectionnée ». */
+/** A selected card: selected veil and stronger border, its name ends with “selected”. */
 export const Selected: Story = {
   render: () => ({
     props: { ...props, selection: ['CAD-482'] },
@@ -575,7 +575,7 @@ export const Selected: Story = {
   }),
 };
 
-/** Swimlanes by priority, compact; the « Haute » lane folded. */
+/** Swimlanes by priority, compact; the “High” lane folded. */
 export const Swimlanes: Story = {
   render: () => ({
     props: { ...props, folded: ['haute'] },
@@ -594,12 +594,14 @@ export const Swimlanes: Story = {
       findByRole: (role: string, options?: { name?: string | RegExp }) => Promise<HTMLElement>;
       queryByRole: (role: string) => HTMLElement | null;
     } = within(light(canvasElement));
-    const haute: HTMLElement = scope.getByRole('button', { name: /^Haute/ });
-    await expect(haute).toHaveAttribute('aria-expanded', 'false');
-    await userEvent.click(haute);
-    await expect(haute).toHaveAttribute('aria-expanded', 'true');
-    await waitFor(() => expect(scope.getByRole('list', { name: 'En cours, Haute' })).toBeVisible());
-    const chevron: HTMLElement | null = haute.querySelector('ng-icon');
+    const high: HTMLElement = scope.getByRole('button', { name: /^High/ });
+    await expect(high).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(high);
+    await expect(high).toHaveAttribute('aria-expanded', 'true');
+    await waitFor(() =>
+      expect(scope.getByRole('list', { name: 'In progress, High' })).toBeVisible(),
+    );
+    const chevron: HTMLElement | null = high.querySelector('ng-icon');
     await expect(chevron).not.toBeNull();
     await expect(colorOf(chevron)).toBe(tokenColor(light(canvasElement), 'muted-foreground'));
   },
@@ -628,7 +630,7 @@ export const ReadOnly: Story = {
   },
 };
 
-/** The quick add opens from « + », creates on Enter, stays open and closes on Escape. */
+/** The quick add opens from “+”, creates on Enter, stays open and closes on Escape. */
 export const QuickAdd: Story = {
   render: () => ({
     props: { ...props, created: [] as string[] },
@@ -644,10 +646,10 @@ export const QuickAdd: Story = {
       findByRole: (role: string, options?: { name?: string | RegExp }) => Promise<HTMLElement>;
       queryByRole: (role: string) => HTMLElement | null;
     } = within(light(canvasElement));
-    await userEvent.click(scope.getByRole('button', { name: 'Ajouter une tâche dans À faire' }));
-    const field: HTMLElement = await scope.findByRole('textbox', { name: 'Nom de la tâche' });
+    await userEvent.click(scope.getByRole('button', { name: 'Add task to To do' }));
+    const field: HTMLElement = await scope.findByRole('textbox', { name: 'Task name' });
     await waitFor(() => expect(field).toHaveFocus());
-    await userEvent.type(field, 'Préparer la démo du sprint{Enter}');
+    await userEvent.type(field, 'Prepare the sprint demo{Enter}');
     await expect(field).toHaveValue('');
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(scope.queryByRole('textbox')).toBeNull());
@@ -675,7 +677,7 @@ export const KeyboardMove: Story = {
     await userEvent.keyboard(' ');
     await expect(card).toHaveAttribute('data-grabbed');
     await userEvent.keyboard('{ArrowRight}');
-    const blocked: HTMLElement = scope.getByRole('list', { name: 'Bloqué' });
+    const blocked: HTMLElement = scope.getByRole('list', { name: 'Blocked' });
     await userEvent.keyboard('{ArrowRight}');
     await waitFor(() =>
       expect(within(blocked).getByRole('article', { name: /^CAD-488/ })).toHaveFocus(),
@@ -687,7 +689,7 @@ export const KeyboardMove: Story = {
   },
 };
 
-/** Loading: a skeleton per column, named « Chargement du tableau ». */
+/** Loading: a skeleton per column, named “Loading board”. */
 export const Loading: Story = {
   render: () => ({
     props,
@@ -699,7 +701,7 @@ export const Loading: Story = {
     const scope: { getByRole: (role: string, options?: { name?: string }) => HTMLElement } = within(
       light(canvasElement),
     );
-    await expect(scope.getByRole('status', { name: 'Chargement du tableau' })).toHaveAttribute(
+    await expect(scope.getByRole('status', { name: 'Loading board' })).toHaveAttribute(
       'aria-busy',
       'true',
     );
@@ -707,7 +709,7 @@ export const Loading: Story = {
 };
 
 /**
- * Add requests without the quick add (`quickAdd=false`): « + », the footer and N emit
+ * Add requests without the quick add (`quickAdd=false`): “+”, the footer and N emit
  * `addRequest`, so the application opens its own creation dialog with the column's status.
  */
 export const AddRequest: Story = {
@@ -727,7 +729,7 @@ export const AddRequest: Story = {
       getByText: (text: string) => HTMLElement;
       queryByRole: (role: string) => HTMLElement | null;
     } = within(light(canvasElement));
-    await userEvent.click(scope.getByRole('button', { name: 'Ajouter une tâche dans En cours' }));
+    await userEvent.click(scope.getByRole('button', { name: 'Add task to In progress' }));
     await waitFor(() => expect(scope.getByText('Requested: progress')).toBeVisible());
     await expect(scope.queryByRole('textbox')).toBeNull();
   },
@@ -736,7 +738,7 @@ export const AddRequest: Story = {
 /**
  * Card and column menus (mockup `App.dc.html`, task menu and column menu): a right click,
  * Shift + F10 or the Menu key on a card opens the card menu; a right click in a column opens the
- * column menu, also reached from the « … » button of the `cwKanbanColumnMenu` header slot.
+ * column menu, also reached from the “…” button of the `cwKanbanColumnMenu` header slot.
  */
 export const ContextMenus: Story = {
   render: () => ({
@@ -749,18 +751,18 @@ export const ContextMenus: Story = {
         ${CARD}
         <ng-template cwKanbanColumnMenu let-column>
           <button cwButton variant="ghost" size="icon-xs" class="text-muted-foreground"
-            [attr.aria-label]="'Actions de la colonne ' + column.label" [cwMenuTriggerFor]="columnMenu">
+            [attr.aria-label]="'Column actions: ' + column.label" [cwMenuTriggerFor]="columnMenu">
             <ng-icon name="phosphorDotsThreeBold" aria-hidden="true" />
           </button>
         </ng-template>
       </cw-kanban>
-      <cw-menu #cardMenu ariaLabel="Actions de la tâche">
-        <button cwMenuItem (triggered)="picked = 'Ouvrir ' + cardMenu.data()?.id">Ouvrir</button>
-        <button cwMenuItem (triggered)="picked = 'Copier le lien ' + cardMenu.data()?.id">Copier le lien</button>
+      <cw-menu #cardMenu ariaLabel="Task actions">
+        <button cwMenuItem (triggered)="picked = 'Open ' + cardMenu.data()?.id">Open</button>
+        <button cwMenuItem (triggered)="picked = 'Copy link ' + cardMenu.data()?.id">Copy link</button>
       </cw-menu>
-      <cw-menu #columnMenu ariaLabel="Actions de la colonne">
-        <button cwMenuItem (triggered)="picked = 'Nouvelle tâche dans « ' + columnMenu.data()?.label + ' »'">Nouvelle tâche dans la colonne</button>
-        <button cwMenuItem (triggered)="picked = 'Masquer ' + columnMenu.data()?.label">Masquer la colonne</button>
+      <cw-menu #columnMenu ariaLabel="Column actions">
+        <button cwMenuItem (triggered)="picked = 'New task in “' + columnMenu.data()?.label + '”'">New task in column</button>
+        <button cwMenuItem (triggered)="picked = 'Hide ' + columnMenu.data()?.label">Hide column</button>
       </cw-menu>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -774,15 +776,15 @@ export const ContextMenus: Story = {
     const card: HTMLElement = scope.getByRole('article', { name: /^CAD-482/ });
     card.focus();
     await userEvent.keyboard('{Shift>}{F10}{/Shift}');
-    const open: HTMLElement = await page.findByRole('menuitem', { name: 'Ouvrir' });
+    const open: HTMLElement = await page.findByRole('menuitem', { name: 'Open' });
     await waitFor(() => expect(open).toHaveFocus());
     await userEvent.keyboard('{Enter}');
-    await waitFor(() => expect(scope.getByText('Last action: Ouvrir CAD-482')).toBeVisible());
+    await waitFor(() => expect(scope.getByText('Last action: Open CAD-482')).toBeVisible());
   },
 };
 
 /**
- * Card actions slot (`cwKanbanCardActions`): a « … » button over each card's top right corner,
+ * Card actions slot (`cwKanbanCardActions`): a “…” button over each card's top right corner,
  * shown on hover or focus and always on a touch screen, that opens the card menu on its card
  * (`openMenu`). It sits beside the focusable card, so it is not a nested control and its click
  * does not open the card; only the card holding the tab stop puts it in the tab order.
@@ -797,16 +799,16 @@ export const CardActions: Story = {
         ${CARD}
         <ng-template cwKanbanCardActions let-task let-openMenu="openMenu" let-tabIndex="tabIndex">
           <button cwButton variant="ghost" size="icon-xs" class="text-muted-foreground"
-            aria-haspopup="menu" [tabindex]="tabIndex" [attr.aria-label]="'Actions de ' + task.id"
+            aria-haspopup="menu" [tabindex]="tabIndex" [attr.aria-label]="'Actions for ' + task.id"
             (click)="openMenu($any($event.currentTarget))"
             (keydown.enter)="$event.preventDefault(); openMenu($any($event.currentTarget), true)">
             <ng-icon name="phosphorDotsThreeBold" aria-hidden="true" />
           </button>
         </ng-template>
       </cw-kanban>
-      <cw-menu #cardMenu ariaLabel="Actions de la tâche">
-        <button cwMenuItem (triggered)="picked = 'Ouvrir ' + cardMenu.data()?.id">Ouvrir</button>
-        <button cwMenuItem (triggered)="picked = 'Copier le lien ' + cardMenu.data()?.id">Copier le lien</button>
+      <cw-menu #cardMenu ariaLabel="Task actions">
+        <button cwMenuItem (triggered)="picked = 'Open ' + cardMenu.data()?.id">Open</button>
+        <button cwMenuItem (triggered)="picked = 'Copy link ' + cardMenu.data()?.id">Copy link</button>
       </cw-menu>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -817,17 +819,15 @@ export const CardActions: Story = {
     const page: {
       findByRole: (role: string, options?: { name?: string }) => Promise<HTMLElement>;
     } = within(document.body);
-    const trigger: HTMLElement = scope.getByRole('button', { name: 'Actions de CAD-482' });
-    // Escape gives the focus back to the « … » button, the element handed to `openMenu`.
+    const trigger: HTMLElement = scope.getByRole('button', { name: 'Actions for CAD-482' });
+    // Escape gives the focus back to the “…” button, the element handed to `openMenu`.
     await userEvent.click(trigger);
-    await page.findByRole('menuitem', { name: 'Ouvrir' });
+    await page.findByRole('menuitem', { name: 'Open' });
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(trigger).toHaveFocus());
     await userEvent.click(trigger);
-    await userEvent.click(await page.findByRole('menuitem', { name: 'Copier le lien' }));
-    await waitFor(() =>
-      expect(scope.getByText('Last action: Copier le lien CAD-482')).toBeVisible(),
-    );
+    await userEvent.click(await page.findByRole('menuitem', { name: 'Copy link' }));
+    await waitFor(() => expect(scope.getByText('Last action: Copy link CAD-482')).toBeVisible());
   },
 };
 
@@ -842,29 +842,29 @@ export const CardActions: Story = {
 const longTasks: StoryTask[] = [
   {
     id: 'CAD-471',
-    name: 'Migrer les pièces jointes vers un stockage compatible S3 et reprendre les envois interrompus',
+    name: 'Move attachments to S3-compatible storage and resume interrupted uploads',
     status: 'progress',
     priority: 'urgente',
     tags: ['API'],
-    due: '9 nov.',
+    due: 'Nov 9',
     assignees: ['Karim Benali', 'Léa Martin'],
   },
   {
     id: 'CAD-488',
-    name: 'Importer les espaces, les listes et les tâches depuis un export JSON',
+    name: 'Import spaces, lists and tasks from a JSON export',
     status: 'todo',
     priority: 'moyenne',
     tags: ['Import'],
-    due: '26 nov.',
+    due: 'Nov 26',
     assignees: ['Inès Duval'],
   },
   {
     id: 'CAD-1482',
-    name: "Corriger l'export CSV des tâches quand le nom contient un point-virgule",
+    name: 'Fix the task CSV export when a name has a semicolon',
     status: 'progress',
     priority: 'haute',
     tags: [],
-    due: '28 nov.',
+    due: 'Nov 28',
     assignees: [],
   },
 ];
@@ -1003,14 +1003,14 @@ async function expectActionsBesideContent(canvasElement: HTMLElement): Promise<v
  * Constant LONG_ACTIONS
  *
  * @description
- * Card actions slot with one ghost « … » button.
+ * Card actions slot with one ghost “…” button.
  *
  * @type {string}
  */
 const LONG_ACTIONS: string = `
   <ng-template cwKanbanCardActions let-task let-openMenu="openMenu" let-tabIndex="tabIndex">
     <button cwButton variant="ghost" size="icon-xs" class="text-muted-foreground"
-      aria-haspopup="menu" [tabindex]="tabIndex" [attr.aria-label]="'Actions de ' + task.id"
+      aria-haspopup="menu" [tabindex]="tabIndex" [attr.aria-label]="'Actions for ' + task.id"
       (click)="openMenu($any($event.currentTarget))">
       <ng-icon name="phosphorDotsThreeBold" aria-hidden="true" />
     </button>
@@ -1018,7 +1018,7 @@ const LONG_ACTIONS: string = `
 
 /**
  * Long names and the widest priority words in the narrowest columns (200 px) with the card actions
- * slot: the « … » button keeps its own room at the end of the first row, beside the priority.
+ * slot: the “…” button keeps its own room at the end of the first row, beside the priority.
  */
 export const CardActionsLongNames: Story = {
   render: () => ({
@@ -1030,8 +1030,8 @@ export const CardActionsLongNames: Story = {
         ${CARD}
         ${LONG_ACTIONS}
       </cw-kanban>
-      <cw-menu #cardMenu ariaLabel="Actions de la tâche">
-        <button cwMenuItem>Ouvrir</button>
+      <cw-menu #cardMenu ariaLabel="Task actions">
+        <button cwMenuItem>Open</button>
       </cw-menu>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -1053,8 +1053,8 @@ export const CardActionsTextOnly: Story = {
         <ng-template cwKanbanCard [cwKanbanCardOf]="tasks" let-task>{{ task.name }}</ng-template>
         ${LONG_ACTIONS}
       </cw-kanban>
-      <cw-menu #cardMenu ariaLabel="Actions de la tâche">
-        <button cwMenuItem>Ouvrir</button>
+      <cw-menu #cardMenu ariaLabel="Task actions">
+        <button cwMenuItem>Open</button>
       </cw-menu>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -1084,8 +1084,8 @@ export const CardActionsShortFirstRow: Story = {
         </ng-template>
         ${LONG_ACTIONS}
       </cw-kanban>
-      <cw-menu #cardMenu ariaLabel="Actions de la tâche">
-        <button cwMenuItem>Ouvrir</button>
+      <cw-menu #cardMenu ariaLabel="Task actions">
+        <button cwMenuItem>Open</button>
       </cw-menu>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -1104,8 +1104,8 @@ export const CardActionsCompact: Story = {
         ${CARD}
         ${LONG_ACTIONS}
       </cw-kanban>
-      <cw-menu #cardMenu ariaLabel="Actions de la tâche">
-        <button cwMenuItem>Ouvrir</button>
+      <cw-menu #cardMenu ariaLabel="Task actions">
+        <button cwMenuItem>Open</button>
       </cw-menu>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -1192,7 +1192,7 @@ async function expectDropIntoEmptyColumn(canvasElement: HTMLElement): Promise<vo
   await userEvent.keyboard(' ');
   await expect(card).toHaveAttribute('data-grabbed');
   await userEvent.keyboard('{ArrowRight}');
-  const blocked: HTMLElement = scope.getByRole('list', { name: 'Bloqué' });
+  const blocked: HTMLElement = scope.getByRole('list', { name: 'Blocked' });
   await waitFor(() =>
     expect(within(blocked).getByRole('article', { name: /^CAD-488/ })).toHaveFocus(),
   );
@@ -1206,7 +1206,7 @@ async function expectDropIntoEmptyColumn(canvasElement: HTMLElement): Promise<vo
  * Constant emptyColumnsProps
  *
  * @description
- * Board data of the empty column stories: « À faire » keeps its cards, « Bloqué » and « Terminé » are empty.
+ * Board data of the empty column stories: “To do” keeps its cards, “Blocked” and “Done” are empty.
  *
  * @type {typeof props & { emptyColumns: CwKanbanColumn[]; todoTasks: StoryTask[] }}
  */
@@ -1247,13 +1247,13 @@ export const EmptyColumnsShort: Story = {
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     await expectEmptyStatesAtTop(canvasElement);
     const board: HTMLElement = light(canvasElement);
-    const list: HTMLElement = within(board).getByRole('list', { name: 'Bloqué' });
+    const list: HTMLElement = within(board).getByRole('list', { name: 'Blocked' });
     const footer: HTMLElement | null =
       list.closest('cw-kanban-column')?.querySelector(':scope > button[data-kanban-add]') ?? null;
     if (!footer) throw new Error('Empty column footer missing');
     await userEvent.click(footer);
     const field: HTMLElement = await within(board).findByRole('textbox', {
-      name: 'Nom de la tâche',
+      name: 'Task name',
     });
     await waitFor(() => expect(field).toHaveFocus());
     await userEvent.keyboard('{Escape}');
@@ -1350,9 +1350,9 @@ export const EmptyColumnShortFrame: Story = {
           <p cwKanbanToolbar class="text-sm text-muted-foreground" aria-live="polite">Requested: {{ requested || '—' }}</p>
           ${CARD}
           <ng-template cwKanbanEmpty>
-            <div class="text-sm font-medium">Aucune tâche bloquée pour le moment</div>
-            <p class="text-xs/relaxed text-muted-foreground">Quand une tâche est bloquée par une autre, elle apparaît ici avec la raison du blocage et la personne à contacter. Glissez une carte ici ou créez-en une.</p>
-            <p class="text-xs/relaxed text-muted-foreground">{{ 'IdentifiantNonSécable'.repeat(12) }}</p>
+            <div class="text-sm font-medium">No blocked tasks for now</div>
+            <p class="text-xs/relaxed text-muted-foreground">When a task is blocked by another, it shows here with the reason and who to contact. Drag a card here or create one.</p>
+            <p class="text-xs/relaxed text-muted-foreground">{{ 'UnbreakableIdentifier'.repeat(12) }}</p>
           </ng-template>
         </cw-kanban>
       </div>`,
@@ -1438,7 +1438,7 @@ export const LongColumnName: Story = {
   render: () => ({
     props: {
       ...props,
-      longName: 'DéploiementSansCoupure'.repeat(10),
+      longName: 'ZeroDowntimeDeployment'.repeat(10),
       none: [] as StoryTask[],
     },
     template: `
@@ -1454,16 +1454,16 @@ export const LongColumnName: Story = {
       getByText: (text: RegExp) => HTMLElement;
     } = within(light(canvasElement));
     const folded: HTMLElement = scope.getByRole('button', {
-      name: /Dépli.*DéploiementSansCoupure/,
+      name: /Expand.*ZeroDowntimeDeployment/,
     });
-    const label: HTMLElement = within(folded).getByText(/DéploiementSansCoupure/);
+    const label: HTMLElement = within(folded).getByText(/ZeroDowntimeDeployment/);
     await expect(label.scrollHeight).toBeGreaterThan(label.clientHeight);
     await expect(getComputedStyle(label).textOverflow).toBe('ellipsis');
     await expect(label.getBoundingClientRect().bottom).toBeLessThanOrEqual(
       folded.getBoundingClientRect().bottom,
     );
     await userEvent.click(folded);
-    const openLabel: HTMLElement = scope.getByText(/DéploiementSansCoupure/);
+    const openLabel: HTMLElement = scope.getByText(/ZeroDowntimeDeployment/);
     await expect(openLabel).toHaveAttribute('title', label.textContent);
   },
 };

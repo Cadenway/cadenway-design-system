@@ -5,7 +5,7 @@ import { Component } from '@angular/core';
  * @class CwInputGroupText
  *
  * @description
- * A text complement in an addon: prefix (`https://`), suffix, unit (« heures »), counter. A field
+ * A text complement in an addon: prefix (`https://`), suffix, unit (“hours”), counter. A field
  * after a start text prefix sits 2 px from it.
  */
 @Component({

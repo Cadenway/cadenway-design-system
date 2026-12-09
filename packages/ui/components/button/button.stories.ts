@@ -77,29 +77,29 @@ export const Variants: Story = {
   render: () => ({
     template: `
       <div class="flex flex-wrap items-center gap-2">
-        <button cwButton><ng-icon name="phosphorPlusBold" /> Créer une tâche</button>
-        <button cwButton variant="outline"><ng-icon name="phosphorFunnelSimpleBold" /> Filtrer</button>
-        <button cwButton variant="secondary">Dupliquer</button>
-        <button cwButton variant="ghost">Annuler</button>
-        <button cwButton variant="destructive"><ng-icon name="phosphorTrashBold" /> Supprimer la liste</button>
-        <a cwButton variant="link" href="#aide">Voir l'aide</a>
+        <button cwButton><ng-icon name="phosphorPlusBold" /> Create task</button>
+        <button cwButton variant="outline"><ng-icon name="phosphorFunnelSimpleBold" /> Filter</button>
+        <button cwButton variant="secondary">Duplicate</button>
+        <button cwButton variant="ghost">Cancel</button>
+        <button cwButton variant="destructive"><ng-icon name="phosphorTrashBold" /> Delete list</button>
+        <a cwButton variant="link" href="#help">View help</a>
       </div>`,
   }),
 };
 
 /** An outline toggle: pressed (`aria-pressed="true"`), it turns violet (mockup `App.dc.html`, the
- *  « Jalons » filter of a list); a click flips it. */
+ *  “Milestones” filter of a list); a click flips it. */
 export const PressedOutline: Story = {
   render: () => ({
     props: { pressed: true },
     template: `
       <button cwButton variant="outline" [attr.aria-pressed]="pressed" (click)="pressed = !pressed">
-        <ng-icon name="phosphorFunnelSimpleBold" /> Jalons
+        <ng-icon name="phosphorFunnelSimpleBold" /> Milestones
       </button>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const toggle: HTMLElement = within(light(canvasElement)).getByRole('button', {
-      name: 'Jalons',
+      name: 'Milestones',
     });
     await expect(toggle).toHaveAttribute('aria-pressed', 'true');
     await expect(getComputedStyle(toggle).backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
@@ -113,16 +113,16 @@ export const Sizes: Story = {
   render: () => ({
     template: `
       <div class="flex flex-wrap items-center gap-2">
-        <button cwButton variant="outline" size="xs">Très petit</button>
-        <button cwButton variant="outline" size="sm">Petit</button>
-        <button cwButton variant="outline">Par défaut</button>
-        <button cwButton variant="outline" size="lg">Grand</button>
+        <button cwButton variant="outline" size="xs">Extra small</button>
+        <button cwButton variant="outline" size="sm">Small</button>
+        <button cwButton variant="outline">Default</button>
+        <button cwButton variant="outline" size="lg">Large</button>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <button cwButton variant="ghost" size="icon-xs" aria-label="Plus d'actions (très petit)"><ng-icon name="phosphorDotsThreeBold" /></button>
-        <button cwButton variant="ghost" size="icon-sm" aria-label="Plus d'actions (petit)"><ng-icon name="phosphorDotsThreeBold" /></button>
-        <button cwButton variant="ghost" size="icon" aria-label="Plus d'actions"><ng-icon name="phosphorDotsThreeBold" /></button>
-        <button cwButton variant="ghost" size="icon-lg" aria-label="Plus d'actions (grand)"><ng-icon name="phosphorDotsThreeBold" /></button>
+        <button cwButton variant="ghost" size="icon-xs" aria-label="More actions (extra small)"><ng-icon name="phosphorDotsThreeBold" /></button>
+        <button cwButton variant="ghost" size="icon-sm" aria-label="More actions (small)"><ng-icon name="phosphorDotsThreeBold" /></button>
+        <button cwButton variant="ghost" size="icon" aria-label="More actions"><ng-icon name="phosphorDotsThreeBold" /></button>
+        <button cwButton variant="ghost" size="icon-lg" aria-label="More actions (large)"><ng-icon name="phosphorDotsThreeBold" /></button>
       </div>`,
   }),
 };
@@ -132,13 +132,13 @@ export const Loading: Story = {
   render: () => ({
     template: `
       <div class="flex flex-wrap items-center gap-2">
-        <button cwButton loading><ng-icon name="phosphorPlusBold" /> Créer une tâche</button>
-        <button cwButton variant="outline" loading>Enregistrer</button>
+        <button cwButton loading><ng-icon name="phosphorPlusBold" /> Create task</button>
+        <button cwButton variant="outline" loading>Save</button>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const button: HTMLElement = within(light(canvasElement)).getByRole('button', {
-      name: /Enregistrer/,
+      name: /Save/,
     });
 
     await expect(button).toHaveAttribute('aria-busy', 'true');
@@ -152,17 +152,17 @@ export const Disabled: Story = {
   render: () => ({
     template: `
       <div class="flex flex-wrap items-center gap-2">
-        <button cwButton disabled>Créer une tâche</button>
-        <button cwButton variant="outline" disabled>Filtrer</button>
-        <a cwButton variant="link" href="#aide" disabled>Voir l'aide</a>
+        <button cwButton disabled>Create task</button>
+        <button cwButton variant="outline" disabled>Filter</button>
+        <a cwButton variant="link" href="#help" disabled>View help</a>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: { getByRole(role: string, options?: { name?: string | RegExp }): HTMLElement } =
       within(light(canvasElement));
 
-    await expect(scope.getByRole('button', { name: 'Créer une tâche' })).toBeDisabled();
-    await expect(scope.getByRole('link', { name: "Voir l'aide" })).toHaveAttribute(
+    await expect(scope.getByRole('button', { name: 'Create task' })).toBeDisabled();
+    await expect(scope.getByRole('link', { name: 'View help' })).toHaveAttribute(
       'aria-disabled',
       'true',
     );
@@ -175,16 +175,16 @@ export const Keyboard: Story = {
     props: { count: 0 },
     template: `
       <div class="flex items-center gap-3">
-        <button cwButton (click)="count = count + 1">Créer une tâche</button>
-        <span class="text-sm text-muted-foreground" role="status">{{ count }} créée(s)</span>
+        <button cwButton (click)="count = count + 1">Create task</button>
+        <span class="text-sm text-muted-foreground" role="status">{{ count }} created</span>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: { getByRole(role: string, options?: { name?: string | RegExp }): HTMLElement } =
       within(light(canvasElement));
     await userEvent.tab();
-    await expect(scope.getByRole('button', { name: 'Créer une tâche' })).toHaveFocus();
+    await expect(scope.getByRole('button', { name: 'Create task' })).toHaveFocus();
     await userEvent.keyboard('{Enter}');
-    await expect(scope.getByRole('status')).toHaveTextContent('1 créée(s)');
+    await expect(scope.getByRole('status')).toHaveTextContent('1 created');
   },
 };

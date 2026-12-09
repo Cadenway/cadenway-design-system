@@ -15,15 +15,15 @@ import { CwButtonGroup } from '../button-group.component';
 @Component({
   imports: [CwButton, CwButtonGroup, CwButtonGroupSeparator],
   template: `
-    <cw-button-group ariaLabel="Créer">
-      <button cwButton>Créer une tâche</button>
+    <cw-button-group ariaLabel="Create">
+      <button cwButton>Create task</button>
       <cw-button-group-separator />
-      <button cwButton size="icon" aria-label="Modèles de tâche"></button>
+      <button cwButton size="icon" aria-label="Task templates"></button>
     </cw-button-group>
-    <cw-button-group ariaLabel="Ordre" orientation="vertical">
-      <button cwButton variant="outline" size="icon" aria-label="Monter"></button>
+    <cw-button-group ariaLabel="Order" orientation="vertical">
+      <button cwButton variant="outline" size="icon" aria-label="Move up"></button>
       <cw-button-group-separator />
-      <button cwButton variant="outline" size="icon" aria-label="Descendre"></button>
+      <button cwButton variant="outline" size="icon" aria-label="Move down"></button>
     </cw-button-group>
   `,
 })
@@ -60,8 +60,8 @@ describe('CwButtonGroupSeparator', () => {
   });
 
   it('orients the separator across its group', () => {
-    const horizontal: Element | null = group(host, 'Créer').querySelector('[role="separator"]');
-    const vertical: Element | null = group(host, 'Ordre').querySelector('[role="separator"]');
+    const horizontal: Element | null = group(host, 'Create').querySelector('[role="separator"]');
+    const vertical: Element | null = group(host, 'Order').querySelector('[role="separator"]');
 
     expect(horizontal?.getAttribute('aria-orientation')).toBe('vertical');
     expect(vertical?.getAttribute('aria-orientation')).toBe('horizontal');

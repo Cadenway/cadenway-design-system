@@ -18,12 +18,12 @@ import type { CwQrCodeErrorCorrection, CwQrCodeLabels } from './qr-code.types';
  *
  * @description
  * Draws a QR Code for a text, such as the `otpauth://` URI an authenticator app scans during the
- * two-step verification setup (mockup `Compte.dc.html`, « Scannez ce code avec votre application »).
+ * two-step verification setup (mockup `Compte.dc.html`, the authenticator setup step).
  * The symbol is encoded in the browser by the entry point's own encoder (byte mode, UTF-8, with the
  * UTF-8 ECI header when the text is not pure ASCII, the smallest version from 1 to 40, all eight
  * masks scored); no runtime dependency is added.
  *
- * It is one SVG image (`role="img"`) named by `ariaLabel` (« Code QR » by default, replaceable with
+ * It is one SVG image (`role="img"`) named by `ariaLabel` (“QR code” by default, replaceable with
  * `provideCwQrCodeLabels`); give it a name that says what scanning does when the page does not.
  * The dark modules form a single path inside a quiet zone of `margin` modules (4, the minimum
  * ISO/IEC 18004 asks for), with `shape-rendering="crispEdges"`. Scanners need dark modules on a
@@ -52,7 +52,7 @@ export class CwQrCode {
    * @readonly
    *
    * @description
-   * Texts provided for this injector by `provideCwQrCodeLabels`, French by default.
+   * Texts provided for this injector by `provideCwQrCodeLabels`, English by default.
    *
    * @type {CwQrCodeLabels}
    */

@@ -28,7 +28,7 @@ const ANIMATIONS: Record<CwSkeletonAnimation, string> = {
  *
  * Put it on a `<div>` and give its size and shape with the native `class` (`h-3.5 w-[62%]`,
  * `size-6 rounded-full`; `rounded-md` by default). Each shape is `aria-hidden`: the container says
- * what loads (`aria-busy="true"` and a label such as « Chargement des tâches »). Show it only for
+ * what loads (`aria-busy="true"` and a label such as “Loading tasks”). Show it only for
  * waits over 300 ms and replace it by the content without a fade. One animation per screen:
  * `pulse` mostly, `shimmer` for large blocks, `none` inside an area that already animates.
  */

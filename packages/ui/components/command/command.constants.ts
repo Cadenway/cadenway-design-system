@@ -28,19 +28,20 @@ export const cwCommandFuzzyFilter: CwCommandFilter = (
  * Constant CW_COMMAND_LABELS
  *
  * @description
- * Default texts from the Command sheet of the Design System artifact.
+ * English default texts of the Command sheet of the Design System artifact, replaced with
+ * `provideCwCommandLabels`.
  *
  * @type {CwCommandLabels}
  */
 export const CW_COMMAND_LABELS: CwCommandLabels = {
-  dialogLabel: 'Palette de commandes',
-  emptyText: 'Aucun résultat pour « {search} »',
-  navigateLabel: 'naviguer',
-  runLabel: 'ouvrir',
-  closeLabel: 'fermer',
-  listLabel: 'Résultats',
-  loadingLabel: 'Recherche…',
-  resultsNone: 'Aucun résultat',
-  resultsOne: '1 résultat',
-  resultsMany: (count: number) => `${String(count)} résultats`,
+  dialogLabel: 'Command palette',
+  emptyText: 'No results for “{search}”',
+  navigateLabel: 'navigate',
+  runLabel: 'open',
+  closeLabel: 'close',
+  listLabel: 'Results',
+  loadingLabel: 'Searching…',
+  resultsNone: 'No results',
+  resultsOne: '1 result',
+  resultsMany: (count: number) => `${String(count)} results`,
 };

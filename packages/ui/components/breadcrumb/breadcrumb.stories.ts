@@ -24,8 +24,8 @@ import { CwBreadcrumb } from './breadcrumb.component';
  * @description
  * Breadcrumb, every state of its sheet in the Design System artifact, in the light and the dark
  * theme. Each trail is named after its theme: two navigations of a page never share a name. The
- * menus of « … » and of a level with a menu open in the real overlay, attached to the body. Copy
- * from the sheet ("Dans Cadenway").
+ * menus of “…” and of a level with a menu open in the real overlay, attached to the body. Copy
+ * from the sheet ("In Cadenway").
  *
  * @type {Meta}
  */
@@ -91,21 +91,21 @@ function light(canvasElement: HTMLElement): HTMLElement {
 export const Default: Story = {
   render: () => ({
     template: `
-      <nav cwBreadcrumb ariaLabel="Fil d'Ariane {{ cwTheme }}">
-        <a cwBreadcrumbLink href="#">Produit</a>
+      <nav cwBreadcrumb ariaLabel="Breadcrumb {{ cwTheme }}">
+        <a cwBreadcrumbLink href="#">Product</a>
         <a cwBreadcrumbLink href="#">Sprint 14</a>
         <span cwBreadcrumbPage>CAD-482</span>
       </nav>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const nav: HTMLElement = within(light(canvasElement)).getByRole('navigation', {
-      name: "Fil d'Ariane light",
+      name: 'Breadcrumb light',
     });
     await expect(within(nav).getAllByRole('listitem')).toHaveLength(3);
     await expect(within(nav).getByText('CAD-482').closest('[aria-current="page"]')).not.toBeNull();
 
     await userEvent.tab();
-    await expect(within(nav).getByRole('link', { name: 'Produit' })).toHaveFocus();
+    await expect(within(nav).getByRole('link', { name: 'Product' })).toHaveFocus();
     await userEvent.tab();
     await expect(within(nav).getByRole('link', { name: 'Sprint 14' })).toHaveFocus();
   },
@@ -115,9 +115,9 @@ export const Default: Story = {
 export const WithIcons: Story = {
   render: () => ({
     template: `
-      <nav cwBreadcrumb ariaLabel="Fil d'Ariane {{ cwTheme }}">
-        <a cwBreadcrumbLink href="#"><ng-icon name="phosphorHouseBold" aria-hidden="true" />Accueil</a>
-        <a cwBreadcrumbLink href="#"><ng-icon name="phosphorFolderSimpleBold" aria-hidden="true" />Produit</a>
+      <nav cwBreadcrumb ariaLabel="Breadcrumb {{ cwTheme }}">
+        <a cwBreadcrumbLink href="#"><ng-icon name="phosphorHouseBold" aria-hidden="true" />Home</a>
+        <a cwBreadcrumbLink href="#"><ng-icon name="phosphorFolderSimpleBold" aria-hidden="true" />Product</a>
         <a cwBreadcrumbLink href="#"><ng-icon name="phosphorListBulletsBold" aria-hidden="true" />Sprint 14</a>
         <span cwBreadcrumbPage><ng-icon name="phosphorCircleHalfFill" class="[--ng-icon__color:var(--balise)]" aria-hidden="true" />CAD-482</span>
       </nav>`,
@@ -128,10 +128,10 @@ export const WithIcons: Story = {
 export const Slash: Story = {
   render: () => ({
     template: `
-      <nav cwBreadcrumb separator="slash" ariaLabel="Fil d'Ariane {{ cwTheme }}">
-        <a cwBreadcrumbLink href="#">Réglages</a>
+      <nav cwBreadcrumb separator="slash" ariaLabel="Breadcrumb {{ cwTheme }}">
+        <a cwBreadcrumbLink href="#">Settings</a>
         <a cwBreadcrumbLink href="#">Instance</a>
-        <span cwBreadcrumbPage>E-mails</span>
+        <span cwBreadcrumbPage>Emails</span>
       </nav>`,
   }),
 };
@@ -140,13 +140,13 @@ export const Slash: Story = {
 export const Sizes: Story = {
   render: () => ({
     template: `
-      <nav cwBreadcrumb size="sm" ariaLabel="Fil d'Ariane sm {{ cwTheme }}">
-        <a cwBreadcrumbLink href="#">Produit</a>
+      <nav cwBreadcrumb size="sm" ariaLabel="Breadcrumb sm {{ cwTheme }}">
+        <a cwBreadcrumbLink href="#">Product</a>
         <a cwBreadcrumbLink href="#">Sprint 14</a>
         <span cwBreadcrumbPage>CAD-482</span>
       </nav>
-      <nav cwBreadcrumb ariaLabel="Fil d'Ariane default {{ cwTheme }}">
-        <a cwBreadcrumbLink href="#">Produit</a>
+      <nav cwBreadcrumb ariaLabel="Breadcrumb default {{ cwTheme }}">
+        <a cwBreadcrumbLink href="#">Product</a>
         <a cwBreadcrumbLink href="#">Sprint 14</a>
         <span cwBreadcrumbPage>CAD-482</span>
       </nav>`,
@@ -157,38 +157,38 @@ export const Sizes: Story = {
 export const Truncated: Story = {
   render: () => ({
     template: `
-      <nav cwBreadcrumb ariaLabel="Fil d'Ariane {{ cwTheme }}">
-        <a cwBreadcrumbLink href="#">Produit</a>
+      <nav cwBreadcrumb ariaLabel="Breadcrumb {{ cwTheme }}">
+        <a cwBreadcrumbLink href="#">Product</a>
         <a cwBreadcrumbLink href="#">Infra</a>
-        <span cwBreadcrumbPage>Migrer les pièces jointes vers un stockage compatible S3</span>
+        <span cwBreadcrumbPage>Migrate attachments to S3-compatible storage</span>
       </nav>`,
   }),
 };
 
-/** Past four levels the middle ones fold into « … », which opens the hidden levels. */
+/** Past four levels the middle ones fold into “…”, which opens the hidden levels. */
 export const Collapsed: Story = {
   render: () => ({
     template: `
-      <nav cwBreadcrumb ariaLabel="Fil d'Ariane {{ cwTheme }}">
-        <a cwBreadcrumbLink href="#">Produit</a>
+      <nav cwBreadcrumb ariaLabel="Breadcrumb {{ cwTheme }}">
+        <a cwBreadcrumbLink href="#">Product</a>
         <a cwBreadcrumbLink href="#">Sprint 14</a>
         <a cwBreadcrumbLink href="#">Import JSON</a>
         <a cwBreadcrumbLink href="#">CAD-488</a>
-        <span cwBreadcrumbPage>Mapper les champs</span>
+        <span cwBreadcrumbPage>Map the fields</span>
       </nav>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const nav: HTMLElement = within(light(canvasElement)).getByRole('navigation', {
-      name: "Fil d'Ariane light",
+      name: 'Breadcrumb light',
     });
-    const ellipsis: HTMLElement = within(nav).getByRole('button', { name: 'Niveaux masqués' });
+    const ellipsis: HTMLElement = within(nav).getByRole('button', { name: 'Hidden levels' });
     await expect(within(nav).queryByRole('link', { name: 'Sprint 14' })).toBeNull();
 
     ellipsis.focus();
     await userEvent.keyboard('{Enter}');
     await expect(ellipsis).toHaveAttribute('aria-expanded', 'true');
     const menu: HTMLElement = await within(document.body).findByRole('menu', {
-      name: 'Niveaux masqués',
+      name: 'Hidden levels',
     });
     const items: HTMLElement[] = within(menu).getAllByRole('menuitem');
     await expect(items.map((item) => item.textContent.trim())).toEqual([
@@ -205,12 +205,12 @@ export const Collapsed: Story = {
   },
 };
 
-/** A level with a menu: « Sprint 14 ▾ » lists the sibling lists. */
+/** A level with a menu: “Sprint 14 ▾” lists the sibling lists. */
 export const LevelWithMenu: Story = {
   render: () => ({
     template: `
-      <nav cwBreadcrumb ariaLabel="Fil d'Ariane {{ cwTheme }}">
-        <a cwBreadcrumbLink href="#">Produit</a>
+      <nav cwBreadcrumb ariaLabel="Breadcrumb {{ cwTheme }}">
+        <a cwBreadcrumbLink href="#">Product</a>
         <button cwBreadcrumbLink [cwMenuTriggerFor]="siblings">Sprint 14</button>
         <span cwBreadcrumbPage>CAD-482</span>
       </nav>

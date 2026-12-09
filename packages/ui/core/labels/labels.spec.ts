@@ -39,11 +39,11 @@ interface Texts {
  * Constant DEFAULTS
  *
  * @description
- * French defaults of the fictitious brick.
+ * English defaults of the fictitious brick.
  *
  * @type {Texts}
  */
-const DEFAULTS: Texts = { close: 'Fermer', empty: 'Aucun résultat' };
+const DEFAULTS: Texts = { close: 'Close', empty: 'No results' };
 
 /**
  * Constant TEXTS
@@ -116,39 +116,39 @@ describe('ɵlabelsToken', () => {
 
 describe('ɵprovideLabels', () => {
   it('merges the overrides over the defaults', () => {
-    TestBed.configureTestingModule({ providers: [provideTexts({ close: 'Close' })] });
+    TestBed.configureTestingModule({ providers: [provideTexts({ close: 'Dismiss' })] });
 
-    expect(TestBed.inject(TEXTS)).toEqual({ close: 'Close', empty: 'Aucun résultat' });
+    expect(TestBed.inject(TEXTS)).toEqual({ close: 'Dismiss', empty: 'No results' });
   });
 
   it('ignores undefined overrides over defaults and parent values', () => {
-    TestBed.configureTestingModule({ providers: [provideTexts({ close: 'Close' })] });
+    TestBed.configureTestingModule({ providers: [provideTexts({ close: 'Dismiss' })] });
     const child: Injector = Injector.create({
       parent: TestBed.inject(Injector),
       providers: [provideTexts({ close: undefined, empty: undefined })],
     });
-    expect(child.get(TEXTS)).toEqual({ close: 'Close', empty: 'Aucun résultat' });
+    expect(child.get(TEXTS)).toEqual({ close: 'Dismiss', empty: 'No results' });
   });
 
   it('calls a function override once, in an injection context', () => {
     let injector: Injector | undefined;
     const factory: () => Partial<Texts> = vi.fn(() => {
       injector = inject(Injector);
-      return { close: 'Close' };
+      return { close: 'Dismiss' };
     });
     TestBed.configureTestingModule({ providers: [provideTexts(factory)] });
 
-    expect(TestBed.inject(TEXTS).close).toBe('Close');
-    expect(TestBed.inject(TEXTS).close).toBe('Close');
+    expect(TestBed.inject(TEXTS).close).toBe('Dismiss');
+    expect(TestBed.inject(TEXTS).close).toBe('Dismiss');
     expect(factory).toHaveBeenCalledTimes(1);
     expect(injector).toBeDefined();
   });
 
   it('merges a component subtree over the texts of its parent injector', () => {
-    TestBed.configureTestingModule({ providers: [provideTexts({ close: 'Close' })] });
+    TestBed.configureTestingModule({ providers: [provideTexts({ close: 'Dismiss' })] });
     const reader: Reader = TestBed.createComponent(Subtree).debugElement.children[0]
       ?.componentInstance as Reader;
 
-    expect(reader.texts).toEqual({ close: 'Close', empty: 'Nothing here' });
+    expect(reader.texts).toEqual({ close: 'Dismiss', empty: 'Nothing here' });
   });
 });

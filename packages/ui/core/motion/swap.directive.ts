@@ -23,7 +23,7 @@ import { ɵprefersReducedMotion } from '../a11y/reduced-motion';
  * The first meaningful value does not animate: neither the initial one nor the first one that
  * replaces an empty value (a select whose options register after its first render), so a page
  * never loads with labels fading in. Nothing animates under `prefers-reduced-motion` (integration
- * guide, "Mouvement": "Libellé d'un sélecteur qui change").
+ * guide, "Motion": "Label of a changing selector").
  */
 @Directive({
   selector: '[cwSwap]',

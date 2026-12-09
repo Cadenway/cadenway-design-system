@@ -415,7 +415,7 @@ const FALLBACK_WIDTH: number = 320;
  * Constant NUMBER_FORMAT
  *
  * @description
- * Default value format of a locale, at most two decimal places (« 4,25 » in French), built once
+ * Default value format of a locale, at most two decimal places (“4.25” in American English), built once
  * per locale so that every chart of the page shares it.
  *
  * @type {(locale: string) => CwChartValueFormat}
@@ -429,7 +429,7 @@ const NUMBER_FORMAT: (locale: string) => CwChartValueFormat = ɵperLocale((local
  * Function othersKey
  *
  * @description
- * Chooses the key of the « Others » series: `CW_CHART_OTHERS_KEY`, or the first of `CW_CHART_OTHERS_KEY-2`, `-3`… that no series and not the category key use, so that the sum written into each entry never replaces a value the chart reads.
+ * Chooses the key of the “Others” series: `CW_CHART_OTHERS_KEY`, or the first of `CW_CHART_OTHERS_KEY-2`, `-3`… that no series and not the category key use, so that the sum written into each entry never replaces a value the chart reads.
  *
  * @param {readonly CwChartSeries[]} series - Every given series.
  * @param {string} x - Key of the category in each entry.
@@ -1141,7 +1141,7 @@ interface MarkerShape {
  * Component CwChart
  *
  * @description
- * A dashboard chart drawn in SVG by Cadenway, without a third-party library: grouped or stacked bars, horizontal bars on a capacity track, lines, areas with a dashed reference, or a ring (Chart sheet of the Design System artifact). For one key figure use `cw-stat`; for exact values to compare row by row, `table[cwTable]`. `data` holds one entry per category, read by the `x` key; `series` lists the drawn keys in order, each with one of the five data colors (five series at most; past `maxSeries`, the last ones are summed into one « Others » series). `markers` draw vertical reference lines with a label (« Today ») on vertical bars, lines and areas, described to screen readers. `current` names the category still in progress, whose vertical bars are drawn lighter; `valueLabels` writes values above vertical bars (`peak`: the highest ones and `current`, as the mockup's weekly completion chart does with `size="lg"`). The ring sums each series over `data` and shows the total with `unit` in its center. Values go through `valueFormat` (`Intl.NumberFormat` in the locale of `provideCwLocale`, `fr-FR` by default) on the axis, the tooltip, the legend and the data table; categories through `categoryFormat` in the tooltip. Accessibility: the plot is one tab stop, a `role="img"` named by `ariaLabel` (a summary of the data); a visually hidden table repeats every value; ← → (↑ ↓ for horizontal bars), Home and End move the active category, announced politely (« S44 : Terminées 18, En retard 1 ») and shown in the tooltip; Escape closes the tooltip; Enter or a click emits `categorySelect`. The legend is a row of `aria-pressed` buttons that hide or show a series. `loading` draws skeletons with `aria-busy`; without any value, the empty state shows `emptyText`. No entry animation, the tooltip follows without transition. Style hooks: `data-type`, `data-size`, `aria-busy` on the host, `data-active` on the plot.
+ * A dashboard chart drawn in SVG by Cadenway, without a third-party library: grouped or stacked bars, horizontal bars on a capacity track, lines, areas with a dashed reference, or a ring (Chart sheet of the Design System artifact). For one key figure use `cw-stat`; for exact values to compare row by row, `table[cwTable]`. `data` holds one entry per category, read by the `x` key; `series` lists the drawn keys in order, each with one of the five data colors (five series at most; past `maxSeries`, the last ones are summed into one “Others” series). `markers` draw vertical reference lines with a label (“Today”) on vertical bars, lines and areas, described to screen readers. `current` names the category still in progress, whose vertical bars are drawn lighter; `valueLabels` writes values above vertical bars (`peak`: the highest ones and `current`, as the mockup's weekly completion chart does with `size="lg"`). The ring sums each series over `data` and shows the total with `unit` in its center. Values go through `valueFormat` (`Intl.NumberFormat` in the locale of `provideCwLocale`, `en-US` by default) on the axis, the tooltip, the legend and the data table; categories through `categoryFormat` in the tooltip. Accessibility: the plot is one tab stop, a `role="img"` named by `ariaLabel` (a summary of the data); a visually hidden table repeats every value; ← → (↑ ↓ for horizontal bars), Home and End move the active category, announced politely (“W44: Done 18, Late 1”) and shown in the tooltip; Escape closes the tooltip; Enter or a click emits `categorySelect`. The legend is a row of `aria-pressed` buttons that hide or show a series. `loading` draws skeletons with `aria-busy`; without any value, the empty state shows `emptyText`. No entry animation, the tooltip follows without transition. Style hooks: `data-type`, `data-size`, `aria-busy` on the host, `data-active` on the plot.
  */
 @Component({
   selector: 'cw-chart',
@@ -1294,7 +1294,7 @@ export class CwChart {
    * Property emptyDescription
    *
    * @description
-   * Second line of the empty state (« sur la période choisie »).
+   * Second line of the empty state (“for the selected period”).
    *
    * @type {InputSignal<string>}
    * @readonly
@@ -1305,7 +1305,7 @@ export class CwChart {
    * Property ariaLabel
    *
    * @description
-   * Summary read by screen readers (« Tâches terminées et en retard par semaine, de S41 à S46 »).
+   * Summary read by screen readers (“Tasks done and late per week, from W41 to W46”).
    *
    * @type {InputSignal<string>}
    * @readonly
@@ -1317,7 +1317,7 @@ export class CwChart {
    *
    * @description
    * Formats the values on the axis, the tooltip, the legend and the table; by default a number of
-   * the locale given by `provideCwLocale` (`fr-FR`), at most two decimal places.
+   * the locale given by `provideCwLocale` (`en-US` by default), at most two decimal places.
    *
    * @type {InputSignal<CwChartValueFormat>}
    * @readonly
@@ -1355,7 +1355,7 @@ export class CwChart {
    * Property unit
    *
    * @description
-   * Unit written under the total of a ring (« tâches »).
+   * Unit written under the total of a ring (“tasks”).
    *
    * @type {InputSignal<string>}
    * @readonly
@@ -1396,7 +1396,7 @@ export class CwChart {
    * Property markers
    *
    * @description
-   * Vertical reference lines of a vertical bar, line or area chart, each on the center of its category with its label at the top (« Today »); ignored by horizontal bars and the ring. None by default.
+   * Vertical reference lines of a vertical bar, line or area chart, each on the center of its category with its label at the top (“Today”); ignored by horizontal bars and the ring. None by default.
    *
    * @type {InputSignal<readonly CwChartMarker[]>}
    * @readonly
@@ -1426,7 +1426,7 @@ export class CwChart {
    * Property othersLabel
    *
    * @description
-   * Name of the « Others » series built past `maxSeries`.
+   * Name of the “Others” series built past `maxSeries`.
    *
    * @type {InputSignal<string>}
    * @readonly
@@ -1439,7 +1439,7 @@ export class CwChart {
    * Property othersColor
    *
    * @description
-   * Data color of the « Others » series built past `maxSeries`; `chart-5` by default.
+   * Data color of the “Others” series built past `maxSeries`; `chart-5` by default.
    *
    * @type {InputSignal<CwChartColor>}
    * @readonly
@@ -1505,7 +1505,7 @@ export class CwChart {
    * Property tableToggle
    *
    * @description
-   * Draws a ghost button above the chart that switches `view` between the plot and the table (« Afficher le tableau », « Afficher le graphique », the dashboards of the mockup). Off by default.
+   * Draws a ghost button above the chart that switches `view` between the plot and the table (“Show table”, “Show chart” by default, the dashboards of the mockup). Off by default.
    *
    * @type {InputSignalWithTransform<boolean, unknown>}
    * @readonly
@@ -1692,7 +1692,7 @@ export class CwChart {
    * Property folded
    *
    * @description
-   * The drawn series and data: `series` and `data` themselves, or, past `maxSeries`, the kept series plus the « Others » series and each entry with its sum.
+   * The drawn series and data: `series` and `data` themselves, or, past `maxSeries`, the kept series plus the “Others” series and each entry with its sum.
    *
    * @type {Signal<{ series: readonly CwChartSeries[]; data: readonly CwChartDatum[] }>}
    * @readonly
@@ -1746,7 +1746,7 @@ export class CwChart {
    * Property shownData
    *
    * @description
-   * Entries drawn by the chart, with the « Others » sum past `maxSeries`.
+   * Entries drawn by the chart, with the “Others” sum past `maxSeries`.
    *
    * @type {Signal<readonly CwChartDatum[]>}
    * @readonly
@@ -2405,7 +2405,7 @@ export class CwChart {
     const tooltip: Tooltip | null = this.tooltip();
     if (!tooltip) return '';
     const values: string = tooltip.lines.map((line) => `${line.label} ${line.value}`).join(', ');
-    return `${tooltip.title} : ${values}`;
+    return `${tooltip.title}: ${values}`;
   });
 
   /**
@@ -2582,7 +2582,7 @@ export class CwChart {
    *
    * @description
    * Data color of one bar: `barColor`'s answer, or the series' color. `barColor` receives the
-   * caller's own entry of `data`, not the copy `maxSeries` makes to hold the « Others » sum, so a
+   * caller's own entry of `data`, not the copy `maxSeries` makes to hold the “Others” sum, so a
    * mapping keyed by identity (a `WeakMap`, a `Set` of entries) still finds it; the shown data keeps
    * the order of `data`, so the index addresses both.
    *

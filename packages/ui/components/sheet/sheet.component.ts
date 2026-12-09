@@ -51,7 +51,7 @@ const PANEL: string =
  * Constant SIDES
  *
  * @description
- * Sheet sheet, "Variantes" and "Mouvement": `right` slides in with `animate-sheet-in` and `bottom`
+ * Sheet sheet, "Variants" and "Motion": `right` slides in with `animate-sheet-in` and `bottom`
  * with `animate-drawer-in`; `left` and `top` move 24 px and fade in from `@starting-style`, over the
  * same 360 ms and `ease-snap` as those two tokens. `top` and `bottom` take 80 % of the screen at most.
  *
@@ -72,7 +72,7 @@ const SIDES: Record<CwSheetSide, string> = {
  * Constant WIDTHS
  *
  * @description
- * Sheet sheet, "Tailles": the width of a `left` or `right` sheet, which always leaves 48 px of the
+ * Sheet sheet, "Sizes": the width of a `left` or `right` sheet, which always leaves 48 px of the
  * page visible except in `full`.
  *
  * @type {Record<CwSheetSize, string>}
@@ -96,7 +96,7 @@ const WIDTHS: Record<CwSheetSize, string> = {
  * part) and `cw-sheet-footer`. Open it with `[(open)]`, `show()` or a `[cwSheetTrigger]`. Built on
  * CDK Dialog: `role="dialog"`, `aria-modal`, focus trap, page scroll blocked, focus on the first
  * tabbable element (the close button at the top right, first in the tab order, or the header's
- * first control without it, Sheet sheet, "États") and back to the trigger at closing. Escape (`closeOnEscape`), a backdrop click
+ * first control without it, Sheet sheet, states) and back to the trigger at closing. Escape (`closeOnEscape`), a backdrop click
  * (`closeOnOverlayClick`), the close button (`showClose`, named `closeLabel`) and
  * `button[cwSheetClose]` close it; Escape first closes a popup open inside it. `closed` emits the
  * reason once the exit animation ends. Style hooks: `data-state`, `data-side`, `data-size`.
@@ -197,7 +197,7 @@ export class CwSheet implements CwSheetContext {
    *
    * @description
    * Accessible name of the close button; by default the `close` text of `provideCwSheetLabels`
-   * (« Fermer »).
+   * (“Close”).
    *
    * @type {InputSignal<string>}
    */

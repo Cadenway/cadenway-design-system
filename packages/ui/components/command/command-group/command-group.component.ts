@@ -7,7 +7,7 @@ import { CommandState } from '../command-state/command-state.service';
  * Component CwCommandGroup
  *
  * @description
- * A titled set of items in a command list (« Suggestions », « Tâches récentes », « Espaces »), Command sheet of the Design System artifact. `role="group"` named by its `heading`; it hides itself while none of its items matches the search. Keep it under seven items, with a « Voir tout » item beyond.
+ * A titled set of items in a command list (“Suggestions”, “Recent tasks”, “Spaces”), Command sheet of the Design System artifact. `role="group"` named by its `heading`; it hides itself while none of its items matches the search. Keep it under seven items, with a “See all” item beyond.
  */
 @Component({
   selector: 'cw-command-group',

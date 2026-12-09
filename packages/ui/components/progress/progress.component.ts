@@ -1,12 +1,14 @@
 import {
   Component,
   computed,
+  inject,
   input,
   numberAttribute,
   type InputSignal,
   type InputSignalWithTransform,
   type Signal,
 } from '@angular/core';
+import { ɵLOCALE, ɵperLocale } from '@cadenway/ui/core';
 
 import type { CwProgressSize, CwProgressState, CwProgressVariant } from './progress.types';
 
@@ -37,7 +39,7 @@ const CLIPPED: string = 'overflow-hidden';
  *
  * @description
  * The expected-progress tick: one pixel wide, 14 px high, centred on the track (mockup
- * `App.dc.html`, goals, « Trait vertical : avancement attendu à cette date »).
+ * `App.dc.html`, goals, “Vertical tick: progress expected at this date”).
  *
  * @type {string}
  */
@@ -97,6 +99,25 @@ const INDETERMINATE: string =
   'absolute inset-y-0 left-[30%] block w-2/5 animate-pulse rounded-full motion-reduce:animate-none';
 
 /**
+ * Constant PERCENT_FORMAT
+ *
+ * @description
+ * Default value text of a locale: the share of `max` as a whole percentage (“40%” in `en-US`,
+ * “40 %” in `de-DE`), built once per locale so that every progress bar of the page shares it.
+ *
+ * @type {(locale: string) => (share: number) => string}
+ */
+const PERCENT_FORMAT: (locale: string) => (share: number) => string = ɵperLocale(
+  (locale: string) => {
+    const percent: Intl.NumberFormat = new Intl.NumberFormat(locale, {
+      style: 'percent',
+      maximumFractionDigits: 0,
+    });
+    return (share: number): string => percent.format(share);
+  },
+);
+
+/**
  * Function nullableNumber
  *
  * @description
@@ -122,7 +143,8 @@ function nullableNumber(value: unknown): number | null {
  * The host is the `role="progressbar"` element, named by the required `ariaLabel`, with
  * `aria-valuemin` 0, `aria-valuemax` `max` and `aria-valuenow` `value` (clamped to the range).
  * `value` `null` is an unknown amount: a pulsing segment and no `aria-valuenow`. `valueText` is the
- * `aria-valuetext` (« 2 sur 5 »), « 40 % » by default. The bar never carries the information alone:
+ * `aria-valuetext` (“2 of 5”), the rounded percentage in the provided locale by default (“40%” in
+ * `en-US`). The bar never carries the information alone:
  * write the value next to it, and announce the end of a long operation once (CDK `LiveAnnouncer`),
  * not every percentage. `expected` draws a decorative tick where the progress is expected by now
  * (the goals of the mockup). Style hooks: `data-state`, `data-variant`, `data-size`.
@@ -229,7 +251,7 @@ export class CwProgress {
    * Input carrying the amount expected by now, in the unit of `value`: a thin vertical tick over the
    * track at that point, clamped to the range (mockup `App.dc.html`, the goals: the progress
    * expected at this date). Null, the default, draws none. The tick is decorative: say what it means
-   * in visible text or in `valueText` (« 40 %, attendu 55 % »).
+   * in visible text or in `valueText` (“40%, expected 55%”).
    *
    * @type {InputSignalWithTransform<number | null, unknown>}
    * @default null
@@ -238,6 +260,17 @@ export class CwProgress {
     number | null,
     unknown
   >(null, { transform: nullableNumber });
+
+  /**
+   * Property formatPercent
+   * @readonly
+   *
+   * @description
+   * Writes a share of `max` as a whole percentage in the provided locale.
+   *
+   * @type {(share: number) => string}
+   */
+  private readonly formatPercent: (share: number) => string = PERCENT_FORMAT(inject(ɵLOCALE));
 
   /**
    * Property expectedPercent
@@ -324,7 +357,7 @@ export class CwProgress {
    */
   protected readonly text: Signal<string | null> = computed(() => {
     if (this.state() === 'indeterminate') return this.valueText();
-    return this.valueText() ?? `${String(Math.round(this.percent()))} %`;
+    return this.valueText() ?? this.formatPercent(Math.round(this.percent()) / 100);
   });
 
   /**

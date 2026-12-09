@@ -21,7 +21,7 @@ const FOOTER_PADDING: Record<CwCardSize, string> = { default: 'py-3', sm: 'pt-3'
  * @class CwCardFooter
  *
  * @description
- * The foot of a card, above a top line: the actions of the block (Annuler `outline`, Enregistrer
+ * The foot of a card, above a top line: the actions of the block (Cancel `outline`, Save
  * `default`; `justify-end` with the native `class`) or a single link. One main action at most.
  * Place it last in its card: a standard card then leaves its bottom spacing to the footer.
  */

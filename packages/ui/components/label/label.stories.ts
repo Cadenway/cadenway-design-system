@@ -66,8 +66,8 @@ export const AboveField: Story = {
   render: () => ({
     template: `
       <label cwLabel class="flex-col items-start">
-        Nom de l'espace
-        <input class="${FIELD}" value="Produit" />
+        Space name
+        <input class="${FIELD}" value="Product" />
       </label>`,
   }),
 };
@@ -77,8 +77,8 @@ export const Optional: Story = {
   render: () => ({
     template: `
       <label cwLabel class="flex-col items-start">
-        <span>Description <span class="font-normal text-muted-foreground">(facultatif)</span></span>
-        <input class="${FIELD}" placeholder="À quoi sert cet espace ?" />
+        <span>Description <span class="font-normal text-muted-foreground">(optional)</span></span>
+        <input class="${FIELD}" placeholder="What is this space for?" />
       </label>`,
   }),
 };
@@ -86,16 +86,16 @@ export const Optional: Story = {
 /** Next to a checkbox: a click on the label ticks the box. */
 export const NextToCheckbox: Story = {
   render: () => ({
-    template: `<label cwLabel><cw-checkbox /> Afficher les sous-tâches</label>`,
+    template: `<label cwLabel><cw-checkbox /> Show subtasks</label>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const scope: {
       getByRole(role: string, options?: { name?: string }): HTMLElement;
       getByText(text: string): HTMLElement;
     } = within(light(canvasElement));
-    const box: HTMLElement = scope.getByRole('checkbox', { name: 'Afficher les sous-tâches' });
+    const box: HTMLElement = scope.getByRole('checkbox', { name: 'Show subtasks' });
 
-    await userEvent.click(scope.getByText('Afficher les sous-tâches'));
+    await userEvent.click(scope.getByText('Show subtasks'));
     await expect(box).toHaveAttribute('aria-checked', 'true');
   },
 };
@@ -117,13 +117,13 @@ export const WithHelp: Story = {
     template: `
       <div class="flex items-end gap-1">
         <label cwLabel class="flex-col items-start">
-          Préfixe des identifiants
+          Identifier prefix
           <input class="${FIELD}" value="CAD" />
         </label>
         <button
           type="button"
           class="mb-1.5 inline-flex size-5 items-center justify-center rounded-md text-xs text-muted-foreground outline-hidden hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-          aria-label="Aide sur le préfixe"
+          aria-label="Help on the prefix"
         >?</button>
       </div>`,
   }),

@@ -81,9 +81,9 @@ export interface CwTimelineAssignee {
  * One bar of the timeline, given by the consumer: the component knows nothing about what it plans.
  *
  * `start` and `end` are days, both included (time of day ignored). One of them alone gives a
- * one-day item, neither makes it undated (« Sans date », « Planifier »). `progress` (0 to 100)
+ * one-day item, neither makes it undated (“No date”, “Schedule”). `progress` (0 to 100)
  * draws the thin progress line and the percentage. `status` uses the display contract of
- * `cw-status-icon`: it draws the icon and tints the bar (En cours, Terminé, Bloqué), the other
+ * `cw-status-icon`: it draws the icon and tints the bar (In progress, Done, Blocked), the other
  * statuses stay neutral. `group` is the `id` of a `CwTimelineGroup`. `late` overrides the late
  * rule (end before today with a progress under 100 %). `milestone` places a diamond on its end date
  * (with start as a fallback). `depth` nests a row under the previous ones (a subtask), indenting
@@ -207,7 +207,7 @@ export interface CwTimelineItem {
    *
    * @description
    * Draws a milestone as a diamond on a single date. Moving it updates that date without resize
-   * handles. The duration column shows the label `milestoneDuration` (« Jalon »).
+   * handles. The duration column shows the label `milestoneDuration` (“Milestone”).
    *
    * @type {boolean | undefined}
    */
@@ -474,7 +474,7 @@ export interface CwTimelineItemChange {
  * Interface CwTimelineSchedule
  *
  * @description
- * Emitted when « Planifier » gives dates to an undated item.
+ * Emitted when “Schedule” gives dates to an undated item.
  */
 export interface CwTimelineSchedule {
   // #region Properties
@@ -689,7 +689,7 @@ export interface CwTimelineLabels {
    *
    * @description
    * Formats an inclusive date range for accessible names and announcements. `locale` is the
-   * locale given by `provideCwLocale` (`fr-FR` by default), for the dates of the sentence.
+   * locale given by `provideCwLocale` (`en-US` by default), for the dates of the sentence.
    *
    * @type {(start: Date, end: Date, locale: string) => string}
    * @readonly
@@ -701,7 +701,7 @@ export interface CwTimelineLabels {
    *
    * @description
    * Formats the date range and day count shown while moving a bar. `locale` is the locale given
-   * by `provideCwLocale` (`fr-FR` by default), for the dates of the text.
+   * by `provideCwLocale` (`en-US` by default), for the dates of the text.
    *
    * @type {(start: Date, end: Date, locale: string) => string}
    * @readonly

@@ -13,11 +13,11 @@ import { CwPopoverTrigger } from './popover-trigger.directive';
 @Component({
   imports: [CwPopover, CwPopoverTrigger],
   template: `
-    <button type="button" [cwPopoverTrigger]="due">Échéance</button>
+    <button type="button" [cwPopoverTrigger]="due">Due date</button>
     @if (second()) {
-      <button type="button" [cwPopoverTrigger]="due">Autre échéance</button>
+      <button type="button" [cwPopoverTrigger]="due">Other due date</button>
     }
-    <cw-popover #due ariaLabel="Échéance" [(open)]="open"><p>Jeudi 12 novembre</p></cw-popover>
+    <cw-popover #due ariaLabel="Due date" [(open)]="open"><p>Thursday, November 12</p></cw-popover>
   `,
 })
 class Host {
@@ -92,8 +92,8 @@ describe('CwPopoverTrigger', () => {
   });
 
   it('moves a shared panel to the trigger that opened it', async () => {
-    const first: HTMLButtonElement = button(host, 'Échéance');
-    const second: HTMLButtonElement = button(host, 'Autre échéance');
+    const first: HTMLButtonElement = button(host, 'Due date');
+    const second: HTMLButtonElement = button(host, 'Other due date');
     first.click();
     await fixture.whenStable();
     expect(first.getAttribute('aria-expanded')).toBe('true');
@@ -107,7 +107,7 @@ describe('CwPopoverTrigger', () => {
   });
 
   it('closes the panel when its anchor goes away', async () => {
-    button(host, 'Autre échéance').click();
+    button(host, 'Other due date').click();
     await fixture.whenStable();
 
     fixture.componentInstance.second.set(false);

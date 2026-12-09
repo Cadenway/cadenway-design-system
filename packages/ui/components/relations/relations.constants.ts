@@ -4,7 +4,7 @@ import type { CwRelationsLabels } from './relations.types';
  * Constant CW_RELATIONS_LABELS
  *
  * @description
- * The default French texts of `cw-relations` and `cw-relation-picker` (Relations sheet and preview
+ * The default English texts of `cw-relations` and `cw-relation-picker` (Relations sheet and preview
  * of the Design System artifact, mockup `App.dc.html`); the `labels` input overrides any of them.
  * The relation types themselves are the consumer's (`types`).
  *
@@ -12,20 +12,20 @@ import type { CwRelationsLabels } from './relations.types';
  */
 export const CW_RELATIONS_LABELS: CwRelationsLabels = {
   title: 'Relations',
-  add: 'Ajouter',
-  addRelation: 'Ajouter une relation',
-  empty: 'Aucune relation.',
-  actions: (reference) => `Actions de la relation ${reference}`,
-  open: 'Ouvrir la tâche',
-  changeType: 'Changer le type',
-  copyLink: 'Copier le lien',
-  remove: 'Retirer la relation',
-  removed: 'Relation retirée',
-  added: (type, reference) => `Relation ajoutée : ${type} ${reference}`,
-  picker: 'Ajouter une relation',
+  add: 'Add',
+  addRelation: 'Add relation',
+  empty: 'No relations.',
+  actions: (reference) => `Actions for relation ${reference}`,
+  open: 'Open task',
+  changeType: 'Change type',
+  copyLink: 'Copy link',
+  remove: 'Remove relation',
+  removed: 'Relation removed',
+  added: (type, reference) => `Relation added: ${type} ${reference}`,
+  picker: 'Add relation',
   type: 'Type',
-  search: 'Rechercher une tâche',
-  searchPlaceholder: 'Nom ou identifiant',
-  alreadyLinked: 'Déjà liée',
-  noResult: 'Aucune tâche ne correspond',
+  search: 'Search tasks',
+  searchPlaceholder: 'Name or ID',
+  alreadyLinked: 'Already linked',
+  noResult: 'No matching tasks',
 };

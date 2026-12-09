@@ -106,42 +106,42 @@ export const RichContent: Story = {
   render: () => ({
     template: `
       <div class="h-56">
-        <button cwButton variant="outline" [cwPopoverTrigger]="share"><ng-icon name="phosphorUsersBold" />Partager</button>
+        <button cwButton variant="outline" [cwPopoverTrigger]="share"><ng-icon name="phosphorUsersBold" />Share</button>
         <cw-popover #share align="start" size="lg" [ariaLabelledby]="'po-share-' + cwTheme" [open]="true">
           <div class="grid gap-1">
-            <p [id]="'po-share-' + cwTheme" class="text-sm font-medium">Partager « Sprint 14 »</p>
-            <p class="text-sm text-pretty text-muted-foreground">Toute personne de l'instance qui a le lien peut lire la liste.</p>
+            <p [id]="'po-share-' + cwTheme" class="text-sm font-medium">Share “Sprint 14”</p>
+            <p class="text-sm text-pretty text-muted-foreground">Anyone in the instance with the link can read the list.</p>
           </div>
           <div class="flex gap-2">
-            <input cwInput readonly value="https://cadenway.exemple.fr/l/sprint-14" aria-label="Lien de partage" />
-            <button cwButton variant="outline" size="icon" aria-label="Copier le lien"><ng-icon name="phosphorCopyBold" /></button>
+            <input cwInput readonly value="https://cadenway.example.com/l/sprint-14" aria-label="Share link" />
+            <button cwButton variant="outline" size="icon" aria-label="Copy link"><ng-icon name="phosphorCopyBold" /></button>
           </div>
           <div class="flex items-center justify-between gap-3">
-            <span class="text-sm leading-none font-medium select-none">Accès public en lecture</span>
-            <cw-switch ariaLabel="Accès public en lecture" />
+            <span class="text-sm leading-none font-medium select-none">Public read access</span>
+            <cw-switch ariaLabel="Public read access" />
           </div>
         </cw-popover>
       </div>`,
   }),
 };
 
-/** A form with the arrow, 224 px: an estimate, closed by « Annuler » or « Enregistrer ». */
+/** A form with the arrow, 224 px: an estimate, closed by “Cancel” or “Save”. */
 export const FormWithArrow: Story = {
   render: () => ({
     template: `
       <div class="h-44">
         <button cwButton variant="ghost" size="sm" [cwPopoverTrigger]="estimate">5 points</button>
-        <cw-popover #estimate arrow align="start" size="sm" ariaLabel="Estimation" [open]="true">
+        <cw-popover #estimate arrow align="start" size="sm" ariaLabel="Estimate" [open]="true">
           <div class="grid gap-2">
-            <label cwLabel [for]="'po-estimate-' + cwTheme">Estimation</label>
+            <label cwLabel [for]="'po-estimate-' + cwTheme">Estimate</label>
             <div class="flex items-center gap-2">
               <input cwInput class="tabular-nums" [id]="'po-estimate-' + cwTheme" value="5" />
               <span class="text-sm text-muted-foreground">points</span>
             </div>
           </div>
           <div class="flex justify-end gap-2">
-            <button cwButton variant="ghost" size="sm" cwPopoverClose>Annuler</button>
-            <button cwButton size="sm" cwPopoverClose>Enregistrer</button>
+            <button cwButton variant="ghost" size="sm" cwPopoverClose>Cancel</button>
+            <button cwButton size="sm" cwPopoverClose>Save</button>
           </div>
         </cw-popover>
       </div>`,
@@ -153,12 +153,12 @@ export const Help: Story = {
   render: () => ({
     template: `
       <div class="h-28 w-[360px]">
-        <button cwButton variant="ghost" size="icon-sm" aria-label="Aide : automatisations" [cwPopoverTrigger]="help">
+        <button cwButton variant="ghost" size="icon-sm" aria-label="Help: automations" [cwPopoverTrigger]="help">
           <ng-icon name="phosphorQuestionBold" />
         </button>
-        <cw-popover #help side="right" align="start" arrow ariaLabel="Aide" [open]="true">
-          <p class="text-sm text-pretty">Une automatisation s'exécute à chaque changement de statut, dans l'ordre de la liste.</p>
-          <a href="#automatisations" class="w-fit rounded-sm text-sm text-primary underline-offset-4 outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">En savoir plus</a>
+        <cw-popover #help side="right" align="start" arrow ariaLabel="Help" [open]="true">
+          <p class="text-sm text-pretty">An automation runs on every status change, in the order of the list.</p>
+          <a href="#automations" class="w-fit rounded-sm text-sm text-primary underline-offset-4 outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background">Learn more</a>
         </cw-popover>
       </div>`,
   }),
@@ -172,13 +172,13 @@ export const ContentWidth: Story = {
   render: () => ({
     template: `
       <div class="h-56">
-        <button cwButton variant="outline" [cwPopoverTrigger]="filter">Filtrer</button>
-        <cw-popover #filter align="start" width="content" [ariaLabel]="cwTheme === 'light' ? 'Filtres' : 'Filtres, thème sombre'" [open]="true">
+        <button cwButton variant="outline" [cwPopoverTrigger]="filter">Filter</button>
+        <cw-popover #filter align="start" width="content" [ariaLabel]="cwTheme === 'light' ? 'Filters' : 'Filters, dark theme'" [open]="true">
           <div class="grid w-[34rem] max-w-full grid-cols-2 gap-3 sm:grid-cols-4">
-            @for (field of ['Statut', 'Responsable', 'Priorité', 'Étiquettes']; track field) {
+            @for (field of ['Status', 'Assignee', 'Priority', 'Labels']; track field) {
               <div class="grid gap-1.5">
                 <p class="text-xs font-medium text-muted-foreground">{{ field }}</p>
-                <button cwButton variant="outline" size="sm">Tous</button>
+                <button cwButton variant="outline" size="sm">All</button>
               </div>
             }
           </div>
@@ -187,7 +187,7 @@ export const ContentWidth: Story = {
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const panel: HTMLElement = within(light(canvasElement)).getByRole('dialog', {
-      name: 'Filtres',
+      name: 'Filters',
     });
     // 34 rem of content, 16 px of padding on each side and the 1 px borders.
     await expect(Math.round(panel.getBoundingClientRect().width)).toBeGreaterThan(288);
@@ -199,18 +199,18 @@ export const Sides: Story = {
   render: () => ({
     props: {
       sides: [
-        { side: 'top', label: 'au-dessus' },
-        { side: 'right', label: 'à droite' },
-        { side: 'bottom', label: 'en dessous' },
-        { side: 'left', label: 'à gauche' },
+        { side: 'top', label: 'above' },
+        { side: 'right', label: 'to the right' },
+        { side: 'bottom', label: 'below' },
+        { side: 'left', label: 'to the left' },
       ],
     },
     template: `
       <div class="grid w-full grid-cols-2 gap-x-3 gap-y-40 py-32">
         @for (item of sides; track item.side) {
           <div class="flex justify-center">
-            <button cwButton variant="outline" size="sm" [cwPopoverTrigger]="panel">Échéance</button>
-            <cw-popover #panel arrow size="sm" [side]="item.side" [ariaLabel]="'Échéance, ' + item.label" [open]="true">
+            <button cwButton variant="outline" size="sm" [cwPopoverTrigger]="panel">Due date</button>
+            <cw-popover #panel arrow size="sm" [side]="item.side" [ariaLabel]="'Due date, ' + item.label" [open]="true">
               <p class="text-xs"><code class="font-mono">{{ item.side }}</code> · {{ item.label }}</p>
             </cw-popover>
           </div>
@@ -224,17 +224,17 @@ export const Alignments: Story = {
   render: () => ({
     props: {
       aligns: [
-        { align: 'start', label: 'bord gauche aligné sur le déclencheur' },
-        { align: 'center', label: 'centré sur le déclencheur' },
-        { align: 'end', label: 'bord droit aligné sur le déclencheur' },
+        { align: 'start', label: 'left edge aligned with the trigger' },
+        { align: 'center', label: 'centered on the trigger' },
+        { align: 'end', label: 'right edge aligned with the trigger' },
       ],
     },
     template: `
       <div class="grid w-full grid-cols-3 gap-3 pb-28">
         @for (item of aligns; track item.align) {
           <div class="flex justify-center">
-            <button cwButton variant="outline" size="sm" [cwPopoverTrigger]="panel"><ng-icon name="phosphorCalendarBlankBold" />Échéance</button>
-            <cw-popover #panel size="sm" [align]="item.align" [ariaLabel]="'Alignement ' + item.align" [open]="true">
+            <button cwButton variant="outline" size="sm" [cwPopoverTrigger]="panel"><ng-icon name="phosphorCalendarBlankBold" />Due date</button>
+            <cw-popover #panel size="sm" [align]="item.align" [ariaLabel]="'Alignment ' + item.align" [open]="true">
               <p class="text-xs"><code class="font-mono">{{ item.align }}</code> · {{ item.label }}</p>
             </cw-popover>
           </div>
@@ -251,14 +251,14 @@ export const Keyboard: Story = {
   render: () => ({
     template: `
       <div class="flex h-44 items-start gap-2">
-        <button cwButton variant="outline" [cwPopoverTrigger]="share"><ng-icon name="phosphorUsersBold" />Partager</button>
-        <cw-popover #share align="start" ariaLabel="Partager « Sprint 14 »">
-          <input cwInput readonly value="https://cadenway.exemple.fr/l/sprint-14" aria-label="Lien de partage" />
+        <button cwButton variant="outline" [cwPopoverTrigger]="share"><ng-icon name="phosphorUsersBold" />Share</button>
+        <cw-popover #share align="start" ariaLabel="Share “Sprint 14”">
+          <input cwInput readonly value="https://cadenway.example.com/l/sprint-14" aria-label="Share link" />
           <div class="flex justify-end">
-            <button cwButton size="sm" cwPopoverClose>Terminé</button>
+            <button cwButton size="sm" cwPopoverClose>Done</button>
           </div>
         </cw-popover>
-        <button cwButton variant="ghost">Ailleurs</button>
+        <button cwButton variant="ghost">Elsewhere</button>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
@@ -267,13 +267,13 @@ export const Keyboard: Story = {
       findByRole: (role: string, options?: { name: string }) => Promise<HTMLElement>;
       queryByRole: (role: string) => HTMLElement | null;
     } = within(light(canvasElement));
-    const trigger: HTMLElement = scope.getByRole('button', { name: 'Partager' });
+    const trigger: HTMLElement = scope.getByRole('button', { name: 'Share' });
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
 
     await userEvent.tab();
     await expect(trigger).toHaveFocus();
     await userEvent.keyboard('{Enter}');
-    const panel: HTMLElement = await scope.findByRole('dialog', { name: 'Partager « Sprint 14 »' });
+    const panel: HTMLElement = await scope.findByRole('dialog', { name: 'Share “Sprint 14”' });
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
     await expect(trigger).toHaveAttribute('aria-controls', panel.id);
     await waitFor(() => expect(within(panel).getByRole('textbox')).toHaveFocus());
@@ -285,7 +285,7 @@ export const Keyboard: Story = {
 
     await userEvent.click(trigger);
     await scope.findByRole('dialog');
-    await userEvent.click(scope.getByRole('button', { name: 'Ailleurs' }));
+    await userEvent.click(scope.getByRole('button', { name: 'Elsewhere' }));
     await waitFor(() => expect(scope.queryByRole('dialog')).toBeNull());
   },
 };
@@ -295,12 +295,12 @@ export const Modal: Story = {
   render: () => ({
     template: `
       <div class="h-44">
-        <button cwButton variant="outline" [cwPopoverTrigger]="rename">Renommer la colonne</button>
-        <cw-popover #rename modal align="start" size="sm" ariaLabel="Renommer la colonne">
-          <input cwInput value="En cours" aria-label="Nom de la colonne" />
+        <button cwButton variant="outline" [cwPopoverTrigger]="rename">Rename the column</button>
+        <cw-popover #rename modal align="start" size="sm" ariaLabel="Rename the column">
+          <input cwInput value="In progress" aria-label="Column name" />
           <div class="flex justify-end gap-2">
-            <button cwButton variant="ghost" size="sm" cwPopoverClose>Annuler</button>
-            <button cwButton size="sm" cwPopoverClose>Enregistrer</button>
+            <button cwButton variant="ghost" size="sm" cwPopoverClose>Cancel</button>
+            <button cwButton size="sm" cwPopoverClose>Save</button>
           </div>
         </cw-popover>
       </div>`,
@@ -311,12 +311,12 @@ export const Modal: Story = {
       findByRole: (role: string, options?: { name: string }) => Promise<HTMLElement>;
       queryByRole: (role: string) => HTMLElement | null;
     } = within(light(canvasElement));
-    await userEvent.click(scope.getByRole('button', { name: 'Renommer la colonne' }));
-    const panel: HTMLElement = await scope.findByRole('dialog', { name: 'Renommer la colonne' });
+    await userEvent.click(scope.getByRole('button', { name: 'Rename the column' }));
+    const panel: HTMLElement = await scope.findByRole('dialog', { name: 'Rename the column' });
     await expect(panel).toHaveAttribute('aria-modal', 'true');
     await waitFor(() => expect(within(panel).getByRole('textbox')).toHaveFocus());
 
-    await userEvent.click(within(panel).getByRole('button', { name: 'Annuler' }));
+    await userEvent.click(within(panel).getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(scope.queryByRole('dialog')).toBeNull());
   },
 };
@@ -329,34 +329,34 @@ export const Flush: Story = {
   render: () => ({
     template: `
       <div class="h-[30rem]">
-        <button cwButton variant="ghost" size="icon" aria-label="Boîte de réception" [cwPopoverTrigger]="inbox">
+        <button cwButton variant="ghost" size="icon" aria-label="Inbox" [cwPopoverTrigger]="inbox">
           <ng-icon name="phosphorTrayBold" />
         </button>
         <cw-popover #inbox side="right" align="start" size="xl" padding="none" [open]="true"
-                    [ariaLabel]="cwTheme === 'light' ? 'Boîte de réception' : 'Boîte de réception, thème sombre'">
+                    [ariaLabel]="cwTheme === 'light' ? 'Inbox' : 'Inbox, dark theme'">
           <div class="flex h-11 items-center gap-2 border-b pr-2 pl-3.5">
-            <p class="text-sm font-medium">Boîte de réception</p>
+            <p class="text-sm font-medium">Inbox</p>
             <span class="rounded-full bg-secondary px-1.5 text-xs leading-5 font-medium tabular-nums">3</span>
-            <button cwButton variant="ghost" size="xs" class="ml-auto"><ng-icon name="phosphorCheckBold" />Tout marquer comme lu</button>
+            <button cwButton variant="ghost" size="xs" class="ml-auto"><ng-icon name="phosphorCheckBold" />Mark all as read</button>
           </div>
           <ul class="flex max-h-[26rem] flex-col gap-px overflow-y-auto p-1">
-            @for (item of ['Hugo a commenté CAD-482', 'Léa vous a assigné CAD-479', 'CAD-471 est bloquée']; track item) {
+            @for (item of ['Hugo commented on CAD-482', 'Léa assigned you CAD-479', 'CAD-471 is blocked']; track item) {
               <li><button type="button" class="flex w-full rounded-md px-2.5 py-2.5 text-left text-sm hover:bg-muted">{{ item }}</button></li>
             }
           </ul>
           <div class="border-t p-1">
-            <button cwButton variant="ghost" size="sm" class="w-full" cwPopoverClose>Tout afficher dans l’accueil<ng-icon name="phosphorArrowRightBold" /></button>
+            <button cwButton variant="ghost" size="sm" class="w-full" cwPopoverClose>View all in Home<ng-icon name="phosphorArrowRightBold" /></button>
           </div>
         </cw-popover>
       </div>`,
   }),
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     const panel: HTMLElement = within(light(canvasElement)).getByRole('dialog', {
-      name: 'Boîte de réception',
+      name: 'Inbox',
     });
     await expect(Math.round(panel.getBoundingClientRect().width)).toBe(384);
     // No inner padding: the header starts at the panel's 1 px border.
-    const header: HTMLElement | null = within(panel).getByText('Boîte de réception').parentElement;
+    const header: HTMLElement | null = within(panel).getByText('Inbox').parentElement;
     await expect(header?.getBoundingClientRect().left).toBe(panel.getBoundingClientRect().left + 1);
   },
 };
@@ -369,13 +369,13 @@ export const RailTrigger: Story = {
   render: () => ({
     template: `
       <div class="flex h-56 items-start">
-        <nav cwAppRail [ariaLabel]="cwTheme === 'light' ? 'Applications' : 'Applications, thème sombre'">
-          <a cwAppRailItem href="#home" icon="phosphorHouseBold" current>Accueil</a>
-          <button cwAppRailItem icon="phosphorTrayBold" [cwPopoverTrigger]="inbox">Boîte de réception</button>
+        <nav cwAppRail [ariaLabel]="cwTheme === 'light' ? 'Apps' : 'Apps, dark theme'">
+          <a cwAppRailItem href="#home" icon="phosphorHouseBold" current>Home</a>
+          <button cwAppRailItem icon="phosphorTrayBold" [cwPopoverTrigger]="inbox">Inbox</button>
         </nav>
         <cw-popover #inbox side="right" align="start"
-                    [ariaLabel]="cwTheme === 'light' ? 'Boîte de réception' : 'Boîte de réception, thème sombre'">
-          <p class="text-sm">Aucune notification</p>
+                    [ariaLabel]="cwTheme === 'light' ? 'Inbox' : 'Inbox, dark theme'">
+          <p class="text-sm">No notifications</p>
         </cw-popover>
       </div>`,
   }),
@@ -384,13 +384,13 @@ export const RailTrigger: Story = {
       getByRole: (role: string, options?: { name: string }) => HTMLElement;
       findByRole: (role: string, options?: { name: string }) => Promise<HTMLElement>;
     } = within(light(canvasElement));
-    const trigger: HTMLElement = scope.getByRole('button', { name: 'Boîte de réception' });
-    const current: HTMLElement = scope.getByRole('link', { name: 'Accueil' });
+    const trigger: HTMLElement = scope.getByRole('button', { name: 'Inbox' });
+    const current: HTMLElement = scope.getByRole('link', { name: 'Home' });
     // The current item draws the Fill twin of its icon, registered with the Bold one.
     await expect(current.querySelector('ng-icon svg')).toBeInTheDocument();
 
     await userEvent.click(trigger);
-    await scope.findByRole('dialog', { name: 'Boîte de réception' });
+    await scope.findByRole('dialog', { name: 'Inbox' });
     await expect(trigger).toHaveAttribute('data-state', 'open');
     await waitFor(() =>
       expect(getComputedStyle(trigger).backgroundColor).toBe(

@@ -4,7 +4,7 @@ import { COMMAND_LABELS } from '../command-labels.token';
 import { CommandState } from '../command-state/command-state.service';
 
 // The rows enter one by one, 60 ms then 30 ms more each, twelve at most (cw-motion-tokens), at
-// opening only: a group shown again by the filter must not replay it (Command sheet, "Mouvement").
+// opening only: a group shown again by the filter must not replay it (Command sheet, "Motion").
 /**
  * Constant ENTRANCE
  *
@@ -20,7 +20,7 @@ const ENTRANCE: string =
  * Component CwCommandList
  *
  * @description
- * The scrolling results of a command: a `role="listbox"` of `cw-command-group` and `cw-command-item` (Command sheet of the Design System artifact), at most `min(400px, 60vh)` high. `cw-command-loading` and `cw-command-empty` placed in it render under the listbox, outside its options. Name it with `ariaLabel` (« Résultats »).
+ * The scrolling results of a command: a `role="listbox"` of `cw-command-group` and `cw-command-item` (Command sheet of the Design System artifact), at most `min(400px, 60vh)` high. `cw-command-loading` and `cw-command-empty` placed in it render under the listbox, outside its options. Name it with `ariaLabel` (“Results”).
  */
 @Component({
   selector: 'cw-command-list',

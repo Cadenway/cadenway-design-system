@@ -179,7 +179,7 @@ describe('CwActivityFeed', () => {
 
   it('groups consecutive entries by day under named groups', () => {
     const headings: string[] = Array.from(host.querySelectorAll('[role="heading"]')).map(text);
-    expect(headings).toEqual(['Aujourd’hui· 2', 'Hier· 1', 'Monday 23 November· 1']);
+    expect(headings).toEqual(['Today· 2', 'Yesterday· 1', 'Monday 23 November· 1']);
     const sections: HTMLElement[] = Array.from(
       host.querySelectorAll<HTMLElement>('[role="group"]'),
     );
@@ -215,7 +215,7 @@ describe('CwActivityFeed', () => {
     component.entries.set([]);
     await fixture.whenStable();
 
-    expect(text(host.querySelector('[role="status"]'))).toBe('Aucune activité ne correspond');
+    expect(text(host.querySelector('[role="status"]'))).toBe('No matching activity');
     expect(text(host.querySelector('button'))).toBe('Clear the filters');
   });
 
@@ -224,7 +224,7 @@ describe('CwActivityFeed', () => {
     await fixture.whenStable();
 
     expect(host.querySelector('cw-activity-feed')?.getAttribute('aria-busy')).toBe('true');
-    expect(text(host.querySelector('[role="status"]'))).toBe('Chargement de l’activité');
+    expect(text(host.querySelector('[role="status"]'))).toBe('Loading activity');
     expect(host.querySelector('li')).toBeNull();
   });
 });
@@ -232,7 +232,7 @@ describe('CwActivityFeed', () => {
 describe('provideCwActivityFeedLabels', () => {
   it('replaces the texts of the feed', () => {
     TestBed.configureTestingModule({
-      providers: [provideCwActivityFeedLabels({ today: 'Today', yesterday: 'Yesterday' })],
+      providers: [provideCwActivityFeedLabels({ today: 'This day', yesterday: 'The day before' })],
     });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     fixture.detectChanges();
@@ -240,8 +240,8 @@ describe('provideCwActivityFeedLabels', () => {
       (fixture.nativeElement as HTMLElement).querySelectorAll('[role="heading"]'),
     ).map((heading) => heading.textContent.trim());
     expect(headings.slice(0, 2)).toEqual([
-      expect.stringContaining('Today'),
-      expect.stringContaining('Yesterday'),
+      expect.stringContaining('This day'),
+      expect.stringContaining('The day before'),
     ]);
   });
 });

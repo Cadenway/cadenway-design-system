@@ -19,7 +19,7 @@ import {
  */
 type MessageList = readonly MessageRef[];
 
-// Message sheet, « Groupé »: consecutive messages of one person less than 5 minutes apart.
+// Message sheet, “Grouped”: consecutive messages of one person less than 5 minutes apart.
 /**
  * Constant GROUP_WINDOW
  *
@@ -45,7 +45,7 @@ const ALONE: MessagePlace = { grouped: false, position: null, first: false };
  *
  * @description
  * Wraps the messages of a thread and groups the consecutive ones of the same person (Message sheet
- * of the Design System artifact, « Groupé »).
+ * of the Design System artifact, “Grouped”).
  *
  * A message whose author and side match the previous one, sent less than 5 minutes after it,
  * shares its avatar and header (`grouped`); the bubbles of a run stack 2 px apart and tighten

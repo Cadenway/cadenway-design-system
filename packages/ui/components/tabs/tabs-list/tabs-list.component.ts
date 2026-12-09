@@ -47,7 +47,7 @@ const LISTS: Record<CwTabsLayout, Record<CwTabsSize, string>> = {
   },
 };
 
-/* Tabs sheet, "Mouvement": one indicator slides to the active tab (300 ms, `ease-snap`). It moves
+/* Tabs sheet, "Motion": one indicator slides to the active tab (300 ms, `ease-snap`). It moves
    with `translate`, as the mockup's does, and stops under reduced motion. Its geometry comes from
    the `--tab-*` variables the list measures. */
 /**
@@ -72,10 +72,10 @@ const INDICATORS: Record<CwTabsLayout, string> = {
  *
  * @description
  * The row (or column) of tabs of a `cw-tabs`: project its `button[cwTab]` or `a[cwTab]` elements
- * and name it with `ariaLabel` (« Vues de la liste »).
+ * and name it with `ariaLabel` (“List views”).
  *
  * With buttons it is a `role="tablist"` with `aria-orientation`; with links it is a
- * `role="navigation"` landmark (Page Header sheet: « un `nav aria-label="Vues"` »). One Tab stop
+ * `role="navigation"` landmark (Page Header sheet: “a `nav aria-label="Views"`”). One Tab stop
  * (roving tabindex through the CDK `FocusKeyManager`): the active tab, else the first enabled one.
  * Left and right (up and down when vertical) move to the previous or next tab and wrap, Home and End
  * reach the ends, disabled tabs are skipped; with `activation="automatic"` the tab reached is

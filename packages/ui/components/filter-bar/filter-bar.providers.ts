@@ -8,7 +8,7 @@ import type { CwFilterBarLabels } from './filter-bar.types';
  * Function provideCwFilterBarLabels
  *
  * @description
- * Sets texts below this injector, merged over parent texts and French defaults. The `labels`
+ * Sets texts below this injector, merged over parent texts and English defaults. The `labels`
  * input overrides these values. A factory runs once in an injection context when first read.
  *
  * @param {Partial<CwFilterBarLabels> | (() => Partial<CwFilterBarLabels>)} labels - Texts or a factory returning them.

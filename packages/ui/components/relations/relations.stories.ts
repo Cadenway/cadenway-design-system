@@ -66,11 +66,11 @@ function light(canvasElement: HTMLElement): HTMLElement {
  * @type {CwRelationType[]}
  */
 const TYPES: CwRelationType[] = [
-  { id: 'parent', label: 'Tâche parente' },
-  { id: 'blocked-by', label: 'Bloquée par' },
-  { id: 'blocks', label: 'Bloque' },
-  { id: 'related', label: 'Liée à' },
-  { id: 'duplicate-of', label: 'Doublon de' },
+  { id: 'parent', label: 'Parent task' },
+  { id: 'blocked-by', label: 'Blocked by' },
+  { id: 'blocks', label: 'Blocks' },
+  { id: 'related', label: 'Related to' },
+  { id: 'duplicate-of', label: 'Duplicate of' },
 ];
 
 /**
@@ -149,7 +149,7 @@ const RELATIONS: CwRelation[] = [
     item: {
       id: 'CAD-470',
       reference: 'CAD-470',
-      title: 'Refonte des exports',
+      title: 'Export redesign',
       href: '#CAD-470',
       assignee: lea,
       status: 'progress',
@@ -161,12 +161,12 @@ const RELATIONS: CwRelation[] = [
     item: {
       id: 'CAD-471',
       reference: 'CAD-471',
-      title: 'Migrer les pièces jointes vers un stockage compatible S3',
+      title: 'Migrate the attachments to S3-compatible storage',
       href: '#CAD-471',
       assignee: karim,
       status: 'blocked',
     } as Task,
-    warning: 'Non terminée',
+    warning: 'Not done',
   },
   {
     id: '3',
@@ -174,7 +174,7 @@ const RELATIONS: CwRelation[] = [
     item: {
       id: 'CAD-468',
       reference: 'CAD-468',
-      title: 'Mettre à jour la bibliothèque CSV',
+      title: 'Update the CSV library',
       href: '#CAD-468',
       assignee: samuel,
       status: 'done',
@@ -186,7 +186,7 @@ const RELATIONS: CwRelation[] = [
     item: {
       id: 'CAD-488',
       reference: 'CAD-488',
-      title: 'Importer les espaces depuis un export JSON',
+      title: 'Import the spaces from a JSON export',
       href: '#CAD-488',
       assignee: ines,
       status: 'todo',
@@ -198,7 +198,7 @@ const RELATIONS: CwRelation[] = [
     item: {
       id: 'SUP-2291',
       reference: 'SUP-2291',
-      title: 'Export illisible dans Excel',
+      title: 'Export unreadable in Excel',
       href: '#SUP-2291',
       path: 'Support › Tickets',
       assignee: samuel,
@@ -211,7 +211,7 @@ const RELATIONS: CwRelation[] = [
     item: {
       id: 'CAD-455',
       reference: 'CAD-455',
-      title: "Accents perdus dans l'export CSV",
+      title: 'Accents lost in the CSV export',
       href: '#CAD-455',
       assignee: lea,
       status: 'done',
@@ -228,12 +228,12 @@ const RELATIONS: CwRelation[] = [
  * @type {Task[]}
  */
 const RESULTS: Task[] = [
-  { id: 'CAD-479', reference: 'CAD-479', title: 'Maquetter la vue Calendrier', status: 'progress' },
-  { id: 'CAD-471', reference: 'CAD-471', title: 'Migrer les pièces jointes', status: 'blocked' },
+  { id: 'CAD-479', reference: 'CAD-479', title: 'Mock up the Calendar view', status: 'progress' },
+  { id: 'CAD-471', reference: 'CAD-471', title: 'Migrate the attachments', status: 'blocked' },
   {
     id: 'SUP-2291',
     reference: 'SUP-2291',
-    title: 'Export illisible dans Excel',
+    title: 'Export unreadable in Excel',
     path: 'Support › Tickets',
     status: 'todo',
   },
@@ -252,7 +252,7 @@ const LEADING: string = `
     <cw-status-icon [status]="item.status" />
   </ng-template>`;
 
-/** Groups in order, a blocking item not done (« Non terminée »), an item of another space. */
+/** Groups in order, a blocking item not done (“Not done”), an item of another space. */
 export const Groups: Story = {
   render: () => ({
     props: { types: TYPES, relations: RELATIONS, results: RESULTS },
@@ -260,7 +260,7 @@ export const Groups: Story = {
   }),
 };
 
-/** No relation: « Aucune relation. » and « Ajouter une relation ». */
+/** No relation: “No relations.” and “Add relation”. */
 export const Empty: Story = {
   render: () => ({
     props: { types: TYPES },
@@ -297,10 +297,10 @@ export const Keyboard: Story = {
     const scope: { getByRole: (role: string, options: { name: string }) => HTMLElement } = within(
       light(canvasElement),
     );
-    const title: HTMLElement = scope.getByRole('link', { name: 'Refonte des exports' });
+    const title: HTMLElement = scope.getByRole('link', { name: 'Export redesign' });
     title.focus();
     await userEvent.keyboard('{Shift>}{F10}{/Shift}');
-    const more: HTMLElement = scope.getByRole('button', { name: 'Actions de la relation CAD-470' });
+    const more: HTMLElement = scope.getByRole('button', { name: 'Actions for relation CAD-470' });
     await expect(more).toHaveAttribute('aria-expanded', 'true');
     await userEvent.keyboard('{Escape}');
     await expect(more).toHaveAttribute('aria-expanded', 'false');

@@ -9,5 +9,5 @@ import type { CwSpinnerLabels } from './spinner.types';
  * @type {CwSpinnerLabels}
  */
 export const CW_SPINNER_LABELS: CwSpinnerLabels = {
-  loading: 'Chargement',
+  loading: 'Loading',
 };

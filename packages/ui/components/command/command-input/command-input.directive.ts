@@ -6,7 +6,7 @@ import { CommandState } from '../command-state/command-state.service';
  * Directive CwCommandInput
  *
  * @description
- * The search field of a command: borderless, in the search row of `cw-command` or `cw-command-dialog` (Command sheet of the Design System artifact). Put it on a native `<input>` with a placeholder that says what to type (« Rechercher une tâche, un espace ou une action… ») and an `aria-label` when no label names it. It is the `role="combobox"` of the list: `aria-controls` points at the listbox, `aria-activedescendant` at the highlighted item. Its value is the command's `search`.
+ * The search field of a command: borderless, in the search row of `cw-command` or `cw-command-dialog` (Command sheet of the Design System artifact). Put it on a native `<input>` with a placeholder that says what to type (“Search for a task, a space or an action…”) and an `aria-label` when no label names it. It is the `role="combobox"` of the list: `aria-controls` points at the listbox, `aria-activedescendant` at the highlighted item. Its value is the command's `search`.
  */
 @Directive({
   selector: 'input[cwCommandInput]',

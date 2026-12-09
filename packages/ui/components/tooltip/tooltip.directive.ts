@@ -63,7 +63,7 @@ import type {
 const OFFSET: { readonly arrow: 8; readonly plain: 6 } = { arrow: 8, plain: 6 } as const;
 
 /* Time the pointer gets to cross the gap from the trigger to the bubble: the bubble stays open while
-   the pointer is over it (sheet, "Accessibilité"; WCAG 1.4.13). */
+   the pointer is over it (sheet, "Accessibility"; WCAG 1.4.13). */
 /**
  * Constant HOVER_GRACE
  *

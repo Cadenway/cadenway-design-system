@@ -4,20 +4,21 @@ import type { CwStatusKey } from './status-icon.types';
  * Constant CW_STATUS_LABELS
  *
  * @description
- * The French word of each status, word for word from the mockup (`StatutTache.dc.html`). The icon
- * never stands alone: write this word next to it (or the consumer's own wording).
+ * The English word of each status, one per status of the mockup (`StatutTache.dc.html`). The icon
+ * never stands alone: write this word next to it (or the consumer's own wording, such as a
+ * translation given with `provideCwStatusLabels`).
  *
  * @type {Readonly<Record<CwStatusKey, string>>}
  */
 export const CW_STATUS_LABELS: Readonly<Record<CwStatusKey, string>> = {
-  triage: 'À trier',
-  backlog: 'À planifier',
-  todo: 'À faire',
-  progress: 'En cours',
-  review: 'En revue',
-  testing: 'En validation',
-  waiting: 'En attente',
-  blocked: 'Bloqué',
-  done: 'Terminé',
-  cancelled: 'Annulé',
+  triage: 'Triage',
+  backlog: 'Backlog',
+  todo: 'To do',
+  progress: 'In progress',
+  review: 'In review',
+  testing: 'In testing',
+  waiting: 'Waiting',
+  blocked: 'Blocked',
+  done: 'Done',
+  cancelled: 'Canceled',
 };

@@ -34,7 +34,7 @@ import { CwPropertyValue } from './property-value/property-value.directive';
  *
  * @description
  * Property List, every state of its sheet in the Design System artifact, in the light and the dark
- * theme. Copy and values from the mockup (`App.dc.html`, task panel « Propriétés »).
+ * theme. Copy and values from the mockup (`App.dc.html`, the task panel properties).
  *
  * @type {Meta}
  */
@@ -113,31 +113,31 @@ function light(canvasElement: HTMLElement): HTMLElement {
  * @type {string}
  */
 const PROPERTIES: string = `
-  <cw-property label="Statut" icon="phosphorCircleHalfBold">
-    <cw-select cwPropertyValue [(value)]="status" ariaLabel="Statut">
-      <cw-select-option value="progress"><cw-status-icon status="progress" />En cours</cw-select-option>
-      <cw-select-option value="review"><cw-status-icon status="review" />En revue</cw-select-option>
-      <cw-select-option value="done"><cw-status-icon status="done" />Terminé</cw-select-option>
+  <cw-property label="Status" icon="phosphorCircleHalfBold">
+    <cw-select cwPropertyValue [(value)]="status" ariaLabel="Status">
+      <cw-select-option value="progress"><cw-status-icon status="progress" />In progress</cw-select-option>
+      <cw-select-option value="review"><cw-status-icon status="review" />In review</cw-select-option>
+      <cw-select-option value="done"><cw-status-icon status="done" />Done</cw-select-option>
     </cw-select>
   </cw-property>
-  <cw-property label="Assignés" icon="phosphorUsersBold">
-    <cw-combobox cwPropertyValue multiple [(value)]="people" ariaLabel="Assignés" placeholder="Vide"
+  <cw-property label="Assignees" icon="phosphorUsersBold">
+    <cw-combobox cwPropertyValue multiple [(value)]="people" ariaLabel="Assignees" placeholder="None"
       [summary]="peopleSummary">
       <cw-combobox-option value="lm"><span data-cw-combobox-label class="flex items-center gap-2"><cw-avatar name="Léa Martin" size="xs" />Léa Martin</span></cw-combobox-option>
       <cw-combobox-option value="kb"><span data-cw-combobox-label class="flex items-center gap-2"><cw-avatar name="Karim Benali" size="xs" />Karim Benali</span></cw-combobox-option>
     </cw-combobox>
   </cw-property>
-  <cw-property label="Priorité" icon="phosphorCellSignalHighBold">
-    <cw-select cwPropertyValue [(value)]="priority" ariaLabel="Priorité">
-      <cw-select-option value="haute"><cw-priority-icon priority="haute" />Haute</cw-select-option>
-      <cw-select-option value="moyenne"><cw-priority-icon priority="moyenne" />Moyenne</cw-select-option>
+  <cw-property label="Priority" icon="phosphorCellSignalHighBold">
+    <cw-select cwPropertyValue [(value)]="priority" ariaLabel="Priority">
+      <cw-select-option value="haute"><cw-priority-icon priority="haute" />High</cw-select-option>
+      <cw-select-option value="moyenne"><cw-priority-icon priority="moyenne" />Medium</cw-select-option>
     </cw-select>
   </cw-property>
-  <cw-property label="Échéance" icon="phosphorCalendarBlankBold">
-    <cw-date-picker cwPropertyValue [(value)]="due" placeholder="Vide" ariaLabel="Échéance" />
+  <cw-property label="Due date" icon="phosphorCalendarBlankBold">
+    <cw-date-picker cwPropertyValue [(value)]="due" placeholder="None" ariaLabel="Due date" />
   </cw-property>
-  <cw-property label="Estimation" icon="phosphorTimerBold">
-    <cw-inline-edit cwPropertyValue [(value)]="estimate" placeholder="Vide" ariaLabel="Estimation" />
+  <cw-property label="Estimate" icon="phosphorTimerBold">
+    <cw-inline-edit cwPropertyValue [(value)]="estimate" placeholder="None" ariaLabel="Estimate" />
   </cw-property>`;
 
 /**
@@ -165,43 +165,43 @@ const PROPS: {
   estimate: '3 h',
   version: '',
   sprint: 's14',
-  peopleSummary: (count: number) => `${String(count)} personnes`,
+  peopleSummary: (count: number) => `${String(count)} people`,
 };
 
-/** Vertical: the task panel, « Propriétés » then « Champs personnalisés ». */
+/** Vertical: the task panel, “Properties” then “Custom fields”. */
 export const Vertical: Story = {
   render: () => ({
     props: { ...PROPS },
     template: `
       <cw-property-list class="w-96">
-        <cw-property-group label="Propriétés">${PROPERTIES}</cw-property-group>
-        <cw-property-group label="Champs personnalisés">
+        <cw-property-group label="Properties">${PROPERTIES}</cw-property-group>
+        <cw-property-group label="Custom fields">
           <cw-property label="Client" icon="phosphorTextTBold">
-            <cw-inline-edit cwPropertyValue value="Mairie de Lyon" placeholder="Vide" ariaLabel="Client" />
+            <cw-inline-edit cwPropertyValue value="Lyon City Hall" placeholder="None" ariaLabel="Client" />
           </cw-property>
           <cw-property label="Points" icon="phosphorHashBold">
-            <cw-inline-edit cwPropertyValue value="5" placeholder="Vide" ariaLabel="Points" />
+            <cw-inline-edit cwPropertyValue value="5" placeholder="None" ariaLabel="Points" />
           </cw-property>
         </cw-property-group>
       </cw-property-list>`,
   }),
 };
 
-/** Empty values: « Vide », folded behind « Champs vides 2 », and « Ajouter un champ ». */
+/** Empty values: “Empty”, folded behind “Empty fields 2”, and “Add field”. */
 export const EmptyFolded: Story = {
   render: () => ({
     props: { ...PROPS, showEmpty: false },
     template: `
       <cw-property-list class="w-96" hideEmpty canAddField [(showEmpty)]="showEmpty">
-        <cw-property-group label="Champs personnalisés">
+        <cw-property-group label="Custom fields">
           <cw-property label="Client" icon="phosphorTextTBold">
-            <cw-inline-edit cwPropertyValue value="Mairie de Lyon" placeholder="Vide" ariaLabel="Client" />
+            <cw-inline-edit cwPropertyValue value="Lyon City Hall" placeholder="None" ariaLabel="Client" />
           </cw-property>
           <cw-property label="Version" icon="phosphorHashBold">
-            <cw-inline-edit cwPropertyValue [(value)]="version" placeholder="Vide" ariaLabel="Version" />
+            <cw-inline-edit cwPropertyValue [(value)]="version" placeholder="None" ariaLabel="Version" />
           </cw-property>
           <cw-property label="Sprint" icon="phosphorRepeatBold">
-            <cw-select cwPropertyValue placeholder="Vide" ariaLabel="Sprint">
+            <cw-select cwPropertyValue placeholder="None" ariaLabel="Sprint">
               <cw-select-option value="s14">Sprint 14</cw-select-option>
             </cw-select>
           </cw-property>
@@ -212,7 +212,7 @@ export const EmptyFolded: Story = {
     const scope: { getByRole: (role: string, options: { name: RegExp }) => HTMLElement } = within(
       light(canvasElement),
     );
-    const toggle: HTMLElement = scope.getByRole('button', { name: /Champs vides/ });
+    const toggle: HTMLElement = scope.getByRole('button', { name: /Empty fields/ });
     await expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(toggle);
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
@@ -240,8 +240,8 @@ export const Invalid: Story = {
   render: () => ({
     template: `
       <cw-property-list class="w-96">
-        <cw-property label="Points" icon="phosphorHashBold" error="Saisissez un nombre entier.">
-          <cw-inline-edit cwPropertyValue value="douze" [editing]="true" ariaLabel="Points" />
+        <cw-property label="Points" icon="phosphorHashBold" error="Enter a whole number.">
+          <cw-inline-edit cwPropertyValue value="twelve" [editing]="true" ariaLabel="Points" />
         </cw-property>
       </cw-property-list>`,
   }),
@@ -257,7 +257,7 @@ export const Keyboard: Story = {
     const scope: { getByRole: (role: string, options: { name: RegExp }) => HTMLElement } = within(
       light(canvasElement),
     );
-    const status: HTMLElement = scope.getByRole('combobox', { name: /^Statut/ });
+    const status: HTMLElement = scope.getByRole('combobox', { name: /^Status/ });
 
     await userEvent.tab();
     await expect(status).toHaveFocus();
