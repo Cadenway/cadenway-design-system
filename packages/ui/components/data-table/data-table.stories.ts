@@ -3115,15 +3115,15 @@ async function checkBottomEdge(grid: HTMLElement, { end, ring, wide }: BottomEdg
  * @type {BottomEdge[]}
  */
 const BOTTOM_EDGES: BottomEdge[] = [
-  { name: 'Bord : liste', end: 'flush', ring: true },
-  { name: 'Bord : chargement', end: 'flush', ring: false },
-  { name: 'Bord : groupes épinglés', end: 'flush', ring: true },
-  { name: 'Bord : feuille', end: 'flush', ring: true },
-  { name: 'Bord : pagination', end: 'flush', ring: true },
-  { name: 'Bord : défilement', end: 'flush', ring: true },
-  { name: 'Bord : défilement latéral', end: 'flush', ring: true, wide: true },
-  { name: 'Bord : espace libre', end: 'gap', ring: true },
-  { name: 'Bord : pied', end: 'footer', ring: false },
+  { name: 'Edge: list', end: 'flush', ring: true },
+  { name: 'Edge: loading', end: 'flush', ring: false },
+  { name: 'Edge: pinned groups', end: 'flush', ring: true },
+  { name: 'Edge: sheet', end: 'flush', ring: true },
+  { name: 'Edge: pagination', end: 'flush', ring: true },
+  { name: 'Edge: scrolled', end: 'flush', ring: true },
+  { name: 'Edge: sideways scroll', end: 'flush', ring: true, wide: true },
+  { name: 'Edge: free space', end: 'gap', ring: true },
+  { name: 'Edge: footer', end: 'footer', ring: false },
 ];
 
 /**
@@ -3144,46 +3144,46 @@ export const BottomEdge: Story = {
     },
     template: `
       <div class="flex w-full flex-col gap-6">
-        <cw-data-table class="w-full" ariaLabel="Bord : liste" [data]="few" [page]="null" [rowLabel]="rowLabel">
+        <cw-data-table class="w-full" ariaLabel="Edge: list" [data]="few" [page]="null" [rowLabel]="rowLabel">
           ${COLUMNS}
         </cw-data-table>
-        <cw-data-table class="w-full" ariaLabel="Bord : chargement" [data]="[]" loading [page]="null">
+        <cw-data-table class="w-full" ariaLabel="Edge: loading" [data]="[]" loading [page]="null">
           ${COLUMNS}
         </cw-data-table>
-        <cw-data-table class="w-full" ariaLabel="Bord : groupes épinglés" [data]="few" groupBy="status"
+        <cw-data-table class="w-full" ariaLabel="Edge: pinned groups" [data]="few" groupBy="status"
                        [groupLabel]="statusLabel" [page]="null" [rowLabel]="rowLabel" [selectable]="false"
                        [stickyColumns]="1" phoneLayout="scroll" addRow>
           ${SHEET_ROW_COLUMNS}
         </cw-data-table>
-        <cw-data-table class="w-full" ariaLabel="Bord : feuille" [data]="few" [page]="null"
+        <cw-data-table class="w-full" ariaLabel="Edge: sheet" [data]="few" [page]="null"
                        [rowLabel]="rowLabel" [selectable]="false" cellBorders [stickyColumns]="1"
                        phoneLayout="scroll">
           ${SHEET_ROW_COLUMNS}
         </cw-data-table>
-        <cw-data-table class="w-full" ariaLabel="Bord : pagination" [data]="tasks" [pageSizes]="[2, 5]"
+        <cw-data-table class="w-full" ariaLabel="Edge: pagination" [data]="tasks" [pageSizes]="[2, 5]"
                        [rowLabel]="rowLabel" [(page)]="page" [(pageSize)]="pageSize"
-                       [texts]="{ pagination: 'Pagination du bord ' + cwTheme }">
+                       [texts]="{ pagination: 'Edge pagination ' + cwTheme }">
           ${COLUMNS}
         </cw-data-table>
         <div class="flex h-40 flex-col">
-          <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Bord : défilement" [data]="tasks"
+          <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Edge: scrolled" [data]="tasks"
                          [page]="null" [rowLabel]="rowLabel">
             ${COLUMNS}
           </cw-data-table>
         </div>
         <div class="w-md">
-          <cw-data-table class="w-full" ariaLabel="Bord : défilement latéral" [data]="few" [page]="null"
+          <cw-data-table class="w-full" ariaLabel="Edge: sideways scroll" [data]="few" [page]="null"
                          [rowLabel]="rowLabel" [selectable]="false" [stickyColumns]="1" phoneLayout="scroll">
             ${SHEET_ROW_COLUMNS}
           </cw-data-table>
         </div>
         <div class="flex h-60 flex-col">
-          <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Bord : espace libre" [data]="few"
+          <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Edge: free space" [data]="few"
                          [page]="null" [rowLabel]="rowLabel">
             ${COLUMNS}
           </cw-data-table>
         </div>
-        <cw-data-table class="w-full" ariaLabel="Bord : pied" [data]="few" [page]="null"
+        <cw-data-table class="w-full" ariaLabel="Edge: footer" [data]="few" [page]="null"
                        [rowLabel]="rowLabel" [selectable]="false" [stickyColumns]="1" phoneLayout="scroll">
           ${SHEET_GRID_COLUMNS}
         </cw-data-table>
@@ -3208,8 +3208,8 @@ export const BottomEdge: Story = {
  * @type {BottomEdge[]}
  */
 const PHONE_BOTTOM_EDGES: BottomEdge[] = [
-  { name: 'Bord mobile : remplissage', end: 'flush', ring: true },
-  { name: 'Bord mobile : espace libre', end: 'gap', ring: false },
+  { name: 'Edge on phone: filled', end: 'flush', ring: true },
+  { name: 'Edge on phone: free space', end: 'gap', ring: false },
 ];
 
 /**
@@ -3225,13 +3225,13 @@ export const BottomEdgePhone: Story = {
     template: `
       <div class="flex w-full flex-col gap-6">
         <div class="flex h-60 flex-col">
-          <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Bord mobile : remplissage"
+          <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Edge on phone: filled"
                          [data]="tasks" [page]="null" [rowLabel]="rowLabel" fillHeight>
             ${COLUMNS}
           </cw-data-table>
         </div>
         <div class="flex h-120 flex-col">
-          <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Bord mobile : espace libre"
+          <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Edge on phone: free space"
                          [data]="few" [page]="null" [rowLabel]="rowLabel" fillHeight>
             ${COLUMNS}
           </cw-data-table>

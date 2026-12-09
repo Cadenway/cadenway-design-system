@@ -2928,7 +2928,7 @@ describe('CwDataTable list view', () => {
         value: () => ({ matches: mobile }),
       });
       try {
-        const grid: HTMLElement = one(host, 'grid', 'Liste Produit');
+        const grid: HTMLElement = one(host, 'grid', 'Product list');
         const scroller: HTMLElement = required(grid.parentElement);
         Object.defineProperty(scroller, 'clientHeight', { configurable: true, value: 200 });
         Object.defineProperty(scroller, 'offsetHeight', { configurable: true, value: 200 });
