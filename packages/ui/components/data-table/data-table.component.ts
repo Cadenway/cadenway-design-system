@@ -1540,6 +1540,30 @@ const FOOT_LINE: string =
  */
 const FOOT_LINE_DESKTOP: string =
   'relative md:border-t md:border-t-transparent md:before:pointer-events-none md:before:absolute md:before:inset-x-0 md:before:top-0 md:before:border-t md:before:border-(--color-border)';
+
+/* Every row draws the line under it (a data, add, group header or loading row, or under pinned
+   columns the end row group or the trailing spacer), and the frame draws its own along its bottom,
+   as does the pagination along its top. Where the rows reach the bottom of the scroll area, in a
+   grid sized to its rows or scrolled to its end, the two lines lay side by side: a 2 px line. The
+   scroller reaches 2 px under the clip of its wrapper instead, so that the line under the last row
+   falls 1 px past that clip and the border alone is drawn. With only 1 px, the line starts on the
+   clip's edge, and at fractional device pixel ratios the clip and the line round that edge to
+   different device pixels and part of the line shows; the second pixel only puts the last pixel
+   of the last row under that border. The wrapper clips with `overflow: clip`, a plain rectangle that is not a scroll
+   container: focusing a row or scrolling it into view cannot scroll the grid up inside it. Where
+   the rows stop higher, the line under the last row stays above the empty space. A footer row
+   draws no line under it, so the scroller keeps its height. */
+/**
+ * Constant SCROLLER_TUCK
+ *
+ * @description
+ * Lets the scroller reach 2 px under the bottom of its clipping wrapper, so that the line under the
+ * grid's last row, along the scroller's bottom, is clipped away.
+ *
+ * @type {string}
+ */
+const SCROLLER_TUCK: string = '-mb-[2px]';
+
 /* Rows enter one by one, 60 ms then +30 ms, twelve at most (cw-motion-tokens); sorting reorders
    without animation because the rows are tracked by id. */
 /**
@@ -4194,6 +4218,21 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
       ),
     );
   });
+
+  /**
+   * Property scrollerClasses
+   *
+   * @description
+   * Classes of the scroller on top of its static ones: without a footer row it reaches 2 px under
+   * its wrapper's clip, so that the line under the grid's last row does not double the frame's
+   * bottom border or the pagination's top border.
+   *
+   * @type {Signal<string>}
+   * @readonly
+   */
+  protected readonly scrollerClasses: Signal<string> = computed(() =>
+    this.footerShown() ? '' : SCROLLER_TUCK,
+  );
 
   /**
    * Property footerGroupClasses

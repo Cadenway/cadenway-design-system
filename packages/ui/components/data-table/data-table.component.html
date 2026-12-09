@@ -2,600 +2,607 @@
 
 <div class="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border">
   <div class="relative flex min-h-0 flex-1 flex-col">
-    <div
-      #scroller
-      class="relative min-h-0 flex-1 overflow-auto"
-      [style.overflow-anchor]="virtual() ? 'none' : null"
-      [style.scroll-padding-bottom.px]="footerShown() ? 36 : null"
-    >
-      <table
-        #table
-        role="grid"
-        tabindex="-1"
-        [attr.aria-label]="ariaLabel()"
-        [attr.aria-multiselectable]="selectable() ? 'true' : null"
-        [attr.aria-rowcount]="ariaRowCount()"
-        [attr.aria-colcount]="colCount()"
-        [attr.aria-busy]="loading() ? 'true' : null"
-        [attr.data-density]="density()"
-        class="w-full table-fixed text-sm"
-        [class]="tableClasses()"
-        [style.--cw-data-table-min-width]="tableMinWidth()"
-        (keydown)="onKeydown($event)"
-        (focusin)="onFocusin($event)"
-        (focusout)="onFocusout($event)"
-        (contextmenu)="onContextMenu($event)"
-        (pointerdown)="onPointerDown($event)"
-        (pointermove)="onPointerMove($event)"
-        (pointerup)="cancelLongPress()"
-        (pointercancel)="cancelLongPress()"
-        (touchend)="onTouchRelease($event)"
-        (touchcancel)="onTouchRelease($event)"
+    <div class="relative flex min-h-0 flex-1 flex-col overflow-clip">
+      <div
+        #scroller
+        class="relative min-h-0 flex-1 overflow-auto"
+        [class]="scrollerClasses()"
+        [style.overflow-anchor]="virtual() ? 'none' : null"
+        [style.scroll-padding-bottom.px]="footerShown() ? 36 : null"
       >
-        <colgroup>
-          @if (selectable()) {
-            <col class="w-10" />
-          }
-          @for (column of visibleColumns(); track column.key; let first = $first) {
-            <col [style.width.px]="renderedWidth(column)" [class]="colClasses(column, first)" />
-          }
-        </colgroup>
-
-        <thead [class]="theadClasses()">
-          <tr
-            role="row"
-            [attr.data-cw-row]="headerKey"
-            aria-rowindex="1"
-            class="group/head h-9 border-b"
-            [attr.data-resizing]="resizing() ? '' : null"
-            cdkDropList
-            cdkDropListOrientation="horizontal"
-            cdkDropListLockAxis="x"
-            [cdkDropListDisabled]="!reorderableColumns()"
-            [cdkDropListSortPredicate]="firstFixed"
-            (cdkDropListDropped)="onColumnDrop($event)"
-          >
+        <table
+          #table
+          role="grid"
+          tabindex="-1"
+          [attr.aria-label]="ariaLabel()"
+          [attr.aria-multiselectable]="selectable() ? 'true' : null"
+          [attr.aria-rowcount]="ariaRowCount()"
+          [attr.aria-colcount]="colCount()"
+          [attr.aria-busy]="loading() ? 'true' : null"
+          [attr.data-density]="density()"
+          class="w-full table-fixed text-sm"
+          [class]="tableClasses()"
+          [style.--cw-data-table-min-width]="tableMinWidth()"
+          (keydown)="onKeydown($event)"
+          (focusin)="onFocusin($event)"
+          (focusout)="onFocusout($event)"
+          (contextmenu)="onContextMenu($event)"
+          (pointerdown)="onPointerDown($event)"
+          (pointermove)="onPointerMove($event)"
+          (pointerup)="cancelLongPress()"
+          (pointercancel)="cancelLongPress()"
+          (touchend)="onTouchRelease($event)"
+          (touchcancel)="onTouchRelease($event)"
+        >
+          <colgroup>
             @if (selectable()) {
-              <th
-                role="columnheader"
-                scope="col"
-                data-cw-cell
-                [attr.data-cw-col]="selectKey"
-                aria-colindex="1"
-                [class]="selectHeadClasses()"
-                [style.left.px]="pinnedLeft(selectKey)"
-              >
-                <cw-checkbox
-                  class="align-middle"
-                  [checked]="headerState() === 'checked'"
-                  [indeterminate]="headerState() === 'indeterminate'"
-                  [ariaLabel]="copy().selectAll"
-                  (checkedChange)="toggleAll($event)"
-                />
-              </th>
+              <col class="w-10" />
             }
-            @for (
-              column of visibleColumns();
-              track column.key;
-              let index = $index;
-              let first = $first
-            ) {
-              <th
-                role="columnheader"
-                scope="col"
-                data-cw-cell
-                [attr.data-cw-col]="column.key"
-                [attr.aria-colindex]="index + (selectable() ? 2 : 1)"
-                [attr.aria-sort]="ariaSort(column)"
-                [attr.title]="column.headerTitle"
-                [class]="headClasses(column)"
-                [style.left.px]="pinnedLeft(column.key)"
-                [style.scroll-margin-left.px]="scrollMarginOf(column.key)"
-                cdkDrag
-                [cdkDragDisabled]="first || !reorderableColumns()"
-                cdkDragPreviewClass="bg-popover shadow-lg"
-              >
-                @if (column.sortable) {
-                  <button
-                    type="button"
-                    cwRipple
-                    [class]="sortButtonClasses(column)"
-                    (click)="onSortClick($event, column)"
-                    (keydown)="onSortKeydown($event, column)"
-                  >
-                    @if (column.headerCell) {
-                      <span [class]="headerLabelClasses(column)">
-                        <ng-container
-                          [ngTemplateOutlet]="column.headerCell"
-                          [ngTemplateOutletContext]="headerContext(column)"
-                        />
-                      </span>
-                    } @else {
-                      <span [class.sr-only]="column.headerHidden">{{ column.header }}</span>
-                    }
-                    @switch (sortDir(column.key)) {
-                      @case ('asc') {
-                        <ng-icon name="phosphorArrowUpBold" aria-hidden="true" />
-                      }
-                      @case ('desc') {
-                        <ng-icon name="phosphorArrowDownBold" aria-hidden="true" />
-                      }
-                      @default {
-                        <ng-icon
-                          name="phosphorArrowsDownUpBold"
-                          class="opacity-60"
-                          aria-hidden="true"
-                        />
-                      }
-                    }
-                    @if (sortRank(column.key) > 0) {
-                      @if (sort().length > 1) {
-                        <span
-                          class="text-[10px] leading-none text-muted-foreground tabular-nums"
-                          aria-hidden="true"
-                          >{{ sortRank(column.key) }}</span
-                        >
-                      }
-                      <span class="sr-only">{{
-                        copy().sortState(sortDir(column.key) ?? 'asc', sortRank(column.key))
-                      }}</span>
-                    }
-                  </button>
-                } @else if (column.headerCell) {
-                  <span [class]="headerLabelClasses(column)">
-                    <ng-container
-                      [ngTemplateOutlet]="column.headerCell"
-                      [ngTemplateOutletContext]="headerContext(column)"
-                    />
-                  </span>
-                } @else {
-                  <span [class.sr-only]="column.headerHidden">{{ column.header }}</span>
-                }
-                @if (resizableColumns() && column.resizable) {
-                  @if (resizing()?.key === column.key) {
-                    <span
-                      aria-hidden="true"
-                      class="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 rounded-md bg-foreground px-1.5 py-0.5 text-[11px] leading-4 font-medium text-background tabular-nums dark:border dark:bg-popover dark:text-popover-foreground"
-                      >{{ resizing()?.width }} px</span
-                    >
-                  }
-                  <div
-                    role="separator"
-                    tabindex="0"
-                    aria-orientation="vertical"
-                    data-cw-resize
-                    [attr.aria-label]="copy().columnWidth(column.header)"
-                    [attr.aria-valuenow]="widthOf(column)"
-                    [attr.aria-valuemin]="column.minWidth"
-                    [attr.aria-valuemax]="column.maxWidth"
-                    [attr.data-active]="resizing()?.key === column.key ? '' : null"
-                    class="group/rh absolute inset-y-0 -right-1 z-10 flex w-2 cursor-col-resize max-md:right-0 touch-none justify-center rounded-full outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                    (pointerdown)="onResizeStart($event, column)"
-                    (pointermove)="onResizeMove($event, column)"
-                    (pointerup)="onResizeEnd(column)"
-                    (pointercancel)="onResizeEnd(column)"
-                    (mousedown)="stopDrag($event)"
-                    (touchstart)="stopDrag($event)"
-                    (dblclick)="fitColumn(column)"
-                    (keydown)="onResizeKeydown($event, column)"
-                  >
-                    <span
-                      class="my-auto h-4 w-px rounded-full bg-border opacity-0 transition-[height,opacity,background-color] duration-150 group-hover/head:opacity-100 group-hover/rh:h-full group-hover/rh:bg-line-control group-focus-visible/rh:opacity-100 group-data-[resizing]/head:opacity-100 motion-reduce:transition-none"
-                    ></span>
-                  </div>
-                }
-              </th>
+            @for (column of visibleColumns(); track column.key; let first = $first) {
+              <col [style.width.px]="renderedWidth(column)" [class]="colClasses(column, first)" />
             }
-          </tr>
-        </thead>
+          </colgroup>
 
-        @if (bannerState(); as banner) {
-          <tbody role="rowgroup" [class]="phoneBlock()">
+          <thead [class]="theadClasses()">
             <tr
               role="row"
-              data-cw-row="banner"
-              class="h-9 border-b bg-muted"
-              [class]="phoneBlock()"
-            >
-              <td
-                role="gridcell"
-                data-cw-cell
-                data-cw-col="banner"
-                [attr.colspan]="spanCount()"
-                [class]="bannerCellClasses()"
-              >
-                @if (banner === 'offer') {
-                  <span class="text-muted-foreground">{{ copy().selected(pageIds().length) }}</span>
-                  ·
-                  <button type="button" [class]="linkClasses" (click)="selectAllMatching()">
-                    {{ copy().selectAllMatching(totalCount()) }}
-                  </button>
-                } @else {
-                  <span class="text-muted-foreground">{{ copy().allSelected(totalCount()) }}</span>
-                  ·
-                  <button type="button" [class]="linkClasses" (click)="clearSelection()">
-                    {{ copy().clearSelection }}
-                  </button>
-                }
-              </td>
-            </tr>
-          </tbody>
-        }
-
-        @if (loading()) {
-          <tbody role="rowgroup" [class]="phoneBlock()">
-            @for (index of skeletonRows; track index) {
-              <tr role="row" [class]="skeletonRowClasses()">
-                @if (selectable()) {
-                  <td
-                    role="gridcell"
-                    class="w-10 pr-1 pl-3 align-middle"
-                    [class]="skeletonSelectClasses()"
-                    [style.left.px]="pinnedLeft(selectKey)"
-                  >
-                    <div cwSkeleton animation="shimmer" class="size-4 rounded-[4px]"></div>
-                  </td>
-                }
-                @for (column of visibleColumns(); track column.key; let columnIndex = $index) {
-                  <td
-                    role="gridcell"
-                    [class]="skeletonCellClasses(column)"
-                    [style.left.px]="pinnedLeft(column.key)"
-                  >
-                    <div
-                      cwSkeleton
-                      animation="shimmer"
-                      class="h-2.5 rounded-full"
-                      [class]="skeletonWidths[(index + columnIndex) % skeletonWidths.length]"
-                    ></div>
-                  </td>
-                }
-              </tr>
-            }
-          </tbody>
-        } @else if (error()) {
-          <tbody role="rowgroup" [class]="phoneBlock()">
-            <tr role="row" data-cw-row="state" [class]="phoneBlock()">
-              <td
-                role="gridcell"
-                data-cw-cell
-                data-cw-col="state"
-                [attr.colspan]="spanCount()"
-                [class]="stateCellClasses()"
-              >
-                <cw-alert variant="destructive">
-                  <cw-alert-title>{{ error() }}</cw-alert-title>
-                  <cw-alert-actions>
-                    <button cwButton variant="outline" size="sm" (click)="retry.emit()">
-                      {{ copy().retry }}
-                    </button>
-                  </cw-alert-actions>
-                </cw-alert>
-              </td>
-            </tr>
-          </tbody>
-        } @else if (isEmpty()) {
-          <tbody role="rowgroup" [class]="phoneBlock()">
-            <tr role="row" data-cw-row="state" [class]="phoneBlock()">
-              <td
-                role="gridcell"
-                data-cw-cell
-                data-cw-col="state"
-                [attr.colspan]="spanCount()"
-                [class]="stateCellClasses()"
-              >
-                <ng-content select="[cwDataTableEmpty]" />
-                @if (!hasProjectedEmpty()) {
-                  <cw-empty size="sm" role="status">
-                    <cw-empty-header>
-                      <cw-empty-title>{{ emptyText() }}</cw-empty-title>
-                    </cw-empty-header>
-                  </cw-empty>
-                }
-              </td>
-            </tr>
-          </tbody>
-        } @else {
-          @if (virtual()) {
-            <tbody
-              aria-hidden="true"
-              [class]="phoneBlock()"
-              [style.display]="virtualSegments().top > 0 ? null : 'none'"
-            >
-              <tr [class]="phoneBlock()">
-                <td
-                  [class]="phoneBlock()"
-                  [attr.colspan]="spanCount()"
-                  [style.height.px]="virtualSegments().top"
-                ></td>
-              </tr>
-            </tbody>
-          }
-          @for (group of displayedGroups(); track group.rowKey) {
-            <tbody
-              role="rowgroup"
-              class="group/col"
-              [class]="bodyMotion() + ' ' + phoneBlock()"
-              [attr.data-collapsible]="group.key === null ? null : ''"
-              [attr.data-state]="group.key === null ? null : group.collapsed ? 'closed' : 'open'"
-            >
-              @if (virtual() && virtualSegments().gaps.has(group.rowKey)) {
-                <tr aria-hidden="true" [class]="phoneBlock()">
-                  <td
-                    [class]="spacerCellClasses()"
-                    [attr.colspan]="spanCount()"
-                    [style.height.px]="virtualSegments().gaps.get(group.rowKey)"
-                  ></td>
-                </tr>
-              }
-              @if (group.key !== null && (!virtual() || visibleLineKeys().has(group.rowKey))) {
-                <tr
-                  role="row"
-                  [attr.data-cw-row]="group.rowKey"
-                  [attr.aria-rowindex]="group.rowIndex"
-                  [class]="groupRowClasses()"
-                >
-                  <td
-                    role="gridcell"
-                    data-cw-cell
-                    data-cw-col="group"
-                    [attr.colspan]="spanCount()"
-                    [class]="groupCellClasses()"
-                  >
-                    <div class="flex items-center gap-2">
-                      @if (groupSelection(); as selection) {
-                        <span class="flex w-8 shrink-0 items-center pl-1">
-                          <ng-container
-                            [ngTemplateOutlet]="selection"
-                            [ngTemplateOutletContext]="groupContext(group)"
-                          />
-                        </span>
-                      }
-                      <button
-                        type="button"
-                        cwRipple
-                        [attr.aria-expanded]="!group.collapsed"
-                        [class]="groupButtonClasses"
-                        (click)="toggleGroup(group)"
-                      >
-                        <ng-icon
-                          name="phosphorCaretDownBold"
-                          aria-hidden="true"
-                          class="shrink-0 [--ng-icon__color:var(--muted-foreground)] transition-transform duration-300 ease-snap group-data-[state=closed]/col:-rotate-90 motion-reduce:transition-none"
-                        />
-                        @if (groupHeader(); as template) {
-                          <span
-                            class="flex min-w-0 items-center gap-2 overflow-hidden whitespace-nowrap"
-                          >
-                            <ng-container
-                              [ngTemplateOutlet]="template"
-                              [ngTemplateOutletContext]="groupContext(group)"
-                            />
-                          </span>
-                        } @else {
-                          <span class="truncate font-medium">{{ group.label }}</span>
-                        }
-                        <span
-                          class="shrink-0 text-xs font-medium text-muted-foreground tabular-nums"
-                          >{{ group.count }}</span
-                        >
-                      </button>
-                      @if (groupAddable() && editable()) {
-                        <button
-                          cwButton
-                          variant="ghost"
-                          size="icon-xs"
-                          class="ml-auto"
-                          [attr.aria-label]="copy().groupAdd(group.label)"
-                          (click)="groupAdd.emit(group.key)"
-                        >
-                          <ng-icon name="phosphorPlusBold" aria-hidden="true" />
-                        </button>
-                      }
-                    </div>
-                  </td>
-                </tr>
-              }
-              @for (entry of group.rows; track entry.key) {
-                @if (virtual() && virtualSegments().gaps.has(entry.key)) {
-                  <tr aria-hidden="true" [class]="phoneBlock()">
-                    <td
-                      [class]="spacerCellClasses()"
-                      [attr.colspan]="spanCount()"
-                      [style.height.px]="virtualSegments().gaps.get(entry.key)"
-                    ></td>
-                  </tr>
-                }
-                <tr
-                  role="row"
-                  [attr.data-cw-row]="entry.key"
-                  [attr.aria-rowindex]="entry.rowIndex"
-                  [attr.aria-selected]="selectable() ? isSelected(entry.id) : null"
-                  [attr.data-context-menu]="menuRow() === entry.key ? 'open' : null"
-                  [class]="rowClassesOf(entry)"
-                  (click)="onRowClick($event, entry)"
-                >
-                  @if (selectable()) {
-                    <td
-                      role="gridcell"
-                      data-cw-cell
-                      [attr.data-cw-col]="selectKey"
-                      aria-colindex="1"
-                      [class]="selectCellClasses()"
-                      [style.left.px]="pinnedLeft(selectKey)"
-                    >
-                      <cw-checkbox
-                        data-cw-select
-                        class="align-middle"
-                        [checked]="isSelected(entry.id)"
-                        [ariaLabel]="copy().selectRow(labelOf(entry))"
-                        (checkedChange)="toggleRow(entry.id, $event)"
-                      />
-                    </td>
-                  }
-                  @for (
-                    column of visibleColumns();
-                    track column.key;
-                    let index = $index;
-                    let first = $first
-                  ) {
-                    <td
-                      role="gridcell"
-                      data-cw-cell
-                      [attr.data-cw-col]="column.key"
-                      [attr.aria-colindex]="index + (selectable() ? 2 : 1)"
-                      [attr.data-editing]="isEditing(entry, column) ? '' : null"
-                      [class]="cellClasses(column, first)"
-                      [style.left.px]="pinnedLeft(column.key)"
-                      [style.scroll-margin-left.px]="scrollMarginOf(column.key)"
-                      (dblclick)="onCellDblclick(entry, column)"
-                    >
-                      @if (isEditing(entry, column) && column.editor) {
-                        <ng-container
-                          [ngTemplateOutlet]="column.editor"
-                          [ngTemplateOutletContext]="editorContext(entry, column)"
-                        />
-                      } @else if (column.cell) {
-                        <ng-container
-                          [ngTemplateOutlet]="column.cell"
-                          [ngTemplateOutletContext]="cellContext(entry, column)"
-                        />
-                      } @else {
-                        {{ display(entry, column) }}
-                      }
-                    </td>
-                  }
-                </tr>
-              }
-              @if (group.addIndex > 0 && (!virtual() || visibleLineKeys().has(group.addKey))) {
-                @if (virtual() && virtualSegments().gaps.has(group.addKey)) {
-                  <tr aria-hidden="true" [class]="phoneBlock()">
-                    <td
-                      [class]="spacerCellClasses()"
-                      [attr.colspan]="spanCount()"
-                      [style.height.px]="virtualSegments().gaps.get(group.addKey)"
-                    ></td>
-                  </tr>
-                }
-                <tr
-                  role="row"
-                  [attr.data-cw-row]="group.addKey"
-                  [attr.aria-rowindex]="group.addIndex"
-                  [class]="addRowClasses()"
-                >
-                  <td
-                    role="gridcell"
-                    data-cw-cell
-                    data-cw-col="add"
-                    [attr.colspan]="spanCount()"
-                    [class]="addCellClasses()"
-                  >
-                    <button
-                      type="button"
-                      cwRipple
-                      [class]="addButtonClasses"
-                      (click)="rowAdd.emit(group.key)"
-                    >
-                      <ng-icon name="phosphorPlusBold" aria-hidden="true" />
-                      {{ addRowLabel() }}
-                    </button>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          }
-          @if (virtual()) {
-            <tbody
-              aria-hidden="true"
-              [class]="phoneBlock()"
-              [style.display]="virtualSegments().bottom > 0 ? null : 'none'"
-            >
-              <tr [class]="phoneBlock()">
-                <td
-                  [class]="spacerCellClasses()"
-                  [attr.colspan]="spanCount()"
-                  [style.height.px]="virtualSegments().bottom"
-                ></td>
-              </tr>
-            </tbody>
-          }
-          @if (fillShown()) {
-            <tbody aria-hidden="true" data-cw-fill [class]="fillGroupClasses()">
-              <tr>
-                @if (selectable()) {
-                  <td [class]="fillSelectClasses()" [style.left.px]="pinnedLeft(selectKey)"></td>
-                }
-                @for (column of visibleColumns(); track column.key) {
-                  <td
-                    [class]="fillCellClasses(column)"
-                    [style.left.px]="pinnedLeft(column.key)"
-                  ></td>
-                }
-              </tr>
-            </tbody>
-          }
-          @if (endShown()) {
-            <tbody aria-hidden="true" data-cw-end [class]="phoneBlock()">
-              <tr [class]="phoneBlock()">
-                <td [class]="spacerCellClasses()" [attr.colspan]="spanCount()"></td>
-              </tr>
-            </tbody>
-          }
-        }
-        @if (footerShown()) {
-          <tfoot role="rowgroup" [class]="footerGroupClasses()">
-            <tr
-              role="row"
-              [attr.data-cw-row]="footerKey"
-              [attr.aria-rowindex]="ariaRowCount()"
-              [class]="footerRowClasses()"
+              [attr.data-cw-row]="headerKey"
+              aria-rowindex="1"
+              class="group/head h-9 border-b"
+              [attr.data-resizing]="resizing() ? '' : null"
+              cdkDropList
+              cdkDropListOrientation="horizontal"
+              cdkDropListLockAxis="x"
+              [cdkDropListDisabled]="!reorderableColumns()"
+              [cdkDropListSortPredicate]="firstFixed"
+              (cdkDropListDropped)="onColumnDrop($event)"
             >
               @if (selectable()) {
-                <td
-                  role="gridcell"
+                <th
+                  role="columnheader"
+                  scope="col"
                   data-cw-cell
                   [attr.data-cw-col]="selectKey"
                   aria-colindex="1"
-                  [class]="footerSelectClasses()"
+                  [class]="selectHeadClasses()"
                   [style.left.px]="pinnedLeft(selectKey)"
-                ></td>
+                >
+                  <cw-checkbox
+                    class="align-middle"
+                    [checked]="headerState() === 'checked'"
+                    [indeterminate]="headerState() === 'indeterminate'"
+                    [ariaLabel]="copy().selectAll"
+                    (checkedChange)="toggleAll($event)"
+                  />
+                </th>
               }
-              @for (column of visibleColumns(); track column.key; let index = $index) {
-                <td
-                  role="gridcell"
+              @for (
+                column of visibleColumns();
+                track column.key;
+                let index = $index;
+                let first = $first
+              ) {
+                <th
+                  role="columnheader"
+                  scope="col"
                   data-cw-cell
                   [attr.data-cw-col]="column.key"
                   [attr.aria-colindex]="index + (selectable() ? 2 : 1)"
-                  [class]="footerCellClasses(column)"
+                  [attr.aria-sort]="ariaSort(column)"
+                  [attr.title]="column.headerTitle"
+                  [class]="headClasses(column)"
                   [style.left.px]="pinnedLeft(column.key)"
                   [style.scroll-margin-left.px]="scrollMarginOf(column.key)"
+                  cdkDrag
+                  [cdkDragDisabled]="first || !reorderableColumns()"
+                  cdkDragPreviewClass="bg-popover shadow-lg"
                 >
-                  @if (column.footerCell) {
-                    <ng-container
-                      [ngTemplateOutlet]="column.footerCell"
-                      [ngTemplateOutletContext]="footerContext(column)"
-                    />
+                  @if (column.sortable) {
+                    <button
+                      type="button"
+                      cwRipple
+                      [class]="sortButtonClasses(column)"
+                      (click)="onSortClick($event, column)"
+                      (keydown)="onSortKeydown($event, column)"
+                    >
+                      @if (column.headerCell) {
+                        <span [class]="headerLabelClasses(column)">
+                          <ng-container
+                            [ngTemplateOutlet]="column.headerCell"
+                            [ngTemplateOutletContext]="headerContext(column)"
+                          />
+                        </span>
+                      } @else {
+                        <span [class.sr-only]="column.headerHidden">{{ column.header }}</span>
+                      }
+                      @switch (sortDir(column.key)) {
+                        @case ('asc') {
+                          <ng-icon name="phosphorArrowUpBold" aria-hidden="true" />
+                        }
+                        @case ('desc') {
+                          <ng-icon name="phosphorArrowDownBold" aria-hidden="true" />
+                        }
+                        @default {
+                          <ng-icon
+                            name="phosphorArrowsDownUpBold"
+                            class="opacity-60"
+                            aria-hidden="true"
+                          />
+                        }
+                      }
+                      @if (sortRank(column.key) > 0) {
+                        @if (sort().length > 1) {
+                          <span
+                            class="text-[10px] leading-none text-muted-foreground tabular-nums"
+                            aria-hidden="true"
+                            >{{ sortRank(column.key) }}</span
+                          >
+                        }
+                        <span class="sr-only">{{
+                          copy().sortState(sortDir(column.key) ?? 'asc', sortRank(column.key))
+                        }}</span>
+                      }
+                    </button>
+                  } @else if (column.headerCell) {
+                    <span [class]="headerLabelClasses(column)">
+                      <ng-container
+                        [ngTemplateOutlet]="column.headerCell"
+                        [ngTemplateOutletContext]="headerContext(column)"
+                      />
+                    </span>
                   } @else {
-                    {{ footerText(column) }}
+                    <span [class.sr-only]="column.headerHidden">{{ column.header }}</span>
                   }
-                </td>
+                  @if (resizableColumns() && column.resizable) {
+                    @if (resizing()?.key === column.key) {
+                      <span
+                        aria-hidden="true"
+                        class="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 rounded-md bg-foreground px-1.5 py-0.5 text-[11px] leading-4 font-medium text-background tabular-nums dark:border dark:bg-popover dark:text-popover-foreground"
+                        >{{ resizing()?.width }} px</span
+                      >
+                    }
+                    <div
+                      role="separator"
+                      tabindex="0"
+                      aria-orientation="vertical"
+                      data-cw-resize
+                      [attr.aria-label]="copy().columnWidth(column.header)"
+                      [attr.aria-valuenow]="widthOf(column)"
+                      [attr.aria-valuemin]="column.minWidth"
+                      [attr.aria-valuemax]="column.maxWidth"
+                      [attr.data-active]="resizing()?.key === column.key ? '' : null"
+                      class="group/rh absolute inset-y-0 -right-1 z-10 flex w-2 cursor-col-resize max-md:right-0 touch-none justify-center rounded-full outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                      (pointerdown)="onResizeStart($event, column)"
+                      (pointermove)="onResizeMove($event, column)"
+                      (pointerup)="onResizeEnd(column)"
+                      (pointercancel)="onResizeEnd(column)"
+                      (mousedown)="stopDrag($event)"
+                      (touchstart)="stopDrag($event)"
+                      (dblclick)="fitColumn(column)"
+                      (keydown)="onResizeKeydown($event, column)"
+                    >
+                      <span
+                        class="my-auto h-4 w-px rounded-full bg-border opacity-0 transition-[height,opacity,background-color] duration-150 group-hover/head:opacity-100 group-hover/rh:h-full group-hover/rh:bg-line-control group-focus-visible/rh:opacity-100 group-data-[resizing]/head:opacity-100 motion-reduce:transition-none"
+                      ></span>
+                    </div>
+                  }
+                </th>
               }
             </tr>
-          </tfoot>
+          </thead>
+
+          @if (bannerState(); as banner) {
+            <tbody role="rowgroup" [class]="phoneBlock()">
+              <tr
+                role="row"
+                data-cw-row="banner"
+                class="h-9 border-b bg-muted"
+                [class]="phoneBlock()"
+              >
+                <td
+                  role="gridcell"
+                  data-cw-cell
+                  data-cw-col="banner"
+                  [attr.colspan]="spanCount()"
+                  [class]="bannerCellClasses()"
+                >
+                  @if (banner === 'offer') {
+                    <span class="text-muted-foreground">{{
+                      copy().selected(pageIds().length)
+                    }}</span>
+                    ·
+                    <button type="button" [class]="linkClasses" (click)="selectAllMatching()">
+                      {{ copy().selectAllMatching(totalCount()) }}
+                    </button>
+                  } @else {
+                    <span class="text-muted-foreground">{{
+                      copy().allSelected(totalCount())
+                    }}</span>
+                    ·
+                    <button type="button" [class]="linkClasses" (click)="clearSelection()">
+                      {{ copy().clearSelection }}
+                    </button>
+                  }
+                </td>
+              </tr>
+            </tbody>
+          }
+
+          @if (loading()) {
+            <tbody role="rowgroup" [class]="phoneBlock()">
+              @for (index of skeletonRows; track index) {
+                <tr role="row" [class]="skeletonRowClasses()">
+                  @if (selectable()) {
+                    <td
+                      role="gridcell"
+                      class="w-10 pr-1 pl-3 align-middle"
+                      [class]="skeletonSelectClasses()"
+                      [style.left.px]="pinnedLeft(selectKey)"
+                    >
+                      <div cwSkeleton animation="shimmer" class="size-4 rounded-[4px]"></div>
+                    </td>
+                  }
+                  @for (column of visibleColumns(); track column.key; let columnIndex = $index) {
+                    <td
+                      role="gridcell"
+                      [class]="skeletonCellClasses(column)"
+                      [style.left.px]="pinnedLeft(column.key)"
+                    >
+                      <div
+                        cwSkeleton
+                        animation="shimmer"
+                        class="h-2.5 rounded-full"
+                        [class]="skeletonWidths[(index + columnIndex) % skeletonWidths.length]"
+                      ></div>
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          } @else if (error()) {
+            <tbody role="rowgroup" [class]="phoneBlock()">
+              <tr role="row" data-cw-row="state" [class]="phoneBlock()">
+                <td
+                  role="gridcell"
+                  data-cw-cell
+                  data-cw-col="state"
+                  [attr.colspan]="spanCount()"
+                  [class]="stateCellClasses()"
+                >
+                  <cw-alert variant="destructive">
+                    <cw-alert-title>{{ error() }}</cw-alert-title>
+                    <cw-alert-actions>
+                      <button cwButton variant="outline" size="sm" (click)="retry.emit()">
+                        {{ copy().retry }}
+                      </button>
+                    </cw-alert-actions>
+                  </cw-alert>
+                </td>
+              </tr>
+            </tbody>
+          } @else if (isEmpty()) {
+            <tbody role="rowgroup" [class]="phoneBlock()">
+              <tr role="row" data-cw-row="state" [class]="phoneBlock()">
+                <td
+                  role="gridcell"
+                  data-cw-cell
+                  data-cw-col="state"
+                  [attr.colspan]="spanCount()"
+                  [class]="stateCellClasses()"
+                >
+                  <ng-content select="[cwDataTableEmpty]" />
+                  @if (!hasProjectedEmpty()) {
+                    <cw-empty size="sm" role="status">
+                      <cw-empty-header>
+                        <cw-empty-title>{{ emptyText() }}</cw-empty-title>
+                      </cw-empty-header>
+                    </cw-empty>
+                  }
+                </td>
+              </tr>
+            </tbody>
+          } @else {
+            @if (virtual()) {
+              <tbody
+                aria-hidden="true"
+                [class]="phoneBlock()"
+                [style.display]="virtualSegments().top > 0 ? null : 'none'"
+              >
+                <tr [class]="phoneBlock()">
+                  <td
+                    [class]="phoneBlock()"
+                    [attr.colspan]="spanCount()"
+                    [style.height.px]="virtualSegments().top"
+                  ></td>
+                </tr>
+              </tbody>
+            }
+            @for (group of displayedGroups(); track group.rowKey) {
+              <tbody
+                role="rowgroup"
+                class="group/col"
+                [class]="bodyMotion() + ' ' + phoneBlock()"
+                [attr.data-collapsible]="group.key === null ? null : ''"
+                [attr.data-state]="group.key === null ? null : group.collapsed ? 'closed' : 'open'"
+              >
+                @if (virtual() && virtualSegments().gaps.has(group.rowKey)) {
+                  <tr aria-hidden="true" [class]="phoneBlock()">
+                    <td
+                      [class]="spacerCellClasses()"
+                      [attr.colspan]="spanCount()"
+                      [style.height.px]="virtualSegments().gaps.get(group.rowKey)"
+                    ></td>
+                  </tr>
+                }
+                @if (group.key !== null && (!virtual() || visibleLineKeys().has(group.rowKey))) {
+                  <tr
+                    role="row"
+                    [attr.data-cw-row]="group.rowKey"
+                    [attr.aria-rowindex]="group.rowIndex"
+                    [class]="groupRowClasses()"
+                  >
+                    <td
+                      role="gridcell"
+                      data-cw-cell
+                      data-cw-col="group"
+                      [attr.colspan]="spanCount()"
+                      [class]="groupCellClasses()"
+                    >
+                      <div class="flex items-center gap-2">
+                        @if (groupSelection(); as selection) {
+                          <span class="flex w-8 shrink-0 items-center pl-1">
+                            <ng-container
+                              [ngTemplateOutlet]="selection"
+                              [ngTemplateOutletContext]="groupContext(group)"
+                            />
+                          </span>
+                        }
+                        <button
+                          type="button"
+                          cwRipple
+                          [attr.aria-expanded]="!group.collapsed"
+                          [class]="groupButtonClasses"
+                          (click)="toggleGroup(group)"
+                        >
+                          <ng-icon
+                            name="phosphorCaretDownBold"
+                            aria-hidden="true"
+                            class="shrink-0 [--ng-icon__color:var(--muted-foreground)] transition-transform duration-300 ease-snap group-data-[state=closed]/col:-rotate-90 motion-reduce:transition-none"
+                          />
+                          @if (groupHeader(); as template) {
+                            <span
+                              class="flex min-w-0 items-center gap-2 overflow-hidden whitespace-nowrap"
+                            >
+                              <ng-container
+                                [ngTemplateOutlet]="template"
+                                [ngTemplateOutletContext]="groupContext(group)"
+                              />
+                            </span>
+                          } @else {
+                            <span class="truncate font-medium">{{ group.label }}</span>
+                          }
+                          <span
+                            class="shrink-0 text-xs font-medium text-muted-foreground tabular-nums"
+                            >{{ group.count }}</span
+                          >
+                        </button>
+                        @if (groupAddable() && editable()) {
+                          <button
+                            cwButton
+                            variant="ghost"
+                            size="icon-xs"
+                            class="ml-auto"
+                            [attr.aria-label]="copy().groupAdd(group.label)"
+                            (click)="groupAdd.emit(group.key)"
+                          >
+                            <ng-icon name="phosphorPlusBold" aria-hidden="true" />
+                          </button>
+                        }
+                      </div>
+                    </td>
+                  </tr>
+                }
+                @for (entry of group.rows; track entry.key) {
+                  @if (virtual() && virtualSegments().gaps.has(entry.key)) {
+                    <tr aria-hidden="true" [class]="phoneBlock()">
+                      <td
+                        [class]="spacerCellClasses()"
+                        [attr.colspan]="spanCount()"
+                        [style.height.px]="virtualSegments().gaps.get(entry.key)"
+                      ></td>
+                    </tr>
+                  }
+                  <tr
+                    role="row"
+                    [attr.data-cw-row]="entry.key"
+                    [attr.aria-rowindex]="entry.rowIndex"
+                    [attr.aria-selected]="selectable() ? isSelected(entry.id) : null"
+                    [attr.data-context-menu]="menuRow() === entry.key ? 'open' : null"
+                    [class]="rowClassesOf(entry)"
+                    (click)="onRowClick($event, entry)"
+                  >
+                    @if (selectable()) {
+                      <td
+                        role="gridcell"
+                        data-cw-cell
+                        [attr.data-cw-col]="selectKey"
+                        aria-colindex="1"
+                        [class]="selectCellClasses()"
+                        [style.left.px]="pinnedLeft(selectKey)"
+                      >
+                        <cw-checkbox
+                          data-cw-select
+                          class="align-middle"
+                          [checked]="isSelected(entry.id)"
+                          [ariaLabel]="copy().selectRow(labelOf(entry))"
+                          (checkedChange)="toggleRow(entry.id, $event)"
+                        />
+                      </td>
+                    }
+                    @for (
+                      column of visibleColumns();
+                      track column.key;
+                      let index = $index;
+                      let first = $first
+                    ) {
+                      <td
+                        role="gridcell"
+                        data-cw-cell
+                        [attr.data-cw-col]="column.key"
+                        [attr.aria-colindex]="index + (selectable() ? 2 : 1)"
+                        [attr.data-editing]="isEditing(entry, column) ? '' : null"
+                        [class]="cellClasses(column, first)"
+                        [style.left.px]="pinnedLeft(column.key)"
+                        [style.scroll-margin-left.px]="scrollMarginOf(column.key)"
+                        (dblclick)="onCellDblclick(entry, column)"
+                      >
+                        @if (isEditing(entry, column) && column.editor) {
+                          <ng-container
+                            [ngTemplateOutlet]="column.editor"
+                            [ngTemplateOutletContext]="editorContext(entry, column)"
+                          />
+                        } @else if (column.cell) {
+                          <ng-container
+                            [ngTemplateOutlet]="column.cell"
+                            [ngTemplateOutletContext]="cellContext(entry, column)"
+                          />
+                        } @else {
+                          {{ display(entry, column) }}
+                        }
+                      </td>
+                    }
+                  </tr>
+                }
+                @if (group.addIndex > 0 && (!virtual() || visibleLineKeys().has(group.addKey))) {
+                  @if (virtual() && virtualSegments().gaps.has(group.addKey)) {
+                    <tr aria-hidden="true" [class]="phoneBlock()">
+                      <td
+                        [class]="spacerCellClasses()"
+                        [attr.colspan]="spanCount()"
+                        [style.height.px]="virtualSegments().gaps.get(group.addKey)"
+                      ></td>
+                    </tr>
+                  }
+                  <tr
+                    role="row"
+                    [attr.data-cw-row]="group.addKey"
+                    [attr.aria-rowindex]="group.addIndex"
+                    [class]="addRowClasses()"
+                  >
+                    <td
+                      role="gridcell"
+                      data-cw-cell
+                      data-cw-col="add"
+                      [attr.colspan]="spanCount()"
+                      [class]="addCellClasses()"
+                    >
+                      <button
+                        type="button"
+                        cwRipple
+                        [class]="addButtonClasses"
+                        (click)="rowAdd.emit(group.key)"
+                      >
+                        <ng-icon name="phosphorPlusBold" aria-hidden="true" />
+                        {{ addRowLabel() }}
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            }
+            @if (virtual()) {
+              <tbody
+                aria-hidden="true"
+                [class]="phoneBlock()"
+                [style.display]="virtualSegments().bottom > 0 ? null : 'none'"
+              >
+                <tr [class]="phoneBlock()">
+                  <td
+                    [class]="spacerCellClasses()"
+                    [attr.colspan]="spanCount()"
+                    [style.height.px]="virtualSegments().bottom"
+                  ></td>
+                </tr>
+              </tbody>
+            }
+            @if (fillShown()) {
+              <tbody aria-hidden="true" data-cw-fill [class]="fillGroupClasses()">
+                <tr>
+                  @if (selectable()) {
+                    <td [class]="fillSelectClasses()" [style.left.px]="pinnedLeft(selectKey)"></td>
+                  }
+                  @for (column of visibleColumns(); track column.key) {
+                    <td
+                      [class]="fillCellClasses(column)"
+                      [style.left.px]="pinnedLeft(column.key)"
+                    ></td>
+                  }
+                </tr>
+              </tbody>
+            }
+            @if (endShown()) {
+              <tbody aria-hidden="true" data-cw-end [class]="phoneBlock()">
+                <tr [class]="phoneBlock()">
+                  <td [class]="spacerCellClasses()" [attr.colspan]="spanCount()"></td>
+                </tr>
+              </tbody>
+            }
+          }
+          @if (footerShown()) {
+            <tfoot role="rowgroup" [class]="footerGroupClasses()">
+              <tr
+                role="row"
+                [attr.data-cw-row]="footerKey"
+                [attr.aria-rowindex]="ariaRowCount()"
+                [class]="footerRowClasses()"
+              >
+                @if (selectable()) {
+                  <td
+                    role="gridcell"
+                    data-cw-cell
+                    [attr.data-cw-col]="selectKey"
+                    aria-colindex="1"
+                    [class]="footerSelectClasses()"
+                    [style.left.px]="pinnedLeft(selectKey)"
+                  ></td>
+                }
+                @for (column of visibleColumns(); track column.key; let index = $index) {
+                  <td
+                    role="gridcell"
+                    data-cw-cell
+                    [attr.data-cw-col]="column.key"
+                    [attr.aria-colindex]="index + (selectable() ? 2 : 1)"
+                    [class]="footerCellClasses(column)"
+                    [style.left.px]="pinnedLeft(column.key)"
+                    [style.scroll-margin-left.px]="scrollMarginOf(column.key)"
+                  >
+                    @if (column.footerCell) {
+                      <ng-container
+                        [ngTemplateOutlet]="column.footerCell"
+                        [ngTemplateOutletContext]="footerContext(column)"
+                      />
+                    } @else {
+                      {{ footerText(column) }}
+                    }
+                  </td>
+                }
+              </tr>
+            </tfoot>
+          }
+        </table>
+
+        @if (bulkBarVisible()) {
+          <div class="h-14" aria-hidden="true"></div>
         }
-      </table>
 
-      @if (bulkBarVisible()) {
-        <div class="h-14" aria-hidden="true"></div>
-      }
-
-      @if (resizing(); as state) {
-        <div
-          aria-hidden="true"
-          class="pointer-events-none absolute inset-y-0 z-20 w-0.5 bg-foreground"
-          [style.left.px]="state.guide"
-        ></div>
-      }
+        @if (resizing(); as state) {
+          <div
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-y-0 z-20 w-0.5 bg-foreground"
+            [style.left.px]="state.guide"
+          ></div>
+        }
+      </div>
     </div>
 
     <ng-content select="cw-data-table-bulk-bar" />

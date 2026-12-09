@@ -2834,3 +2834,197 @@ export const PinnedColumnsWithoutWidths: Story = {
     }
   },
 };
+
+/**
+ * Interface BottomEdge
+ *
+ * @description
+ * What a play function expects at the bottom of a grid: the line under its last row clipped past
+ * the frame's bottom border or the pagination's top border (`flush`), kept above the free space
+ * below the rows (`gap`), or a footer row ending the grid without a line under it (`footer`).
+ */
+interface BottomEdge {
+  // #region Properties
+  /**
+   * Property name
+   *
+   * @description
+   * Accessible name of the grid.
+   *
+   * @type {string}
+   * @readonly
+   */
+  readonly name: string;
+
+  /**
+   * Property end
+   *
+   * @description
+   * What ends the grid, once scrolled to its end.
+   *
+   * @type {'flush' | 'gap' | 'footer'}
+   * @readonly
+   */
+  readonly end: 'flush' | 'gap' | 'footer';
+  // #endregion
+}
+
+/**
+ * Function checkBottomEdge
+ *
+ * @description
+ * Scrolls a grid to its end and checks its bottom edge geometry. The scroller's wrapper clips along
+ * the frame's bottom border, or along the pagination's top border, with a plain rectangle that
+ * cannot be scrolled. Without a footer row the scroller reaches 2 px under that clip, so a line
+ * under the last row along the scroller's bottom falls at least half a pixel past it, outside the
+ * clip, and the border alone is drawn; with free space under the rows that line stays inside. A
+ * footer row ends the grid along the clip without a line under it. A play function cannot read
+ * pixels, so the pull request records the pixel reads.
+ *
+ * @param {HTMLElement} grid - The grid.
+ * @param {BottomEdge['end']} end - What ends the grid.
+ */
+async function checkBottomEdge(grid: HTMLElement, end: BottomEdge['end']): Promise<void> {
+  const scroller: HTMLElement | null = grid.parentElement;
+  const clip: HTMLElement | null = scroller?.parentElement ?? null;
+  const area: HTMLElement | null = clip?.parentElement ?? null;
+  const frame: HTMLElement | null = area?.parentElement ?? null;
+  if (!scroller || !clip || !area || !frame) throw new Error('Grid frame missing');
+  // Wait for the rows' entrance, not for the loading shimmer, which never ends.
+  await Promise.all(
+    scroller
+      .getAnimations({ subtree: true })
+      .filter((motion) => motion.effect?.getTiming().iterations !== Infinity)
+      .map((motion) => motion.finished),
+  );
+  const max: number = scroller.scrollHeight - scroller.clientHeight;
+  scroller.scrollTop = max;
+  await waitFor(() => expect(Math.abs(scroller.scrollTop - max)).toBeLessThan(1));
+
+  const clipStyle: CSSStyleDeclaration = getComputedStyle(clip);
+  await expect(clipStyle.overflowY).toBe('clip');
+  await expect(clipStyle.borderBottomLeftRadius).toBe('0px');
+  // The single line along the edge: the pagination's top border, or else the frame's bottom one.
+  const pagination: Element | null = area.nextElementSibling?.firstElementChild ?? null;
+  const edgeStyle: CSSStyleDeclaration = getComputedStyle(pagination ?? frame);
+  const edge: number = pagination
+    ? pagination.getBoundingClientRect().top
+    : frame.getBoundingClientRect().bottom - parseFloat(getComputedStyle(frame).borderBottomWidth);
+  await expect(
+    pagination
+      ? [edgeStyle.borderTopWidth, edgeStyle.borderTopStyle]
+      : [edgeStyle.borderBottomWidth, edgeStyle.borderBottomStyle],
+  ).toEqual(['1px', 'solid']);
+  const bottom: number = clip.getBoundingClientRect().bottom;
+  await expect(Math.abs(bottom - edge)).toBeLessThan(0.01);
+
+  const tuck: number = scroller.getBoundingClientRect().bottom - bottom;
+  const table: DOMRect = grid.getBoundingClientRect();
+  // The line under the last row is the table's last pixel, in a collapsed or a separated grid.
+  const lineTop: number = table.bottom - 1;
+  if (end === 'footer') {
+    await expect(Math.abs(tuck)).toBeLessThan(0.01);
+    await expect(Math.abs(table.bottom - bottom)).toBeLessThan(1);
+    const footer: HTMLElement | null = grid.querySelector<HTMLElement>('tfoot [data-cw-col]');
+    if (!footer) throw new Error('Footer row missing');
+    await expect(getComputedStyle(footer).borderBottomWidth).toBe('0px');
+    return;
+  }
+  await expect(Math.abs(tuck - 2)).toBeLessThan(0.01);
+  if (end === 'gap') {
+    await expect(lineTop).toBeLessThan(bottom - 8);
+    const rows: HTMLElement[] = Array.from(grid.querySelectorAll<HTMLElement>('tbody tr'));
+    const last: HTMLElement | undefined = rows.filter((row) => row.offsetHeight > 0).at(-1);
+    if (!last) throw new Error('Last row missing');
+    await expect(getComputedStyle(last).borderBottomWidth).toBe('1px');
+    return;
+  }
+  await expect(lineTop).toBeGreaterThanOrEqual(bottom + 0.49);
+  // Under pinned columns the end row group draws that line 1 px above its cell: past the clip too.
+  const endCell: HTMLElement | null = grid.querySelector<HTMLElement>('tbody[data-cw-end] td');
+  if (endCell) {
+    await expect(endCell.getBoundingClientRect().top - 1).toBeGreaterThanOrEqual(bottom + 0.49);
+  }
+}
+
+/**
+ * Constant BOTTOM_EDGES
+ *
+ * @description
+ * The grids of the `BottomEdge` story and what ends each of them.
+ *
+ * @type {BottomEdge[]}
+ */
+const BOTTOM_EDGES: BottomEdge[] = [
+  { name: 'Bord : liste', end: 'flush' },
+  { name: 'Bord : chargement', end: 'flush' },
+  { name: 'Bord : groupes épinglés', end: 'flush' },
+  { name: 'Bord : feuille', end: 'flush' },
+  { name: 'Bord : pagination', end: 'flush' },
+  { name: 'Bord : défilement', end: 'flush' },
+  { name: 'Bord : espace libre', end: 'gap' },
+  { name: 'Bord : pied', end: 'footer' },
+];
+
+/**
+ * The bottom edge of grids sized to their rows, scrolled to their end, or taller than their rows:
+ * a list, a loading grid, a grouped grid with add rows and a pinned name, a sheet with `cellBorders`
+ * and a pinned name, a paged grid, a grid with a footer row. Where the rows reach the bottom, the
+ * frame's bottom border or the pagination's top border is the only line; with free space under the
+ * rows, the last row keeps its line.
+ */
+export const BottomEdge: Story = {
+  render: () => ({
+    props: {
+      ...SHEET_PROPS,
+      few: (SHEET_PROPS['tasks'] as unknown[]).slice(0, 3),
+      page: 1,
+      pageSize: 2,
+    },
+    template: `
+      <div class="flex w-full flex-col gap-6">
+        <cw-data-table class="w-full" ariaLabel="Bord : liste" [data]="few" [page]="null" [rowLabel]="rowLabel">
+          ${COLUMNS}
+        </cw-data-table>
+        <cw-data-table class="w-full" ariaLabel="Bord : chargement" [data]="[]" loading [page]="null">
+          ${COLUMNS}
+        </cw-data-table>
+        <cw-data-table class="w-full" ariaLabel="Bord : groupes épinglés" [data]="few" groupBy="status"
+                       [groupLabel]="statusLabel" [page]="null" [rowLabel]="rowLabel" [selectable]="false"
+                       [stickyColumns]="1" phoneLayout="scroll" addRow>
+          ${SHEET_ROW_COLUMNS}
+        </cw-data-table>
+        <cw-data-table class="w-full" ariaLabel="Bord : feuille" [data]="few" [page]="null"
+                       [rowLabel]="rowLabel" [selectable]="false" cellBorders [stickyColumns]="1"
+                       phoneLayout="scroll">
+          ${SHEET_ROW_COLUMNS}
+        </cw-data-table>
+        <cw-data-table class="w-full" ariaLabel="Bord : pagination" [data]="tasks" [pageSizes]="[2, 5]"
+                       [rowLabel]="rowLabel" [(page)]="page" [(pageSize)]="pageSize"
+                       [texts]="{ pagination: 'Pagination du bord ' + cwTheme }">
+          ${COLUMNS}
+        </cw-data-table>
+        <div class="flex h-40 flex-col">
+          <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Bord : défilement" [data]="tasks"
+                         [page]="null" [rowLabel]="rowLabel">
+            ${COLUMNS}
+          </cw-data-table>
+        </div>
+        <div class="flex h-60 flex-col">
+          <cw-data-table class="flex min-h-0 flex-1 flex-col" ariaLabel="Bord : espace libre" [data]="few"
+                         [page]="null" [rowLabel]="rowLabel">
+            ${COLUMNS}
+          </cw-data-table>
+        </div>
+        <cw-data-table class="w-full" ariaLabel="Bord : pied" [data]="few" [page]="null"
+                       [rowLabel]="rowLabel" [selectable]="false" [stickyColumns]="1" phoneLayout="scroll">
+          ${SHEET_GRID_COLUMNS}
+        </cw-data-table>
+      </div>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    for (const { name, end } of BOTTOM_EDGES) {
+      await checkBottomEdge(within(light(canvasElement)).getByRole('grid', { name }), end);
+    }
+  },
+};
