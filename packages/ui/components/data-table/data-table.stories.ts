@@ -3108,6 +3108,15 @@ async function checkBottomEdge(grid: HTMLElement, { end, ring, wide }: BottomEdg
     await settle(scroller);
     const lines: (string | null)[] = lastRowLines(grid);
     await expect(lines.some((color) => color !== null && color !== TRANSPARENT)).toBe(true);
+    // Under pinned columns, the `fillHeight` filler draws that line, with or without spare height.
+    const pinnedFill: Element[] = Array.from(
+      grid.querySelectorAll('tbody[data-cw-fill] td[style*="left"]'),
+    );
+    for (const cell of pinnedFill) {
+      const style: CSSStyleDeclaration = getComputedStyle(cell, '::before');
+      await expect([style.display, style.borderTopWidth]).toEqual(['block', '1px']);
+      await expect(style.borderTopColor).not.toBe(TRANSPARENT);
+    }
   } else {
     await expect(Math.abs(table.bottom - bottom)).toBeLessThan(1);
     await waitFor(() => expect(scroller.hasAttribute('data-cw-flush')).toBe(true));
@@ -3137,6 +3146,7 @@ const BOTTOM_EDGES: BottomEdge[] = [
   { name: 'Edge: filled and scrolled', end: 'flush', ring: true },
   { name: 'Edge: pinned, filled and scrolled', end: 'flush', ring: true },
   { name: 'Edge: sideways scroll', end: 'flush', ring: true, wide: true },
+  { name: 'Edge: pinned, filled and sideways', end: 'flush', ring: true, wide: true },
   { name: 'Edge: free space', end: 'gap', ring: true },
   { name: 'Edge: footer', end: 'footer', ring: false },
 ];
@@ -3145,7 +3155,8 @@ const BOTTOM_EDGES: BottomEdge[] = [
  * The bottom edge of grids sized to their rows, scrolled to their end, or taller than their rows:
  * a list, a loading grid, a grouped grid with add rows and a pinned name, a sheet with `cellBorders`
  * and a pinned name, a paged grid, `fillHeight` grids whose rows overflow them, so that their filler
- * has no height left, with and without a pinned name, a grid that also scrolls sideways, a grid with a footer row. Where the rows
+ * has no height left, with and without a pinned name, grids that also scroll sideways, one of them
+ * pinned with `fillHeight`, a grid with a footer row. Where the rows
  * reach the bottom, the frame's bottom border or the pagination's top border is the only line;
  * with free space under the rows, the last row keeps its line. The last row's focus ring and the
  * horizontal scrollbar stay whole.
@@ -3204,6 +3215,14 @@ export const BottomEdge: Story = {
         <div class="w-md">
           <cw-data-table class="w-full" ariaLabel="Edge: sideways scroll" [data]="few" [page]="null"
                          [rowLabel]="rowLabel" [selectable]="false" [stickyColumns]="1" phoneLayout="scroll">
+            ${SHEET_ROW_COLUMNS}
+          </cw-data-table>
+        </div>
+        <div class="flex h-40 w-md flex-col">
+          <cw-data-table class="flex min-h-0 flex-1 flex-col"
+                         ariaLabel="Edge: pinned, filled and sideways" [data]="tasks" [page]="null"
+                         [rowLabel]="rowLabel" [selectable]="false" [stickyColumns]="1"
+                         phoneLayout="scroll" fillHeight>
             ${SHEET_ROW_COLUMNS}
           </cw-data-table>
         </div>

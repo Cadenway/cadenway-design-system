@@ -2972,11 +2972,15 @@ describe('CwDataTable list view', () => {
       }
     });
 
-    it('draws the pinned filler line along the last row only while the filler has height left', async () => {
+    it('draws the pinned filler line on the last row edge without spare height, hidden only when flush', async () => {
       const grid: HTMLElement = one(host, 'grid', 'Product list');
       const scroller: HTMLElement = required(grid.parentElement);
+      let offsetHeight: number = 200;
       Object.defineProperty(scroller, 'clientHeight', { configurable: true, value: 200 });
-      Object.defineProperty(scroller, 'offsetHeight', { configurable: true, value: 200 });
+      Object.defineProperty(scroller, 'offsetHeight', {
+        configurable: true,
+        get: (): number => offsetHeight,
+      });
       vi.spyOn(scroller, 'getBoundingClientRect').mockReturnValue({ top: 0 } as DOMRect);
       vi.spyOn(grid, 'getBoundingClientRect').mockReturnValue({ bottom: 200 } as DOMRect);
       component.addRow.set(false);
@@ -2991,34 +2995,48 @@ describe('CwDataTable list view', () => {
       );
       const pinned: () => HTMLElement = (): HTMLElement =>
         required(filler.querySelector<HTMLElement>('td[style*="left"]'));
-      scroller.dispatchEvent(new Event('scroll'));
-      await fixture.whenStable();
-      // Free space under the rows: the pinned filler cell draws the line under the last row.
+      const measure: () => Promise<void> = async (): Promise<void> => {
+        scroller.dispatchEvent(new Event('scroll'));
+        await fixture.whenStable();
+      };
+      // The flush mark hides the filler's line along with the rest of the last row's line.
+      expect(grid.classList).toContain(
+        '[[data-cw-flush]>&>tbody[data-cw-fill]>tr>td]:before:border-t-transparent',
+      );
+      await measure();
+      // Free space under the rows: the pinned filler cell draws the line along its top.
+      expect(pinned().classList).toContain('before:top-0');
       expect(pinned().classList).toContain('before:border-t');
-      expect(pinned().classList).not.toContain('before:hidden');
       expect(scroller.hasAttribute('data-cw-flush')).toBe(false);
-      // Rows that fill or overflow the height leave the filler none: its line would double the
-      // bottom border, so it goes, and the scroller is marked flush.
+      // Rows that fill or overflow the height leave the filler none: the line moves to the edge
+      // above the cell, inside the table, and the scroller is marked flush.
       fillerHeight = 0.5;
-      scroller.dispatchEvent(new Event('scroll'));
-      await fixture.whenStable();
-      expect(pinned().classList).toContain('before:hidden');
+      await measure();
+      expect(pinned().classList).toContain('before:-top-px');
+      expect(pinned().classList).not.toContain('before:top-0');
+      expect(pinned().className).not.toContain('hidden');
       expect(scroller.hasAttribute('data-cw-flush')).toBe(true);
-      // Space again: the line comes back.
+      // A classic horizontal scrollbar keeps the last row off the border: no flush mark, and the
+      // line stays under the pinned column as under the other columns.
+      offsetHeight = 210;
+      await measure();
+      expect(scroller.hasAttribute('data-cw-flush')).toBe(false);
+      expect(pinned().classList).toContain('before:-top-px');
+      expect(pinned().classList).toContain('before:border-t');
+      // Space again: the line is back inside the cell.
+      offsetHeight = 200;
       fillerHeight = 40;
-      scroller.dispatchEvent(new Event('scroll'));
-      await fixture.whenStable();
-      expect(pinned().classList).not.toContain('before:hidden');
+      await measure();
+      expect(pinned().classList).toContain('before:top-0');
       expect(scroller.hasAttribute('data-cw-flush')).toBe(false);
       // From 768 px up in the other layouts, the line follows the same rule.
       component.phoneLayout.set('grid');
       fillerHeight = 0.5;
-      scroller.dispatchEvent(new Event('scroll'));
-      await fixture.whenStable();
-      expect(pinned().classList).toContain('md:before:hidden');
+      await measure();
+      expect(pinned().classList).toContain('md:before:-top-px');
       expect(pinned().classList).toContain('md:before:border-t');
+      expect(pinned().classList).not.toContain('md:before:top-0');
     });
-
     for (const virtual of [false, true]) {
       it(`keeps keyboard navigation on phone-visible columns (virtual: ${String(virtual)})`, async () => {
         const original: PropertyDescriptor | undefined = Object.getOwnPropertyDescriptor(
@@ -4150,6 +4168,10 @@ describe('CwDataTable sheet options', () => {
     const filler: HTMLElement = required(
       host.querySelector<HTMLElement>('tbody[aria-hidden="true"]'),
     );
+    // Free space under the rows (see the bottom edge specs for a filler without any).
+    vi.spyOn(filler, 'getBoundingClientRect').mockReturnValue({ height: 40 } as DOMRect);
+    required(one(host, 'grid', 'Sheet').parentElement).dispatchEvent(new Event('scroll'));
+    await fixture.whenStable();
     const [select, name, status]: HTMLElement[] = Array.from(
       filler.querySelectorAll<HTMLElement>('td'),
     );
