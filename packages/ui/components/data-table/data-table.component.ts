@@ -1405,6 +1405,39 @@ const PINNED_FILL_LINE: string =
 const PINNED_FILL_LINE_DESKTOP: string =
   'md:border-t md:border-t-transparent md:before:pointer-events-none md:before:absolute md:before:inset-x-0 md:before:top-0 md:before:border-t md:before:border-(--color-border)';
 
+/* A filler left without spare height, by rows that fill or overflow the grid, has no height to
+   hold its line: drawn inside the cell, the 1 px `::before` reached past the table, so the grid
+   scrolled past its last row, was never marked flush, and doubled the frame's border under the
+   pinned columns. The cell then draws the line 1 px above it, on the edge it shares with the last
+   row, as the end row group does: it stays inside the table, under the pinned columns while a
+   classic horizontal scrollbar keeps the row off the border, and the flush mark hides it with the
+   rest of the last row's line once that row meets the border. */
+/**
+ * Constant PINNED_FILL_EDGE_LINE
+ *
+ * @description
+ * Line of the pinned filler cell while the `fillHeight` filler has no spare height (`fillSpace`):
+ * the same transparent collapsed edge as `PINNED_FILL_LINE`, its `::before` border 1 px above the
+ * cell, on the edge it shares with the last row, over an opaque backing so that the collapsed line
+ * there, where the pinned cells do not cover it, is not drawn a second time under it.
+ *
+ * @type {string}
+ */
+const PINNED_FILL_EDGE_LINE: string =
+  'border-t border-t-transparent before:pointer-events-none before:absolute before:inset-x-0 before:-top-px before:border-t before:border-(--color-border) before:bg-background';
+
+/**
+ * Constant PINNED_FILL_EDGE_LINE_DESKTOP
+ *
+ * @description
+ * Line of the pinned filler cell without spare height from 768 px up, where the `cards` and `grid`
+ * layouts pin.
+ *
+ * @type {string}
+ */
+const PINNED_FILL_EDGE_LINE_DESKTOP: string =
+  'md:border-t md:border-t-transparent md:before:pointer-events-none md:before:absolute md:before:inset-x-0 md:before:-top-px md:before:border-t md:before:border-(--color-border) md:before:bg-background';
+
 /* The line under a row is drawn by the pinned cell of the row after it, and a row that no pinned
    cell follows would leave that collapsed line under its own opaque pinned cell, which covers it.
    Where an add row or the next group's header follows, that row's full-width cell makes the edge
@@ -1554,13 +1587,13 @@ const FOOT_LINE_DESKTOP: string =
  *
  * @description
  * Hides the line under the grid's last row while the scroller is marked `data-cw-flush`: the
- * collapsed row border, the bottom border of its cells in a separated grid, and the end row
- * group's line under pinned columns. Classes of the table.
+ * collapsed row border, the bottom border of its cells in a separated grid, and the line the end
+ * row group or the `fillHeight` filler draws under pinned columns. Classes of the table.
  *
  * @type {string}
  */
 const FLUSH_END_LINE: string =
-  '[[data-cw-flush]>&>tbody[role=rowgroup]:not(:has(~tbody[role=rowgroup]))>tr:last-child]:border-b-transparent [[data-cw-flush]>&>tbody[role=rowgroup]:not(:has(~tbody[role=rowgroup]))>tr:last-child>td]:border-b-transparent [[data-cw-flush]>&>tbody[data-cw-end]>tr>td]:before:border-t-transparent';
+  '[[data-cw-flush]>&>tbody[role=rowgroup]:not(:has(~tbody[role=rowgroup]))>tr:last-child]:border-b-transparent [[data-cw-flush]>&>tbody[role=rowgroup]:not(:has(~tbody[role=rowgroup]))>tr:last-child>td]:border-b-transparent [[data-cw-flush]>&>tbody[data-cw-end]>tr>td]:before:border-t-transparent [[data-cw-flush]>&>tbody[data-cw-fill]>tr>td]:before:border-t-transparent';
 
 /* Rows enter one by one, 60 ms then +30 ms, twelve at most (cw-motion-tokens); sorting reorders
    without animation because the rows are tracked by id. */
@@ -4237,12 +4270,13 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * @description
    * Whether the `fillHeight` filler takes more than 1 px of height, measured with `endFlush`: rows
    * that fill or overflow the scroll area leave it no spare height, and the last row's line then
-   * meets the bottom edge.
+   * meets the bottom edge. True until measured, so that the server-rendered and first frames draw
+   * the filler of a grid with free space as it will stay.
    *
    * @type {WritableSignal<boolean>}
    * @readonly
    */
-  private readonly fillSpace: WritableSignal<boolean> = signal(false);
+  private readonly fillSpace: WritableSignal<boolean> = signal(true);
 
   /**
    * Property fillDisplayed
@@ -4928,7 +4962,8 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * Builds the cell's column rule and sticky fill. Separated grids use native borders. In a
    * collapsed table the sticky cells draw their own row or column rules so they move with the cells:
    * a pinned body cell draws the line above it, never the line under it, which its clipped edge
-   * could lose.
+   * could lose. Without spare height (`fillSpace`), the pinned filler cell draws the line along the
+   * last row on the edge above it rather than inside it.
    *
    * @param {string} key - Key of the cell's column (the selection column's key included).
    * @param {'head' | 'body' | 'foot' | 'fill'} part - Row group of the cell (`fill`: the `fillHeight` filler, its pinned cell drawing the line along the last row).
@@ -4952,9 +4987,20 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
     const right: boolean = key === pinned.last;
     const scroll: boolean = this.phoneLayout() === 'scroll';
     const lines: string = right ? (scroll ? PINNED_RIGHT_LINE : PINNED_RIGHT_LINE_DESKTOP) : '';
+    const space: boolean = this.fillSpace();
     const rowLines: Record<'head' | 'body' | 'foot' | 'fill', string> = scroll
-      ? { head: '', body: PINNED_ROW_LINE, foot: '', fill: PINNED_FILL_LINE }
-      : { head: '', body: PINNED_ROW_LINE_DESKTOP, foot: '', fill: PINNED_FILL_LINE_DESKTOP };
+      ? {
+          head: '',
+          body: PINNED_ROW_LINE,
+          foot: '',
+          fill: space ? PINNED_FILL_LINE : PINNED_FILL_EDGE_LINE,
+        }
+      : {
+          head: '',
+          body: PINNED_ROW_LINE_DESKTOP,
+          foot: '',
+          fill: space ? PINNED_FILL_LINE_DESKTOP : PINNED_FILL_EDGE_LINE_DESKTOP,
+        };
     return `${this.pinnedPosition()} ${fill} ${lines} ${rowLines[part]} ${groupLine}`;
   }
 
