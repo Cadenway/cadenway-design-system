@@ -173,6 +173,47 @@ function queued(target: HTMLElement, key: string, keyCode: number): void {
   target.dispatchEvent(event);
 }
 
+/**
+ * Constant USER_AGENTS
+ *
+ * @description
+ * Browser user agents for the WebKit gate on `hidden="until-found"` (WebKit bug 310623).
+ *
+ * @type {Record<string, string>}
+ */
+const USER_AGENTS: Record<string, string> = {
+  chrome:
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36',
+  edge: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0',
+  androidChrome:
+    'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36',
+  headlessChrome:
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/143.0.0.0 Safari/537.36',
+  firefox: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:146.0) Gecko/20100101 Firefox/146.0',
+  safari27:
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Safari/605.1.15',
+  iosSafari27:
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0 Mobile/15E148 Safari/604.1',
+  safari265:
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Safari/605.1.15',
+  iosSafari2631:
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.3.1 Mobile/15E148 Safari/604.1',
+  ipadSafari265:
+    'Mozilla/5.0 (iPad; CPU OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Mobile/15E148 Safari/604.1',
+  iosChrome:
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/143.0.7499.92 Mobile/15E148 Safari/604.1',
+};
+
+// jsdom's own user agent names AppleWebKit without Chrome: run the file as Chrome unless a test
+// sets another browser.
+beforeEach(() => {
+  vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(USER_AGENTS['chrome'] ?? '');
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
 describe('CwAccordion', () => {
   let fixture: ComponentFixture<Host>;
   let host: HTMLElement;
@@ -523,5 +564,75 @@ describe('CwAccordion closed panels without hidden="until-found"', () => {
     expect(content(host, 'Can I import from another tool?').hasAttribute('inert')).toBe(false);
     expect(content(host, 'How do I back up my instance?').hasAttribute('hidden')).toBe(false);
     expect(content(host, 'Automations').hasAttribute('inert')).toBe(true);
+  });
+});
+
+describe('CwAccordion on WebKit before Safari 27', () => {
+  /**
+   * Function closedPanel
+   *
+   * @description
+   * Renders the accordions in the given browser and returns a closed, enabled panel.
+   *
+   * @param {string} userAgent - User agent the browser reports.
+   *
+   * @returns {Promise<HTMLElement>} Folding content of the closed "import" section.
+   */
+  async function closedPanel(userAgent: string): Promise<HTMLElement> {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(userAgent);
+    const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
+    await fixture.whenStable();
+    return content(fixture.nativeElement as HTMLElement, 'Can I import from another tool?');
+  }
+
+  it.each(['safari265', 'iosSafari2631', 'ipadSafari265', 'iosChrome'])(
+    'keeps closed panels inert in %s, whose VoiceOver cannot enter a panel revealed from script',
+    async (browser: string) => {
+      const closed: HTMLElement = await closedPanel(USER_AGENTS[browser] ?? '');
+
+      expect(closed.hasAttribute('inert')).toBe(true);
+      expect(closed.hasAttribute('hidden')).toBe(false);
+    },
+  );
+
+  it.each([
+    'safari27',
+    'iosSafari27',
+    'chrome',
+    'headlessChrome',
+    'edge',
+    'androidChrome',
+    'firefox',
+  ])('hides closed panels until found in %s', async (browser: string) => {
+    const closed: HTMLElement = await closedPanel(USER_AGENTS[browser] ?? '');
+
+    expect(closed.getAttribute('hidden')).toBe('until-found');
+    expect(closed.hasAttribute('inert')).toBe(false);
+  });
+
+  it('opens and closes a section without hidden="until-found" in Safari 26', async () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(USER_AGENTS['safari265'] ?? '');
+    const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
+    await fixture.whenStable();
+    const host: HTMLElement = fixture.nativeElement as HTMLElement;
+    const panel: HTMLElement = content(host, 'Can I import from another tool?');
+
+    trigger(host, 'Can I import from another tool?').click();
+    await fixture.whenStable();
+    expect(panel.hasAttribute('inert')).toBe(false);
+    expect(panel.hasAttribute('hidden')).toBe(false);
+
+    trigger(host, 'Can I import from another tool?').click();
+    await fixture.whenStable();
+    expect(panel.hasAttribute('inert')).toBe(true);
+    expect(panel.hasAttribute('hidden')).toBe(false);
+  });
+
+  it('still renders closed panels hidden until found on the server', async () => {
+    TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
+    const closed: HTMLElement = await closedPanel(USER_AGENTS['safari265'] ?? '');
+
+    expect(closed.getAttribute('hidden')).toBe('until-found');
+    expect(closed.hasAttribute('inert')).toBe(false);
   });
 });

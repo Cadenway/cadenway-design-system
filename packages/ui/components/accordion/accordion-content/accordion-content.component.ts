@@ -82,6 +82,46 @@ const FOLD_PROPERTY: string = 'grid-template-rows';
 const FOLD_MARGIN: number = 50;
 
 /**
+ * Constant VOICEOVER_FIXED_SAFARI
+ *
+ * @description
+ * First Safari major whose VoiceOver reaches content revealed by removing `hidden="until-found"`
+ * from script. WebKit bug 310623, reproduced on Safari 26.3.1 and 26.5, is fixed in Safari 27.0
+ * (release notes: VoiceOver unable to navigate to content revealed by disclosure widgets using
+ * `hidden="until-found"`). A find in page reveal is not affected.
+ *
+ * @type {number}
+ */
+const VOICEOVER_FIXED_SAFARI: number = 27;
+
+/**
+ * Function revealHidesFromVoiceOver
+ *
+ * @description
+ * Tells whether the browser runs a WebKit whose VoiceOver cannot navigate into a panel once script
+ * removes its `hidden="until-found"` (WebKit bug 310623), so the accordion keeps its `inert`
+ * fallback there. The engine is WebKit when the user agent names `AppleWebKit` without the
+ * `Chrome/` token every Blink browser carries (Edge, Opera, Android WebView, `HeadlessChrome/` included); every iOS
+ * and iPadOS browser is WebKit and has no `Chrome/` token (`CriOS`, `FxiOS`, `EdgiOS`). The fix
+ * ships with Safari, so the version read is Safari's `Version/` token, present in Safari on macOS,
+ * iOS and iPadOS (desktop mode included). A WebKit user agent without it (Chrome, Firefox or Edge
+ * on iOS, in-app web views) cannot tell its WebKit build, since iOS 26 freezes the OS version in
+ * the user agent, and counts as affected: those browsers keep the previous behaviour (closed panels
+ * `inert`, not searchable) rather than risk unreachable content.
+ *
+ * @param {string} userAgent - The browser's `navigator.userAgent`.
+ *
+ * @returns {boolean} Whether closed panels should stay `inert` instead of `hidden="until-found"`.
+ */
+function revealHidesFromVoiceOver(userAgent: string): boolean {
+  if (!userAgent.includes('AppleWebKit/') || /(?:Chrome|Chromium)\//.test(userAgent)) {
+    return false;
+  }
+  const safari: RegExpExecArray | null = /\bVersion\/(\d+)/.exec(userAgent);
+  return !safari || Number(safari[1]) < VOICEOVER_FIXED_SAFARI;
+}
+
+/**
  * Type FoldPhase
  *
  * @description
@@ -157,9 +197,10 @@ function foldDuration(element: HTMLElement, document: Document): number {
  * text fragment links resolve before hydration; a section the browser revealed before hydration
  * stays open and opens in the model as it hydrates.
  *
- * While it folds away the panel is `inert`. A disabled section, or a browser without
- * `hidden="until-found"` (no `onbeforematch`), keeps it `inert` while closed instead, so its text
- * cannot be found. The rows shrink to zero in every case.
+ * While it folds away the panel is `inert`. A disabled section, a browser without
+ * `hidden="until-found"` (no `onbeforematch`), or a WebKit before Safari 27, whose VoiceOver cannot
+ * enter a panel revealed from script (WebKit bug 310623), keeps it `inert` while closed instead, so
+ * its text cannot be found. The rows shrink to zero in every case.
  */
 @Component({
   selector: 'cw-accordion-content',
@@ -220,18 +261,35 @@ export class CwAccordionContent {
   private readonly browser: boolean = isPlatformBrowser(inject(PLATFORM_ID));
 
   /**
+   * Property untilFoundSupported
+   * @readonly
+   *
+   * @description
+   * Whether the browser reveals `hidden="until-found"` content for a match (`onbeforematch`); the
+   * server render assumes so.
+   *
+   * @type {boolean}
+   */
+  private readonly untilFoundSupported: boolean = !this.browser || 'onbeforematch' in this.element;
+
+  /**
    * Property searchableSupported
    * @readonly
    *
    * @description
    * Whether closed panels can be searchable. The server render assumes so, so that text fragment
    * links resolve before hydration (a browser without the attribute's search behaviour still hides
-   * that markup). Once hydrated, a browser without `onbeforematch` keeps closed panels `inert`
-   * instead, as before: nothing could reveal them, and they fold with their transition.
+   * that markup). Once hydrated, a browser without `onbeforematch`, or a WebKit before Safari 27
+   * (`revealHidesFromVoiceOver`), keeps closed panels `inert` instead, as before: they fold with
+   * their transition, and opening one never removes `hidden="until-found"` from script.
    *
    * @type {boolean}
    */
-  private readonly searchableSupported: boolean = !this.browser || 'onbeforematch' in this.element;
+  private readonly searchableSupported: boolean =
+    this.untilFoundSupported &&
+    !(
+      this.browser && revealHidesFromVoiceOver(this.document.defaultView?.navigator.userAgent ?? '')
+    );
 
   /**
    * Property searchable
@@ -454,13 +512,14 @@ export class CwAccordionContent {
    * Tells whether hydration reuses a server-rendered closed panel that the browser has already
    * revealed for a match: a closed, enabled panel is rendered with `hidden="until-found"` and
    * without `inert`, and the browser removes that `hidden` when it reveals the panel. An element
-   * created on the client has no `data-state` yet when the brick is built.
+   * created on the client has no `data-state` yet when the brick is built. A WebKit before Safari
+   * 27 counts too: the browser, not script, removed `hidden`, which WebKit bug 310623 spares.
    *
    * @returns {boolean} Whether the panel was revealed before hydration.
    */
   private revealedBeforeHydration(): boolean {
     return (
-      this.searchableSupported &&
+      this.untilFoundSupported &&
       this.element.getAttribute('data-state') === 'closed' &&
       !this.element.hasAttribute('hidden') &&
       !this.element.hasAttribute('inert')
