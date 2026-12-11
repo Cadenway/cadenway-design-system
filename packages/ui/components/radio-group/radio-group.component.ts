@@ -22,7 +22,12 @@ import { FocusKeyManager, type FocusableOption } from '@angular/cdk/a11y';
 import { Directionality } from '@angular/cdk/bidi';
 import { type ControlEvent, type ControlValueAccessor, NgControl } from '@angular/forms';
 import type { FormValueControl } from '@angular/forms/signals';
-import { ɵcancelKey, ɵReplayedKeyStart } from '@cadenway/ui/core';
+import {
+  ɵcancelKey,
+  ɵfocusFollowsKey,
+  ɵisReplayedEvent,
+  ɵReplayedKeyStart,
+} from '@cadenway/ui/core';
 import type { Observable, Subscription } from 'rxjs';
 
 import type { CwRadioGroupItem } from './radio-group-item/radio-group-item.component';
@@ -92,6 +97,8 @@ const PREVIOUS: Set<string> = new Set<string>(['ArrowUp', 'ArrowLeft']);
     '[attr.aria-disabled]': 'isDisabled() ? "true" : null',
     '[attr.data-disabled]': 'isDisabled() ? "" : null',
     '(keydown)': 'onKeydown($event)',
+    '(click)': 'onClick($event)',
+    '(focusin)': 'onFocusIn($event)',
     '(focusout)': 'onFocusOut($event)',
   },
   templateUrl: './radio-group.component.html',
@@ -510,6 +517,57 @@ export class CwRadioGroup implements FormValueControl<string | null>, ControlVal
   }
 
   /**
+   * Method holdsFocus
+   * @method holdsFocus
+   *
+   * @description
+   * Tells the items' focus adapters to leave the focus where it is: true while a key replayed after
+   * hydration navigates and the focus is on none of the items (`ɵReplayedKeyStart.navigate`).
+   * @internal
+   *
+   * @returns {boolean} True when the key manager must not focus the item it reaches.
+   */
+  public holdsFocus(): boolean {
+    return this.keyStart.holdsFocus;
+  }
+
+  /**
+   * Method onClick
+   * @method onClick
+   *
+   * @description
+   * Ends the chain of replayed keys: a click selects outside the key navigation, so the next key
+   * starts from the item it was pressed on. A click replayed after hydration also gives its option
+   * the focus while the focus is still on one of the group's options (a replayed key may have moved
+   * it there), so the selection, the focus and the Tab stop agree; a focus elsewhere stays put.
+   *
+   * @param {MouseEvent} event - Click in the group.
+   */
+  protected onClick(event: MouseEvent): void {
+    this.keyStart.reset();
+    if (!ɵisReplayedEvent(event)) return;
+    const items: readonly CwRadioGroupItem[] = this.items();
+    const item: CwRadioGroupItem | undefined = items.find((each) => each.contains(event.target));
+    if (!item || item.isDisabled()) return;
+    if (ɵfocusFollowsKey(event, (element) => items.some((each) => each.isControl(element)))) {
+      item.focus({ preventScroll: true });
+    }
+  }
+
+  /**
+   * Method onFocusIn
+   * @method onFocusIn
+   *
+   * @description
+   * Ends the chain of replayed keys when the focus lands on another option than the one it reached.
+   *
+   * @param {FocusEvent} event - Focus event from an option of the group.
+   */
+  protected onFocusIn(event: FocusEvent): void {
+    this.keyStart.moved(this.items().find((item) => item.isControl(event.target)));
+  }
+
+  /**
    * Method onKeydown
    * @method onKeydown
    *
@@ -537,8 +595,15 @@ export class CwRadioGroup implements FormValueControl<string | null>, ControlVal
     if (current < 0) return;
     // The key manager owns the wrap and skips the disabled options; the focus selects.
     this.keyManager.updateActiveItem(current);
-    if (forward) this.keyManager.setNextItemActive();
-    else this.keyManager.setPreviousItemActive();
+    // A key replayed once the user has moved on to another control leaves the focus there.
+    this.keyStart.navigate(
+      event,
+      (element) => items.some((item) => item.isControl(element)),
+      () => {
+        if (forward) this.keyManager.setNextItemActive();
+        else this.keyManager.setPreviousItemActive();
+      },
+    );
     const active: CwRadioGroupItem | undefined = items.at(this.keyManager.activeItemIndex ?? -1);
     if (active) this.select(active);
     this.keyStart.reached(event, active);

@@ -218,7 +218,7 @@ export class CwToggleGroupItem {
    *
    * @type {FocusableOption}
    */
-  public readonly keyOption: FocusableOption = optionOf(this);
+  public readonly keyOption: FocusableOption = optionOf(this, this.group);
 
   /**
    * Property initialized
@@ -337,6 +337,23 @@ export class CwToggleGroupItem {
   public isHost(target: EventTarget | null): boolean {
     return target === this.element;
   }
+
+  /**
+   * Method contains
+   * @method contains
+   *
+   * @description
+   * Checks whether an event target is this item's button or lies inside it, so the group can
+   * resolve the item a click replayed after hydration was made on.
+   * @internal
+   *
+   * @param {EventTarget | null} target - Target of the click.
+   *
+   * @returns {boolean} Whether the target is in this item's button.
+   */
+  public contains(target: EventTarget | null): boolean {
+    return target instanceof Node && this.element.contains(target);
+  }
   // #endregion
 }
 
@@ -349,13 +366,14 @@ export class CwToggleGroupItem {
  * Adapts the item to the focus manager with its current disabled state.
  *
  * @param {CwToggleGroupItem} item - Item represented by the focus option.
+ * @param {CwToggleGroup} group - Group whose replayed keys may hold the focus.
  *
  * @returns {FocusableOption} Focus option delegating to the item.
  */
-function optionOf(item: CwToggleGroupItem): FocusableOption {
+function optionOf(item: CwToggleGroupItem, group: CwToggleGroup): FocusableOption {
   return {
     focus: () => {
-      item.focus();
+      if (!group.holdsFocus()) item.focus();
     },
     get disabled(): boolean {
       return item.isDisabled();

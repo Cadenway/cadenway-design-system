@@ -1,5 +1,48 @@
 # @cadenway/ui
 
+## 0.32.4
+
+### Patch Changes
+
+- d7c3354: Give the focus to the item of a click replayed after hydration in tabs, toggle groups and radio
+  groups. A key pressed before hydration and replayed first could move the focus to another item,
+  and the click replayed after it only changed the value: the clicked item was selected while another
+  one kept the focus and the Tab stop. A replayed click now focuses its item while the focus is on
+  one of the group's items, so the selection, the focus and the Tab stop agree. A focus on another
+  control or the page stays where it is, and in a toggle group the clicked item still becomes the Tab
+  stop. In tabs, a replayed click that hides the panel holding the focus hands the focus to the panel
+  it shows, as a replayed key does.
+
+## 0.32.3
+
+### Patch Changes
+
+- 4c4271b: Leave the focus where the user put it when a key pressed before hydration is replayed. A
+  navigation key replayed by Angular event replay, or queued by incremental hydration, moves the
+  focus only while the focus is still on one of the items it navigates (a tab, a radio, a trigger, a
+  toolbar item...) or on its own target. A field the user moved to, inside the group (an input in an
+  accordion panel or a toolbar) or outside it, keeps the focus. Otherwise:
+  
+  - Tabs, toggle groups and radio groups still select or activate the item the key reaches, and that
+    item becomes the group's Tab stop, but the focus stays on the other control or the page.
+  - Navigation tabs (link tabs) ignore the key, so they do not follow a link after the user has
+    moved on.
+  - Button tabs still activate. When the panel holding the focus gets hidden, the focus moves to the
+    newly shown panel.
+  - Accordions, item groups, steppers, toolbars, timelines, message actions and the data table bulk
+    bar ignore the key, since their arrows only move the focus.
+
+## 0.32.2
+
+### Patch Changes
+
+- 5b08aa5: Chain the key presses that incremental hydration queues on a dehydrated `@defer` block. Angular
+  hands them to the listeners after their dispatch ended, so their phase reads `Event.NONE`, not
+  `EventPhase.REPLAY`. Tabs, toggle groups and radio groups treated them as live, so two arrows
+  pressed on the same prerendered item both started from that item. They now apply one after the
+  other. A key still starts from the item it was pressed on when the focus moved before hydration.
+  A click in the group, or the focus landing on another item, ends the chain.
+
 ## 0.32.1
 
 ### Patch Changes

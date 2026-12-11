@@ -348,6 +348,28 @@ function pointer(element: Element, type: string, clientX: number): void {
   );
 }
 
+/**
+ * Function queued
+ *
+ * @description
+ * Delivers a key press as incremental hydration hands it over once its `@defer` block hydrated:
+ * after its browser dispatch ended, so its phase reads `Event.NONE` (0).
+ *
+ * @param {HTMLElement} target - Element the key was pressed on.
+ * @param {string} key - Key pressed.
+ * @param {number} keyCode - Legacy key code the CDK key manager reads.
+ */
+function queued(target: HTMLElement, key: string, keyCode: number): void {
+  const event: KeyboardEvent = new KeyboardEvent('keydown', {
+    key,
+    keyCode,
+    bubbles: true,
+    cancelable: true,
+  });
+  Object.defineProperty(event, 'eventPhase', { value: 0 });
+  target.dispatchEvent(event);
+}
+
 describe('CwTimeline', () => {
   let host: HTMLElement;
   let component: Host;
@@ -429,6 +451,26 @@ describe('CwTimeline', () => {
 
     expect(document.activeElement).toBe(bar('Fix the CSV export'));
     expect(bar('Fix the CSV export').tabIndex).toBe(0);
+  });
+
+  it('leaves the focus on another control when a key queued before hydration replays', async () => {
+    const group: HTMLElement = row('Sprint 14');
+    group.focus();
+    const outside: HTMLInputElement = document.body.appendChild(document.createElement('input'));
+    outside.focus();
+    try {
+      queued(group, 'ArrowDown', 40);
+      await fixture.whenStable();
+      expect(document.activeElement).toBe(outside);
+
+      // While the focus is still in the group, a queued key moves it as a live one does.
+      group.focus();
+      queued(group, 'ArrowDown', 40);
+      await fixture.whenStable();
+      expect(document.activeElement).toBe(bar('Fix the CSV export'));
+    } finally {
+      outside.remove();
+    }
   });
 
   it('collapses and expands a group with the arrows', async () => {

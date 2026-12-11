@@ -138,8 +138,12 @@ class RadioOption implements FocusableOption {
    * Keeps the item whose focus and disabled state are delegated.
    *
    * @param {CwRadioGroupItem} item - Item represented by this focus option.
+   * @param {CwRadioGroup} group - Group whose replayed keys may hold the focus.
    */
-  public constructor(private readonly item: CwRadioGroupItem) {}
+  public constructor(
+    private readonly item: CwRadioGroupItem,
+    private readonly group: CwRadioGroup,
+  ) {}
   // #endregion
 
   // #region Properties
@@ -162,10 +166,10 @@ class RadioOption implements FocusableOption {
    * @method focus
    *
    * @description
-   * Moves focus to the associated item.
+   * Moves focus to the associated item, unless a replayed key holds it elsewhere.
    */
   public focus(): void {
-    this.item.focus();
+    if (!this.group.holdsFocus()) this.item.focus();
   }
   // #endregion
 }
@@ -397,7 +401,7 @@ export class CwRadioGroupItem {
    *
    * @type {FocusableOption}
    */
-  public readonly option: FocusableOption = new RadioOption(this);
+  public readonly option: FocusableOption = new RadioOption(this, this.group);
 
   /**
    * Property initialized
@@ -487,6 +491,24 @@ export class CwRadioGroupItem {
    */
   public isControl(target: EventTarget | null): boolean {
     return !!target && this.control()?.nativeElement === target;
+  }
+
+  /**
+   * Method contains
+   * @method contains
+   *
+   * @description
+   * Checks whether an event target is this option's radio control or lies inside it, so the group
+   * can resolve the option a click replayed after hydration was made on.
+   * @internal
+   *
+   * @param {EventTarget | null} target - Target of the click.
+   *
+   * @returns {boolean} Whether the target is in this option's radio control.
+   */
+  public contains(target: EventTarget | null): boolean {
+    const control: HTMLButtonElement | undefined = this.control()?.nativeElement;
+    return !!control && target instanceof Node && control.contains(target);
   }
   // #endregion
 }

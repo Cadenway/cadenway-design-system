@@ -74,6 +74,45 @@ function replay(target: HTMLElement, key: string, keyCode: number): Mock<() => v
   return cancel;
 }
 
+/**
+ * Function queued
+ *
+ * @description
+ * Delivers a key press as incremental hydration hands it over once its `@defer` block hydrated:
+ * the browser dispatched it on the dehydrated markup, then the listener receives that same event
+ * after the dispatch ended. Its phase reads `Event.NONE` (0), not `EventPhase.REPLAY`, and its
+ * `preventDefault` does not throw (`hydrateAndInvokeBlockListeners`, `invokeListeners`).
+ *
+ * @param {HTMLElement} target - Element the key press was pressed on.
+ * @param {string} key - Key pressed.
+ * @param {number} keyCode - Legacy key code the CDK key manager reads.
+ */
+function queued(target: HTMLElement, key: string, keyCode: number): void {
+  const event: KeyboardEvent = new KeyboardEvent('keydown', {
+    key,
+    keyCode,
+    bubbles: true,
+    cancelable: true,
+  });
+  Object.defineProperty(event, 'eventPhase', { value: 0 });
+  target.dispatchEvent(event);
+}
+
+/**
+ * Function queuedClick
+ *
+ * @description
+ * Delivers a click as incremental hydration hands it over once its `@defer` block hydrated: after
+ * its browser dispatch ended, so its phase reads `Event.NONE` (0).
+ *
+ * @param {HTMLElement} target - Element that was clicked.
+ */
+function queuedClick(target: HTMLElement): void {
+  const event: MouseEvent = new MouseEvent('click', { bubbles: true, cancelable: true });
+  Object.defineProperty(event, 'eventPhase', { value: 0 });
+  target.dispatchEvent(event);
+}
+
 // The CDK key manager still reads the legacy `keyCode`, which a synthetic event does not derive.
 /**
  * Constant KEY_CODES
@@ -582,6 +621,99 @@ describe('CwToggleGroup', () => {
       replay(status, 'ArrowRight', 39);
       await fixture.whenStable();
       expect(component.groupBy()).toBe('status');
+    });
+
+    it('applies two keys queued by incremental hydration on the same item one after the other', async () => {
+      // Both keys are pressed on the prerendered item, then replayed back to back after hydration.
+      const groupBy: HTMLElement = group(host, 'Group by');
+      const status: HTMLButtonElement = item(groupBy, 'Status');
+      status.focus();
+
+      queued(status, 'ArrowRight', 39);
+      queued(status, 'ArrowRight', 39);
+      await fixture.whenStable();
+
+      expect(component.groupBy()).toBe('status');
+      expect(document.activeElement).toBe(status);
+    });
+
+    it('gives the focus back to the item of a queued click after a queued key moved it', async () => {
+      // Right, then a click on the same item: the key moves the focus on, the click brings it back.
+      const groupBy: HTMLElement = group(host, 'Group by');
+      const status: HTMLButtonElement = item(groupBy, 'Status');
+      status.focus();
+
+      queued(status, 'ArrowRight', 39);
+      queuedClick(status);
+      await fixture.whenStable();
+
+      expect(component.groupBy()).toBe('status');
+      expect(document.activeElement).toBe(status);
+      expect(status.tabIndex).toBe(0);
+      expect(item(groupBy, 'Assignee').tabIndex).toBe(-1);
+    });
+
+    it('leaves the focus on another control when a queued click replays', async () => {
+      const groupBy: HTMLElement = group(host, 'Group by');
+      const assignee: HTMLButtonElement = item(groupBy, 'Assignee');
+      item(groupBy, 'Status').focus();
+      const outside: HTMLInputElement = document.body.appendChild(document.createElement('input'));
+      outside.focus();
+      try {
+        queuedClick(assignee);
+        await fixture.whenStable();
+
+        expect(component.groupBy()).toBe('assignee');
+        expect(document.activeElement).toBe(outside);
+        expect(assignee.tabIndex).toBe(0);
+      } finally {
+        outside.remove();
+      }
+    });
+
+    it('starts a queued key from its item again after a queued click on that item', async () => {
+      // Right, a click on the same item, Right: the click ends the chain of the first key.
+      const groupBy: HTMLElement = group(host, 'Group by');
+      const status: HTMLButtonElement = item(groupBy, 'Status');
+      status.focus();
+
+      queued(status, 'ArrowRight', 39);
+      queuedClick(status);
+      queued(status, 'ArrowRight', 39);
+      await fixture.whenStable();
+
+      expect(component.groupBy()).toBe('assignee');
+    });
+
+    it('selects with a queued key but leaves the focus on the control the user moved to', async () => {
+      const groupBy: HTMLElement = group(host, 'Group by');
+      const status: HTMLButtonElement = item(groupBy, 'Status');
+      status.focus();
+      const outside: HTMLInputElement = document.body.appendChild(document.createElement('input'));
+      outside.focus();
+      try {
+        queued(status, 'ArrowRight', 39);
+        await fixture.whenStable();
+
+        expect(component.groupBy()).toBe('assignee');
+        expect(document.activeElement).toBe(outside);
+        expect(item(groupBy, 'Assignee').tabIndex).toBe(0);
+        expect(status.tabIndex).toBe(-1);
+      } finally {
+        outside.remove();
+      }
+    });
+
+    it('applies a key queued by incremental hydration from its item after the focus moved', async () => {
+      const groupBy: HTMLElement = group(host, 'Group by');
+      const status: HTMLButtonElement = item(groupBy, 'Status');
+      status.focus();
+      item(groupBy, 'Assignee').focus();
+
+      queued(status, 'ArrowRight', 39);
+      await fixture.whenStable();
+
+      expect(component.groupBy()).toBe('assignee');
     });
 
     it('gives one Tab stop and selects as the arrows move, skipping disabled items', async () => {

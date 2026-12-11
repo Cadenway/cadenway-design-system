@@ -26,7 +26,7 @@ import {
   type Signal,
   type WritableSignal,
 } from '@angular/core';
-import { ɵcancelKey, ɵnavigateList } from '@cadenway/ui/core';
+import { ɵcancelKey, ɵfocusFollowsKey, ɵnavigateList } from '@cadenway/ui/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { phosphorWarningCircleBold } from '@ng-icons/phosphor-icons/bold';
 
@@ -823,6 +823,13 @@ export class CwStepper {
       (button) => button.nativeElement === event.target,
     );
     if (index === -1) return;
+    // A key replayed once the user has moved on to another control leaves the focus there.
+    if (
+      !ɵfocusFollowsKey(event, (element) =>
+        this.buttons().some((button) => button.nativeElement === element),
+      )
+    )
+      return;
     this.keyManager.updateActiveItem(index);
     const rtl: boolean = this.directionality?.value === 'rtl';
     const orientation: 'vertical' | 'horizontal' = this.vertical() ? 'vertical' : 'horizontal';

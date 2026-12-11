@@ -24,7 +24,7 @@ import {
   type Signal,
   type WritableSignal,
 } from '@angular/core';
-import { ɵcancelKey, ɵnavigateList } from '@cadenway/ui/core';
+import { ɵcancelKey, ɵfocusFollowsKey, ɵnavigateList } from '@cadenway/ui/core';
 
 import { TOOLBAR_LABELS } from './toolbar-labels.token';
 import { CwToolbarGroup } from './toolbar-group/toolbar-group.component';
@@ -507,6 +507,8 @@ export class CwToolbar implements ToolbarHandle {
   protected onKeydown(event: KeyboardEvent): void {
     const item: ToolbarItemHandle | undefined = this.itemOf(event.target);
     if (!item) return;
+    // A key replayed once the user has moved on to another control leaves the focus there.
+    if (!ɵfocusFollowsKey(event, (element) => this.itemOf(element) !== undefined)) return;
     this.keyManager.updateActiveItem(item);
     if (ɵnavigateList(this.keyManager, event, 'horizontal', this.directionality?.value === 'rtl')) {
       ɵcancelKey(event);

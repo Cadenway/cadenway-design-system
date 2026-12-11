@@ -337,7 +337,7 @@ export class CwTab {
    *
    * @type {FocusableOption}
    */
-  public readonly keyOption: FocusableOption = optionOf(this);
+  public readonly keyOption: FocusableOption = optionOf(this, this.list);
 
   /**
    * Property controls
@@ -455,13 +455,14 @@ export class CwTab {
  * Adapts the tab to the focus manager, exposing its current disabled state.
  *
  * @param {CwTab} tab - Tab represented by the focus option.
+ * @param {CwTabsList} list - List whose replayed keys may hold the focus.
  *
  * @returns {FocusableOption} Focus option delegating to the tab.
  */
-function optionOf(tab: CwTab): FocusableOption {
+function optionOf(tab: CwTab, list: CwTabsList): FocusableOption {
   return {
     focus: () => {
-      tab.focus();
+      if (!list.holdsFocus()) tab.focus();
     },
     get disabled(): boolean {
       return tab.disabled();

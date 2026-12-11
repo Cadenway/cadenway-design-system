@@ -138,6 +138,44 @@ function replay(target: HTMLElement, key: string): void {
 }
 
 /**
+ * Function queued
+ *
+ * @description
+ * Delivers a key press as incremental hydration hands it over once its `@defer` block hydrated:
+ * the browser dispatched it on the dehydrated markup, then the listener receives that same event
+ * after the dispatch ended. Its phase reads `Event.NONE` (0), not `EventPhase.REPLAY`, and its
+ * `preventDefault` does not throw (`hydrateAndInvokeBlockListeners`, `invokeListeners`).
+ *
+ * @param {HTMLElement} target - Element the key press was pressed on.
+ * @param {string} key - Key pressed.
+ */
+function queued(target: HTMLElement, key: string): void {
+  const event: KeyboardEvent = new KeyboardEvent('keydown', {
+    key,
+    keyCode: KEY_CODES[key],
+    bubbles: true,
+    cancelable: true,
+  });
+  Object.defineProperty(event, 'eventPhase', { value: 0 });
+  target.dispatchEvent(event);
+}
+
+/**
+ * Function queuedClick
+ *
+ * @description
+ * Delivers a click as incremental hydration hands it over once its `@defer` block hydrated: after
+ * its browser dispatch ended, so its phase reads `Event.NONE` (0).
+ *
+ * @param {HTMLElement} target - Element that was clicked.
+ */
+function queuedClick(target: HTMLElement): void {
+  const event: MouseEvent = new MouseEvent('click', { bubbles: true, cancelable: true });
+  Object.defineProperty(event, 'eventPhase', { value: 0 });
+  target.dispatchEvent(event);
+}
+
+/**
  * Class SectionsHost
  *
  * @description
@@ -477,6 +515,129 @@ describe('CwTabs', () => {
       expect(fixture.componentInstance.section()).toBe('activity');
     });
 
+    it('applies two keys queued by incremental hydration on the same tab one after the other', async () => {
+      // Both keys are pressed on the prerendered tab, then replayed back to back after hydration.
+      const details: HTMLElement = byRole(host, 'tab', 'Details');
+      details.focus();
+
+      queued(details, 'ArrowRight');
+      queued(details, 'ArrowRight');
+      await fixture.whenStable();
+
+      expect(fixture.componentInstance.section()).toBe('activity');
+      expect(document.activeElement).toBe(byRole(host, 'tab', 'Activity'));
+    });
+
+    it('gives the focus back to the tab of a queued click after a queued key moved it', async () => {
+      // Right, then a click on the same tab: the key moves the focus on, the click brings it back.
+      const details: HTMLElement = byRole(host, 'tab', 'Details');
+      details.focus();
+
+      queued(details, 'ArrowRight');
+      queuedClick(details);
+      await fixture.whenStable();
+
+      expect(fixture.componentInstance.section()).toBe('details');
+      expect(document.activeElement).toBe(details);
+      expect(details.tabIndex).toBe(0);
+      expect(byRole(host, 'tab', 'Subtasks, 5').tabIndex).toBe(-1);
+    });
+
+    it('hands the focus to the panel a queued click shows when it hides the focused panel', async () => {
+      // A click on a tab before hydration, then the focus moved into the panel shown at the time.
+      const subtasks: HTMLElement = byRole(host, 'tab', 'Subtasks, 5');
+      byRole(host, 'tab', 'Details').focus();
+      byRole(host, 'tabpanel', 'Details').focus();
+
+      queuedClick(subtasks);
+      await fixture.whenStable();
+
+      expect(fixture.componentInstance.section()).toBe('subtasks');
+      expect(document.activeElement).toBe(byRole(host, 'tabpanel', 'Subtasks, 5'));
+    });
+
+    it('leaves the focus on another control when a queued click replays', async () => {
+      const activity: HTMLElement = byRole(host, 'tab', 'Activity');
+      byRole(host, 'tab', 'Details').focus();
+      const outside: HTMLInputElement = document.body.appendChild(document.createElement('input'));
+      outside.focus();
+      try {
+        queuedClick(activity);
+        await fixture.whenStable();
+
+        expect(fixture.componentInstance.section()).toBe('activity');
+        expect(document.activeElement).toBe(outside);
+      } finally {
+        outside.remove();
+      }
+    });
+
+    it('starts a queued key from its tab again after a queued click on that tab', async () => {
+      // Right, a click on the same tab, Right: the click ends the chain of the first key.
+      const details: HTMLElement = byRole(host, 'tab', 'Details');
+      details.focus();
+
+      queued(details, 'ArrowRight');
+      queuedClick(details);
+      queued(details, 'ArrowRight');
+      await fixture.whenStable();
+
+      expect(fixture.componentInstance.section()).toBe('subtasks');
+    });
+
+    it('selects with a queued key but leaves the focus on the control the user moved to', async () => {
+      const details: HTMLElement = byRole(host, 'tab', 'Details');
+      details.focus();
+      const outside: HTMLInputElement = document.body.appendChild(document.createElement('input'));
+      outside.focus();
+      try {
+        queued(details, 'ArrowRight');
+        queued(details, 'ArrowRight');
+        await fixture.whenStable();
+
+        expect(fixture.componentInstance.section()).toBe('activity');
+        expect(document.activeElement).toBe(outside);
+        expect(byRole(host, 'tab', 'Activity').tabIndex).toBe(0);
+      } finally {
+        outside.remove();
+      }
+    });
+
+    it('hands the focus to the panel a queued key shows when it hides the focused panel', async () => {
+      byRole(host, 'tab', 'Details').focus();
+      byRole(host, 'tabpanel', 'Details').focus();
+
+      queued(byRole(host, 'tab', 'Details'), 'ArrowRight');
+      await fixture.whenStable();
+
+      expect(fixture.componentInstance.section()).toBe('subtasks');
+      expect(document.activeElement).toBe(byRole(host, 'tabpanel', 'Subtasks, 5'));
+    });
+
+    it('hands the focus to the last panel shown when queued keys chain from the focused panel', async () => {
+      const details: HTMLElement = byRole(host, 'tab', 'Details');
+      details.focus();
+      byRole(host, 'tabpanel', 'Details').focus();
+
+      queued(details, 'ArrowRight');
+      queued(details, 'ArrowRight');
+      await fixture.whenStable();
+
+      expect(fixture.componentInstance.section()).toBe('activity');
+      expect(document.activeElement).toBe(byRole(host, 'tabpanel', 'Activity'));
+    });
+
+    it('applies a key queued by incremental hydration from its tab after the focus moved', async () => {
+      const details: HTMLElement = byRole(host, 'tab', 'Details');
+      details.focus();
+      byRole(host, 'tab', 'Activity').focus();
+
+      queued(details, 'ArrowRight');
+      await fixture.whenStable();
+
+      expect(fixture.componentInstance.section()).toBe('subtasks');
+    });
+
     it('reaches the ends with Home and End', async () => {
       const details: HTMLElement = byRole(host, 'tab', 'Details');
       details.focus();
@@ -597,6 +758,29 @@ describe('CwTabs', () => {
       expect(document.activeElement).toBe(list);
       expect(followed).toHaveBeenCalledTimes(1);
       expect(fixture.componentInstance.view()).toBe('list');
+    });
+
+    it('drops a queued key once the focus has moved to another control', async () => {
+      const list: HTMLAnchorElement = link(host, 'List');
+      const table: HTMLAnchorElement = link(host, 'Board');
+      const followed: Mock<(event: Event) => void> = vi.fn((event: Event) => {
+        event.preventDefault();
+      });
+      list.addEventListener('click', followed);
+      const view: string = fixture.componentInstance.view();
+      table.focus();
+      const outside: HTMLInputElement = document.body.appendChild(document.createElement('input'));
+      outside.focus();
+      try {
+        queued(table, 'ArrowLeft');
+        await fixture.whenStable();
+
+        expect(followed).not.toHaveBeenCalled();
+        expect(fixture.componentInstance.view()).toBe(view);
+        expect(document.activeElement).toBe(outside);
+      } finally {
+        outside.remove();
+      }
     });
 
     it('cancels the click of a disabled link', () => {
