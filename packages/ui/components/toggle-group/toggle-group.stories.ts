@@ -163,7 +163,7 @@ export const Chips: Story = {
   render: () => ({
     props: { kinds: ['status'] },
     template: `
-      <cw-toggle-group type="multiple" variant="outline" size="xs" spacing="1" class="flex-wrap gap-1.5" ariaLabel="Activity types" [(value)]="kinds">
+      <cw-toggle-group type="multiple" variant="outline" size="xs" spacing="1" class="gap-1.5" ariaLabel="Activity types" [(value)]="kinds">
         <button cwToggleGroupItem value="status"><ng-icon name="phosphorCircleHalfBold" /> Status</button>
         <button cwToggleGroupItem value="priority"><ng-icon name="phosphorFlagBold" /> Priority</button>
         <button cwToggleGroupItem value="assignee"><ng-icon name="phosphorUserBold" /> Assignment</button>
@@ -301,6 +301,46 @@ export const Sizes: Story = {
         </cw-toggle-group>
       </div>`,
   }),
+};
+
+/**
+ * A spaced row in a narrow column: five `outline` chips wrap onto a second line instead of
+ * overflowing; the joined row below keeps one line.
+ */
+export const SpacedWrap: Story = {
+  render: () => ({
+    template: `
+      <div class="w-56">
+        <cw-toggle-group type="multiple" variant="outline" size="sm" spacing="1" ariaLabel="Views" [value]="['list']">
+          <button cwToggleGroupItem value="list">List</button>
+          <button cwToggleGroupItem value="board">Board</button>
+          <button cwToggleGroupItem value="calendar">Calendar</button>
+          <button cwToggleGroupItem value="timeline">Timeline</button>
+          <button cwToggleGroupItem value="table">Table</button>
+        </cw-toggle-group>
+        <cw-toggle-group class="mt-3" variant="outline" size="sm" ariaLabel="Density" value="compact">
+          <button cwToggleGroupItem value="compact">Compact</button>
+          <button cwToggleGroupItem value="comfortable">Comfortable</button>
+        </cw-toggle-group>
+      </div>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: HTMLElement = light(canvasElement);
+    const views: HTMLElement = within(scope).getByRole('group', { name: 'Views' });
+    const column: HTMLElement | null = views.parentElement;
+    const list: HTMLElement = within(views).getByRole('button', { name: 'List' });
+    const table: HTMLElement = within(views).getByRole('button', { name: 'Table' });
+    await expect(table.getBoundingClientRect().top).toBeGreaterThan(
+      list.getBoundingClientRect().bottom,
+    );
+    await expect(views.getBoundingClientRect().right).toBeLessThanOrEqual(
+      column?.getBoundingClientRect().right ?? 0,
+    );
+    const density: HTMLElement = within(scope).getByRole('radiogroup', { name: 'Density' });
+    const compact: HTMLElement = within(density).getByRole('radio', { name: 'Compact' });
+    const comfortable: HTMLElement = within(density).getByRole('radio', { name: 'Comfortable' });
+    await expect(comfortable.getBoundingClientRect().top).toBe(compact.getBoundingClientRect().top);
+  },
 };
 
 /** Vertical: top and bottom corners, the arrows ↑ ↓. */

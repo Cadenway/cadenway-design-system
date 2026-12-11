@@ -274,7 +274,73 @@ class SegmentedHost {
   // #endregion
 }
 
+/**
+ * Class LayoutHost
+ *
+ * @description
+ * Hosts a spaced and a joined outline group and a joined default group, each with an item on, to
+ * compare how their rows wrap and how the on item reads in forced-colors mode.
+ */
+@Component({
+  imports: [CwToggleGroup, CwToggleGroupItem],
+  template: `
+    <cw-toggle-group
+      type="multiple"
+      variant="outline"
+      spacing="1"
+      ariaLabel="Views"
+      [value]="['list']"
+    >
+      <button cwToggleGroupItem value="list">List</button>
+      <button cwToggleGroupItem value="board">Board</button>
+    </cw-toggle-group>
+    <cw-toggle-group variant="outline" ariaLabel="Density" value="compact">
+      <button cwToggleGroupItem value="compact">Compact</button>
+      <button cwToggleGroupItem value="comfortable">Comfortable</button>
+    </cw-toggle-group>
+    <cw-toggle-group ariaLabel="Alignment" value="left">
+      <button cwToggleGroupItem value="left">Left</button>
+      <button cwToggleGroupItem value="right">Right</button>
+    </cw-toggle-group>
+  `,
+})
+class LayoutHost {}
+
 describe('CwToggleGroup', () => {
+  describe('horizontal layout', () => {
+    it('wraps a spaced row of chips and keeps a joined row on one line', async () => {
+      const fixture: ComponentFixture<LayoutHost> = TestBed.createComponent(LayoutHost);
+      fixture.autoDetectChanges();
+      await fixture.whenStable();
+      const host: HTMLElement = fixture.nativeElement as HTMLElement;
+
+      expect(group(host, 'Views').classList).toContain('flex-wrap');
+      expect(group(host, 'Density').classList).not.toContain('flex-wrap');
+    });
+
+    it('marks the on item with a Highlight border in forced-colors mode, default items included', async () => {
+      const fixture: ComponentFixture<LayoutHost> = TestBed.createComponent(LayoutHost);
+      fixture.autoDetectChanges();
+      await fixture.whenStable();
+      const host: HTMLElement = fixture.nativeElement as HTMLElement;
+      const on: HTMLButtonElement[] = [
+        item(group(host, 'Views'), 'List'),
+        item(group(host, 'Density'), 'Compact'),
+        item(group(host, 'Alignment'), 'Left'),
+      ];
+
+      for (const button of on) {
+        expect(button.dataset['state']).toBe('on');
+        expect(button.classList).toContain(
+          'forced-colors:data-[state=on]:border-[color:Highlight]',
+        );
+      }
+      const left: HTMLButtonElement = item(group(host, 'Alignment'), 'Left');
+      expect(left.classList).toContain('forced-colors:border');
+      expect(left.classList).toContain('forced-colors:border-transparent');
+    });
+  });
+
   describe('as a segmented switch', () => {
     it('is a radio group in a 28 px muted track of 24 px text-xs radios whatever its size', async () => {
       const fixture: ComponentFixture<SegmentedHost> = TestBed.createComponent(SegmentedHost);

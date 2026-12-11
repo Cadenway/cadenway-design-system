@@ -20,6 +20,8 @@ import type { CwToggleSize, CwToggleVariant } from './toggle.types';
  *
  * @description
  * Literal Toggle sheet classes kept visible to Tailwind, including `ng-icon` sizing and focus states.
+ * In Windows forced-colors mode the browser replaces the `selected` veil that marks a pressed
+ * toggle, so its border turns `Highlight`, a system color forced-colors mode keeps.
  *
  * @type {string}
  */
@@ -29,18 +31,21 @@ const BASE: string =
   'disabled:pointer-events-none disabled:opacity-50 ' +
   'data-[state=on]:bg-selected data-[state=on]:text-foreground data-[state=on]:hover:bg-selected ' +
   '[&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0 [&_ng-icon]:[--ng-icon__size:1rem] ' +
-  'outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background';
+  'outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ' +
+  'forced-colors:data-[state=on]:border-[color:Highlight]';
 
 /**
  * Constant VARIANTS
  *
  * @description
- * Background and border classes for each toggle appearance.
+ * Background and border classes for each toggle appearance. `default` gains a transparent border in
+ * forced-colors mode only, so a pressed toggle can show its `Highlight` border without changing the
+ * regular layout.
  *
  * @type {Record<CwToggleVariant, string>}
  */
 const VARIANTS: Record<CwToggleVariant, string> = {
-  default: 'bg-transparent',
+  default: 'bg-transparent forced-colors:border forced-colors:border-transparent',
   outline: 'border border-input bg-transparent',
 };
 
