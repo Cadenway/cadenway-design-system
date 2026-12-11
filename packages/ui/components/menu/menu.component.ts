@@ -46,6 +46,7 @@ import {
   ɵafterExitAnimation,
   ɵfold,
   ɵmenuFrom,
+  ɵcancelKey,
   ɵnavigateList,
   ɵPanelStack,
   ɵpanelPositions,
@@ -1134,8 +1135,8 @@ export class CwMenu {
         return;
     }
     if (ɵnavigateList(this.keyManager, event, 'vertical', rtl)) {
-      event.preventDefault();
       this.child?.ɵclose('none');
+      ɵcancelKey(event);
       return;
     }
     if (this.typeahead(event)) event.preventDefault();

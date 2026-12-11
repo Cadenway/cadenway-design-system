@@ -22,6 +22,7 @@ describe('@cadenway/ui/core public API', () => {
       'ɵaddDays',
       'ɵaddMonths',
       'ɵafterExitAnimation',
+      'ɵcancelKey',
       'ɵclaimContextMenuHold',
       'ɵcreateMarkdownLexer',
       'ɵdayKey',

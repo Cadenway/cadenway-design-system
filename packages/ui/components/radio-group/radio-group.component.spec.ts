@@ -1,7 +1,9 @@
 import { Component, signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { EventPhase } from '@angular/core/primitives/event-dispatch';
 import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormField, form, required, type FieldTree } from '@angular/forms/signals';
+import type { Mock } from 'vitest';
 
 import { CwRadioGroupItem } from './radio-group-item/radio-group-item.component';
 import { CwRadioGroup } from './radio-group.component';
@@ -46,6 +48,35 @@ function group(host: HTMLElement, name: string): HTMLElement {
   ).find((element) => element.getAttribute('aria-label') === name);
   if (!found) throw new Error(`No radio group named ${name}`);
   return found;
+}
+
+/**
+ * Function replay
+ *
+ * @description
+ * Dispatches a key press patched as Angular event replay patches a replayed event
+ * (`patchEventInstance`): its phase reads `EventPhase.REPLAY` and its `preventDefault` throws.
+ *
+ * @param {HTMLElement} target - Element receiving the replayed key press.
+ * @param {string} key - Key to replay.
+ * @param {number} keyCode - Legacy key code the CDK key manager reads.
+ *
+ * @returns {Mock<() => void>} The throwing `preventDefault`, to check that it was never called.
+ */
+function replay(target: HTMLElement, key: string, keyCode: number): Mock<() => void> {
+  const event: KeyboardEvent = new KeyboardEvent('keydown', {
+    key,
+    keyCode,
+    bubbles: true,
+    cancelable: true,
+  });
+  const cancel: Mock<() => void> = vi.fn((): void => {
+    throw new Error('`preventDefault` called during event replay.');
+  });
+  Object.defineProperty(event, 'eventPhase', { value: EventPhase.REPLAY });
+  Object.defineProperty(event, 'preventDefault', { value: cancel });
+  target.dispatchEvent(event);
+  return cancel;
 }
 
 /**
@@ -444,6 +475,17 @@ describe('CwRadioGroup', () => {
       expect(radio(host, 'Board').tabIndex).toBe(-1);
       expect(radio(host, 'Public').tabIndex).toBe(0);
       expect(radio(host, 'Private').tabIndex).toBe(-1);
+    });
+
+    it('selects the option reached by a key replayed after hydration, without cancelling it', async () => {
+      radio(host, 'List').focus();
+
+      const cancel: Mock<() => void> = replay(radio(host, 'List'), 'ArrowRight', 39);
+      await fixture.whenStable();
+
+      expect(cancel).not.toHaveBeenCalled();
+      expect(component.view()).toBe('board');
+      expect(document.activeElement).toBe(radio(host, 'Board'));
     });
 
     it('selects with the arrows, skipping the disabled option and wrapping around', async () => {

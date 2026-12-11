@@ -22,6 +22,7 @@ import { FocusKeyManager, type FocusableOption } from '@angular/cdk/a11y';
 import { Directionality } from '@angular/cdk/bidi';
 import { type ControlEvent, type ControlValueAccessor, NgControl } from '@angular/forms';
 import type { FormValueControl } from '@angular/forms/signals';
+import { ɵcancelKey } from '@cadenway/ui/core';
 import type { Observable, Subscription } from 'rxjs';
 
 import type { CwRadioGroupItem } from './radio-group-item/radio-group-item.component';
@@ -500,7 +501,8 @@ export class CwRadioGroup implements FormValueControl<string | null>, ControlVal
    * @method onKeydown
    *
    * @description
-   * Moves and selects an enabled option using arrow keys.
+   * Moves and selects an enabled option using arrow keys, then cancels the key's default action
+   * unless Angular event replay replays it.
    *
    * @param {KeyboardEvent} event - Keyboard event from the group.
    */
@@ -514,13 +516,14 @@ export class CwRadioGroup implements FormValueControl<string | null>, ControlVal
     const items: readonly CwRadioGroupItem[] = this.items();
     const current: number = items.findIndex((item) => item.hasFocus());
     if (current < 0) return;
-    event.preventDefault();
     // The key manager owns the wrap and skips the disabled options; the focus selects.
     this.keyManager.updateActiveItem(current);
     if (forward) this.keyManager.setNextItemActive();
     else this.keyManager.setPreviousItemActive();
     const active: CwRadioGroupItem | undefined = items.at(this.keyManager.activeItemIndex ?? -1);
     if (active) this.select(active);
+    // After the selection: a key replayed after hydration must still select (`ɵcancelKey`).
+    ɵcancelKey(event);
   }
 
   /**

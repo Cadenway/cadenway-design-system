@@ -34,6 +34,7 @@ import {
   ɵdaysBetween,
   ɵdaysInMonth,
   ɵisoWeek,
+  ɵcancelKey,
   ɵnavigateList,
   ɵsameDay,
   ɵstartOfDay,
@@ -3046,9 +3047,9 @@ export class CwTimeline {
       );
       if (option) this.keyManager.updateActiveItem(option);
       if (ɵnavigateList(this.keyManager, event, 'vertical')) {
-        event.preventDefault();
         const active: (FocusableOption & RowOption) | null = this.keyManager.activeItem;
         if (active) this.activeKey.set(active.key);
+        ɵcancelKey(event);
       }
       return;
     }

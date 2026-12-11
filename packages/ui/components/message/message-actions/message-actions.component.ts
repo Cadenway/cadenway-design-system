@@ -1,7 +1,7 @@
 import { Component, ElementRef, inject, input, type InputSignal } from '@angular/core';
 import { FocusKeyManager, type FocusableOption } from '@angular/cdk/a11y';
 import { Directionality } from '@angular/cdk/bidi';
-import { ɵnavigateList } from '@cadenway/ui/core';
+import { ɵcancelKey, ɵnavigateList } from '@cadenway/ui/core';
 
 import { MESSAGE_LABELS } from '../message-labels.token';
 
@@ -91,10 +91,9 @@ export class CwMessageActions {
       options,
     ).withWrap();
     manager.updateActiveItem(current);
-    if (ɵnavigateList(manager, event, 'horizontal', this.dir?.value === 'rtl')) {
-      event.preventDefault();
-    }
+    const handled: boolean = ɵnavigateList(manager, event, 'horizontal', this.dir?.value === 'rtl');
     manager.destroy();
+    if (handled) ɵcancelKey(event);
   }
   // #endregion
 }

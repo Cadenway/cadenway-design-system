@@ -13,7 +13,7 @@ import {
   type ModelSignal,
   type Signal,
 } from '@angular/core';
-import { ɵnavigateList } from '@cadenway/ui/core';
+import { ɵcancelKey, ɵnavigateList } from '@cadenway/ui/core';
 
 import { ACCORDION_TRIGGER } from './accordion-trigger.token';
 import type { CwAccordionTrigger } from './accordion-trigger/accordion-trigger.component';
@@ -229,7 +229,7 @@ export class CwAccordion {
     );
     if (!trigger || !['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
     this.keyManager.updateActiveItem(trigger);
-    if (ɵnavigateList(this.keyManager, event, 'vertical')) event.preventDefault();
+    if (ɵnavigateList(this.keyManager, event, 'vertical')) ɵcancelKey(event);
   }
   // #endregion
 }

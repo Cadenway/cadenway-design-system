@@ -26,7 +26,7 @@ import {
   type Signal,
   type WritableSignal,
 } from '@angular/core';
-import { ɵnavigateList } from '@cadenway/ui/core';
+import { ɵcancelKey, ɵnavigateList } from '@cadenway/ui/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { phosphorWarningCircleBold } from '@ng-icons/phosphor-icons/bold';
 
@@ -826,7 +826,7 @@ export class CwStepper {
     this.keyManager.updateActiveItem(index);
     const rtl: boolean = this.directionality?.value === 'rtl';
     const orientation: 'vertical' | 'horizontal' = this.vertical() ? 'vertical' : 'horizontal';
-    if (ɵnavigateList(this.keyManager, event, orientation, rtl)) event.preventDefault();
+    if (ɵnavigateList(this.keyManager, event, orientation, rtl)) ɵcancelKey(event);
   }
 
   /**

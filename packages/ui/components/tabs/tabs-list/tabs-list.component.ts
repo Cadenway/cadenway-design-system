@@ -11,10 +11,9 @@ import {
   type InputSignal,
   type Signal,
 } from '@angular/core';
-import { EventPhase } from '@angular/core/primitives/event-dispatch';
 import { FocusKeyManager, type FocusableOption } from '@angular/cdk/a11y';
 import { Directionality } from '@angular/cdk/bidi';
-import { ɵnavigateList } from '@cadenway/ui/core';
+import { ɵcancelKey, ɵnavigateList } from '@cadenway/ui/core';
 
 import type { CwTab } from '../tab/tab.component';
 import { CwTabs } from '../tabs.component';
@@ -332,9 +331,8 @@ export class CwTabsList {
         .find((tab) => tab.keyOption === after)
         ?.activate();
     }
-    // A replayed event was dispatched by the browser before the app booted, so cancelling it has no
-    // effect, and Angular's replay makes `preventDefault` throw: activate first, then skip it.
-    if (event.eventPhase !== EventPhase.REPLAY) event.preventDefault();
+    // After the activation: a key replayed after hydration must still activate (`ɵcancelKey`).
+    ɵcancelKey(event);
   }
 
   /**

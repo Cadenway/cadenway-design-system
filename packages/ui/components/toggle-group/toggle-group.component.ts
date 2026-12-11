@@ -23,7 +23,7 @@ import { FocusKeyManager, type FocusableOption } from '@angular/cdk/a11y';
 import { Directionality } from '@angular/cdk/bidi';
 import { type ControlValueAccessor, NgControl } from '@angular/forms';
 import type { FormValueControl } from '@angular/forms/signals';
-import { ɵnavigateList } from '@cadenway/ui/core';
+import { ɵcancelKey, ɵnavigateList } from '@cadenway/ui/core';
 
 import type { CwToggleGroupItem } from './toggle-group-item/toggle-group-item.component';
 import { TOGGLE_GROUP_ITEM } from './toggle-group-item.token';
@@ -612,7 +612,8 @@ export class CwToggleGroup implements FormValueControl<CwToggleGroupValue>, Cont
    * @method onKeydown
    *
    * @description
-   * Navigates items and selects the focused item in single mode.
+   * Navigates items and selects the focused item in single mode, then cancels the key's default
+   * action unless Angular event replay replays it.
    *
    * @param {KeyboardEvent} event - Keyboard event from the group.
    */
@@ -620,16 +621,17 @@ export class CwToggleGroup implements FormValueControl<CwToggleGroupValue>, Cont
     const before: FocusableOption | null = this.keyManager.activeItem;
     const orientation: 'horizontal' | 'vertical' =
       this.orientation() === 'vertical' ? 'vertical' : 'horizontal';
-    if (ɵnavigateList(this.keyManager, event, orientation, this.dir?.value === 'rtl')) {
-      event.preventDefault();
-    }
+    if (!ɵnavigateList(this.keyManager, event, orientation, this.dir?.value === 'rtl')) return;
     const after: FocusableOption | null = this.keyManager.activeItem;
-    if (this.type() !== 'single' || !after || after === before) return;
     // Single choice follows the focus, as a native radio group does (Toggle Group sheet, "Keyboard").
-    const item: CwToggleGroupItem | undefined = this.items().find(
-      (candidate) => candidate.keyOption === after,
-    );
-    if (item) this.activate(item);
+    if (this.type() === 'single' && after && after !== before) {
+      const item: CwToggleGroupItem | undefined = this.items().find(
+        (candidate) => candidate.keyOption === after,
+      );
+      if (item) this.activate(item);
+    }
+    // After the selection: a key replayed after hydration must still select (`ɵcancelKey`).
+    ɵcancelKey(event);
   }
 
   /**
