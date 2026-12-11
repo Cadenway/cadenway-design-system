@@ -266,7 +266,7 @@ export class CwContextMenuTriggerFor {
     this.cancelLongPress();
     if (performance.now() < this.swallowUntil) return;
     this.pressOpened = event instanceof PointerEvent && event.pointerType === 'touch';
-    this.open({ x: event.clientX, y: event.clientY }, this.element, 'panel');
+    this.open({ x: event.clientX, y: event.clientY }, this.element, 'panel', event);
   }
 
   /**
@@ -364,19 +364,28 @@ export class CwContextMenuTriggerFor {
    * @param {CwMenuPoint} point - Coordinates used as the menu origin.
    * @param {HTMLElement} trigger - Element used to restore focus.
    * @param {CwMenuFocus} focus - Initial focus target within the menu.
+   * @param {MouseEvent} [event] - The `contextmenu` event of a right click, whose release the menu
+   * holds back.
    */
-  private open(point: CwMenuPoint, trigger: HTMLElement, focus: CwMenuFocus): void {
+  private open(
+    point: CwMenuPoint,
+    trigger: HTMLElement,
+    focus: CwMenuFocus,
+    event?: MouseEvent,
+  ): void {
     const menu: CwMenu = this.cwContextMenuTriggerFor();
-    // Opening again (another point, another row) closes the previous session first.
+    // Opening again (another point, another row) closes the previous session first. Its `closed`
+    // handlers may destroy the menu, which then stays closed: no open state, no subscription.
     menu.open({
       origin: point,
       trigger,
       focus,
       positions: AT_POINT,
       data: this.cwContextMenuData(),
+      event,
     });
+    if (!menu.isOpen()) return;
     this.isOpen.set(true);
-    this.opened.emit();
     this.closing?.unsubscribe();
     this.closing = menu.closed.subscribe(() => {
       this.closing?.unsubscribe();
@@ -384,6 +393,9 @@ export class CwContextMenuTriggerFor {
       this.isOpen.set(false);
       this.closed.emit();
     });
+    // Emitted last: a consumer may destroy the trigger from `opened`, and the destroy hook must then
+    // find the close subscription to drop and the menu to close.
+    this.opened.emit();
   }
   // #endregion
 }

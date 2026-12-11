@@ -1,6 +1,8 @@
-import { Component, signal, type WritableSignal } from '@angular/core';
+import { Component, input, type InputSignal, signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { CwMenu, CwMenuItem, CwMenuSeparator } from '@cadenway/ui/components/menu';
+import { type Mock, vi } from 'vitest';
 
 import { CwContextMenuTriggerFor } from './context-menu.directive';
 
@@ -103,6 +105,36 @@ class Host {
 }
 
 /**
+ * Component DetachedMenuHost
+ *
+ * @description
+ * A trigger whose menu lives outside its template, so a test can destroy the menu and keep the
+ * trigger.
+ */
+@Component({
+  imports: [CwContextMenuTriggerFor],
+  template: `
+    <article tabindex="0" aria-label="CAD-482" [cwContextMenuTriggerFor]="menu()">
+      Organization quotas page
+    </article>
+  `,
+})
+class DetachedMenuHost {
+  // #region Properties
+  /**
+   * Property menu
+   *
+   * @description
+   * Menu the trigger opens, created by the test.
+   *
+   * @type {InputSignal<CwMenu>}
+   * @readonly
+   */
+  public readonly menu: InputSignal<CwMenu> = input.required<CwMenu>();
+  // #endregion
+}
+
+/**
  * Function contextMenu
  *
  * @description
@@ -111,15 +143,23 @@ class Host {
  * @param {Element} target - Element receiving the context menu event.
  * @param {number} [x] - Horizontal pointer coordinate, defaulting to 120.
  * @param {number} [y] - Vertical pointer coordinate, defaulting to 80.
+ * @param {number} [button] - Button of the event: 2 for a right click (the default), 0 for the
+ * event the browser fires after the Menu key or Shift + F10.
  *
  * @returns {MouseEvent} Dispatched context menu event.
  */
-function contextMenu(target: Element, x: number = 120, y: number = 80): MouseEvent {
+function contextMenu(
+  target: Element,
+  x: number = 120,
+  y: number = 80,
+  button: number = 2,
+): MouseEvent {
   const event: MouseEvent = new MouseEvent('contextmenu', {
     bubbles: true,
     cancelable: true,
     clientX: x,
     clientY: y,
+    button,
   });
   target.dispatchEvent(event);
   return event;
@@ -184,6 +224,143 @@ describe('CwContextMenuTriggerFor', () => {
     expect(panel()).not.toBeNull();
     expect(card.dataset['state']).toBe('open');
     expect(component.events()).toEqual(['opened']);
+  });
+
+  it('stays open when the right button is released, and closes on a right click elsewhere', async () => {
+    contextMenu(card);
+    await fixture.whenStable();
+    // Linux and macOS fire `contextmenu` on the press: the release comes after the opening.
+    document.body.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, button: 2 }));
+    await fixture.whenStable();
+
+    expect(panel()).not.toBeNull();
+    expect(card.dataset['state']).toBe('open');
+
+    contextMenu(document.body, 400, 300);
+    await fixture.whenStable();
+
+    expect(panel()).toBeNull();
+    expect(component.events()).toEqual(['opened', 'closed']);
+  });
+
+  it('closes on a later secondary-button release outside, without a contextmenu', async () => {
+    contextMenu(card);
+    await fixture.whenStable();
+    document.body.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, button: 2 }));
+    await fixture.whenStable();
+    // Firefox's Shift + right click: a new press, then a release with no `contextmenu`.
+    document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 2 }));
+    document.body.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, button: 2 }));
+    await fixture.whenStable();
+
+    expect(panel()).toBeNull();
+    expect(component.events()).toEqual(['opened', 'closed']);
+  });
+
+  it('closes when a secondary press inside the menu is released outside', async () => {
+    contextMenu(card);
+    await fixture.whenStable();
+    const opened: HTMLElement | null = panel();
+    if (!opened) throw new Error('Panel missing');
+    opened.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 2 }));
+    document.body.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, button: 2 }));
+    await fixture.whenStable();
+
+    expect(panel()).toBeNull();
+  });
+
+  it('keeps the opening release from the outside-click listeners of the overlays below', async () => {
+    const outside: Mock<(event: MouseEvent) => void> = vi.fn<(event: MouseEvent) => void>();
+    document.body.addEventListener('auxclick', outside, true);
+    contextMenu(card);
+    await fixture.whenStable();
+    document.body.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, button: 2 }));
+    expect(outside).not.toHaveBeenCalled();
+
+    document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 2 }));
+    document.body.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, button: 2 }));
+    expect(outside).toHaveBeenCalledTimes(1);
+    document.body.removeEventListener('auxclick', outside, true);
+  });
+
+  it('lets a secondary-button release through after an opening without a right click', async () => {
+    const outside: Mock<(event: MouseEvent) => void> = vi.fn<(event: MouseEvent) => void>();
+    document.body.addEventListener('auxclick', outside, true);
+    contextMenu(card, 120, 80, 0);
+    await fixture.whenStable();
+    document.body.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, button: 2 }));
+    expect(outside).toHaveBeenCalledTimes(1);
+    document.body.removeEventListener('auxclick', outside, true);
+  });
+
+  it('stops holding back the opening release once destroyed', async () => {
+    const outside: Mock<(event: MouseEvent) => void> = vi.fn<(event: MouseEvent) => void>();
+    document.body.addEventListener('auxclick', outside, true);
+    contextMenu(card);
+    await fixture.whenStable();
+    fixture.destroy();
+    document.body.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, button: 2 }));
+    expect(outside).toHaveBeenCalledTimes(1);
+    document.body.removeEventListener('auxclick', outside, true);
+  });
+
+  it('keeps holding back the opening release when another pointer touches the screen', async () => {
+    const outside: Mock<(event: MouseEvent) => void> = vi.fn<(event: MouseEvent) => void>();
+    document.body.addEventListener('auxclick', outside, true);
+    contextMenu(card);
+    await fixture.whenStable();
+    document.body.dispatchEvent(
+      new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }),
+    );
+    document.body.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, button: 2 }));
+    await fixture.whenStable();
+
+    expect(outside).not.toHaveBeenCalled();
+    expect(panel()).not.toBeNull();
+    document.body.removeEventListener('auxclick', outside, true);
+  });
+
+  it('lets another pointer release its secondary button outside before the opening one', async () => {
+    const outside: Mock<(event: MouseEvent) => void> = vi.fn<(event: MouseEvent) => void>();
+    document.body.addEventListener('auxclick', outside, true);
+    contextMenu(card);
+    await fixture.whenStable();
+    // A pen releases first; its `auxclick` carries no pointer, its `pointerup` does.
+    document.body.dispatchEvent(
+      new PointerEvent('pointerup', { bubbles: true, button: 2, pointerType: 'pen' }),
+    );
+    document.body.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, button: 2 }));
+    await fixture.whenStable();
+
+    // The pen's release is its own click outside: it reaches the overlays and closes the menu.
+    expect(outside).toHaveBeenCalledTimes(1);
+    expect(panel()).toBeNull();
+    document.body.removeEventListener('auxclick', outside, true);
+  });
+
+  it('holds back nothing when the trigger is removed while it reports the opening', () => {
+    const outside: Mock<(event: MouseEvent) => void> = vi.fn<(event: MouseEvent) => void>();
+    document.body.addEventListener('auxclick', outside, true);
+    const trigger: CwContextMenuTriggerFor = fixture.debugElement
+      .query(By.directive(CwContextMenuTriggerFor))
+      .injector.get(CwContextMenuTriggerFor);
+    trigger.opened.subscribe((): void => {
+      fixture.destroy();
+    });
+    contextMenu(card);
+    document.body.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, button: 2 }));
+
+    expect(outside).toHaveBeenCalledTimes(1);
+    document.body.removeEventListener('auxclick', outside, true);
+  });
+
+  it('closes on a middle click outside', async () => {
+    contextMenu(card);
+    await fixture.whenStable();
+    document.body.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, button: 1 }));
+    await fixture.whenStable();
+
+    expect(panel()).toBeNull();
   });
 
   it('gives the targeted object to the menu while it is open', async () => {
@@ -262,5 +439,32 @@ describe('CwContextMenuTriggerFor', () => {
 
     expect(panel()).toBeNull();
     expect(component.events()).toEqual(['opened', 'closed']);
+  });
+});
+
+describe('CwContextMenuTriggerFor with a menu destroyed while it opens again', () => {
+  it('stays closed and does not subscribe to the destroyed menu', async () => {
+    const menuFixture: ComponentFixture<CwMenu> = TestBed.createComponent(CwMenu);
+    menuFixture.autoDetectChanges();
+    const fixture: ComponentFixture<DetachedMenuHost> = TestBed.createComponent(DetachedMenuHost);
+    fixture.componentRef.setInput('menu', menuFixture.componentInstance);
+    fixture.autoDetectChanges();
+    const card: HTMLElement | null = (
+      fixture.nativeElement as HTMLElement
+    ).querySelector<HTMLElement>('article');
+    if (!card) throw new Error('Card missing');
+    contextMenu(card);
+    await fixture.whenStable();
+    expect(card.getAttribute('data-state')).toBe('open');
+
+    // The consumer drops the menu as soon as it closes, while the second right click reopens it.
+    menuFixture.componentInstance.closed.subscribe((): void => {
+      menuFixture.destroy();
+    });
+    expect(() => contextMenu(card, 200, 120)).not.toThrow();
+    await fixture.whenStable();
+
+    expect(card.getAttribute('data-state')).toBe('closed');
+    fixture.destroy();
   });
 });

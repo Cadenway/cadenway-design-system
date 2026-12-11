@@ -28,6 +28,7 @@ export {
   ɵContextMenuGesture,
 } from './overlay/context-menu-gesture';
 export type { ɵContextMenuRequest } from './overlay/context-menu-gesture';
+export { ɵholdOpeningRelease } from './overlay/opening-release';
 export { ɵModalOverlay } from './overlay/modal-overlay.service';
 export type { ɵModalOverlayConfig } from './overlay/modal-overlay.service';
 export { ɵPanelStack } from './overlay/panel-stack.service';

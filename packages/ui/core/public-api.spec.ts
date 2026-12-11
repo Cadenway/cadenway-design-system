@@ -36,6 +36,7 @@ describe('@cadenway/ui/core public API', () => {
       'ɵfold',
       'ɵformatFileSize',
       'ɵformatFileSizeIn',
+      'ɵholdOpeningRelease',
       'ɵisReplayedEvent',
       'ɵisoWeek',
       'ɵlabelsToken',

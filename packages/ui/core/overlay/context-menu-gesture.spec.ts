@@ -28,6 +28,7 @@ describe('ɵContextMenuGesture', () => {
       trigger,
       focus: 'panel',
       positions: ɵAT_POINT,
+      event,
     });
     expect(event.defaultPrevented).toBe(true);
   });
