@@ -13,9 +13,10 @@ import {
 } from '@angular/core';
 import { FocusKeyManager, type FocusableOption } from '@angular/cdk/a11y';
 import { Directionality } from '@angular/cdk/bidi';
-import { ɵcancelKey, ɵnavigateList, ɵReplayedKeyStart } from '@cadenway/ui/core';
+import { ɵcancelKey, ɵfocusFollowsKey, ɵnavigateList, ɵReplayedKeyStart } from '@cadenway/ui/core';
 
 import type { CwTab } from '../tab/tab.component';
+import type { CwTabPanel } from '../tab-panel/tab-panel.component';
 import { CwTabs } from '../tabs.component';
 import type { CwTabsLayout, CwTabsSize } from '../tabs.types';
 
@@ -164,6 +165,17 @@ export class CwTabsList {
   private measured: boolean = false;
 
   /**
+   * Property injector
+   * @readonly
+   *
+   * @description
+   * Injector for the key manager and the panel focus scheduled after a render.
+   *
+   * @type {Injector}
+   */
+  private readonly injector: Injector = inject(Injector);
+
+  /**
    * Property keyManager
    * @readonly
    *
@@ -175,7 +187,7 @@ export class CwTabsList {
   private readonly keyManager: FocusKeyManager<FocusableOption> =
     new FocusKeyManager<FocusableOption>(
       computed(() => this.root.tabs().map((tab) => tab.keyOption)),
-      inject(Injector),
+      this.injector,
     )
       .withWrap()
       .withHomeAndEnd();
@@ -356,11 +368,20 @@ export class CwTabsList {
    * @description
    * Moves focus and optionally activates a tab for keyboard navigation, then cancels the key's
    * default scrolling. A key replayed by Angular event replay (pressed before hydration) is handled
-   * the same way, without that cancellation, and moves the focus only while it is in the list.
+   * the same way, without that cancellation, and moves the focus only while it is in the list. Once
+   * the user has moved on, a replayed key does not follow a link tab, and a button tab it activates
+   * hands the focus to its panel when the panel that held the focus is hidden.
    *
    * @param {KeyboardEvent} event - Keyboard event from the tab list.
    */
   protected onKeydown(event: KeyboardEvent): void {
+    const follows: boolean = ɵfocusFollowsKey(event, this.host);
+    // Following a link for a key replayed once the user has moved on would take them away from
+    // what they are doing: the key is dropped, and the chain of replayed keys with it.
+    if (!follows && this.isNav()) {
+      this.keyStart.reset();
+      return;
+    }
     // The tab the key was pressed on, not the last focused one: a key replayed after hydration may
     // arrive once the focus has moved elsewhere.
     const start: CwTab | undefined = this.keyStart.startOf(
@@ -376,11 +397,60 @@ export class CwTabsList {
     if (!handled) return;
     const after: FocusableOption | null = this.keyManager.activeItem;
     const reached: CwTab | undefined = this.root.tabs().find((tab) => tab.keyOption === after);
-    if (this.root.activation() === 'automatic' && reached && after !== before) reached.activate();
+    if (this.root.activation() === 'automatic' && reached && after !== before) {
+      // The panel holding the focus, which the activation hides, when the user has moved on to it.
+      const holder: CwTabPanel | undefined = follows ? undefined : this.focusedPanel();
+      reached.activate();
+      if (holder) this.keepPanelFocus(holder, reached);
+    }
     // After the activation: a link tab activates by a click, which ends the chain (`onClick`).
     this.keyStart.reached(event, reached);
     // After the activation: a key replayed after hydration must still activate (`ɵcancelKey`).
     ɵcancelKey(event);
+  }
+
+  /**
+   * Method focusedPanel
+   * @method focusedPanel
+   *
+   * @description
+   * Finds the panel of these tabs that holds the focus.
+   *
+   * @returns {CwTabPanel | undefined} Panel containing the focused element, if any.
+   */
+  private focusedPanel(): CwTabPanel | undefined {
+    const active: Element | null = this.host.ownerDocument.activeElement;
+    if (!active) return undefined;
+    return this.root.panels().find((panel) => panel.element.contains(active));
+  }
+
+  /**
+   * Method keepPanelFocus
+   * @method keepPanelFocus
+   *
+   * @description
+   * Moves the focus to the panel a replayed key shows when it hides the panel holding the focus,
+   * so the focus is not lost to the page. Runs once the panels have rendered, and only while the
+   * reached tab is still selected and the focus is still in the hidden panel or on the page.
+   *
+   * @param {CwTabPanel} holder - Panel that held the focus when the key was replayed.
+   * @param {CwTab} reached - Tab the key activated.
+   */
+  private keepPanelFocus(holder: CwTabPanel, reached: CwTab): void {
+    const shown: CwTabPanel | undefined = this.root
+      .panels()
+      .find((panel) => panel.value() === reached.value());
+    if (!shown || shown === holder) return;
+    afterNextRender(
+      () => {
+        if (this.root.selected() !== shown.value()) return;
+        const page: Document = this.host.ownerDocument;
+        const active: Element | null = page.activeElement;
+        if (active && active !== page.body && !holder.element.contains(active)) return;
+        shown.element.focus({ preventScroll: true });
+      },
+      { injector: this.injector },
+    );
   }
 
   /**

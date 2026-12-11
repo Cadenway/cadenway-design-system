@@ -559,6 +559,30 @@ describe('CwTabs', () => {
       }
     });
 
+    it('hands the focus to the panel a queued key shows when it hides the focused panel', async () => {
+      byRole(host, 'tab', 'Details').focus();
+      byRole(host, 'tabpanel', 'Details').focus();
+
+      queued(byRole(host, 'tab', 'Details'), 'ArrowRight');
+      await fixture.whenStable();
+
+      expect(fixture.componentInstance.section()).toBe('subtasks');
+      expect(document.activeElement).toBe(byRole(host, 'tabpanel', 'Subtasks, 5'));
+    });
+
+    it('hands the focus to the last panel shown when queued keys chain from the focused panel', async () => {
+      const details: HTMLElement = byRole(host, 'tab', 'Details');
+      details.focus();
+      byRole(host, 'tabpanel', 'Details').focus();
+
+      queued(details, 'ArrowRight');
+      queued(details, 'ArrowRight');
+      await fixture.whenStable();
+
+      expect(fixture.componentInstance.section()).toBe('activity');
+      expect(document.activeElement).toBe(byRole(host, 'tabpanel', 'Activity'));
+    });
+
     it('applies a key queued by incremental hydration from its tab after the focus moved', async () => {
       const details: HTMLElement = byRole(host, 'tab', 'Details');
       details.focus();
@@ -690,6 +714,29 @@ describe('CwTabs', () => {
       expect(document.activeElement).toBe(list);
       expect(followed).toHaveBeenCalledTimes(1);
       expect(fixture.componentInstance.view()).toBe('list');
+    });
+
+    it('drops a queued key once the focus has moved to another control', async () => {
+      const list: HTMLAnchorElement = link(host, 'List');
+      const table: HTMLAnchorElement = link(host, 'Board');
+      const followed: Mock<(event: Event) => void> = vi.fn((event: Event) => {
+        event.preventDefault();
+      });
+      list.addEventListener('click', followed);
+      const view: string = fixture.componentInstance.view();
+      table.focus();
+      const outside: HTMLInputElement = document.body.appendChild(document.createElement('input'));
+      outside.focus();
+      try {
+        queued(table, 'ArrowLeft');
+        await fixture.whenStable();
+
+        expect(followed).not.toHaveBeenCalled();
+        expect(fixture.componentInstance.view()).toBe(view);
+        expect(document.activeElement).toBe(outside);
+      } finally {
+        outside.remove();
+      }
     });
 
     it('cancels the click of a disabled link', () => {
