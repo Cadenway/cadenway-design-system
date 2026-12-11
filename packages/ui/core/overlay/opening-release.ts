@@ -68,8 +68,10 @@ function samePointer(first: Pointer, second: Pointer): boolean {
  * Constant UNKNOWN_OPENER
  *
  * @description
- * The pointer assumed for a menu opened by a plain `MouseEvent` until the release of its
- * secondary button names it.
+ * The pointer assumed for a menu opened by a plain `MouseEvent`, which names none: a mouse, the
+ * pointer that right-clicks. The press is gone by the time the menu opens, so the gesture cannot be
+ * read back; another kind of pointer that releases its secondary button then keeps its click
+ * outside, at the cost of closing a menu that a pen or a second mouse opened in such a browser.
  *
  * @type {Pointer}
  */
@@ -89,8 +91,8 @@ const UNKNOWN_OPENER: Pointer = { type: 'mouse', id: null };
  * menu counts, told by its kind and its `pointerId`: another pen, a touch or a second mouse
  * neither ends the wait nor has its own release held back. A browser that sends `auxclick` as a
  * plain `MouseEvent` has it attributed to the `pointerup` of the secondary button that came just
- * before; one that sends `contextmenu` as a plain `MouseEvent` has its opener named by the first
- * secondary-button `pointerup` that follows, a mouse until then.
+ * before; a `contextmenu` sent as a plain `MouseEvent` is taken for a mouse's (`UNKNOWN_OPENER`),
+ * never for the first release that follows, which may be another pointer's click outside.
  *
  * A menu installs it when a right click opens it and calls the returned function when it closes or
  * is destroyed. A touch hold, the keyboard and any other button hold back nothing.
@@ -100,26 +102,24 @@ const UNKNOWN_OPENER: Pointer = { type: 'mouse', id: null };
  * @returns {(() => void) | null} Stops waiting, or `null` when nothing is held back.
  */
 export function ɵholdOpeningRelease(document: Document, event: MouseEvent): (() => void) | null {
-  let opener: Pointer | null = pointerOf(event);
-  if (event.button !== 2 || opener?.type === 'touch') return null;
+  const opener: Pointer = pointerOf(event) ?? UNKNOWN_OPENER;
+  if (event.button !== 2 || opener.type === 'touch') return null;
   // Pointer of the last secondary-button `pointerup`, which precedes its `auxclick`.
   let lastRelease: Pointer | null = null;
   const pointerUp: (released: PointerEvent) => void = (released: PointerEvent): void => {
     if (released.button !== 2) return;
     lastRelease = pointerOf(released);
-    // A plain `contextmenu` named no pointer: the release of the gesture does.
-    opener ??= lastRelease;
   };
   const release: (released: MouseEvent) => void = (released: MouseEvent): void => {
     if (released.button !== 2) return;
-    const pointer: Pointer = pointerOf(released) ?? lastRelease ?? opener ?? UNKNOWN_OPENER;
+    const pointer: Pointer = pointerOf(released) ?? lastRelease ?? opener;
     lastRelease = null;
-    if (!samePointer(pointer, opener ?? UNKNOWN_OPENER)) return;
+    if (!samePointer(pointer, opener)) return;
     released.stopPropagation();
     stop();
   };
   const press: (pressed: PointerEvent) => void = (pressed: PointerEvent): void => {
-    if (samePointer(pointerOf(pressed) ?? UNKNOWN_OPENER, opener ?? UNKNOWN_OPENER)) stop();
+    if (samePointer(pointerOf(pressed) ?? UNKNOWN_OPENER, opener)) stop();
   };
   const stop: () => void = (): void => {
     document.removeEventListener('pointerup', pointerUp, true);

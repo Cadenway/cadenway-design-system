@@ -889,13 +889,18 @@ export class CwMenu {
    * @description
    * Opens the menu against `options.origin`; triggers call it. A menu already open moves there. Opening a root menu closes any other open menu; opening a submenu closes its open sibling. Does nothing for an `inline` menu.
    *
+   * Closing the previous session or the other menus runs their `closed` handlers, which may destroy
+   * this menu; it then stays closed. A caller that tracks the open state or subscribes to `closed`
+   * does so only when this returns `true`.
+   *
    * @param {CwMenuOpenOptions} options - Origin, trigger and opening options for the menu.
+   * @returns {boolean} `true` when the menu is open, `false` when it is inline or was destroyed while
+   * opening.
    */
-  public open(options: CwMenuOpenOptions): void {
-    if (this.inline()) return;
+  public open(options: CwMenuOpenOptions): boolean {
+    if (this.inline()) return false;
     if (this.state()) this.ɵclose('none');
-    // `closed` ran its handlers, which may have destroyed this menu.
-    if (this.destroyed) return;
+    if (this.isDestroyed()) return false;
     // Still running its closing animation: start again from a clean pane.
     if (this.overlayRef?.hasAttached()) this.detach();
     const parent: CwMenu | null = options.parent ?? null;
@@ -906,9 +911,9 @@ export class CwMenu {
     } else this.stack.open(this.stacked, options.trigger);
     // Closing the other menus emitted their `closed`, whose handlers may have destroyed this menu:
     // take back the registration made after its teardown, and install nothing on its behalf.
-    if (this.destroyed) {
+    if (this.isDestroyed()) {
       this.release(parent);
-      return;
+      return false;
     }
     // Every right-click entry point (the context-menu directive, a data table row, a board card or
     // column, a calendar day) passes its event here, so the release is held back for each of them.
@@ -980,6 +985,7 @@ export class CwMenu {
         { injector: this.injector },
       );
     }
+    return true;
   }
 
   /**
@@ -1028,6 +1034,19 @@ export class CwMenu {
   private forgetOpeningRelease(): void {
     this.stopOpeningRelease?.();
     this.stopOpeningRelease = null;
+  }
+
+  /**
+   * Method isDestroyed
+   *
+   * @description
+   * Reads `destroyed` again after a call that may have run `closed` handlers, which can destroy the
+   * menu; a method keeps the type checker from carrying over an earlier check of the flag.
+   *
+   * @returns {boolean} `true` once the menu is destroyed.
+   */
+  private isDestroyed(): boolean {
+    return this.destroyed;
   }
 
   /**

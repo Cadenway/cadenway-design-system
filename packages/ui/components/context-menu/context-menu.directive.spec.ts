@@ -1,4 +1,4 @@
-import { Component, signal, type WritableSignal } from '@angular/core';
+import { Component, input, type InputSignal, signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { CwMenu, CwMenuItem, CwMenuSeparator } from '@cadenway/ui/components/menu';
@@ -101,6 +101,36 @@ class Host {
    * @type {WritableSignal<unknown>}
    */
   public readonly opened: WritableSignal<unknown> = signal<unknown>(null);
+  // #endregion
+}
+
+/**
+ * Component DetachedMenuHost
+ *
+ * @description
+ * A trigger whose menu lives outside its template, so a test can destroy the menu and keep the
+ * trigger.
+ */
+@Component({
+  imports: [CwContextMenuTriggerFor],
+  template: `
+    <article tabindex="0" aria-label="CAD-482" [cwContextMenuTriggerFor]="menu()">
+      Organization quotas page
+    </article>
+  `,
+})
+class DetachedMenuHost {
+  // #region Properties
+  /**
+   * Property menu
+   *
+   * @description
+   * Menu the trigger opens, created by the test.
+   *
+   * @type {InputSignal<CwMenu>}
+   * @readonly
+   */
+  public readonly menu: InputSignal<CwMenu> = input.required<CwMenu>();
   // #endregion
 }
 
@@ -409,5 +439,32 @@ describe('CwContextMenuTriggerFor', () => {
 
     expect(panel()).toBeNull();
     expect(component.events()).toEqual(['opened', 'closed']);
+  });
+});
+
+describe('CwContextMenuTriggerFor with a menu destroyed while it opens again', () => {
+  it('stays closed and does not subscribe to the destroyed menu', async () => {
+    const menuFixture: ComponentFixture<CwMenu> = TestBed.createComponent(CwMenu);
+    menuFixture.autoDetectChanges();
+    const fixture: ComponentFixture<DetachedMenuHost> = TestBed.createComponent(DetachedMenuHost);
+    fixture.componentRef.setInput('menu', menuFixture.componentInstance);
+    fixture.autoDetectChanges();
+    const card: HTMLElement | null = (
+      fixture.nativeElement as HTMLElement
+    ).querySelector<HTMLElement>('article');
+    if (!card) throw new Error('Card missing');
+    contextMenu(card);
+    await fixture.whenStable();
+    expect(card.getAttribute('data-state')).toBe('open');
+
+    // The consumer drops the menu as soon as it closes, while the second right click reopens it.
+    menuFixture.componentInstance.closed.subscribe((): void => {
+      menuFixture.destroy();
+    });
+    expect(() => contextMenu(card, 200, 120)).not.toThrow();
+    await fixture.whenStable();
+
+    expect(card.getAttribute('data-state')).toBe('closed');
+    fixture.destroy();
   });
 });

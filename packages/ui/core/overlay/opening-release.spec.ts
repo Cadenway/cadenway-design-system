@@ -134,10 +134,22 @@ describe('ɵholdOpeningRelease', () => {
     expect(outside).toHaveBeenCalledTimes(1);
   });
 
-  it('names the opener of a plain contextmenu by the release that follows it', () => {
+  it('takes a plain contextmenu for a mouse, so another pointer releasing first still clicks outside', () => {
     stop = ɵholdOpeningRelease(document, rightClick(''));
     release('pen', 2);
-    expect(outside).not.toHaveBeenCalled();
+    expect(outside).toHaveBeenCalledTimes(1);
+
+    release('mouse', 1);
+    expect(outside).toHaveBeenCalledTimes(1);
+
+    release('mouse', 1);
+    expect(outside).toHaveBeenCalledTimes(2);
+  });
+
+  it('lets another pointer of the opening kind release first when the opener has an id', () => {
+    stop = ɵholdOpeningRelease(document, rightClick('mouse', 1));
+    release('mouse', 4);
+    expect(outside).toHaveBeenCalledTimes(1);
 
     release('mouse', 1);
     expect(outside).toHaveBeenCalledTimes(1);
