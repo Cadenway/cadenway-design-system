@@ -1,5 +1,25 @@
 # @cadenway/ui
 
+## 0.32.0
+
+### Minor Changes
+
+- 466010e: `cwBadge` gains three inputs for badges that report a state, such as the goal health pills of the mockup (`App.dc.html`, goals). Existing variants, sizes and defaults are unchanged.
+  
+  - `tone`: `success`, `warning` or `error` (new `CwBadgeTone` type), default `null`. A tone replaces the variant's colours with a soft tinted background and a text that keeps WCAG AA contrast in both themes: `success` is `jade-text` on `jade-soft`, `error` is `grenat-text` on `grenat-soft`, `warning` is ink on an opaque mix of 10 % `balise` into `surface` (16.7:1 light, 13.1:1 dark; balise has no text token and fails as text). Every tone background is opaque, so the contrast holds on any surface. The variant's non-colour styling stays: a toned `link` badge keeps its underline. On a link or a button, a toned badge shows hover with a border in the tone's hue (`jade`, `balise`, `grenat`) instead of the veil, which would dim the success text below 4.5:1; the text keeps its rest contrast on hover. The host carries `data-tone`.
+  - `dot`: a 6 px decorative dot before the label, in the tone's vivid hue (`jade`, `balise`, `grenat`) or the text colour without a tone; hidden from assistive technologies.
+  - `shape`: `default` or `pill` (new `CwBadgeShape` type), default `default`. `pill` rounds the ends fully, for health pills and counters, instead of a consumer `rounded-full` class. The host carries `data-shape`.
+  
+  Consumers that drew toned pills with colour overrides (`bg-jade/10 text-jade-text`, `rounded-full!`) can use these inputs instead.
+
+### Patch Changes
+
+- 5e9893e: `cw-table-container` is now keyboard-focusable (`tabindex="0"`) until it has been measured: in server-rendered or prerendered markup, before hydration and before the first browser render. A keyboard user can therefore scroll an overflowing table without JavaScript or before hydration, including in Safari, which does not make scroll containers focusable on its own. The first measurement in the browser removes the tab stop when the table fits, as before, and keeps it while the table overflows.
+- 51dc410: `cw-tabs-list`: an arrow, Home or End key replayed by Angular event replay (pressed before the app hydrated) now selects the tab it reaches under automatic activation. The list called `preventDefault()` first, which throws on a replayed event, so the replayed key moved the focus but never selected the tab and logged an error. The tab is now activated first, and `preventDefault()` is skipped on a replayed event (`event.eventPhase === EventPhase.REPLAY`), where cancelling has no effect anyway.
+- ca8994e: `cw-toggle-group`: a spaced horizontal group (`spacing` above 0, not `swatch` or `segmented`) now wraps its items onto further lines when its column is too narrow, instead of overflowing it. Spaced items are independent chips, as the mockup's activity type chips (`App.dc.html`), so a consumer no longer needs `class="flex-wrap"` on the host. The group still shrinks to its items when they fit (`w-fit`). Joined groups (`spacing` 0), vertical groups, swatches and the segmented switch are unchanged.
+  
+  `cw-toggle-group` items and `button[cwToggle]` now show their on (pressed) state in Windows forced-colors mode, where the browser replaced the veil and tint that marked it and the on item looked like the others: the on item's border turns `Highlight`. `default` items gain a transparent border in forced-colors mode only, so the regular layout does not change. Swatches, whose chosen ring is a box shadow that forced-colors mode removes, are not covered by this change.
+
 ## 0.31.2
 
 ### Patch Changes
