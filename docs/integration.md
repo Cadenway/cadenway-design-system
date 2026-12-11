@@ -18,6 +18,18 @@ Source: `cw-tokens-and-theme` ([Claude](../.claude/skills/cw-tokens-and-theme/SK
 - Primary action `bg-foreground text-background`; amethyst (`primary`) as text, icon or focus ring only; hover `bg-accent`, selection `bg-selected`.
 - Plus the mockup's 8 hues (cornaline, indigo, azur, lagon, olive, rose, fuchsia, ardoise), absent from the artifact.
 - The integration guide's color table and the mockup's compiled `app.css` predate tokens version 17: the artifact wins.
+- Light and dark switch: call `cwThemeTransition(document, change, { origin, reducedMotion })` from `@cadenway/ui/core`, where `change` sets `data-theme`. It reveals the new theme by a circle growing from `origin` (viewport pixels, bottom center by default) with an 8 px blur that clears, in 700 ms on `cubic-bezier(0.4, 0, 0.2, 1)` (mockup `App.dc.html`, `themeTransition`). Without View Transitions, on the server, or with reduced motion (`reducedMotion`, `prefers-reduced-motion: reduce` or `data-reduced-motion`), `change` runs at once. It needs `@import '@cadenway/tokens/theme.css'` (tokens 0.6.0 or later), whose rules stop the default cross-fade of the root snapshots while the root carries `data-cw-theme-transition`.
+
+```ts
+import { DOCUMENT, inject } from '@angular/core';
+import { cwThemeTransition } from '@cadenway/ui/core';
+
+const document: Document = inject(DOCUMENT);
+const toggle = (event: MouseEvent, theme: 'light' | 'dark'): Promise<void> =>
+  cwThemeTransition(document, () => document.documentElement.setAttribute('data-theme', theme), {
+    origin: { x: event.clientX, y: event.clientY },
+  });
+```
 
 ## Texts and locale
 

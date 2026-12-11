@@ -1,0 +1,243 @@
+import { cwThemeTransition } from './theme-transition';
+import type { Mock } from 'vitest';
+
+/**
+ * Interface FakeTransition
+ *
+ * @description
+ * View transition double whose `ready` and `finished` promises the test settles by hand.
+ */
+interface FakeTransition {
+  // #region Properties
+  /**
+   * Property transition
+   * @readonly
+   *
+   * @description
+   * Object returned by the mocked `startViewTransition`.
+   *
+   * @type {ViewTransition}
+   */
+  readonly transition: ViewTransition;
+
+  /**
+   * Property ready
+   * @readonly
+   *
+   * @description
+   * Settles `transition.ready`: resolves it, or rejects it with a reason.
+   *
+   * @type {(reason?: Error) => void}
+   */
+  readonly ready: (reason?: Error) => void;
+
+  /**
+   * Property finish
+   * @readonly
+   *
+   * @description
+   * Resolves `transition.finished`.
+   *
+   * @type {() => void}
+   */
+  readonly finish: () => void;
+  // #endregion
+}
+
+/**
+ * Constant transitions
+ *
+ * @description
+ * Transitions started by the mocked `startViewTransition`, in order.
+ *
+ * @type {FakeTransition[]}
+ */
+const transitions: FakeTransition[] = [];
+
+/**
+ * Function fakeTransition
+ *
+ * @description
+ * Runs the update callback at once, as a browser does once the old view is captured, and returns a
+ * transition whose `ready` and `finished` the test settles.
+ *
+ * @param {() => void} update - Update callback given to `startViewTransition`.
+ *
+ * @returns {FakeTransition} The transition and the functions that settle it.
+ */
+function fakeTransition(update: () => void): FakeTransition {
+  let settleReady: (reason?: Error) => void = (): void => undefined;
+  let finish: () => void = (): void => undefined;
+  const ready: Promise<void> = new Promise<void>((resolve, reject) => {
+    settleReady = (reason?: Error): void => {
+      if (reason === undefined) resolve();
+      else reject(reason);
+    };
+  });
+  const finished: Promise<void> = new Promise<void>((resolve) => {
+    finish = resolve;
+  });
+  const updateCallbackDone: Promise<void> = new Promise<void>((resolve) => {
+    update();
+    resolve();
+  });
+  const transition: ViewTransition = {
+    ready,
+    finished,
+    updateCallbackDone,
+    types: new Set<string>(),
+    skipTransition: (): void => undefined,
+  };
+  return { transition, ready: settleReady, finish };
+}
+
+/**
+ * Function flush
+ *
+ * @description
+ * Lets the promise callbacks queued by the helper run.
+ *
+ * @returns {Promise<void>} Resolves after pending microtasks.
+ */
+async function flush(): Promise<void> {
+  await new Promise<void>((resolve) => setTimeout(resolve, 0));
+}
+
+/**
+ * Function stubReducedMotion
+ *
+ * @description
+ * Gives the window a `matchMedia` that reports `prefers-reduced-motion: reduce` as given.
+ *
+ * @param {boolean} reduce - Whether the system asks for reduced motion.
+ */
+function stubReducedMotion(reduce: boolean): void {
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    value: (query: string): MediaQueryList =>
+      ({
+        matches: reduce && query === '(prefers-reduced-motion: reduce)',
+        media: query,
+      }) as MediaQueryList,
+  });
+}
+
+describe('cwThemeTransition', () => {
+  let start: Mock<(update: () => void) => ViewTransition>;
+  let animate: Mock<
+    (keyframes: PropertyIndexedKeyframes, options: KeyframeAnimationOptions) => Animation
+  >;
+  let change: Mock<() => void>;
+
+  beforeEach(() => {
+    start = vi.fn((update: () => void): ViewTransition => {
+      const fake: FakeTransition = fakeTransition(update);
+      transitions.push(fake);
+      return fake.transition;
+    });
+    animate = vi.fn(() => ({}) as Animation);
+    change = vi.fn<() => void>();
+    Object.defineProperty(document, 'startViewTransition', { configurable: true, value: start });
+    Object.defineProperty(document.documentElement, 'animate', {
+      configurable: true,
+      value: animate,
+    });
+    stubReducedMotion(false);
+  });
+
+  afterEach(() => {
+    Reflect.deleteProperty(document, 'startViewTransition');
+    Reflect.deleteProperty(document.documentElement, 'animate');
+    Reflect.deleteProperty(window, 'matchMedia');
+    document.documentElement.removeAttribute('data-reduced-motion');
+    document.documentElement.removeAttribute('data-cw-theme-transition');
+    transitions.length = 0;
+  });
+
+  it('reveals the new theme with a circle and a blur from the given origin', async () => {
+    await cwThemeTransition(document, change, { origin: { x: 120, y: 48 } });
+    transitions[0].ready();
+    await flush();
+    expect(change).toHaveBeenCalledTimes(1);
+    expect(animate).toHaveBeenCalledExactlyOnceWith(
+      {
+        clipPath: ['circle(0% at 120px 48px)', 'circle(150% at 120px 48px)'],
+        filter: ['blur(8px)', 'blur(0px)'],
+      },
+      {
+        duration: 700,
+        easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+        pseudoElement: '::view-transition-new(root)',
+      },
+    );
+  });
+
+  it('grows from the bottom center of the viewport without an origin', async () => {
+    await cwThemeTransition(document, change);
+    transitions[0].ready();
+    await flush();
+    expect(animate).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        clipPath: ['circle(0% at 50% 100%)', 'circle(150% at 50% 100%)'],
+      }),
+      expect.objectContaining({ pseudoElement: '::view-transition-new(root)' }),
+    );
+  });
+
+  it('marks the root until the latest transition finishes', async () => {
+    const root: HTMLElement = document.documentElement;
+    void cwThemeTransition(document, change);
+    expect(root.hasAttribute('data-cw-theme-transition')).toBe(true);
+    void cwThemeTransition(document, change);
+    transitions[0].finish();
+    await flush();
+    expect(root.hasAttribute('data-cw-theme-transition')).toBe(true);
+    transitions[1].finish();
+    await flush();
+    expect(root.hasAttribute('data-cw-theme-transition')).toBe(false);
+  });
+
+  it('swallows a transition that cannot start', async () => {
+    await cwThemeTransition(document, change);
+    transitions[0].ready(new DOMException('Skipped', 'AbortError'));
+    await flush();
+    expect(animate).not.toHaveBeenCalled();
+    expect(change).toHaveBeenCalledTimes(1);
+  });
+
+  it('runs the change at once without View Transitions', async () => {
+    Reflect.deleteProperty(document, 'startViewTransition');
+    const done: Promise<void> = cwThemeTransition(document, change, { origin: { x: 1, y: 2 } });
+    expect(change).toHaveBeenCalledTimes(1);
+    await done;
+    expect(animate).not.toHaveBeenCalled();
+    expect(document.documentElement.hasAttribute('data-cw-theme-transition')).toBe(false);
+  });
+
+  it('runs the change at once when the caller reports reduced motion', async () => {
+    await cwThemeTransition(document, change, { reducedMotion: true });
+    expect(change).toHaveBeenCalledTimes(1);
+    expect(start).not.toHaveBeenCalled();
+  });
+
+  it('runs the change at once when the system or the root asks for reduced motion', async () => {
+    stubReducedMotion(true);
+    await cwThemeTransition(document, change);
+    stubReducedMotion(false);
+    document.documentElement.setAttribute('data-reduced-motion', '');
+    await cwThemeTransition(document, change);
+    expect(change).toHaveBeenCalledTimes(2);
+    expect(start).not.toHaveBeenCalled();
+  });
+
+  it('rejects with the error of the change, which still runs once', async () => {
+    const failing: Mock<() => void> = vi.fn<() => void>(() => {
+      throw new Error('theme');
+    });
+    await expect(cwThemeTransition(document, failing)).rejects.toThrow('theme');
+    await expect(cwThemeTransition(document, failing, { reducedMotion: true })).rejects.toThrow(
+      'theme',
+    );
+    expect(failing).toHaveBeenCalledTimes(2);
+  });
+});

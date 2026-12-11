@@ -7,6 +7,7 @@ describe('@cadenway/ui/core public API', () => {
     expect(Object.keys(publicApi).sort()).toEqual([
       'CwRipple',
       'CwSwap',
+      'cwThemeTransition',
       'provideCwLocale',
       'provideCwPhoneSheets',
       'ɵAT_POINT',
