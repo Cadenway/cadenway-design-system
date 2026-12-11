@@ -320,6 +320,23 @@ export class CwToggleGroupItem {
   public focus(options?: FocusOptions): void {
     this.element.focus(options);
   }
+
+  /**
+   * Method isHost
+   * @method isHost
+   *
+   * @description
+   * Checks whether an event target is this item's button, so the group can resolve the item a key
+   * was pressed on even after the focus moved (a key replayed after hydration).
+   * @internal
+   *
+   * @param {EventTarget | null} target - Target of the key press.
+   *
+   * @returns {boolean} Whether the target is this item's button.
+   */
+  public isHost(target: EventTarget | null): boolean {
+    return target === this.element;
+  }
   // #endregion
 }
 

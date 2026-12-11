@@ -27,7 +27,9 @@ export type { ɵModalOverlayConfig } from './overlay/modal-overlay.service';
 export { ɵPanelStack } from './overlay/panel-stack.service';
 export type { ɵStackedPanel } from './overlay/panel-stack.service';
 export type { ɵAlign, ɵListOrientation, ɵPlacement, ɵSide } from './core.types';
+export { ɵcancelKey } from './a11y/cancel-key';
 export { ɵnavigateList } from './a11y/list-navigation';
+export { ɵReplayedKeyStart } from './a11y/replayed-key-start';
 export { ɵprefersReducedMotion } from './a11y/reduced-motion';
 export {
   ɵaddDays,

@@ -24,7 +24,7 @@ import {
   type Signal,
   type WritableSignal,
 } from '@angular/core';
-import { ɵnavigateList } from '@cadenway/ui/core';
+import { ɵcancelKey, ɵnavigateList } from '@cadenway/ui/core';
 
 import { TOOLBAR_LABELS } from './toolbar-labels.token';
 import { CwToolbarGroup } from './toolbar-group/toolbar-group.component';
@@ -509,7 +509,7 @@ export class CwToolbar implements ToolbarHandle {
     if (!item) return;
     this.keyManager.updateActiveItem(item);
     if (ɵnavigateList(this.keyManager, event, 'horizontal', this.directionality?.value === 'rtl')) {
-      event.preventDefault();
+      ɵcancelKey(event);
     }
   }
 

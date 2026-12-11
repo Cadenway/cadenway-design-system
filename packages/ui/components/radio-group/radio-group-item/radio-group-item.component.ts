@@ -471,5 +471,22 @@ export class CwRadioGroupItem {
     const control: HTMLButtonElement | undefined = this.control()?.nativeElement;
     return !!control && control.ownerDocument.activeElement === control;
   }
+
+  /**
+   * Method isControl
+   * @method isControl
+   *
+   * @description
+   * Checks whether an event target is this option's radio control, so the group can resolve the
+   * option a key was pressed on even after the focus moved (a key replayed after hydration).
+   * @internal
+   *
+   * @param {EventTarget | null} target - Target of the key press.
+   *
+   * @returns {boolean} Whether the target is this option's radio control.
+   */
+  public isControl(target: EventTarget | null): boolean {
+    return !!target && this.control()?.nativeElement === target;
+  }
   // #endregion
 }

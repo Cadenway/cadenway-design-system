@@ -11,7 +11,7 @@ import {
   type Signal,
 } from '@angular/core';
 import { FocusKeyManager } from '@angular/cdk/a11y';
-import { CwRipple, ɵFOCUS, ɵnavigateList } from '@cadenway/ui/core';
+import { CwRipple, ɵcancelKey, ɵFOCUS, ɵnavigateList } from '@cadenway/ui/core';
 import { CwKbd, injectCwKbdLabels, type CwKbdLabels } from '@cadenway/ui/components/kbd';
 import { NgIcon } from '@ng-icons/core';
 
@@ -285,8 +285,8 @@ export class CwDataTableBulkBar {
     manager.updateActiveItem(current);
     const rtl: boolean = getComputedStyle(this.host).direction === 'rtl';
     if (ɵnavigateList(manager, event, 'horizontal', rtl)) {
-      event.preventDefault();
       this.activeIndex.set(manager.activeItemIndex ?? current);
+      ɵcancelKey(event);
     }
     manager.destroy();
   }

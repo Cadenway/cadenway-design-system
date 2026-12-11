@@ -112,6 +112,32 @@ function press(target: HTMLElement, key: string): KeyboardEvent {
 }
 
 /**
+ * Function replay
+ *
+ * @description
+ * Dispatches a key press patched as Angular event replay patches a replayed event
+ * (`patchEventInstance`): its phase reads `EventPhase.REPLAY` and its `preventDefault` throws.
+ *
+ * @param {HTMLElement} target - Element receiving the replayed key press.
+ * @param {string} key - Key to replay.
+ */
+function replay(target: HTMLElement, key: string): void {
+  const event: KeyboardEvent = new KeyboardEvent('keydown', {
+    key,
+    keyCode: KEY_CODES[key],
+    bubbles: true,
+    cancelable: true,
+  });
+  Object.defineProperty(event, 'eventPhase', { value: EventPhase.REPLAY });
+  Object.defineProperty(event, 'preventDefault', {
+    value: (): void => {
+      throw new Error('`preventDefault` called during event replay.');
+    },
+  });
+  target.dispatchEvent(event);
+}
+
+/**
  * Class SectionsHost
  *
  * @description
@@ -434,6 +460,21 @@ describe('CwTabs', () => {
       expect(cancel).not.toHaveBeenCalled();
       expect(document.activeElement).toBe(byRole(host, 'tab', 'Subtasks, 5'));
       expect(fixture.componentInstance.section()).toBe('subtasks');
+    });
+
+    it('applies replayed keys from the tab they were pressed on after the focus moved to another tab', async () => {
+      const details: HTMLElement = byRole(host, 'tab', 'Details');
+      details.focus();
+      byRole(host, 'tab', 'Activity').focus();
+
+      replay(details, 'ArrowRight');
+      await fixture.whenStable();
+      expect(fixture.componentInstance.section()).toBe('subtasks');
+
+      // A second key pressed on the same tab before hydration continues from where the first went.
+      replay(details, 'ArrowRight');
+      await fixture.whenStable();
+      expect(fixture.componentInstance.section()).toBe('activity');
     });
 
     it('reaches the ends with Home and End', async () => {

@@ -1,7 +1,9 @@
 import { Component, signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { EventPhase } from '@angular/core/primitives/event-dispatch';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormField, form, required, type FieldTree } from '@angular/forms/signals';
+import type { Mock } from 'vitest';
 
 import { CwToggleGroupItem } from './toggle-group-item/toggle-group-item.component';
 import { CwToggleGroup } from './toggle-group.component';
@@ -41,6 +43,35 @@ function item(scope: HTMLElement, name: string): HTMLButtonElement {
   ).find((element) => (element.getAttribute('aria-label') ?? element.textContent.trim()) === name);
   if (!found) throw new Error(`No item named ${name}`);
   return found;
+}
+
+/**
+ * Function replay
+ *
+ * @description
+ * Dispatches a key press patched as Angular event replay patches a replayed event
+ * (`patchEventInstance`): its phase reads `EventPhase.REPLAY` and its `preventDefault` throws.
+ *
+ * @param {HTMLElement} target - Element receiving the replayed key press.
+ * @param {string} key - Key to replay.
+ * @param {number} keyCode - Legacy key code the CDK key manager reads.
+ *
+ * @returns {Mock<() => void>} The throwing `preventDefault`, to check that it was never called.
+ */
+function replay(target: HTMLElement, key: string, keyCode: number): Mock<() => void> {
+  const event: KeyboardEvent = new KeyboardEvent('keydown', {
+    key,
+    keyCode,
+    bubbles: true,
+    cancelable: true,
+  });
+  const cancel: Mock<() => void> = vi.fn((): void => {
+    throw new Error('`preventDefault` called during event replay.');
+  });
+  Object.defineProperty(event, 'eventPhase', { value: EventPhase.REPLAY });
+  Object.defineProperty(event, 'preventDefault', { value: cancel });
+  target.dispatchEvent(event);
+  return cancel;
 }
 
 // The CDK key manager still reads the legacy `keyCode`, which a synthetic event does not derive.
@@ -522,6 +553,35 @@ describe('CwToggleGroup', () => {
       assignee.click();
       await fixture.whenStable();
       expect(component.groupBy()).toBe('assignee');
+    });
+
+    it('selects the item reached by a key replayed after hydration, without cancelling it', async () => {
+      const groupBy: HTMLElement = group(host, 'Group by');
+      const status: HTMLButtonElement = item(groupBy, 'Status');
+      status.focus();
+
+      const cancel: Mock<() => void> = replay(status, 'ArrowRight', 39);
+      await fixture.whenStable();
+
+      expect(cancel).not.toHaveBeenCalled();
+      expect(document.activeElement).toBe(item(groupBy, 'Assignee'));
+      expect(component.groupBy()).toBe('assignee');
+    });
+
+    it('applies replayed keys from the item they were pressed on after the focus moved to another item', async () => {
+      const groupBy: HTMLElement = group(host, 'Group by');
+      const status: HTMLButtonElement = item(groupBy, 'Status');
+      status.focus();
+      item(groupBy, 'Assignee').focus();
+
+      replay(status, 'ArrowRight', 39);
+      await fixture.whenStable();
+      expect(component.groupBy()).toBe('assignee');
+
+      // A second key pressed on the same item before hydration continues from where the first went.
+      replay(status, 'ArrowRight', 39);
+      await fixture.whenStable();
+      expect(component.groupBy()).toBe('status');
     });
 
     it('gives one Tab stop and selects as the arrows move, skipping disabled items', async () => {

@@ -16,7 +16,7 @@ import {
   untracked,
   type WritableSignal,
 } from '@angular/core';
-import { ɵnavigateList } from '@cadenway/ui/core';
+import { ɵcancelKey, ɵnavigateList } from '@cadenway/ui/core';
 
 import { COMMAND_LABELS } from '../command-labels.token';
 import type { CwCommandLabels } from '../command.types';
@@ -518,9 +518,9 @@ export class CommandState {
       const current: CommandOption | null = this.highlightedOption();
       if (current) this.keyManager.updateActiveItem(current);
       if (ɵnavigateList(this.keyManager, event, 'vertical')) {
-        event.preventDefault();
         this.highlightedOption.set(this.keyManager.activeItem);
         this.reveal(this.keyManager.activeItem);
+        ɵcancelKey(event);
       }
       return;
     }
