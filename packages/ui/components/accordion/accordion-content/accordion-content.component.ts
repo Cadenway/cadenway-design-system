@@ -22,15 +22,29 @@ import type { CwAccordionVariant } from '../accordion.types';
  * Constant CONTENT
  *
  * @description
- * Grid and fade classes for the Accordion sheet's 300 ms transition. The content uses its own state
- * so nested blocks do not inherit an ancestor's state.
+ * Grid and fade classes for the Accordion sheet's 300 ms transition, keyed to the panel's own
+ * attributes so nested blocks do not inherit an ancestor's state.
+ *
+ * The rows fold to zero only while the panel is `inert` (folding away, or closed without
+ * `hidden="until-found"`) or `hidden`; any other panel is laid out open. When the browser removes
+ * `hidden` for a find in page or text fragment match, before or after hydration, the panel is
+ * therefore open in the same task, before the browser scrolls to the match and before Angular
+ * renders; a closed panel that is neither `inert` nor `hidden` drops its transition so it opens at
+ * once. The grid display applies only without `hidden`: a browser without `hidden="until-found"`
+ * keeps its own `[hidden] { display: none }`, so the server-rendered panel is neither focusable nor
+ * exposed before hydration. Where `content-visibility` exists, a panel hidden until found is a block
+ * box (`content-visibility` has no effect on the inline box of a custom element) with its content
+ * skipped, the user agent style of `hidden="until-found"`, also kept by a browser that lacks the
+ * attribute's search behaviour.
  *
  * @type {string}
  */
 const CONTENT: string =
-  'grid transition-[grid-template-rows,opacity] duration-300 ease-snap motion-reduce:transition-none ' +
-  'data-[state=closed]:grid-rows-[0fr] data-[state=closed]:opacity-0 data-[state=open]:grid-rows-[1fr] ' +
-  'data-[found]:transition-none';
+  '[&:not([hidden])]:grid grid-rows-[1fr] transition-[grid-template-rows,opacity] duration-300 ease-snap motion-reduce:transition-none ' +
+  '[&:is([inert],[hidden])]:grid-rows-[0fr] [&:is([inert],[hidden])]:opacity-0 ' +
+  '[&[data-state=closed]:not([inert])]:transition-none ' +
+  'supports-[content-visibility:hidden]:[&[hidden=until-found]]:block ' +
+  'supports-[content-visibility:hidden]:[&[hidden=until-found]]:[content-visibility:hidden]';
 
 /**
  * Constant REGIONS
@@ -98,9 +112,9 @@ function milliseconds(time: string): number {
  *
  * @description
  * Reads how long the fold transition of `element` lasts, delay included, from its computed style.
- * Only the timing is read: `data-found` drops the transitioned properties of a section opened by a
- * match, and the fold that closes it still plays once that attribute goes. Reduced motion and a test
- * DOM without styles count as no transition.
+ * Only the timing is read: a panel opened by a match had its transitioned properties dropped, and
+ * the fold that closes it plays all the same. Reduced motion and a test DOM without styles count as
+ * no transition.
  *
  * @param {HTMLElement} element - Folding content element.
  * @param {Document} document - Document the element belongs to.
@@ -135,11 +149,12 @@ function foldDuration(element: HTMLElement, document: Document): number {
  * trigger's `aria-controls`. Its content stays rendered while closed, and closed sections remain
  * searchable like a native `<details>`: once folded, the panel carries `hidden="until-found"`, which
  * keeps it out of the tab order and the accessibility tree yet lets find in page and text fragment
- * links (`#:~:text=`) match its text. On a match the browser fires `beforematch` and the section
- * opens through the accordion's own path (`[(value)]` updates; single mode closes the other one),
- * at once rather than over 300 ms so the browser scrolls to the final position. The server render
- * carries `hidden="until-found"` as well, and a section the browser revealed before hydration
- * opens as it hydrates.
+ * links (`#:~:text=`) match its text. On a match the browser fires `beforematch` and removes
+ * `hidden`: the panel is laid out open at once by its styles alone, so the browser scrolls to the
+ * final position, and the section opens through the accordion's own path (`[(value)]` updates;
+ * single mode closes the other one). The server render carries `hidden="until-found"` as well, so
+ * text fragment links resolve before hydration; a section the browser revealed before hydration
+ * stays open and opens in the model as it hydrates.
  *
  * While it folds away the panel is `inert`. A disabled section, or a browser without
  * `hidden="until-found"` (no `onbeforematch`), keeps it `inert` while closed instead, so its text
@@ -150,7 +165,6 @@ function foldDuration(element: HTMLElement, document: Document): number {
   host: {
     class: CONTENT,
     '[attr.data-state]': 'item.state()',
-    '[attr.data-found]': 'found() ? "" : null',
     '[attr.hidden]': 'untilFound() ? "until-found" : null',
     '[attr.inert]': 'inert() ? "" : null',
     '(beforematch)': 'onBeforeMatch($event)',
@@ -210,8 +224,9 @@ export class CwAccordionContent {
    *
    * @description
    * Whether closed panels can be searchable. The server render assumes so, so that text fragment
-   * links resolve before hydration; a browser without `onbeforematch` falls back to `inert`, since
-   * there `hidden="until-found"` would leave the panel focusable under the grid display.
+   * links resolve before hydration (a browser without the attribute's search behaviour still hides
+   * that markup). Once hydrated, a browser without `onbeforematch` keeps closed panels `inert`
+   * instead, as before: nothing could reveal them, and they fold with their transition.
    *
    * @type {boolean}
    */
@@ -250,28 +265,13 @@ export class CwAccordionContent {
   });
 
   /**
-   * Property found
-   * @readonly
-   *
-   * @description
-   * Whether the section was last opened by a find in page or text fragment match, which opens it
-   * without the transition; reset whenever the section closes.
-   *
-   * @type {WritableSignal<boolean>}
-   */
-  protected readonly found: WritableSignal<boolean> = linkedSignal<boolean, boolean>({
-    source: this.item.expanded,
-    computation: () => false,
-  });
-
-  /**
    * Property revealing
    * @readonly
    *
    * @description
    * Whether hydration reuses a panel the browser already revealed for a match, until the section
    * opens after the first render; meanwhile the panel is neither hidden again nor `inert`, so the
-   * match stays shown and highlighted.
+   * match stays shown, laid out open, and highlighted.
    *
    * @type {WritableSignal<boolean>}
    */
@@ -384,13 +384,13 @@ export class CwAccordionContent {
    * @method reveal
    *
    * @description
-   * Opens a closed section through the accordion's model, without the transition.
+   * Opens a closed section through the accordion's model; the browser has already laid its panel out
+   * open by removing `hidden`.
    */
   private reveal(): void {
     this.revealing.set(false);
     if (this.item.expanded() || this.item.disabled()) return;
     this.item.toggle();
-    this.found.set(true);
   }
 
   /**

@@ -313,13 +313,14 @@ function content(host: HTMLElement, name: string): HTMLElement {
  * Function beforeMatch
  *
  * @description
- * Dispatches the `beforematch` event a browser fires on a `hidden="until-found"` element when find
- * in page or a text fragment matches text inside it.
+ * Reveals an element as a browser does when find in page or a text fragment matches text inside a
+ * `hidden="until-found"` element: it fires a bubbling `beforematch`, then removes `hidden`.
  *
  * @param {HTMLElement} target - Element the match was found in.
  */
 function beforeMatch(target: HTMLElement): void {
   target.dispatchEvent(new Event('beforematch', { bubbles: true }));
+  if (target.getAttribute('hidden') === 'until-found') target.removeAttribute('hidden');
 }
 
 /**
@@ -389,7 +390,6 @@ describe('CwAccordion searchable panels', () => {
       'true',
     );
     expect(matched.hasAttribute('hidden')).toBe(false);
-    expect(matched.hasAttribute('data-found')).toBe(true);
     expect(content(host, 'How do I back up my instance?').getAttribute('hidden')).toBe(
       'until-found',
     );
@@ -411,7 +411,7 @@ describe('CwAccordion searchable panels', () => {
     expect(fixture.componentInstance.faq()).toBe('backup');
   });
 
-  it('plays the fold again when a section opened by a match closes', async () => {
+  it('folds a section opened by a match when it closes', async () => {
     const matched: HTMLElement = content(host, 'Custom fields');
     beforeMatch(matched);
     await fixture.whenStable();
@@ -420,7 +420,6 @@ describe('CwAccordion searchable panels', () => {
     trigger(host, 'Custom fields').click();
     await fixture.whenStable();
 
-    expect(matched.hasAttribute('data-found')).toBe(false);
     expect(matched.hasAttribute('inert')).toBe(true);
     expect(matched.hasAttribute('hidden')).toBe(false);
 

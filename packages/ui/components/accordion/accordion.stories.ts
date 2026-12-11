@@ -323,12 +323,33 @@ export const FindInPage: Story = {
     // from find in page).
     await expect(closed).toHaveAttribute('hidden', 'until-found');
     await expect(closed).not.toHaveAttribute('inert');
+    await expect(getComputedStyle(closed).display).toBe('block');
+    await expect(getComputedStyle(closed).contentVisibility).toBe('hidden');
     await expect(guide.checkVisibility()).toBe(false);
     guide.focus();
     await expect(guide).not.toHaveFocus();
 
-    // The browser fires `beforematch` on a match: the section opens and the other one closes.
+    // On a match the browser fires `beforematch`, removes `hidden`, then scrolls to the match. The
+    // panel must be laid out open in that same task, before Angular renders anything.
     closed.dispatchEvent(new Event('beforematch', { bubbles: true }));
+    closed.removeAttribute('hidden');
+    const revealed: CSSStyleDeclaration = getComputedStyle(closed);
+    const layout: { display: string; opacity: string; height: number; animations: number } = {
+      display: revealed.display,
+      opacity: revealed.opacity,
+      height: closed.getBoundingClientRect().height,
+      animations: closed.getAnimations().length,
+    };
+    await expect(importing).toHaveAttribute('aria-expanded', 'false');
+    await expect(layout).toEqual({
+      display: 'grid',
+      opacity: '1',
+      height: closed.scrollHeight,
+      animations: 0,
+    });
+    await expect(layout.height).toBeGreaterThan(0);
+
+    // The model then follows: the section opens and the other one closes.
     await waitFor(() => expect(importing).toHaveAttribute('aria-expanded', 'true'));
     await expect(backup).toHaveAttribute('aria-expanded', 'false');
     await expect(closed).not.toHaveAttribute('hidden');
@@ -338,6 +359,12 @@ export const FindInPage: Story = {
     const folded: HTMLElement = contentOf(backup);
     await waitFor(() => expect(folded).toHaveAttribute('hidden', 'until-found'));
     await expect(folded).not.toHaveAttribute('inert');
+
+    // The panel sets no display of its own under `hidden`: a browser without `hidden="until-found"`
+    // applies its `[hidden] { display: none }` to the server-rendered panel, as to a plain `hidden`.
+    folded.setAttribute('hidden', '');
+    await expect(getComputedStyle(folded).display).toBe('none');
+    folded.setAttribute('hidden', 'until-found');
 
     // Opened by a click, a folded section still plays its 300 ms transition.
     await userEvent.click(backup);
