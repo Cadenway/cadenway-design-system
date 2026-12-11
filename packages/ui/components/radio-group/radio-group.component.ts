@@ -92,6 +92,8 @@ const PREVIOUS: Set<string> = new Set<string>(['ArrowUp', 'ArrowLeft']);
     '[attr.aria-disabled]': 'isDisabled() ? "true" : null',
     '[attr.data-disabled]': 'isDisabled() ? "" : null',
     '(keydown)': 'onKeydown($event)',
+    '(click)': 'onClick()',
+    '(focusin)': 'onFocusIn($event)',
     '(focusout)': 'onFocusOut($event)',
   },
   templateUrl: './radio-group.component.html',
@@ -507,6 +509,31 @@ export class CwRadioGroup implements FormValueControl<string | null>, ControlVal
    */
   public setDisabledState(isDisabled: boolean): void {
     this.formDisabled.set(isDisabled);
+  }
+
+  /**
+   * Method onClick
+   * @method onClick
+   *
+   * @description
+   * Ends the chain of replayed keys: a click selects outside the key navigation, so the next key
+   * starts from the item it was pressed on.
+   */
+  protected onClick(): void {
+    this.keyStart.reset();
+  }
+
+  /**
+   * Method onFocusIn
+   * @method onFocusIn
+   *
+   * @description
+   * Ends the chain of replayed keys when the focus lands on another option than the one it reached.
+   *
+   * @param {FocusEvent} event - Focus event from an option of the group.
+   */
+  protected onFocusIn(event: FocusEvent): void {
+    this.keyStart.moved(this.items().find((item) => item.isControl(event.target)));
   }
 
   /**

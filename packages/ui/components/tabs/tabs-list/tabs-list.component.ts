@@ -92,6 +92,7 @@ const INDICATORS: Record<CwTabsLayout, string> = {
     '[attr.aria-orientation]': 'isNav() ? null : orientation()',
     '[attr.data-orientation]': 'orientation()',
     '(keydown)': 'onKeydown($event)',
+    '(click)': 'onClick()',
   },
   templateUrl: './tabs-list.component.html',
 })
@@ -317,7 +318,20 @@ export class CwTabsList {
    * @param {CwTab} tab - Tab that received focus.
    */
   public focused(tab: CwTab): void {
+    this.keyStart.moved(tab);
     this.keyManager.updateActiveItem(tab.keyOption);
+  }
+
+  /**
+   * Method onClick
+   * @method onClick
+   *
+   * @description
+   * Ends the chain of replayed keys: a click selects outside the key navigation, so the next key
+   * starts from the item it was pressed on.
+   */
+  protected onClick(): void {
+    this.keyStart.reset();
   }
 
   /**
@@ -345,8 +359,9 @@ export class CwTabsList {
     }
     const after: FocusableOption | null = this.keyManager.activeItem;
     const reached: CwTab | undefined = this.root.tabs().find((tab) => tab.keyOption === after);
-    this.keyStart.reached(event, reached);
     if (this.root.activation() === 'automatic' && reached && after !== before) reached.activate();
+    // After the activation: a link tab activates by a click, which ends the chain (`onClick`).
+    this.keyStart.reached(event, reached);
     // After the activation: a key replayed after hydration must still activate (`ɵcancelKey`).
     ɵcancelKey(event);
   }

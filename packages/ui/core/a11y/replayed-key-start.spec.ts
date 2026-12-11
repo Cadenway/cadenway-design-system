@@ -3,52 +3,129 @@ import { EventPhase } from '@angular/core/primitives/event-dispatch';
 import { ɵReplayedKeyStart } from './replayed-key-start';
 
 /**
+ * Type Delivery
+ *
+ * @description
+ * How a key press reaches its listener: live during the browser dispatch, replayed from the early
+ * event contract (patched to `EventPhase.REPLAY`), or queued by incremental hydration and handed
+ * over once its dispatch has ended.
+ *
+ * @type {'live' | 'replayed' | 'queued'}
+ */
+type Delivery = 'live' | 'replayed' | 'queued';
+
+/**
  * Function key
  *
  * @description
- * Creates a key press on a target, marked as replayed by Angular event replay when asked.
+ * Delivers a key press on a target and runs a handler on it as its listener would see it.
  *
  * @param {EventTarget} target - Element the key press is dispatched on.
- * @param {boolean} replayed - Whether the key press reads as replayed.
- *
- * @returns {KeyboardEvent} The dispatched key press.
+ * @param {Delivery} delivery - How the key press reaches the handler.
+ * @param {(event: KeyboardEvent) => void} handle - Listener body.
  */
-function key(target: EventTarget, replayed: boolean): KeyboardEvent {
+function key(
+  target: EventTarget,
+  delivery: Delivery,
+  handle: (event: KeyboardEvent) => void,
+): void {
   const event: KeyboardEvent = new KeyboardEvent('keydown', { key: 'ArrowDown' });
-  if (replayed) Object.defineProperty(event, 'eventPhase', { value: EventPhase.REPLAY });
+  if (delivery === 'replayed') {
+    Object.defineProperty(event, 'eventPhase', { value: EventPhase.REPLAY });
+  }
+  if (delivery === 'live') {
+    target.addEventListener(
+      'keydown',
+      (live: Event): void => {
+        handle(live as KeyboardEvent);
+      },
+      { once: true },
+    );
+  }
   target.dispatchEvent(event);
-  return event;
+  if (delivery !== 'live') handle(event);
 }
-
 describe('ɵReplayedKeyStart', () => {
   const first: HTMLButtonElement = document.createElement('button');
   const second: HTMLButtonElement = document.createElement('button');
 
-  it('starts from the target item, then chains replayed keys pressed on the same target', () => {
+  for (const delivery of ['replayed', 'queued'] as const) {
+    it(`starts from the target item, then chains ${delivery} keys pressed on the same target`, () => {
+      const start: ɵReplayedKeyStart<string> = new ɵReplayedKeyStart<string>();
+
+      key(first, delivery, (event: KeyboardEvent): void => {
+        expect(start.startOf(event, 'a')).toBe('a');
+        start.reached(event, 'b');
+      });
+      key(first, delivery, (event: KeyboardEvent): void => {
+        expect(start.startOf(event, 'a')).toBe('b');
+        start.reached(event, 'c');
+      });
+      key(second, delivery, (event: KeyboardEvent): void => {
+        expect(start.startOf(event, 'x')).toBe('x');
+      });
+    });
+  }
+
+  it('reads a key queued by incremental hydration as replayed: its dispatch is over', () => {
     const start: ɵReplayedKeyStart<string> = new ɵReplayedKeyStart<string>();
+    key(first, 'queued', (event: KeyboardEvent): void => {
+      expect(event.eventPhase).toBe(0);
+      start.startOf(event, 'a');
+      start.reached(event, 'b');
+    });
+    key(first, 'replayed', (event: KeyboardEvent): void => {
+      expect(start.startOf(event, 'a')).toBe('b');
+    });
+  });
 
-    const one: KeyboardEvent = key(first, true);
-    expect(start.startOf(one, 'a')).toBe('a');
-    start.reached(one, 'b');
+  it('forgets the chain once reset, as a click in the group does', () => {
+    const start: ɵReplayedKeyStart<string> = new ɵReplayedKeyStart<string>();
+    key(first, 'queued', (event: KeyboardEvent): void => {
+      start.startOf(event, 'a');
+      start.reached(event, 'b');
+    });
 
-    const two: KeyboardEvent = key(first, true);
-    expect(start.startOf(two, 'a')).toBe('b');
-    start.reached(two, 'c');
+    start.reset();
 
-    const other: KeyboardEvent = key(second, true);
-    expect(start.startOf(other, 'x')).toBe('x');
+    key(first, 'queued', (event: KeyboardEvent): void => {
+      expect(start.startOf(event, 'a')).toBe('a');
+    });
+  });
+
+  it('keeps the chain when the focus lands on the item it reached, and forgets it elsewhere', () => {
+    const start: ɵReplayedKeyStart<string> = new ɵReplayedKeyStart<string>();
+    key(first, 'queued', (event: KeyboardEvent): void => {
+      start.startOf(event, 'a');
+      start.reached(event, 'b');
+    });
+
+    start.moved('b');
+    key(first, 'queued', (event: KeyboardEvent): void => {
+      expect(start.startOf(event, 'a')).toBe('b');
+      start.reached(event, 'c');
+    });
+
+    start.moved('x');
+    key(first, 'queued', (event: KeyboardEvent): void => {
+      expect(start.startOf(event, 'a')).toBe('a');
+    });
   });
 
   it('forgets the chain on a live key', () => {
     const start: ɵReplayedKeyStart<string> = new ɵReplayedKeyStart<string>();
-    const replayed: KeyboardEvent = key(first, true);
-    start.startOf(replayed, 'a');
-    start.reached(replayed, 'b');
+    key(first, 'queued', (event: KeyboardEvent): void => {
+      start.startOf(event, 'a');
+      start.reached(event, 'b');
+    });
 
-    const live: KeyboardEvent = key(first, false);
-    expect(start.startOf(live, 'a')).toBe('a');
-    start.reached(live, 'b');
+    key(first, 'live', (event: KeyboardEvent): void => {
+      expect(start.startOf(event, 'a')).toBe('a');
+      start.reached(event, 'b');
+    });
 
-    expect(start.startOf(key(first, true), 'a')).toBe('a');
+    key(first, 'queued', (event: KeyboardEvent): void => {
+      expect(start.startOf(event, 'a')).toBe('a');
+    });
   });
 });
