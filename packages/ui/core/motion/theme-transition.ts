@@ -189,23 +189,23 @@ interface ThemeTransitionState {
    * @readonly
    *
    * @description
-   * Changes not run yet, in call order. A call enqueues its change before running anything, so a
-   * change that requests another theme while it runs cannot overtake a call made before it.
+   * Changes not run yet, in call order.
    *
    * @type {ThemeChangeEntry[]}
    */
   readonly queue: ThemeChangeEntry[];
 
   /**
-   * Property draining
+   * Property running
    *
    * @description
-   * Whether `drain` is running the queue, synchronously or while it waits for an asynchronous
-   * change. A call made meanwhile only enqueues, and the running drain picks it up.
+   * Whether a change of this document is executing: its synchronous part, or the promise it
+   * returned until it settles. `drain` starts nothing meanwhile, and `cwThemeTransition` rejects a
+   * call made then, since a nested call that the change awaits could never run before it ends.
    *
    * @type {boolean}
    */
-  draining: boolean;
+  running: boolean;
 
   /**
    * Property transition
@@ -271,42 +271,46 @@ function isPromiseLike(value: unknown): value is PromiseLike<void> {
  * @description
  * Runs the queued changes of a document in call order, each once, until the queue is empty or its
  * head waits for its reveal. Synchronous changes run synchronously; an asynchronous change is
- * awaited before the next one starts. Does nothing when a drain is already running.
+ * awaited before the next one starts. Does nothing while a change is running: the drain that
+ * started it continues once it settles.
  *
  * @param {ThemeTransitionState} state - State of the document whose queue runs.
  */
 function drain(state: ThemeTransitionState): void {
-  if (state.draining) return;
-  state.draining = true;
+  if (state.running) return;
   while (state.queue.length > 0 && !state.queue[0].held) {
     const entry: ThemeChangeEntry = state.queue[0];
     state.queue.shift();
     let result: void | Promise<void>;
+    state.running = true;
     try {
       result = entry.change();
     } catch (error: unknown) {
+      state.running = false;
       entry.settle(asError(error));
       continue;
     }
     if (isPromiseLike(result)) {
-      void Promise.resolve(result)
-        .then(
-          () => {
-            entry.settle();
-          },
-          (error: unknown) => {
-            entry.settle(asError(error));
-          },
-        )
-        .then(() => {
-          state.draining = false;
-          drain(state);
-        });
+      // `running` drops before the caller's promise settles, so a call made once it has settled
+      // queues normally.
+      const next: (error?: Error) => void = (error?: Error): void => {
+        state.running = false;
+        entry.settle(error);
+        drain(state);
+      };
+      void Promise.resolve(result).then(
+        () => {
+          next();
+        },
+        (error: unknown) => {
+          next(asError(error));
+        },
+      );
       return;
     }
+    state.running = false;
     entry.settle();
   }
-  state.draining = false;
 }
 
 /**
@@ -337,7 +341,9 @@ function drain(state: ThemeTransitionState): void {
  * rejection is swallowed.
  *
  * Calls on the same document run their changes in call order, each after the previous one has
- * finished, including calls made from inside a change. A call made while an earlier reveal is
+ * finished. A call made while one of the document's changes is executing (its synchronous part,
+ * or the promise it returned until it settles) is rejected at once and changes nothing: apply the
+ * new theme in the same change. A call made while an earlier reveal is
  * still running releases the earlier change if the browser has not run it yet, so it runs first,
  * and skips that reveal: only the latest change animates, and the final state is the result of
  * every change, so relative updates (`theme.update((dark) => !dark)`) are never lost.
@@ -348,7 +354,8 @@ function drain(state: ThemeTransitionState): void {
  *
  * @returns {Promise<void>} Settles once this call's `change` has run and the promise it returned
  * has settled: resolves when it succeeds, rejects with its own error otherwise (a non-`Error`
- * value becomes the `cause` of an `Error`). It does not wait for the animation.
+ * value becomes the `cause` of an `Error`). It does not wait for the animation. Rejects at once,
+ * without running `change`, when called from inside a change of the same document.
  */
 export function cwThemeTransition(
   document: Document,
@@ -358,10 +365,17 @@ export function cwThemeTransition(
   const root: HTMLElement = document.documentElement;
   const state: ThemeTransitionState = states.get(document) ?? {
     queue: [],
-    draining: false,
+    running: false,
     transition: null,
   };
   states.set(document, state);
+  if (state.running) {
+    return Promise.reject(
+      new Error(
+        'cwThemeTransition cannot be called from inside a theme change; apply the new theme in the same change',
+      ),
+    );
+  }
 
   const animated: boolean =
     typeof document.startViewTransition === 'function' &&
@@ -400,11 +414,8 @@ export function cwThemeTransition(
     return done;
   }
 
-  // Earlier changes released above run now, before this reveal captures the old view. One of them
-  // may request another theme and release this change too: it then runs in order, unanimated, and
-  // the newer call owns the reveal.
+  // Earlier changes released above run now, before this reveal captures the old view.
   drain(state);
-  if (!entry.held) return done;
   const position: string = options.origin
     ? `${String(options.origin.x)}px ${String(options.origin.y)}px`
     : THEME_TRANSITION_DEFAULT_ORIGIN;

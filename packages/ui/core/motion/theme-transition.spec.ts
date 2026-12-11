@@ -394,37 +394,55 @@ describe('cwThemeTransition', () => {
     await expect(failing).rejects.toThrow('first');
     expect(change).toHaveBeenCalledTimes(1);
   });
-  it('runs a theme requested from inside a flushed change after the calls made before it', async () => {
+  it('rejects a call made from inside a change, which still completes', async () => {
     const calls: string[] = [];
-    capture.mode = 'later';
-    void cwThemeTransition(
+    let nested: Promise<void> = Promise.resolve();
+    await cwThemeTransition(
       document,
       named(calls, 'a', () => {
-        void cwThemeTransition(document, named(calls, 'c'), { reducedMotion: true });
+        nested = cwThemeTransition(document, named(calls, 'b'), { reducedMotion: true });
       }),
+      { reducedMotion: true },
     );
-    await cwThemeTransition(document, named(calls, 'b'), { reducedMotion: true });
-    await flush();
-    expect(calls).toEqual(['a', 'b', 'c']);
-    expect(document.documentElement.getAttribute('data-theme')).toBe('c');
+    await expect(nested).rejects.toThrow('cannot be called from inside a theme change');
+    expect(calls).toEqual(['a']);
+    expect(document.documentElement.getAttribute('data-theme')).toBe('a');
   });
 
-  it('runs a theme requested from inside an update callback after it, with its own reveal', async () => {
+  it('rejects an awaited nested call at once, and a later call still runs', async () => {
     const calls: string[] = [];
+    const outer: Promise<void> = cwThemeTransition(
+      document,
+      async (): Promise<void> => {
+        await cwThemeTransition(document, named(calls, 'nested')).catch(() => {
+          calls.push('rejected');
+        });
+        named(calls, 'a')();
+      },
+      { reducedMotion: true },
+    );
+    await outer;
+    expect(calls).toEqual(['rejected', 'a']);
+    await cwThemeTransition(document, named(calls, 'b'), { reducedMotion: true });
+    expect(calls).toEqual(['rejected', 'a', 'b']);
+    expect(document.documentElement.getAttribute('data-theme')).toBe('b');
+  });
+
+  it('rejects a call made from inside an update callback without starting a reveal', async () => {
+    const calls: string[] = [];
+    let nested: Promise<void> = Promise.resolve();
     capture.mode = 'later';
-    void cwThemeTransition(
+    const outer: Promise<void> = cwThemeTransition(
       document,
       named(calls, 'a', () => {
-        void cwThemeTransition(document, named(calls, 'c'));
+        nested = cwThemeTransition(document, named(calls, 'b'));
       }),
     );
     transitions[0].capture();
+    await outer;
+    await expect(nested).rejects.toThrow('cannot be called from inside a theme change');
+    expect(transitions).toHaveLength(1);
     expect(calls).toEqual(['a']);
-    expect(transitions).toHaveLength(2);
-    transitions[1].capture();
-    await flush();
-    expect(calls).toEqual(['a', 'c']);
-    expect(document.documentElement.getAttribute('data-theme')).toBe('c');
   });
 
   it('captures the new view only once an asynchronous change resolves, and waits for it', async () => {
@@ -440,11 +458,11 @@ describe('cwThemeTransition', () => {
           rendered = resolve;
         }),
     );
-    transitions[0].capture();
-    void transitions[0].transition.updateCallbackDone.then(updated);
     const second: Promise<void> = cwThemeTransition(document, named(calls, 'b'), {
       reducedMotion: true,
     });
+    transitions[0].capture();
+    void transitions[0].transition.updateCallbackDone.then(updated);
     await flush();
     expect(updated).not.toHaveBeenCalled();
     expect(calls).toEqual(['a']);
