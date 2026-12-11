@@ -202,4 +202,13 @@ describe('CwBadge', () => {
     expect(report.classList).toContain('underline-offset-4');
     expect(report.classList).not.toContain('text-foreground');
   });
+
+  it('gives a toned link a border hover cue instead of the veil that would dim its text', () => {
+    const report: HTMLElement = byText('a', 'Report');
+    const design: HTMLElement = byText('a', 'Design');
+
+    expect(report.classList).toContain('[a&]:hover:border-jade');
+    expect(report.classList).not.toContain('[a&]:hover:from-hover');
+    expect(design.classList).toContain('[a&]:hover:from-hover');
+  });
 });

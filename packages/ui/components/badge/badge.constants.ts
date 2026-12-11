@@ -7,20 +7,41 @@ import type {
 } from './badge.types';
 
 /**
- * Constant BADGE_BASE
+ * Constant BADGE_LAYOUT
  *
  * @description
- * Literal shared classes from the Badge sheet, so Tailwind finds them in the package. The hover
- * veil applies only to links and buttons; icons use `ng-icon` or an inline SVG.
+ * Literal layout and state classes every badge shares, from the Badge sheet; icons use `ng-icon` or
+ * an inline SVG. The hover cue is apart (`BADGE_VEIL`, `BADGE_TONE_HOVERS`).
  *
  * @type {string}
  */
-export const BADGE_BASE: string =
+export const BADGE_LAYOUT: string =
   'inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap border font-medium transition-colors ' +
   '[&>svg]:pointer-events-none [&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0 ' +
-  '[a&]:hover:bg-linear-to-b [a&]:hover:from-hover [a&]:hover:to-hover ' +
-  '[button&]:hover:bg-linear-to-b [button&]:hover:from-hover [button&]:hover:to-hover ' +
   'disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50';
+
+/**
+ * Constant BADGE_VEIL
+ *
+ * @description
+ * Literal hover veil of an untoned link or button badge; a span never takes it.
+ *
+ * @type {string}
+ */
+export const BADGE_VEIL: string =
+  '[a&]:hover:bg-linear-to-b [a&]:hover:from-hover [a&]:hover:to-hover ' +
+  '[button&]:hover:bg-linear-to-b [button&]:hover:from-hover [button&]:hover:to-hover';
+
+/**
+ * Constant BADGE_BASE
+ *
+ * @description
+ * Shared classes of an untoned badge: the layout and the hover veil, so Tailwind finds them in the
+ * package. The status and priority badges use it as is.
+ *
+ * @type {string}
+ */
+export const BADGE_BASE: string = `${BADGE_LAYOUT} ${BADGE_VEIL}`;
 
 /**
  * Constant BADGE_VARIANTS
@@ -78,6 +99,24 @@ export const BADGE_TONES: Record<CwBadgeTone, string> = {
   warning:
     'border-transparent bg-[color-mix(in_oklab,var(--balise)_10%,var(--surface))] text-foreground',
   error: 'border-transparent bg-grenat-soft text-grenat-text',
+};
+
+/**
+ * Constant BADGE_TONE_HOVERS
+ *
+ * @description
+ * Literal hover cue of a toned link or button badge: its transparent border takes the tone's hue and
+ * the background stays. The generic veil would darken the tone's background and drop the success
+ * text from 4.79:1 to 4.43:1 in the light theme; with the border cue the text keeps its rest
+ * contrast on hover (light 4.79, 16.75 and 5.56:1, dark 9.56, 13.08 and 7.56:1 for success, warning
+ * and error).
+ *
+ * @type {Record<CwBadgeTone, string>}
+ */
+export const BADGE_TONE_HOVERS: Record<CwBadgeTone, string> = {
+  success: '[a&]:hover:border-jade [button&]:hover:border-jade',
+  warning: '[a&]:hover:border-balise [button&]:hover:border-balise',
+  error: '[a&]:hover:border-grenat [button&]:hover:border-grenat',
 };
 
 /**

@@ -13,14 +13,16 @@ import {
 import { ɵFOCUS } from '@cadenway/ui/core';
 
 import {
-  BADGE_BASE,
   BADGE_DECORATIONS,
   BADGE_DOT_BASE,
   BADGE_DOTS,
+  BADGE_LAYOUT,
   BADGE_RADII,
   BADGE_SIZES,
+  BADGE_TONE_HOVERS,
   BADGE_TONES,
   BADGE_VARIANTS,
+  BADGE_VEIL,
 } from './badge.constants';
 import type { CwBadgeShape, CwBadgeSize, CwBadgeTone, CwBadgeVariant } from './badge.types';
 
@@ -93,7 +95,8 @@ export class CwBadge {
    * @description
    * Input giving the badge a semantic colour; when set, its tinted background and text replace the
    * variant's colours and border, while the variant's other styling (the `link` underline) stays.
-   * Null keeps the variant's appearance.
+   * On a link or a button the hover cue is a border in the tone's hue instead of the veil. Null keeps
+   * the variant's appearance.
    *
    * @type {InputSignal<CwBadgeTone | null>}
    * @default null
@@ -194,7 +197,8 @@ export class CwBadge {
    * @description
    * Computed appearance, size and shape classes, including a focus ring for interactive hosts. A
    * tone replaces the variant's colour classes rather than adding to them, so that no two
-   * background or text utilities compete.
+   * background or text utilities compete, and swaps the hover veil for a border in its hue so the
+   * text keeps its contrast on hover.
    *
    * @type {Signal<string>}
    */
@@ -202,9 +206,11 @@ export class CwBadge {
     const tone: CwBadgeTone | null = this.tone();
     const variant: CwBadgeVariant = this.variant();
     const colours: string = tone ? BADGE_TONES[tone] : BADGE_VARIANTS[variant];
+    const hover: string = tone ? BADGE_TONE_HOVERS[tone] : BADGE_VEIL;
     const radius: string = BADGE_RADII[this.shape()][this.size()];
     return [
-      BADGE_BASE,
+      BADGE_LAYOUT,
+      hover,
       colours,
       BADGE_DECORATIONS[variant],
       BADGE_SIZES[this.size()],
