@@ -1,5 +1,6 @@
 import { Component, signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { EventPhase } from '@angular/core/primitives/event-dispatch';
 import type { Mock } from 'vitest';
 
 import { CwTab } from './tab/tab.component';
@@ -409,6 +410,30 @@ describe('CwTabs', () => {
       press(details, 'ArrowLeft');
       await fixture.whenStable();
       expect(document.activeElement).toBe(activity);
+    });
+
+    it('selects the next tab on a key replayed after hydration, without cancelling it', async () => {
+      const details: HTMLElement = byRole(host, 'tab', 'Details');
+      details.focus();
+      const event: KeyboardEvent = new KeyboardEvent('keydown', {
+        key: 'ArrowRight',
+        keyCode: KEY_CODES['ArrowRight'],
+        bubbles: true,
+        cancelable: true,
+      });
+      // What Angular event replay does to a replayed event (`patchEventInstance`).
+      const cancel: Mock<() => void> = vi.fn((): void => {
+        throw new Error('`preventDefault` called during event replay.');
+      });
+      Object.defineProperty(event, 'eventPhase', { value: EventPhase.REPLAY });
+      Object.defineProperty(event, 'preventDefault', { value: cancel });
+
+      details.dispatchEvent(event);
+      await fixture.whenStable();
+
+      expect(cancel).not.toHaveBeenCalled();
+      expect(document.activeElement).toBe(byRole(host, 'tab', 'Subtasks, 5'));
+      expect(fixture.componentInstance.section()).toBe('subtasks');
     });
 
     it('reaches the ends with Home and End', async () => {
