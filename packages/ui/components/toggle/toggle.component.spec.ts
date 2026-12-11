@@ -119,6 +119,17 @@ describe('CwToggle', () => {
     expect(bold.getAttribute('aria-pressed')).toBe('false');
   });
 
+  it('marks a pressed toggle with a Highlight border in forced-colors mode', () => {
+    const bold: HTMLButtonElement = byName(host, 'Bold');
+    const onlyMine: HTMLButtonElement = byName(host, 'Only mine');
+
+    expect(bold.dataset['state']).toBe('on');
+    expect(bold.classList).toContain('forced-colors:data-[state=on]:border-[color:Highlight]');
+    expect(bold.classList).toContain('forced-colors:border');
+    expect(bold.classList).toContain('forced-colors:border-transparent');
+    expect(onlyMine.classList).toContain('forced-colors:data-[state=on]:border-[color:Highlight]');
+  });
+
   it('stays pressed and inert when disabled', () => {
     const hide: HTMLButtonElement = byName(host, 'Hide completed');
 

@@ -29,7 +29,9 @@ import type { CwToggleGroupSize, CwToggleGroupVariant } from '../toggle-group.ty
  * Constant ITEM_BASE
  *
  * @description
- * Shared toggle item layout and interaction classes.
+ * Shared toggle item layout and interaction classes. In Windows forced-colors mode the browser
+ * replaces the veil and tint that mark an item as on, so the on item's border turns `Highlight`, a
+ * system color forced-colors mode keeps.
  *
  * @type {string}
  */
@@ -37,7 +39,8 @@ const ITEM_BASE: string =
   'relative isolate overflow-hidden inline-flex items-center justify-center font-medium whitespace-nowrap ' +
   'transition-[color,background-color,border-color,box-shadow] motion-reduce:transition-none ' +
   'disabled:pointer-events-none disabled:opacity-50 ' +
-  '[&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0';
+  '[&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0 ' +
+  'forced-colors:data-[state=on]:border-[color:Highlight]';
 
 /**
  * Constant ITEM_FOCUS
@@ -60,13 +63,16 @@ const ITEM_FOCUS: Record<'offset' | 'inset', string> = {
  * @description
  * Visual classes for each group variant. Mockup `App.dc.html`: a selected outline chip is violet
  * (`border-primary/50 bg-primary/5`, its icon colored through `--ng-icon__color`; the activity type chips), a swatch
- * is a 32 px circle ringed in violet when chosen (the onboarding space colors).
+ * is a 32 px circle ringed in violet when chosen (the onboarding space colors). `default` items
+ * gain a transparent border in forced-colors mode only, so the on item can show its `Highlight`
+ * border without changing the regular layout.
  *
  * @type {Record<CwToggleGroupVariant, string>}
  */
 const ITEM_VARIANTS: Record<CwToggleGroupVariant, string> = {
   default:
     'bg-transparent text-muted-foreground hover:bg-accent hover:text-foreground ' +
+    'forced-colors:border forced-colors:border-transparent ' +
     'data-[state=on]:bg-selected data-[state=on]:text-foreground data-[state=on]:hover:bg-selected',
   outline:
     'border border-input bg-transparent text-muted-foreground hover:bg-accent hover:text-foreground ' +

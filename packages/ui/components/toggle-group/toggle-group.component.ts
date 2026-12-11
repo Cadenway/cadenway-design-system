@@ -64,12 +64,14 @@ const ATTACHED: Record<CwToggleGroupOrientation, Record<'sm' | 'other', string>>
  * Constant SPACED
  *
  * @description
- * Spaced-item layout classes by orientation.
+ * Spaced-item layout classes by orientation. Spaced items are independent chips, so a horizontal
+ * row wraps onto further lines in a narrow column instead of overflowing it (mockup `App.dc.html`:
+ * the activity type chips wrap); `w-fit` still shrinks the group to its items when they fit.
  *
  * @type {Record<CwToggleGroupOrientation, string>}
  */
 const SPACED: Record<CwToggleGroupOrientation, string> = {
-  horizontal: 'flex w-fit items-center [:where(&)]:gap-1',
+  horizontal: 'flex w-fit flex-wrap items-center [:where(&)]:gap-1',
   vertical: 'flex w-fit flex-col [:where(&)]:gap-1',
 };
 
@@ -114,7 +116,8 @@ const SEGMENTED: string =
  * (roving tabindex through the CDK `FocusKeyManager`): the last focused item, else the first item
  * that is on, else the first enabled one; the arrows follow `orientation` and wrap, Home and End
  * reach the ends, disabled items are skipped. `variant` and `size` apply to every item; `spacing` 0
- * welds them, any other value spaces them by `gap-1`. `variant="segmented"` is the mockup's compact
+ * welds them on one line, any other value spaces them by `gap-1` and, horizontally, wraps them onto
+ * further lines when the column is too narrow. `variant="segmented"` is the mockup's compact
  * value switch (the Gantt time scale): a single choice in a muted track, words only, with a fixed
  * look that ignores `size`, `spacing` and `orientation`.
  *
