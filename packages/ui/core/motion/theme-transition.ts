@@ -110,17 +110,48 @@ const THEME_TRANSITION_EASING: string = 'cubic-bezier(0.4, 0, 0.2, 1)';
 const THEME_TRANSITION_DEFAULT_ORIGIN: string = '50% 100%';
 
 /**
- * Constant latestTransitions
+ * Interface ThemeTransitionState
  *
  * @description
- * Most recent theme reveal per document. A second toggle during a reveal skips the first one,
- * whose end must not remove the root attribute the second still needs.
- *
- * @type {WeakMap<Document, ViewTransition>}
+ * Theme changes of one document: which call is the latest and which reveal is still running.
  */
-const latestTransitions: WeakMap<Document, ViewTransition> = new WeakMap<
+interface ThemeTransitionState {
+  // #region Properties
+  /**
+   * Property generation
+   *
+   * @description
+   * Number of the latest call. The delayed update callback of an older reveal compares it with
+   * its own and does nothing once a newer change exists, so it cannot bring an older theme back.
+   *
+   * @type {number}
+   */
+  generation: number;
+
+  /**
+   * Property transition
+   *
+   * @description
+   * Reveal that owns the root attribute, or null. A newer call skips it, and its end must not
+   * remove the attribute a newer reveal still needs.
+   *
+   * @type {ViewTransition | null}
+   */
+  transition: ViewTransition | null;
+  // #endregion
+}
+
+/**
+ * Constant states
+ *
+ * @description
+ * Theme change state per document, created on the first call.
+ *
+ * @type {WeakMap<Document, ThemeTransitionState>}
+ */
+const states: WeakMap<Document, ThemeTransitionState> = new WeakMap<
   Document,
-  ViewTransition
+  ThemeTransitionState
 >();
 
 /**
@@ -130,7 +161,8 @@ const latestTransitions: WeakMap<Document, ViewTransition> = new WeakMap<
  * Applies a theme change behind the light and dark switch animation of Cadenway: the new theme is
  * revealed by a circle that grows from `origin` while an 8 px blur clears, over 700 ms (mockup
  * `App.dc.html`, `themeTransition`). `change` performs the change itself, for example setting
- * `data-theme` on the root element; it runs exactly once.
+ * `data-theme` on the root element; it runs at most once, and the `change` of the latest call
+ * always runs.
  *
  * With View Transitions (`document.startViewTransition`), `change` runs asynchronously, once the
  * browser has captured the current page, and the root element carries `data-cw-theme-transition`
@@ -143,23 +175,36 @@ const latestTransitions: WeakMap<Document, ViewTransition> = new WeakMap<
  * A reveal that cannot start (the page is hidden, another transition replaced it) only loses its
  * animation: that rejection is swallowed.
  *
+ * A call made while an earlier reveal of the same document is still running skips that reveal,
+ * and the earlier `change`, if the browser has not run it yet, is dropped: the latest theme wins
+ * whatever order the browser calls the update callbacks in.
+ *
  * @param {Document} document - Document whose theme changes, usually Angular's `DOCUMENT`.
  * @param {() => void} change - Applies the new theme to the document.
  * @param {CwThemeTransitionOptions} options - Origin of the reveal and the application's reduced-motion setting.
  *
- * @returns {Promise<void>} Settles once `change` has run: resolves after it returns, rejects with
- * the error it threw. It does not wait for the animation.
+ * @returns {Promise<void>} Settles once `change` has run, or has been dropped for a newer call:
+ * resolves after it returns, rejects with the error it threw. It does not wait for the animation.
  */
 export function cwThemeTransition(
   document: Document,
   change: () => void,
   options: CwThemeTransitionOptions = {},
 ): Promise<void> {
+  const root: HTMLElement = document.documentElement;
+  const state: ThemeTransitionState = states.get(document) ?? { generation: 0, transition: null };
+  states.set(document, state);
+  const generation: number = ++state.generation;
+  const previous: ViewTransition | null = state.transition;
+  state.transition = null;
+  previous?.skipTransition();
+
   if (
     typeof document.startViewTransition !== 'function' ||
     options.reducedMotion === true ||
     ɵprefersReducedMotion(document)
   ) {
+    if (previous) root.removeAttribute(THEME_TRANSITION_ATTRIBUTE);
     // The executor runs synchronously, and a throw in it rejects the promise with that error.
     return new Promise<void>((resolve) => {
       change();
@@ -167,17 +212,18 @@ export function cwThemeTransition(
     });
   }
 
-  const root: HTMLElement = document.documentElement;
   const position: string = options.origin
     ? `${String(options.origin.x)}px ${String(options.origin.y)}px`
     : THEME_TRANSITION_DEFAULT_ORIGIN;
   root.setAttribute(THEME_TRANSITION_ATTRIBUTE, '');
-  const transition: ViewTransition = document.startViewTransition(change);
-  latestTransitions.set(document, transition);
+  const transition: ViewTransition = document.startViewTransition(() => {
+    if (state.generation === generation) change();
+  });
+  state.transition = transition;
 
   const end: () => void = (): void => {
-    if (latestTransitions.get(document) !== transition) return;
-    latestTransitions.delete(document);
+    if (state.transition !== transition) return;
+    state.transition = null;
     root.removeAttribute(THEME_TRANSITION_ATTRIBUTE);
   };
   void transition.finished.then(end, end);

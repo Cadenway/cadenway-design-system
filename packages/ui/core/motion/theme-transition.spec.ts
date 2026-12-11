@@ -41,6 +41,29 @@ interface FakeTransition {
    * @type {() => void}
    */
   readonly finish: () => void;
+
+  /**
+   * Property capture
+   * @readonly
+   *
+   * @description
+   * Runs the update callback, as the browser does once it has captured the old view; a second
+   * call does nothing.
+   *
+   * @type {() => void}
+   */
+  readonly capture: () => void;
+
+  /**
+   * Property skipped
+   * @readonly
+   *
+   * @description
+   * Spy on `transition.skipTransition`.
+   *
+   * @type {Mock<() => void>}
+   */
+  readonly skipped: Mock<() => void>;
   // #endregion
 }
 
@@ -55,19 +78,31 @@ interface FakeTransition {
 const transitions: FakeTransition[] = [];
 
 /**
+ * Constant capture
+ *
+ * @description
+ * Whether the mocked browser runs the update callback as soon as a transition starts (`now`) or
+ * only when the test calls `capture` (`later`), to keep a transition in flight.
+ *
+ * @type {{ mode: 'now' | 'later' }}
+ */
+const capture: { mode: 'now' | 'later' } = { mode: 'now' };
+
+/**
  * Function fakeTransition
  *
  * @description
- * Runs the update callback at once, as a browser does once the old view is captured, and returns a
- * transition whose `ready` and `finished` the test settles.
+ * Returns a transition whose update callback, `ready` and `finished` the test drives.
  *
  * @param {() => void} update - Update callback given to `startViewTransition`.
  *
- * @returns {FakeTransition} The transition and the functions that settle it.
+ * @returns {FakeTransition} The transition and the functions that drive it.
  */
 function fakeTransition(update: () => void): FakeTransition {
   let settleReady: (reason?: Error) => void = (): void => undefined;
   let finish: () => void = (): void => undefined;
+  let updated: (reason?: Error) => void = (): void => undefined;
+  let captured: boolean = false;
   const ready: Promise<void> = new Promise<void>((resolve, reject) => {
     settleReady = (reason?: Error): void => {
       if (reason === undefined) resolve();
@@ -77,18 +112,48 @@ function fakeTransition(update: () => void): FakeTransition {
   const finished: Promise<void> = new Promise<void>((resolve) => {
     finish = resolve;
   });
-  const updateCallbackDone: Promise<void> = new Promise<void>((resolve) => {
-    update();
-    resolve();
+  const updateCallbackDone: Promise<void> = new Promise<void>((resolve, reject) => {
+    updated = (reason?: Error): void => {
+      if (reason === undefined) resolve();
+      else reject(reason);
+    };
   });
+  const run: () => void = (): void => {
+    if (captured) return;
+    captured = true;
+    try {
+      update();
+      updated();
+    } catch (error: unknown) {
+      updated(error as Error);
+    }
+  };
+  const skipped: Mock<() => void> = vi.fn<() => void>();
   const transition: ViewTransition = {
     ready,
     finished,
     updateCallbackDone,
     types: new Set<string>(),
-    skipTransition: (): void => undefined,
+    skipTransition: skipped,
   };
-  return { transition, ready: settleReady, finish };
+  if (capture.mode === 'now') run();
+  return { transition, ready: settleReady, finish, capture: run, skipped };
+}
+
+/**
+ * Function theme
+ *
+ * @description
+ * Returns a change that sets the given theme on the root, as a consumer's change does.
+ *
+ * @param {string} value - Theme written to `data-theme`.
+ *
+ * @returns {() => void} Change to pass to `cwThemeTransition`.
+ */
+function theme(value: string): () => void {
+  return (): void => {
+    document.documentElement.setAttribute('data-theme', value);
+  };
 }
 
 /**
@@ -151,6 +216,8 @@ describe('cwThemeTransition', () => {
     Reflect.deleteProperty(window, 'matchMedia');
     document.documentElement.removeAttribute('data-reduced-motion');
     document.documentElement.removeAttribute('data-cw-theme-transition');
+    document.documentElement.removeAttribute('data-theme');
+    capture.mode = 'now';
     transitions.length = 0;
   });
 
@@ -239,5 +306,38 @@ describe('cwThemeTransition', () => {
       'theme',
     );
     expect(failing).toHaveBeenCalledTimes(2);
+  });
+  it('keeps a reduced-motion change made while a transition is in flight', async () => {
+    const root: HTMLElement = document.documentElement;
+    capture.mode = 'later';
+    const first: Promise<void> = cwThemeTransition(document, theme('dark'));
+    await cwThemeTransition(document, theme('light'), { reducedMotion: true });
+    expect(transitions[0].skipped).toHaveBeenCalledTimes(1);
+    expect(root.getAttribute('data-theme')).toBe('light');
+    expect(root.hasAttribute('data-cw-theme-transition')).toBe(false);
+    transitions[0].capture();
+    transitions[0].finish();
+    await first;
+    expect(root.getAttribute('data-theme')).toBe('light');
+    expect(root.hasAttribute('data-cw-theme-transition')).toBe(false);
+  });
+
+  it('keeps the last of two rapid animated changes, whichever callback runs last', async () => {
+    const root: HTMLElement = document.documentElement;
+    const second: Mock<() => void> = vi.fn<() => void>(theme('light'));
+    capture.mode = 'later';
+    void cwThemeTransition(document, theme('dark'));
+    void cwThemeTransition(document, second);
+    expect(transitions[0].skipped).toHaveBeenCalledTimes(1);
+    transitions[1].capture();
+    transitions[0].capture();
+    expect(root.getAttribute('data-theme')).toBe('light');
+    expect(second).toHaveBeenCalledTimes(1);
+    transitions[0].finish();
+    await flush();
+    expect(root.hasAttribute('data-cw-theme-transition')).toBe(true);
+    transitions[1].finish();
+    await flush();
+    expect(root.hasAttribute('data-cw-theme-transition')).toBe(false);
   });
 });
