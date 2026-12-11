@@ -5,12 +5,10 @@ import {
   DestroyRef,
   ElementRef,
   PLATFORM_ID,
-  afterNextRender,
   computed,
   effect,
   inject,
   linkedSignal,
-  signal,
   type Signal,
   type WritableSignal,
 } from '@angular/core';
@@ -28,12 +26,12 @@ import type { CwAccordionVariant } from '../accordion.types';
  *
  * The rows fold to zero only while the panel is `inert` (folding away, or closed without
  * `hidden="until-found"`) or `hidden`; any other panel is laid out open. When the browser removes
- * `hidden` for a find in page or text fragment match, before or after hydration, the panel is
- * therefore open in the same task, before the browser scrolls to the match and before Angular
- * renders; a closed panel that is neither `inert` nor `hidden` drops its transition so it opens at
- * once. The grid display applies only without `hidden`: a browser without `hidden="until-found"`
- * keeps its own `[hidden] { display: none }`, so the server-rendered panel is neither focusable nor
- * exposed before hydration. Where `content-visibility` exists, a panel hidden until found is a block
+ * `hidden` for a find in page or text fragment match, the panel is therefore open in the same
+ * task, before the browser scrolls to the match and before Angular renders; a closed panel that is
+ * not `inert` drops its transition, so it opens at once and the switch from the server-rendered
+ * `inert` to `hidden="until-found"` on hydration does not animate. The grid display applies only
+ * without `hidden`, so a browser keeps its own `[hidden] { display: none }` where it lacks
+ * `hidden="until-found"`. Where `content-visibility` exists, a panel hidden until found is a block
  * box (`content-visibility` has no effect on the inline box of a custom element) with its content
  * skipped, the user agent style of `hidden="until-found"`, also kept by a browser that lacks the
  * attribute's search behaviour.
@@ -193,9 +191,9 @@ function foldDuration(element: HTMLElement, document: Document): number {
  * links (`#:~:text=`) match its text. On a match the browser fires `beforematch` and removes
  * `hidden`: the panel is laid out open at once by its styles alone, so the browser scrolls to the
  * final position, and the section opens through the accordion's own path (`[(value)]` updates;
- * single mode closes the other one). The server render carries `hidden="until-found"` as well, so
- * text fragment links resolve before hydration; a section the browser revealed before hydration
- * stays open and opens in the model as it hydrates.
+ * single mode closes the other one). The server render keeps closed panels `inert`; they become
+ * searchable once hydrated, so a find in page or text fragment link resolved earlier does not reach
+ * them (render the section open on the server where that matters).
  *
  * While it folds away the panel is `inert`. A disabled section, a browser without
  * `hidden="until-found"` (no `onbeforematch`), or a WebKit before Safari 27, whose VoiceOver cannot
@@ -261,35 +259,25 @@ export class CwAccordionContent {
   private readonly browser: boolean = isPlatformBrowser(inject(PLATFORM_ID));
 
   /**
-   * Property untilFoundSupported
-   * @readonly
-   *
-   * @description
-   * Whether the browser reveals `hidden="until-found"` content for a match (`onbeforematch`); the
-   * server render assumes so.
-   *
-   * @type {boolean}
-   */
-  private readonly untilFoundSupported: boolean = !this.browser || 'onbeforematch' in this.element;
-
-  /**
    * Property searchableSupported
    * @readonly
    *
    * @description
-   * Whether closed panels can be searchable. The server render assumes so, so that text fragment
-   * links resolve before hydration (a browser without the attribute's search behaviour still hides
-   * that markup). Once hydrated, a browser without `onbeforematch`, or a WebKit before Safari 27
-   * (`revealHidesFromVoiceOver`), keeps closed panels `inert` instead, as before: they fold with
-   * their transition, and opening one never removes `hidden="until-found"` from script.
+   * Whether closed panels can carry `hidden="until-found"`: in a browser that reveals such content
+   * for a match (`onbeforematch`), outside WebKit before Safari 27 (`revealHidesFromVoiceOver`).
+   * The server render never does, and renders closed panels `inert`: hydration would otherwise
+   * remove a server-rendered `hidden="until-found"` from script in an affected WebKit, the very
+   * path WebKit bug 310623 breaks. A supporting browser switches its closed panels on the first
+   * client render, without a transition or a layout shift (both states fold the rows to zero). So
+   * a find in page or a text fragment link resolved before hydration does not reach closed
+   * panels; a consumer that needs that renders the section open on the server.
    *
    * @type {boolean}
    */
   private readonly searchableSupported: boolean =
-    this.untilFoundSupported &&
-    !(
-      this.browser && revealHidesFromVoiceOver(this.document.defaultView?.navigator.userAgent ?? '')
-    );
+    this.browser &&
+    'onbeforematch' in this.element &&
+    !revealHidesFromVoiceOver(this.document.defaultView?.navigator.userAgent ?? '');
 
   /**
    * Property searchable
@@ -324,21 +312,6 @@ export class CwAccordionContent {
   });
 
   /**
-   * Property revealing
-   * @readonly
-   *
-   * @description
-   * Whether hydration reuses a panel the browser already revealed for a match, until the section
-   * opens after the first render; meanwhile the panel is neither hidden again nor `inert`, so the
-   * match stays shown, laid out open, and highlighted.
-   *
-   * @type {WritableSignal<boolean>}
-   */
-  private readonly revealing: WritableSignal<boolean> = signal(
-    this.browser && this.revealedBeforeHydration(),
-  );
-
-  /**
    * Property untilFound
    * @readonly
    *
@@ -348,7 +321,7 @@ export class CwAccordionContent {
    * @type {Signal<boolean>}
    */
   protected readonly untilFound: Signal<boolean> = computed(
-    () => this.searchable() && this.phase() === 'collapsed' && !this.revealing(),
+    () => this.searchable() && this.phase() === 'collapsed',
   );
 
   /**
@@ -361,7 +334,7 @@ export class CwAccordionContent {
    * @type {Signal<boolean>}
    */
   protected readonly inert: Signal<boolean> = computed(
-    () => !this.item.expanded() && !this.untilFound() && !this.revealing(),
+    () => !this.item.expanded() && !this.untilFound(),
   );
 
   /**
@@ -394,8 +367,8 @@ export class CwAccordionContent {
    * Constructor
    *
    * @description
-   * Opens a section that the browser revealed before hydration, and hides a folding panel after
-   * its transition when no `transitionend` comes.
+   * Releases the reveal observer on destroy, and hides a folding panel after its transition when
+   * no `transitionend` comes.
    *
    * @constructor
    */
@@ -403,13 +376,6 @@ export class CwAccordionContent {
     inject(DestroyRef).onDestroy(() => {
       this.revealWatch?.disconnect();
     });
-
-    // The section's inputs are not set while the brick is built: open it after the first render.
-    if (this.revealing()) {
-      afterNextRender(() => {
-        this.reveal();
-      });
-    }
 
     effect((onCleanup) => {
       if (this.phase() !== 'closing') return;
@@ -488,7 +454,6 @@ export class CwAccordionContent {
    * open by removing `hidden`.
    */
   private reveal(): void {
-    this.revealing.set(false);
     if (this.item.expanded() || this.item.disabled()) return;
     this.item.toggle();
   }
@@ -502,28 +467,6 @@ export class CwAccordionContent {
    */
   private collapse(): void {
     if (this.phase() === 'closing') this.phase.set('collapsed');
-  }
-
-  /**
-   * Method revealedBeforeHydration
-   * @method revealedBeforeHydration
-   *
-   * @description
-   * Tells whether hydration reuses a server-rendered closed panel that the browser has already
-   * revealed for a match: a closed, enabled panel is rendered with `hidden="until-found"` and
-   * without `inert`, and the browser removes that `hidden` when it reveals the panel. An element
-   * created on the client has no `data-state` yet when the brick is built. A WebKit before Safari
-   * 27 counts too: the browser, not script, removed `hidden`, which WebKit bug 310623 spares.
-   *
-   * @returns {boolean} Whether the panel was revealed before hydration.
-   */
-  private revealedBeforeHydration(): boolean {
-    return (
-      this.untilFoundSupported &&
-      this.element.getAttribute('data-state') === 'closed' &&
-      !this.element.hasAttribute('hidden') &&
-      !this.element.hasAttribute('inert')
-    );
   }
   // #endregion
 }

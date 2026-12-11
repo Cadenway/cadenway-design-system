@@ -397,7 +397,7 @@ describe('CwAccordion searchable panels', () => {
     document.documentElement.removeAttribute('data-reduced-motion');
   });
 
-  it('hides a closed panel until found instead of making it inert', () => {
+  it('hides a closed panel until found once rendered in a supporting browser', () => {
     const closed: HTMLElement = content(host, 'Can I import from another tool?');
     const open: HTMLElement = content(host, 'How do I back up my instance?');
 
@@ -550,19 +550,18 @@ describe('CwAccordion closed panels without hidden="until-found"', () => {
     expect(closed.hasAttribute('hidden')).toBe(false);
   });
 
-  it('renders closed panels hidden until found on the server, for text fragment links', async () => {
-    // The server cannot tell the browser's support: it renders what a supporting browser needs.
-    Reflect.deleteProperty(HTMLElement.prototype, 'onbeforematch');
+  it('renders closed panels inert on the server, never hidden until found', async () => {
+    // Hydration would otherwise remove a server-rendered `hidden="until-found"` from script, which
+    // WebKit before Safari 27 breaks for VoiceOver (WebKit bug 310623).
     TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
     const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
     await fixture.whenStable();
     const host: HTMLElement = fixture.nativeElement as HTMLElement;
 
-    expect(content(host, 'Can I import from another tool?').getAttribute('hidden')).toBe(
-      'until-found',
-    );
-    expect(content(host, 'Can I import from another tool?').hasAttribute('inert')).toBe(false);
+    expect(content(host, 'Can I import from another tool?').hasAttribute('hidden')).toBe(false);
+    expect(content(host, 'Can I import from another tool?').hasAttribute('inert')).toBe(true);
     expect(content(host, 'How do I back up my instance?').hasAttribute('hidden')).toBe(false);
+    expect(content(host, 'How do I back up my instance?').hasAttribute('inert')).toBe(false);
     expect(content(host, 'Automations').hasAttribute('inert')).toBe(true);
   });
 });
@@ -628,11 +627,27 @@ describe('CwAccordion on WebKit before Safari 27', () => {
     expect(panel.hasAttribute('hidden')).toBe(false);
   });
 
-  it('still renders closed panels hidden until found on the server', async () => {
-    TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
-    const closed: HTMLElement = await closedPanel(USER_AGENTS['safari265'] ?? '');
+  it('never sets hidden on a panel in Safari 26, from the first render to a fold', async () => {
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(USER_AGENTS['safari265'] ?? '');
+    const changes: string[] = [];
+    const watch: MutationObserver = new MutationObserver((records) => {
+      changes.push(...records.map((record) => record.attributeName ?? ''));
+    });
+    watch.observe(document.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
+    try {
+      const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
+      const host: HTMLElement = document.body.appendChild(fixture.nativeElement as HTMLElement);
+      await fixture.whenStable();
+      trigger(host, 'Can I import from another tool?').click();
+      await fixture.whenStable();
+      trigger(host, 'Can I import from another tool?').click();
+      await fixture.whenStable();
+      host.remove();
+      await Promise.resolve();
 
-    expect(closed.getAttribute('hidden')).toBe('until-found');
-    expect(closed.hasAttribute('inert')).toBe(false);
+      expect(changes).toEqual([]);
+    } finally {
+      watch.disconnect();
+    }
   });
 });
