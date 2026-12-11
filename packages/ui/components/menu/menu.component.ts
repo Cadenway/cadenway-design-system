@@ -1501,6 +1501,11 @@ export class CwMenu {
   private onOutsidePointer(event: MouseEvent): void {
     const state: OpenState | null = this.state();
     if (!state) return;
+    // The release of the secondary button never closes a menu by itself. Where `contextmenu`
+    // fires on the press (Linux, macOS), the `auxclick` of the same right click follows the
+    // opening of a context menu and would close it at once; every right click also fires
+    // `contextmenu`, which closes the menu when it lands outside.
+    if (event.type === 'auxclick' && event.button === 2) return;
     const target: Node | null = _getEventTarget<Node>(event);
     // A click on the trigger element belongs to the trigger, which toggles the menu itself.
     if (state.origin instanceof HTMLElement && target && state.origin.contains(target)) return;

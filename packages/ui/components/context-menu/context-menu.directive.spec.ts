@@ -186,6 +186,32 @@ describe('CwContextMenuTriggerFor', () => {
     expect(component.events()).toEqual(['opened']);
   });
 
+  it('stays open when the right button is released, and closes on a right click elsewhere', async () => {
+    contextMenu(card);
+    await fixture.whenStable();
+    // Linux and macOS fire `contextmenu` on the press: the release comes after the opening.
+    document.body.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, button: 2 }));
+    await fixture.whenStable();
+
+    expect(panel()).not.toBeNull();
+    expect(card.dataset['state']).toBe('open');
+
+    contextMenu(document.body, 400, 300);
+    await fixture.whenStable();
+
+    expect(panel()).toBeNull();
+    expect(component.events()).toEqual(['opened', 'closed']);
+  });
+
+  it('closes on a middle click outside', async () => {
+    contextMenu(card);
+    await fixture.whenStable();
+    document.body.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, button: 1 }));
+    await fixture.whenStable();
+
+    expect(panel()).toBeNull();
+  });
+
   it('gives the targeted object to the menu while it is open', async () => {
     contextMenu(card);
     await fixture.whenStable();
