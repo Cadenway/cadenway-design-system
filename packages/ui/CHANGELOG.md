@@ -1,5 +1,28 @@
 # @cadenway/ui
 
+## 0.33.1
+
+### Patch Changes
+
+- 13afd53: Make the closed sections of `cw-accordion` searchable, like a native `<details>`. A closed panel
+  now carries `hidden="until-found"` instead of `inert`, in the server render too: find in page and
+  text fragment links (`#:~:text=`) reach its text. On a match the browser removes `hidden` and the
+  panel is laid out open at once by its styles, before the browser scrolls to the match and before
+  Angular renders. The section then opens through the accordion's model, so `valueChange` fires and
+  single mode closes the other section. It folds as before when it closes. A closed panel stays out
+  of the tab order and the accessibility tree.
+  
+  - A section the browser revealed before hydration stays open and opens in the model as the page
+    hydrates.
+  - A panel is `inert` while it folds away, then hidden until found.
+  - When a `valueChange` subscriber puts the previous value back (a controlled selection), the matched
+    panel is hidden until found again rather than left revealed under a closed trigger.
+  - A disabled section stays `inert` while closed, so its text cannot be found.
+  - The panel sets no display of its own while `hidden`, so a browser without `hidden="until-found"`
+    hides the server-rendered panel with its own `[hidden]` style until hydration. Once hydrated,
+    such a browser (no `onbeforematch`) keeps the previous behaviour: closed panels are `inert`.
+- c7a26aa: A context menu opened with a right click stays open when the button is released. Where the browser fires `contextmenu` on the press (Chromium and Firefox on Linux and macOS), the `auxclick` of the same click reached the menu, and any popover or dialog below it, after the menu opened and closed them at once. `cw-menu` now stops that one release at the document, before the outside-click listeners of the overlays, for every right-click entry point: the context menu trigger, the row menu of the data table, the card and column menus of the board and the day menu of the calendar view pass their `contextmenu` event in the new `event` open option. The release goes through when the menu was opened without a right click, once the pointer that opened the menu presses again (another pointer in between, even a second pen, changes nothing), when it comes from another pointer, told by its kind and its `pointerId` (attributed by its `pointerup` when `auxclick` does not say; a `contextmenu` that names no pointer is taken for a mouse's, so a pen or a touch releasing first still clicks outside), and once the menu closes or is destroyed, including by a `closed` handler while the menu opens again. A right click elsewhere still closes the menu through its `contextmenu` event, and a middle click outside still closes it. A menu that a `closed` handler destroyed while it opened again stays closed (`isOpen()` reads `false` after `open()`), and the context menu trigger and the data table then no longer mark it open or subscribe to it.
+
 ## 0.33.0
 
 ### Minor Changes
