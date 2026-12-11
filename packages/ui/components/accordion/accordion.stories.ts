@@ -13,7 +13,7 @@ import {
   applicationConfig,
   moduleMetadata,
 } from '@storybook/angular-vite';
-import { expect, userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { CwAccordionContent } from './accordion-content/accordion-content.component';
 import { CwAccordionItem } from './accordion-item/accordion-item.component';
@@ -260,5 +260,115 @@ export const Keyboard: Story = {
     await expect(fields).toHaveFocus();
     // The region is reachable again once open (it fades in over 300 ms).
     await expect(scope.getByRole('region', { name: 'Dependencies' }).closest('[inert]')).toBeNull();
+  },
+};
+
+/**
+ * Function contentOf
+ *
+ * @description
+ * Finds the folding content element (`cw-accordion-content`) controlled by a trigger.
+ *
+ * @param {HTMLElement} trigger - Trigger whose `aria-controls` names the region.
+ *
+ * @returns {HTMLElement} Folding content element of that section.
+ *
+ * @throws {Error} When the trigger controls no region inside a folding content.
+ */
+function contentOf(trigger: HTMLElement): HTMLElement {
+  const id: string = trigger.getAttribute('aria-controls') ?? '';
+  const found: HTMLElement | null =
+    document.getElementById(id)?.closest<HTMLElement>('cw-accordion-content') ?? null;
+  if (!found) throw new Error('Folding content missing');
+  return found;
+}
+
+/**
+ * Closed answers stay searchable: find in page and text fragment links (`#:~:text=`) reach them
+ * through `hidden="until-found"`, and a match (`beforematch`) opens its section at once.
+ */
+export const FindInPage: Story = {
+  render: () => ({
+    template: `
+      <cw-accordion class="w-96" variant="card" value="backup">
+        <cw-accordion-item value="backup">
+          <button cwAccordionTrigger>How do I back up my instance?</button>
+          <cw-accordion-content>
+            <p class="text-pretty text-muted-foreground">An encrypted backup runs every night; start one by hand in Settings › Instance.</p>
+          </cw-accordion-content>
+        </cw-accordion-item>
+        <cw-accordion-item value="import">
+          <button cwAccordionTrigger>Can I import from another tool?</button>
+          <cw-accordion-content>
+            <p class="text-pretty text-muted-foreground">Yes, from a CSV export. <a class="underline" href="#import-guide">Read the import guide</a>.</p>
+          </cw-accordion-content>
+        </cw-accordion-item>
+      </cw-accordion>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: { getByRole(role: string, options?: { name?: string }): HTMLElement } = within(
+      light(canvasElement),
+    );
+    const backup: HTMLElement = scope.getByRole('button', {
+      name: 'How do I back up my instance?',
+    });
+    const importing: HTMLElement = scope.getByRole('button', {
+      name: 'Can I import from another tool?',
+    });
+    const closed: HTMLElement = contentOf(importing);
+    const guide: HTMLAnchorElement | null = closed.querySelector('a');
+    if (!guide) throw new Error('Guide link missing');
+
+    // Closed: searchable, yet neither rendered nor focusable, and not inert (which would hide it
+    // from find in page).
+    await expect(closed).toHaveAttribute('hidden', 'until-found');
+    await expect(closed).not.toHaveAttribute('inert');
+    await expect(getComputedStyle(closed).display).toBe('block');
+    await expect(getComputedStyle(closed).contentVisibility).toBe('hidden');
+    await expect(guide.checkVisibility()).toBe(false);
+    guide.focus();
+    await expect(guide).not.toHaveFocus();
+
+    // On a match the browser fires `beforematch`, removes `hidden`, then scrolls to the match. The
+    // panel must be laid out open in that same task, before Angular renders anything.
+    closed.dispatchEvent(new Event('beforematch', { bubbles: true }));
+    closed.removeAttribute('hidden');
+    const revealed: CSSStyleDeclaration = getComputedStyle(closed);
+    const layout: { display: string; opacity: string; height: number; animations: number } = {
+      display: revealed.display,
+      opacity: revealed.opacity,
+      height: closed.getBoundingClientRect().height,
+      animations: closed.getAnimations().length,
+    };
+    await expect(importing).toHaveAttribute('aria-expanded', 'false');
+    await expect(layout).toEqual({
+      display: 'grid',
+      opacity: '1',
+      height: closed.scrollHeight,
+      animations: 0,
+    });
+    await expect(layout.height).toBeGreaterThan(0);
+
+    // The model then follows: the section opens and the other one closes.
+    await waitFor(() => expect(importing).toHaveAttribute('aria-expanded', 'true'));
+    await expect(backup).toHaveAttribute('aria-expanded', 'false');
+    await expect(closed).not.toHaveAttribute('hidden');
+    await expect(guide.checkVisibility()).toBe(true);
+
+    // The section closed by the match folds away, inert meanwhile, then becomes searchable again.
+    const folded: HTMLElement = contentOf(backup);
+    await waitFor(() => expect(folded).toHaveAttribute('hidden', 'until-found'));
+    await expect(folded).not.toHaveAttribute('inert');
+
+    // The panel sets no display of its own under `hidden`: a browser without `hidden="until-found"`
+    // applies its `[hidden] { display: none }` to the server-rendered panel, as to a plain `hidden`.
+    folded.setAttribute('hidden', '');
+    await expect(getComputedStyle(folded).display).toBe('none');
+    folded.setAttribute('hidden', 'until-found');
+
+    // Opened by a click, a folded section still plays its 300 ms transition.
+    await userEvent.click(backup);
+    await expect(folded).not.toHaveAttribute('hidden');
+    await expect(folded.getAnimations().length).toBeGreaterThan(0);
   },
 };

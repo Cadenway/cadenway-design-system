@@ -60,7 +60,9 @@ function openValues(value: CwAccordionValue): readonly string[] {
  * (default true) lets it close too; `type="multiple"` opens each one on its own. `[(value)]` holds
  * the open section(s) by their `value`: a string or `null` in `single`, a list in `multiple`. The
  * triggers are one tab stop each; ↓ ↑ move between them, Home and End jump to the first and last,
- * skipping disabled sections (CDK `FocusKeyManager`).
+ * skipping disabled sections (CDK `FocusKeyManager`). Closed sections stay searchable like a native
+ * `<details>`: find in page or a text fragment link that matches their text opens them through
+ * `[(value)]` (see `cw-accordion-content`).
  */
 @Component({
   selector: 'cw-accordion',
