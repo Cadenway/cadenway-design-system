@@ -113,20 +113,22 @@ const THEME_TRANSITION_DEFAULT_ORIGIN: string = '50% 100%';
  * Interface ThemeTransitionState
  *
  * @description
- * Theme changes of one document: which call is the latest and which reveal is still running.
+ * Theme changes of one document: the change still waiting for its reveal's update callback and
+ * the reveal that is still running.
  */
 interface ThemeTransitionState {
   // #region Properties
   /**
-   * Property generation
+   * Property pending
    *
    * @description
-   * Number of the latest call. The delayed update callback of an older reveal compares it with
-   * its own and does nothing once a newer change exists, so it cannot bring an older theme back.
+   * Run-once wrapper of the change the browser has not applied yet, or null. A newer call runs it
+   * first, so every change applies in call order (two quick relative toggles both count) and the
+   * late update callback of the skipped reveal finds it already done.
    *
-   * @type {number}
+   * @type {(() => void) | null}
    */
-  generation: number;
+  pending: (() => void) | null;
 
   /**
    * Property transition
@@ -161,8 +163,7 @@ const states: WeakMap<Document, ThemeTransitionState> = new WeakMap<
  * Applies a theme change behind the light and dark switch animation of Cadenway: the new theme is
  * revealed by a circle that grows from `origin` while an 8 px blur clears, over 700 ms (mockup
  * `App.dc.html`, `themeTransition`). `change` performs the change itself, for example setting
- * `data-theme` on the root element; it runs at most once, and the `change` of the latest call
- * always runs.
+ * `data-theme` on the root element; it runs exactly once.
  *
  * With View Transitions (`document.startViewTransition`), `change` runs asynchronously, once the
  * browser has captured the current page, and the root element carries `data-cw-theme-transition`
@@ -175,16 +176,18 @@ const states: WeakMap<Document, ThemeTransitionState> = new WeakMap<
  * A reveal that cannot start (the page is hidden, another transition replaced it) only loses its
  * animation: that rejection is swallowed.
  *
- * A call made while an earlier reveal of the same document is still running skips that reveal,
- * and the earlier `change`, if the browser has not run it yet, is dropped: the latest theme wins
- * whatever order the browser calls the update callbacks in.
+ * Calls on the same document apply their changes in call order. A call made while an earlier
+ * reveal is still running first runs the earlier `change` if the browser has not run it yet, then
+ * skips that reveal: only the latest change animates, and the final state is the result of every
+ * change, so relative updates (`theme.update((dark) => !dark)`) are never lost.
  *
  * @param {Document} document - Document whose theme changes, usually Angular's `DOCUMENT`.
  * @param {() => void} change - Applies the new theme to the document.
  * @param {CwThemeTransitionOptions} options - Origin of the reveal and the application's reduced-motion setting.
  *
- * @returns {Promise<void>} Settles once `change` has run, or has been dropped for a newer call:
- * resolves after it returns, rejects with the error it threw. It does not wait for the animation.
+ * @returns {Promise<void>} Settles once this call's `change` has run: resolves after it returns,
+ * rejects with the error it threw (a thrown non-`Error` value becomes the `cause` of an `Error`).
+ * It does not wait for the animation.
  */
 export function cwThemeTransition(
   document: Document,
@@ -192,9 +195,32 @@ export function cwThemeTransition(
   options: CwThemeTransitionOptions = {},
 ): Promise<void> {
   const root: HTMLElement = document.documentElement;
-  const state: ThemeTransitionState = states.get(document) ?? { generation: 0, transition: null };
+  const state: ThemeTransitionState = states.get(document) ?? { pending: null, transition: null };
   states.set(document, state);
-  const generation: number = ++state.generation;
+
+  let settle: (error?: Error) => void = (): void => undefined;
+  const done: Promise<void> = new Promise<void>((resolve, reject) => {
+    settle = (error?: Error): void => {
+      if (error === undefined) resolve();
+      else reject(error);
+    };
+  });
+  let ran: boolean = false;
+  // The error settles this call's promise rather than escaping: a newer call may be the one that
+  // runs this change, and it must not fail because of it.
+  const run: () => void = (): void => {
+    if (ran) return;
+    ran = true;
+    if (state.pending === run) state.pending = null;
+    try {
+      change();
+      settle();
+    } catch (error: unknown) {
+      settle(error instanceof Error ? error : new Error('Theme change failed', { cause: error }));
+    }
+  };
+
+  state.pending?.();
   const previous: ViewTransition | null = state.transition;
   state.transition = null;
   previous?.skipTransition();
@@ -205,20 +231,16 @@ export function cwThemeTransition(
     ɵprefersReducedMotion(document)
   ) {
     if (previous) root.removeAttribute(THEME_TRANSITION_ATTRIBUTE);
-    // The executor runs synchronously, and a throw in it rejects the promise with that error.
-    return new Promise<void>((resolve) => {
-      change();
-      resolve();
-    });
+    run();
+    return done;
   }
 
   const position: string = options.origin
     ? `${String(options.origin.x)}px ${String(options.origin.y)}px`
     : THEME_TRANSITION_DEFAULT_ORIGIN;
   root.setAttribute(THEME_TRANSITION_ATTRIBUTE, '');
-  const transition: ViewTransition = document.startViewTransition(() => {
-    if (state.generation === generation) change();
-  });
+  state.pending = run;
+  const transition: ViewTransition = document.startViewTransition(run);
   state.transition = transition;
 
   const end: () => void = (): void => {
@@ -242,5 +264,5 @@ export function cwThemeTransition(
       );
     })
     .catch(() => undefined);
-  return transition.updateCallbackDone;
+  return done;
 }

@@ -141,18 +141,22 @@ function fakeTransition(update: () => void): FakeTransition {
 }
 
 /**
- * Function theme
+ * Function toggle
  *
  * @description
- * Returns a change that sets the given theme on the root, as a consumer's change does.
+ * Returns a relative change, as `theme.update((dark) => !dark)` is: it flips `data-theme` from
+ * its current value (light without the attribute) and records its name when it runs.
  *
- * @param {string} value - Theme written to `data-theme`.
+ * @param {string[]} calls - Names of the changes in the order they ran.
+ * @param {string} name - Name recorded for this change.
  *
  * @returns {() => void} Change to pass to `cwThemeTransition`.
  */
-function theme(value: string): () => void {
+function toggle(calls: string[], name: string): () => void {
   return (): void => {
-    document.documentElement.setAttribute('data-theme', value);
+    const root: HTMLElement = document.documentElement;
+    root.setAttribute('data-theme', root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    calls.push(name);
   };
 }
 
@@ -307,37 +311,57 @@ describe('cwThemeTransition', () => {
     );
     expect(failing).toHaveBeenCalledTimes(2);
   });
-  it('keeps a reduced-motion change made while a transition is in flight', async () => {
+  it('applies a reduced-motion toggle made while a transition is in flight after it', async () => {
     const root: HTMLElement = document.documentElement;
+    const calls: string[] = [];
     capture.mode = 'later';
-    const first: Promise<void> = cwThemeTransition(document, theme('dark'));
-    await cwThemeTransition(document, theme('light'), { reducedMotion: true });
-    expect(transitions[0].skipped).toHaveBeenCalledTimes(1);
+    const first: Promise<void> = cwThemeTransition(document, toggle(calls, 'first'));
+    expect(root.hasAttribute('data-cw-theme-transition')).toBe(true);
+    await cwThemeTransition(document, toggle(calls, 'second'), { reducedMotion: true });
+    await first;
+    expect(calls).toEqual(['first', 'second']);
     expect(root.getAttribute('data-theme')).toBe('light');
+    expect(transitions[0].skipped).toHaveBeenCalledTimes(1);
     expect(root.hasAttribute('data-cw-theme-transition')).toBe(false);
     transitions[0].capture();
     transitions[0].finish();
-    await first;
+    await flush();
+    expect(calls).toEqual(['first', 'second']);
     expect(root.getAttribute('data-theme')).toBe('light');
     expect(root.hasAttribute('data-cw-theme-transition')).toBe(false);
   });
 
-  it('keeps the last of two rapid animated changes, whichever callback runs last', async () => {
+  it('applies two rapid animated toggles in call order, once each', async () => {
     const root: HTMLElement = document.documentElement;
-    const second: Mock<() => void> = vi.fn<() => void>(theme('light'));
+    const calls: string[] = [];
     capture.mode = 'later';
-    void cwThemeTransition(document, theme('dark'));
-    void cwThemeTransition(document, second);
+    const first: Promise<void> = cwThemeTransition(document, toggle(calls, 'first'));
+    const second: Promise<void> = cwThemeTransition(document, toggle(calls, 'second'));
+    await first;
+    expect(calls).toEqual(['first']);
     expect(transitions[0].skipped).toHaveBeenCalledTimes(1);
     transitions[1].capture();
     transitions[0].capture();
+    await second;
+    expect(calls).toEqual(['first', 'second']);
     expect(root.getAttribute('data-theme')).toBe('light');
-    expect(second).toHaveBeenCalledTimes(1);
     transitions[0].finish();
     await flush();
     expect(root.hasAttribute('data-cw-theme-transition')).toBe(true);
     transitions[1].finish();
     await flush();
     expect(root.hasAttribute('data-cw-theme-transition')).toBe(false);
+  });
+
+  it('settles the promise of a flushed change with its own error', async () => {
+    capture.mode = 'later';
+    const failing: Promise<void> = cwThemeTransition(document, () => {
+      throw new Error('first');
+    });
+    await expect(cwThemeTransition(document, change, { reducedMotion: true })).resolves.toBe(
+      undefined,
+    );
+    await expect(failing).rejects.toThrow('first');
+    expect(change).toHaveBeenCalledTimes(1);
   });
 });
