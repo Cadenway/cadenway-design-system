@@ -212,7 +212,8 @@ export class CwPriorityIcon {
    * @constructor
    *
    * @description
-   * Schedules the initial morph and cancels its pending frame on destruction.
+   * Schedules the initial morph and cancels its pending frame on destruction. Without animation
+   * frames (a server render), nothing is scheduled and nothing is cancelled.
    */
   public constructor() {
     const view: (Window & typeof globalThis) | null = inject(DOCUMENT).defaultView;
@@ -230,7 +231,7 @@ export class CwPriorityIcon {
       });
     });
     inject(DestroyRef).onDestroy(() => {
-      view?.cancelAnimationFrame(frame);
+      if (frame !== 0) view?.cancelAnimationFrame(frame);
     });
   }
   // #endregion

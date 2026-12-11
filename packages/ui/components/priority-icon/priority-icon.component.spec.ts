@@ -197,6 +197,25 @@ describe('CwPriorityIcon', () => {
     }
   });
 
+  it('is destroyed without error where the window has no animation frames', async () => {
+    const request: unknown = Reflect.get(window, 'requestAnimationFrame');
+    const cancel: unknown = Reflect.get(window, 'cancelAnimationFrame');
+    Reflect.set(window, 'requestAnimationFrame', undefined);
+    Reflect.set(window, 'cancelAnimationFrame', undefined);
+    try {
+      create();
+      fixture.autoDetectChanges();
+      await fixture.whenStable();
+
+      expect(() => {
+        fixture.destroy();
+      }).not.toThrow();
+    } finally {
+      Reflect.set(window, 'requestAnimationFrame', request);
+      Reflect.set(window, 'cancelAnimationFrame', cancel);
+    }
+  });
+
   it('maps the size to its data hook and accepts numbers', async () => {
     create();
     component.size.set(5);
