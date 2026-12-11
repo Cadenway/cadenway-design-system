@@ -2,7 +2,7 @@ import { Location } from '@angular/common';
 import { Component, PLATFORM_ID, signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideCwPhoneSheets } from '@cadenway/ui/core';
-import type { MockInstance } from 'vitest';
+import type { Mock, MockInstance } from 'vitest';
 
 import { CwMenuGroup } from './menu-group/menu-group.component';
 import { CwMenuItemCheckbox } from './menu-item-checkbox/menu-item-checkbox.component';
@@ -1952,5 +1952,44 @@ describe('CwMenu on a phone', () => {
     expect(panel.classList).toContain('in-data-[presentation=sheet]:min-w-0');
     expect(panel.className).not.toMatch(/(^|\s)min-w-\d/);
     fixture.destroy();
+  });
+});
+
+describe('CwMenu destroyed while it opens again', () => {
+  it('holds back no release for a menu that its closed handler destroyed', async () => {
+    const fixture: ComponentFixture<CwMenu> = TestBed.createComponent(CwMenu);
+    fixture.autoDetectChanges();
+    const trigger: HTMLButtonElement = document.createElement('button');
+    document.body.append(trigger);
+    const menu: CwMenu = fixture.componentInstance;
+    menu.open({ origin: trigger, trigger });
+    await fixture.whenStable();
+
+    // The consumer drops the menu as soon as it closes, while `open` closes the first session.
+    menu.closed.subscribe(() => {
+      fixture.destroy();
+    });
+    menu.open({
+      origin: { x: 10, y: 10 },
+      trigger,
+      event: new PointerEvent('contextmenu', { button: 2, pointerType: 'mouse', pointerId: 1 }),
+    });
+
+    const outside: Mock<(event: MouseEvent) => void> = vi.fn<(event: MouseEvent) => void>();
+    document.body.addEventListener('auxclick', outside);
+    document.body.dispatchEvent(
+      new PointerEvent('pointerup', {
+        bubbles: true,
+        button: 2,
+        pointerType: 'mouse',
+        pointerId: 1,
+      }),
+    );
+    document.body.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, button: 2 }));
+    expect(outside).toHaveBeenCalledTimes(1);
+    expect(menus()).toHaveLength(0);
+
+    document.body.removeEventListener('auxclick', outside);
+    trigger.remove();
   });
 });

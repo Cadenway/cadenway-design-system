@@ -6,14 +6,15 @@ import { ɵholdOpeningRelease } from './opening-release';
  * Function rightClick
  *
  * @description
- * Builds the `contextmenu` event of a right click by the given kind of pointer.
+ * Builds the `contextmenu` event of a right click by the given pointer.
  *
  * @param {string} pointerType - Kind of pointer, or an empty string for a plain `MouseEvent`.
+ * @param {number} pointerId - Id of the pointer, for a pointer event.
  * @returns {MouseEvent} The event a menu receives when it opens.
  */
-function rightClick(pointerType: string): MouseEvent {
+function rightClick(pointerType: string, pointerId: number = 1): MouseEvent {
   return pointerType
-    ? new PointerEvent('contextmenu', { button: 2, pointerType })
+    ? new PointerEvent('contextmenu', { button: 2, pointerType, pointerId })
     : new MouseEvent('contextmenu', { button: 2 });
 }
 
@@ -25,12 +26,28 @@ function rightClick(pointerType: string): MouseEvent {
  * without pointer metadata on `auxclick` send them.
  *
  * @param {string} pointerType - Kind of pointer that releases its secondary button.
+ * @param {number} pointerId - Id of that pointer.
  */
-function release(pointerType: string): void {
+function release(pointerType: string, pointerId: number = 1): void {
   document.body.dispatchEvent(
-    new PointerEvent('pointerup', { bubbles: true, button: 2, pointerType }),
+    new PointerEvent('pointerup', { bubbles: true, button: 2, pointerType, pointerId }),
   );
   document.body.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, button: 2 }));
+}
+
+/**
+ * Function press
+ *
+ * @description
+ * Dispatches a secondary-button `pointerdown` of the given pointer.
+ *
+ * @param {string} pointerType - Kind of pointer that presses.
+ * @param {number} pointerId - Id of that pointer.
+ */
+function press(pointerType: string, pointerId: number = 1): void {
+  document.body.dispatchEvent(
+    new PointerEvent('pointerdown', { bubbles: true, button: 2, pointerType, pointerId }),
+  );
 }
 
 describe('ɵholdOpeningRelease', () => {
@@ -81,9 +98,7 @@ describe('ɵholdOpeningRelease', () => {
     expect(outside).not.toHaveBeenCalled();
 
     stop = ɵholdOpeningRelease(document, rightClick('mouse'));
-    document.body.dispatchEvent(
-      new PointerEvent('pointerdown', { bubbles: true, button: 2, pointerType: 'mouse' }),
-    );
+    press('mouse');
     release('mouse');
     expect(outside).toHaveBeenCalledTimes(1);
   });
@@ -95,6 +110,36 @@ describe('ɵholdOpeningRelease', () => {
     const stopped: (() => void) | null = ɵholdOpeningRelease(document, rightClick('mouse'));
     stopped?.();
     release('mouse');
+    expect(outside).toHaveBeenCalledTimes(1);
+  });
+
+  it('tells two pointers of the same kind apart by their id', () => {
+    stop = ɵholdOpeningRelease(document, rightClick('pen', 2));
+    press('pen', 3);
+    release('pen', 3);
+    expect(outside).toHaveBeenCalledTimes(1);
+
+    release('pen', 2);
+    expect(outside).toHaveBeenCalledTimes(1);
+
+    release('pen', 2);
+    expect(outside).toHaveBeenCalledTimes(2);
+  });
+
+  it('ends the wait on a new press of the opening pointer, not of another one of its kind', () => {
+    stop = ɵholdOpeningRelease(document, rightClick('pen', 2));
+    press('pen', 3);
+    press('pen', 2);
+    release('pen', 2);
+    expect(outside).toHaveBeenCalledTimes(1);
+  });
+
+  it('names the opener of a plain contextmenu by the release that follows it', () => {
+    stop = ɵholdOpeningRelease(document, rightClick(''));
+    release('pen', 2);
+    expect(outside).not.toHaveBeenCalled();
+
+    release('mouse', 1);
     expect(outside).toHaveBeenCalledTimes(1);
   });
 });

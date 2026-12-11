@@ -655,6 +655,17 @@ export class CwMenu {
   private stopOpeningRelease: (() => void) | null = null;
 
   /**
+   * Property destroyed
+   *
+   * @description
+   * Set when the menu is destroyed. A consumer can destroy it from a `closed` handler that `open`
+   * runs while it closes the previous session; `open` then stops before installing anything.
+   *
+   * @type {boolean}
+   */
+  private destroyed: boolean = false;
+
+  /**
    * Property directionality
    *
    * @description
@@ -844,6 +855,7 @@ export class CwMenu {
       this.ɵactive.set(this.keyManager.activeItem);
     });
     inject(DestroyRef).onDestroy(() => {
+      this.destroyed = true;
       changes.unsubscribe();
       clearTimeout(this.hoverTimer);
       clearTimeout(this.typeaheadTimer);
@@ -882,6 +894,8 @@ export class CwMenu {
   public open(options: CwMenuOpenOptions): void {
     if (this.inline()) return;
     if (this.state()) this.ɵclose('none');
+    // `closed` ran its handlers, which may have destroyed this menu.
+    if (this.destroyed) return;
     // Still running its closing animation: start again from a clean pane.
     if (this.overlayRef?.hasAttached()) this.detach();
     const parent: CwMenu | null = options.parent ?? null;
@@ -890,6 +904,12 @@ export class CwMenu {
       parent.overlayRef?.updatePosition();
       parent.adoptChild(this);
     } else this.stack.open(this.stacked, options.trigger);
+    // Closing the other menus emitted their `closed`, whose handlers may have destroyed this menu:
+    // take back the registration made after its teardown, and install nothing on its behalf.
+    if (this.destroyed) {
+      this.release(parent);
+      return;
+    }
     // Every right-click entry point (the context-menu directive, a data table row, a board card or
     // column, a calendar day) passes its event here, so the release is held back for each of them.
     this.stopOpeningRelease = options.event
