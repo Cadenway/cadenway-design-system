@@ -557,17 +557,6 @@ export class CwStepper {
   );
 
   /**
-   * Property host
-   * @readonly
-   *
-   * @description
-   * Host element, which must still hold the focus for a replayed key to move it.
-   *
-   * @type {HTMLElement}
-   */
-  private readonly host: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-
-  /**
    * Property keyManager
    * @readonly
    *
@@ -835,7 +824,12 @@ export class CwStepper {
     );
     if (index === -1) return;
     // A key replayed once the user has moved on to another control leaves the focus there.
-    if (!ɵfocusFollowsKey(event, this.host)) return;
+    if (
+      !ɵfocusFollowsKey(event, (element) =>
+        this.buttons().some((button) => button.nativeElement === element),
+      )
+    )
+      return;
     this.keyManager.updateActiveItem(index);
     const rtl: boolean = this.directionality?.value === 'rtl';
     const orientation: 'vertical' | 'horizontal' = this.vertical() ? 'vertical' : 'horizontal';

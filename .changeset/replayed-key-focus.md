@@ -4,7 +4,9 @@
 
 Leave the focus where the user put it when a key pressed before hydration is replayed. A
 navigation key replayed by Angular event replay, or queued by incremental hydration, moves the
-focus only while the focus is still in its group or on its own target. Otherwise:
+focus only while the focus is still on one of the items it navigates (a tab, a radio, a trigger, a
+toolbar item...) or on its own target. A field the user moved to, inside the group (an input in an
+accordion panel or a toolbar) or outside it, keeps the focus. Otherwise:
 
 - Tabs, toggle groups and radio groups still select or activate the item the key reaches, and that
   item becomes the group's Tab stop, but the focus stays on the other control or the page.

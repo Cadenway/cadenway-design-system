@@ -266,6 +266,20 @@ describe('CwToolbar', () => {
     }
   });
 
+  it('leaves the focus on its own field when a key queued before hydration replays', () => {
+    const filter: HTMLButtonElement = button(host, 'Filter');
+    filter.focus();
+    const search: HTMLInputElement | null = host.querySelector<HTMLInputElement>(
+      'input[aria-label="Search the list"]',
+    );
+    search?.focus();
+    expect(document.activeElement).toBe(search);
+
+    queued(filter, 'ArrowRight', 39);
+
+    expect(document.activeElement).toBe(search);
+  });
+
   it('keeps the last focused control as the Tab stop', async () => {
     button(host, 'Group').focus();
     await fixture.whenStable();

@@ -325,7 +325,7 @@ export class CwTabsList {
    *
    * @description
    * Tells the items' focus adapters to leave the focus where it is: true while a key replayed after
-   * hydration navigates and the focus has left the group (`ɵReplayedKeyStart.navigate`).
+   * hydration navigates and the focus is on none of the items (`ɵReplayedKeyStart.navigate`).
    * @internal
    *
    * @returns {boolean} True when the key manager must not focus the item it reaches.
@@ -368,14 +368,14 @@ export class CwTabsList {
    * @description
    * Moves focus and optionally activates a tab for keyboard navigation, then cancels the key's
    * default scrolling. A key replayed by Angular event replay (pressed before hydration) is handled
-   * the same way, without that cancellation, and moves the focus only while it is in the list. Once
+   * the same way, without that cancellation, and moves the focus only while it is on a tab. Once
    * the user has moved on, a replayed key does not follow a link tab, and a button tab it activates
    * hands the focus to its panel when the panel that held the focus is hidden.
    *
    * @param {KeyboardEvent} event - Keyboard event from the tab list.
    */
   protected onKeydown(event: KeyboardEvent): void {
-    const follows: boolean = ɵfocusFollowsKey(event, this.host);
+    const follows: boolean = ɵfocusFollowsKey(event, (element) => this.isTab(element));
     // Following a link for a key replayed once the user has moved on would take them away from
     // what they are doing: the key is dropped, and the chain of replayed keys with it.
     if (!follows && this.isNav()) {
@@ -391,8 +391,10 @@ export class CwTabsList {
     if (start) this.keyManager.updateActiveItem(start.keyOption);
     const before: FocusableOption | null = this.keyManager.activeItem;
     // A key replayed once the user has moved on to another control leaves the focus there.
-    const handled: boolean = this.keyStart.navigate(event, this.host, () =>
-      ɵnavigateList(this.keyManager, event, this.orientation(), this.dir?.value === 'rtl'),
+    const handled: boolean = this.keyStart.navigate(
+      event,
+      (element) => this.isTab(element),
+      () => ɵnavigateList(this.keyManager, event, this.orientation(), this.dir?.value === 'rtl'),
     );
     if (!handled) return;
     const after: FocusableOption | null = this.keyManager.activeItem;
@@ -407,6 +409,21 @@ export class CwTabsList {
     this.keyStart.reached(event, reached);
     // After the activation: a key replayed after hydration must still activate (`ɵcancelKey`).
     ɵcancelKey(event);
+  }
+
+  /**
+   * Method isTab
+   * @method isTab
+   *
+   * @description
+   * Tells whether an element is one of these tabs.
+   *
+   * @param {Element} element - Element to check.
+   *
+   * @returns {boolean} True for a tab of this list.
+   */
+  private isTab(element: Element): boolean {
+    return this.root.tabs().some((tab) => tab.element === element);
   }
 
   /**

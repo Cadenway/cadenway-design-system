@@ -4,7 +4,6 @@ import {
   Component,
   computed,
   contentChildren,
-  ElementRef,
   inject,
   Injector,
   input,
@@ -142,17 +141,6 @@ export class CwItemGroup {
   private readonly active: WritableSignal<CwItem | null> = signal<CwItem | null>(null);
 
   /**
-   * Property host
-   * @readonly
-   *
-   * @description
-   * Host element, which must still hold the focus for a replayed key to move it.
-   *
-   * @type {HTMLElement}
-   */
-  private readonly host: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-
-  /**
    * Property keyManager
    * @readonly
    *
@@ -247,7 +235,7 @@ export class CwItemGroup {
     const option: KeyOption | undefined = this.optionOf(event.target);
     if (!option || !['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
     // A key replayed once the user has moved on to another control leaves the focus there.
-    if (!ɵfocusFollowsKey(event, this.host)) return;
+    if (!ɵfocusFollowsKey(event, (element) => this.optionOf(element) !== undefined)) return;
     this.keyManager.updateActiveItem(option);
     const handled: boolean = ɵnavigateList(this.keyManager, event, 'vertical');
     this.active.set(this.keyManager.activeItem?.item ?? null);

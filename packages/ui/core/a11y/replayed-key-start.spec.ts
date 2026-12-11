@@ -121,15 +121,29 @@ describe('ɵReplayedKeyStart', () => {
       const during: boolean[] = [];
       outside.focus();
       key(item, 'queued', (event: KeyboardEvent): void => {
-        expect(start.navigate(event, group, () => during.push(start.holdsFocus))).toBe(1);
+        expect(
+          start.navigate(
+            event,
+            (element) => element === item,
+            () => during.push(start.holdsFocus),
+          ),
+        ).toBe(1);
       });
       item.focus();
       key(item, 'queued', (event: KeyboardEvent): void => {
-        start.navigate(event, group, () => during.push(start.holdsFocus));
+        start.navigate(
+          event,
+          (element) => element === item,
+          () => during.push(start.holdsFocus),
+        );
       });
       outside.focus();
       key(item, 'live', (event: KeyboardEvent): void => {
-        start.navigate(event, group, () => during.push(start.holdsFocus));
+        start.navigate(
+          event,
+          (element) => element === item,
+          () => during.push(start.holdsFocus),
+        );
       });
 
       expect(during).toEqual([true, false, false]);

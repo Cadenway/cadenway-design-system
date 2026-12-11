@@ -613,7 +613,7 @@ export class CwToggleGroup implements FormValueControl<CwToggleGroupValue>, Cont
    *
    * @description
    * Tells the items' focus adapters to leave the focus where it is: true while a key replayed after
-   * hydration navigates and the focus has left the group (`ɵReplayedKeyStart.navigate`).
+   * hydration navigates and the focus is on none of the items (`ɵReplayedKeyStart.navigate`).
    * @internal
    *
    * @returns {boolean} True when the key manager must not focus the item it reaches.
@@ -671,8 +671,10 @@ export class CwToggleGroup implements FormValueControl<CwToggleGroupValue>, Cont
     const orientation: 'horizontal' | 'vertical' =
       this.orientation() === 'vertical' ? 'vertical' : 'horizontal';
     // A key replayed once the user has moved on to another control leaves the focus there.
-    const follows: boolean = ɵfocusFollowsKey(event, this.host);
-    const handled: boolean = this.keyStart.navigate(event, this.host, () =>
+    const isItem: (element: Element) => boolean = (element) =>
+      this.items().some((candidate) => candidate.isHost(element));
+    const follows: boolean = ɵfocusFollowsKey(event, isItem);
+    const handled: boolean = this.keyStart.navigate(event, isItem, () =>
       ɵnavigateList(this.keyManager, event, orientation, this.dir?.value === 'rtl'),
     );
     if (!handled) return;

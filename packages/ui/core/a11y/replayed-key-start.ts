@@ -15,8 +15,8 @@ import { ɵfocusFollowsKey, ɵisReplayedEvent } from './replayed-event';
  * whose target is the same as the previous replayed key's therefore starts from the item that key
  * reached. A live key press clears that memory, and so does anything else that moves the starting
  * point between two keys: a click in the group (`reset`), or the focus landing on another item than
- * the one the chain reached (`moved`). A replayed key moves the focus only while it is still in the
- * group (`navigate`, `holdsFocus`). Shared across the entry points of `@cadenway/ui`; not public
+ * the one the chain reached (`moved`). A replayed key moves the focus only while it is still on one
+ * of the group's items (`navigate`, `holdsFocus`). Shared across the entry points of `@cadenway/ui`; not public
  * API (`ɵ` prefix).
  */
 export class ɵReplayedKeyStart<T> {
@@ -47,7 +47,7 @@ export class ɵReplayedKeyStart<T> {
    *
    * @description
    * Whether the item focus requested by the key manager must be skipped: true while `navigate` runs
-   * a replayed key whose group no longer has the focus. The items' focus adapters read it.
+   * a replayed key while the focus is on none of the group's items. The items' focus adapters read it.
    *
    * @returns {boolean} True when the focus stays where it is.
    */
@@ -85,17 +85,18 @@ export class ɵReplayedKeyStart<T> {
    *
    * @description
    * Runs a key navigation, holding the focus (`holdsFocus`) when the key is replayed and the focus
-   * has left its group (`ɵfocusFollowsKey`): the key manager still moves its active item, and the
-   * caller still selects or activates it, but no item takes the focus from the user's control.
+   * is no longer on one of the group's items (`ɵfocusFollowsKey`): the key manager still moves its
+   * active item, and the caller still selects or activates it, but no item takes the focus from the
+   * user's control.
    *
    * @param {Event} event - Key press being handled.
-   * @param {Element} host - Group the key navigates.
+   * @param {(element: Element) => boolean} isItem - Whether an element is one of the group's items.
    * @param {() => R} move - Navigation to run.
    *
    * @returns {R} What the navigation returns.
    */
-  public navigate<R>(event: Event, host: Element, move: () => R): R {
-    this.holding = !ɵfocusFollowsKey(event, host);
+  public navigate<R>(event: Event, isItem: (element: Element) => boolean, move: () => R): R {
+    this.holding = !ɵfocusFollowsKey(event, isItem);
     try {
       return move();
     } finally {

@@ -3044,7 +3044,11 @@ export class CwTimeline {
     if (!row) return;
     if (['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) {
       // A key replayed once the user has moved on to another control leaves the focus there.
-      if (!ɵfocusFollowsKey(event, this.host)) return;
+      const isRow: (element: Element) => boolean = (element) =>
+        element instanceof HTMLElement &&
+        element.dataset['focusKey'] !== undefined &&
+        this.host.contains(element);
+      if (!ɵfocusFollowsKey(event, isRow)) return;
       const option: RowOption | undefined = this.options().find(
         (candidate) => candidate.key === key,
       );

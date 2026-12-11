@@ -508,7 +508,7 @@ export class CwToolbar implements ToolbarHandle {
     const item: ToolbarItemHandle | undefined = this.itemOf(event.target);
     if (!item) return;
     // A key replayed once the user has moved on to another control leaves the focus there.
-    if (!ɵfocusFollowsKey(event, this.element)) return;
+    if (!ɵfocusFollowsKey(event, (element) => this.itemOf(element) !== undefined)) return;
     this.keyManager.updateActiveItem(item);
     if (ɵnavigateList(this.keyManager, event, 'horizontal', this.directionality?.value === 'rtl')) {
       ɵcancelKey(event);

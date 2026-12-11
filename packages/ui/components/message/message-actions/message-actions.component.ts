@@ -81,7 +81,8 @@ export class CwMessageActions {
     const current: number = controls.findIndex((control) => control === event.target);
     if (current < 0) return;
     // A key replayed once the user has moved on to another control leaves the focus there.
-    if (!ɵfocusFollowsKey(event, this.host)) return;
+    if (!ɵfocusFollowsKey(event, (element) => controls.some((control) => control === element)))
+      return;
     // The buttons are projected by the consumer or drawn by the message: read them from the DOM
     // at each key, wrapped as focusable options for the CDK manager.
     const options: FocusableOption[] = controls.map((control) => ({

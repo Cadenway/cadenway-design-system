@@ -1,7 +1,6 @@
 import { FocusKeyManager } from '@angular/cdk/a11y';
 import {
   Component,
-  ElementRef,
   Injector,
   booleanAttribute,
   computed,
@@ -153,17 +152,6 @@ export class CwAccordion {
   );
 
   /**
-   * Property host
-   * @readonly
-   *
-   * @description
-   * Host element, which must still hold the focus for a replayed key to move it.
-   *
-   * @type {HTMLElement}
-   */
-  private readonly host: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-
-  /**
    * Property keyManager
    * @readonly
    *
@@ -241,7 +229,12 @@ export class CwAccordion {
     );
     if (!trigger || !['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
     // A key replayed once the user has moved on to another control leaves the focus there.
-    if (!ɵfocusFollowsKey(event, this.host)) return;
+    if (
+      !ɵfocusFollowsKey(event, (element) =>
+        this.triggers().some((each) => each.element === element),
+      )
+    )
+      return;
     this.keyManager.updateActiveItem(trigger);
     if (ɵnavigateList(this.keyManager, event, 'vertical')) ɵcancelKey(event);
   }

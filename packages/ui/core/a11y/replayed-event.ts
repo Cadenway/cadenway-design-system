@@ -34,18 +34,22 @@ export function ɵisReplayedEvent(event: Event): boolean {
  *
  * @description
  * Tells whether a navigation key may move the focus. A live key always may. A replayed key (pressed
- * before hydration) may only while the focus is still in its group or on its own target: by the
- * time it is replayed, the user may have moved on to another control, which keeps the focus; the key
- * still selects or activates. Shared across the entry points of `@cadenway/ui`; not public API
- * (`ɵ` prefix).
+ * before hydration) may only while the focus is still on one of the items it navigates or on its
+ * own target: by the time it is replayed, the user may have moved on to another control, inside the
+ * group (a field in an accordion panel, a button in an item) or outside it, which keeps the focus;
+ * the key may still select or activate. Shared across the entry points of `@cadenway/ui`; not
+ * public API (`ɵ` prefix).
  *
  * @param {Event} event - Navigation key being handled.
- * @param {Element} host - Group the key navigates.
+ * @param {(element: Element) => boolean} isItem - Whether an element is one of the items the key
+ *   navigates (the key manager's items).
  *
  * @returns {boolean} True when the key may move the focus.
  */
-export function ɵfocusFollowsKey(event: Event, host: Element): boolean {
+export function ɵfocusFollowsKey(event: Event, isItem: (element: Element) => boolean): boolean {
   if (!ɵisReplayedEvent(event)) return true;
-  const active: Element | null = host.ownerDocument.activeElement;
-  return active !== null && (active === event.target || host.contains(active));
+  const target: EventTarget | null = event.target;
+  if (!(target instanceof Node)) return false;
+  const active: Element | null = (target.ownerDocument ?? document).activeElement;
+  return active !== null && (active === target || isItem(active));
 }

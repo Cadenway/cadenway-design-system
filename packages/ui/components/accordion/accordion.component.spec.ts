@@ -31,7 +31,10 @@ import type { CwAccordionValue } from './accordion.types';
     <cw-accordion type="multiple" [(value)]="sections">
       <cw-accordion-item value="fields">
         <button cwAccordionTrigger>Custom fields</button>
-        <cw-accordion-content>Client: City of Lyon</cw-accordion-content>
+        <cw-accordion-content>
+          Client: City of Lyon
+          <input aria-label="Client" />
+        </cw-accordion-content>
       </cw-accordion-item>
       <cw-accordion-item value="auto" disabled>
         <button cwAccordionTrigger>Automations</button>
@@ -268,5 +271,22 @@ describe('CwAccordion', () => {
     } finally {
       outside.remove();
     }
+  });
+
+  it('leaves the focus on a field of an open panel when a key queued before hydration replays', async () => {
+    fixture.componentInstance.sections.set(['fields']);
+    await fixture.whenStable();
+    const fields: HTMLButtonElement = trigger(host, 'Custom fields');
+    fields.focus();
+    const client: HTMLInputElement | null = host.querySelector<HTMLInputElement>(
+      'input[aria-label="Client"]',
+    );
+    client?.focus();
+    expect(document.activeElement).toBe(client);
+
+    queued(fields, 'ArrowDown', 40);
+    await fixture.whenStable();
+
+    expect(document.activeElement).toBe(client);
   });
 });

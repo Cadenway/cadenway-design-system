@@ -280,7 +280,8 @@ export class CwDataTableBulkBar {
     const current: number = buttons.findIndex((button) => button.element === event.target);
     if (current < 0) return;
     // A key replayed once the user has moved on to another control leaves the focus there.
-    if (!ɵfocusFollowsKey(event, this.host)) return;
+    if (!ɵfocusFollowsKey(event, (element) => buttons.some((button) => button.element === element)))
+      return;
     const manager: FocusKeyManager<FocusableButton> = new FocusKeyManager<FocusableButton>(
       buttons,
     ).withWrap();
