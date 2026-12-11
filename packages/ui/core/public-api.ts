@@ -8,7 +8,11 @@
 export { CwRipple } from './motion/ripple.directive';
 export { CwSwap } from './motion/swap.directive';
 export { cwThemeTransition } from './motion/theme-transition';
-export type { CwThemeTransitionOptions, CwThemeTransitionOrigin } from './motion/theme-transition';
+export type {
+  CwThemeChange,
+  CwThemeTransitionOptions,
+  CwThemeTransitionOrigin,
+} from './motion/theme-transition';
 export { ɵafterExitAnimation } from './motion/exit-animation';
 export type { ɵExitAnimationOptions } from './motion/exit-animation';
 export { ɵenterDelay } from './motion/enter-delay';

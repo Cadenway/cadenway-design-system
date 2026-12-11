@@ -94,11 +94,11 @@ const capture: { mode: 'now' | 'later' } = { mode: 'now' };
  * @description
  * Returns a transition whose update callback, `ready` and `finished` the test drives.
  *
- * @param {() => void} update - Update callback given to `startViewTransition`.
+ * @param {ViewTransitionUpdateCallback} update - Update callback given to `startViewTransition`.
  *
  * @returns {FakeTransition} The transition and the functions that drive it.
  */
-function fakeTransition(update: () => void): FakeTransition {
+function fakeTransition(update: ViewTransitionUpdateCallback): FakeTransition {
   let settleReady: (reason?: Error) => void = (): void => undefined;
   let finish: () => void = (): void => undefined;
   let updated: (reason?: Error) => void = (): void => undefined;
@@ -122,8 +122,14 @@ function fakeTransition(update: () => void): FakeTransition {
     if (captured) return;
     captured = true;
     try {
-      update();
-      updated();
+      void Promise.resolve(update()).then(
+        () => {
+          updated();
+        },
+        (error: unknown) => {
+          updated(error as Error);
+        },
+      );
     } catch (error: unknown) {
       updated(error as Error);
     }
@@ -161,6 +167,30 @@ function toggle(calls: string[], name: string): () => void {
 }
 
 /**
+ * Function named
+ *
+ * @description
+ * Returns an absolute change that sets `data-theme` to its name and records that name.
+ *
+ * @param {string[]} calls - Names of the changes in the order they ran.
+ * @param {string} name - Theme set and name recorded.
+ * @param {() => void} then - Runs after the change, to request another theme from inside it.
+ *
+ * @returns {() => void} Change to pass to `cwThemeTransition`.
+ */
+function named(
+  calls: string[],
+  name: string,
+  then: () => void = (): void => undefined,
+): () => void {
+  return (): void => {
+    document.documentElement.setAttribute('data-theme', name);
+    calls.push(name);
+    then();
+  };
+}
+
+/**
  * Function flush
  *
  * @description
@@ -192,14 +222,14 @@ function stubReducedMotion(reduce: boolean): void {
 }
 
 describe('cwThemeTransition', () => {
-  let start: Mock<(update: () => void) => ViewTransition>;
+  let start: Mock<(update: ViewTransitionUpdateCallback) => ViewTransition>;
   let animate: Mock<
     (keyframes: PropertyIndexedKeyframes, options: KeyframeAnimationOptions) => Animation
   >;
   let change: Mock<() => void>;
 
   beforeEach(() => {
-    start = vi.fn((update: () => void): ViewTransition => {
+    start = vi.fn((update: ViewTransitionUpdateCallback): ViewTransition => {
       const fake: FakeTransition = fakeTransition(update);
       transitions.push(fake);
       return fake.transition;
@@ -363,5 +393,88 @@ describe('cwThemeTransition', () => {
     );
     await expect(failing).rejects.toThrow('first');
     expect(change).toHaveBeenCalledTimes(1);
+  });
+  it('runs a theme requested from inside a flushed change after the calls made before it', async () => {
+    const calls: string[] = [];
+    capture.mode = 'later';
+    void cwThemeTransition(
+      document,
+      named(calls, 'a', () => {
+        void cwThemeTransition(document, named(calls, 'c'), { reducedMotion: true });
+      }),
+    );
+    await cwThemeTransition(document, named(calls, 'b'), { reducedMotion: true });
+    await flush();
+    expect(calls).toEqual(['a', 'b', 'c']);
+    expect(document.documentElement.getAttribute('data-theme')).toBe('c');
+  });
+
+  it('runs a theme requested from inside an update callback after it, with its own reveal', async () => {
+    const calls: string[] = [];
+    capture.mode = 'later';
+    void cwThemeTransition(
+      document,
+      named(calls, 'a', () => {
+        void cwThemeTransition(document, named(calls, 'c'));
+      }),
+    );
+    transitions[0].capture();
+    expect(calls).toEqual(['a']);
+    expect(transitions).toHaveLength(2);
+    transitions[1].capture();
+    await flush();
+    expect(calls).toEqual(['a', 'c']);
+    expect(document.documentElement.getAttribute('data-theme')).toBe('c');
+  });
+
+  it('captures the new view only once an asynchronous change resolves, and waits for it', async () => {
+    const calls: string[] = [];
+    let rendered: () => void = (): void => undefined;
+    const updated: Mock<() => void> = vi.fn<() => void>();
+    capture.mode = 'later';
+    const first: Promise<void> = cwThemeTransition(
+      document,
+      () =>
+        new Promise<void>((resolve) => {
+          calls.push('a');
+          rendered = resolve;
+        }),
+    );
+    transitions[0].capture();
+    void transitions[0].transition.updateCallbackDone.then(updated);
+    const second: Promise<void> = cwThemeTransition(document, named(calls, 'b'), {
+      reducedMotion: true,
+    });
+    await flush();
+    expect(updated).not.toHaveBeenCalled();
+    expect(calls).toEqual(['a']);
+    rendered();
+    await first;
+    await second;
+    await flush();
+    expect(updated).toHaveBeenCalledTimes(1);
+    expect(calls).toEqual(['a', 'b']);
+  });
+
+  it('waits for an asynchronous change without View Transitions and rejects with its error', async () => {
+    Reflect.deleteProperty(document, 'startViewTransition');
+    let rendered: () => void = (): void => undefined;
+    const settled: Mock<() => void> = vi.fn<() => void>();
+    const done: Promise<void> = cwThemeTransition(
+      document,
+      () =>
+        new Promise<void>((resolve) => {
+          rendered = resolve;
+        }),
+    );
+    void done.then(settled);
+    await flush();
+    expect(settled).not.toHaveBeenCalled();
+    rendered();
+    await done;
+    expect(settled).toHaveBeenCalledTimes(1);
+    await expect(
+      cwThemeTransition(document, () => Promise.reject(new Error('async'))),
+    ).rejects.toThrow('async');
   });
 });
