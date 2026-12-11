@@ -6700,7 +6700,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
     if (!menu) return;
     // Opening again (another point, another row) closes the previous session first. Its `closed`
     // handlers may destroy the menu, which then stays closed: no row marked, no subscription.
-    const opened: boolean = menu.open({
+    menu.open({
       origin: point,
       trigger,
       focus,
@@ -6708,7 +6708,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
       data: entry.row,
       event,
     });
-    if (!opened) return;
+    if (!menu.isOpen()) return;
     this.menuRow.set(entry.key);
     this.menuClosing?.unsubscribe();
     this.menuClosing = menu.closed.subscribe(() => {

@@ -376,7 +376,7 @@ export class CwContextMenuTriggerFor {
     const menu: CwMenu = this.cwContextMenuTriggerFor();
     // Opening again (another point, another row) closes the previous session first. Its `closed`
     // handlers may destroy the menu, which then stays closed: no open state, no subscription.
-    const opened: boolean = menu.open({
+    menu.open({
       origin: point,
       trigger,
       focus,
@@ -384,7 +384,7 @@ export class CwContextMenuTriggerFor {
       data: this.cwContextMenuData(),
       event,
     });
-    if (!opened) return;
+    if (!menu.isOpen()) return;
     this.isOpen.set(true);
     this.closing?.unsubscribe();
     this.closing = menu.closed.subscribe(() => {

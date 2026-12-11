@@ -891,16 +891,14 @@ export class CwMenu {
    *
    * Closing the previous session or the other menus runs their `closed` handlers, which may destroy
    * this menu; it then stays closed. A caller that tracks the open state or subscribes to `closed`
-   * does so only when this returns `true`.
+   * reads `isOpen()` after this call and does so only when it is `true`.
    *
    * @param {CwMenuOpenOptions} options - Origin, trigger and opening options for the menu.
-   * @returns {boolean} `true` when the menu is open, `false` when it is inline or was destroyed while
-   * opening.
    */
-  public open(options: CwMenuOpenOptions): boolean {
-    if (this.inline()) return false;
+  public open(options: CwMenuOpenOptions): void {
+    if (this.inline()) return;
     if (this.state()) this.ɵclose('none');
-    if (this.isDestroyed()) return false;
+    if (this.isDestroyed()) return;
     // Still running its closing animation: start again from a clean pane.
     if (this.overlayRef?.hasAttached()) this.detach();
     const parent: CwMenu | null = options.parent ?? null;
@@ -913,7 +911,7 @@ export class CwMenu {
     // take back the registration made after its teardown, and install nothing on its behalf.
     if (this.isDestroyed()) {
       this.release(parent);
-      return false;
+      return;
     }
     // Every right-click entry point (the context-menu directive, a data table row, a board card or
     // column, a calendar day) passes its event here, so the release is held back for each of them.
@@ -985,7 +983,6 @@ export class CwMenu {
         { injector: this.injector },
       );
     }
-    return true;
   }
 
   /**

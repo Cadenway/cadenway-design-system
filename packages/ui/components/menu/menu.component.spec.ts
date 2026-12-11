@@ -1962,19 +1962,20 @@ describe('CwMenu destroyed while it opens again', () => {
     const trigger: HTMLButtonElement = document.createElement('button');
     document.body.append(trigger);
     const menu: CwMenu = fixture.componentInstance;
-    expect(menu.open({ origin: trigger, trigger })).toBe(true);
+    menu.open({ origin: trigger, trigger });
+    expect(menu.isOpen()).toBe(true);
     await fixture.whenStable();
 
     // The consumer drops the menu as soon as it closes, while `open` closes the first session.
     menu.closed.subscribe(() => {
       fixture.destroy();
     });
-    const reopened: boolean = menu.open({
+    menu.open({
       origin: { x: 10, y: 10 },
       trigger,
       event: new PointerEvent('contextmenu', { button: 2, pointerType: 'mouse', pointerId: 1 }),
     });
-    expect(reopened).toBe(false);
+    expect(menu.isOpen()).toBe(false);
 
     const outside: Mock<(event: MouseEvent) => void> = vi.fn<(event: MouseEvent) => void>();
     document.body.addEventListener('auxclick', outside);
