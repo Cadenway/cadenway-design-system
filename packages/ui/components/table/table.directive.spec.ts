@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, PLATFORM_ID } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
 
 import { CwTableBody } from './table-body/table-body.directive';
@@ -122,5 +122,78 @@ describe('CwTable', () => {
       (cell) => cell.textContent.trim() === 'No time logged this week.',
     );
     expect(empty?.colSpan).toBe(3);
+  });
+});
+
+/**
+ * Class ContainerHost
+ * @class ContainerHost
+ *
+ * @description
+ * Test host with a single scrolling frame around a small table.
+ */
+@Component({
+  imports: [CwTable, CwTableBody, CwTableCell, CwTableContainer, CwTableRow],
+  template: `
+    <cw-table-container>
+      <table cwTable aria-label="Releases">
+        <tbody cwTableBody>
+          <tr cwTableRow>
+            <td cwTableCell>1.4.0</td>
+          </tr>
+        </tbody>
+      </table>
+    </cw-table-container>
+  `,
+})
+class ContainerHost {}
+
+describe('CwTableContainer tab stop', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  /**
+   * Function renderFrame
+   *
+   * @description
+   * Renders the container host and returns its scrolling frame once stable.
+   *
+   * @returns {Promise<HTMLElement>} The `cw-table-container` element.
+   *
+   * @throws {Error} When the frame is missing.
+   */
+  async function renderFrame(): Promise<HTMLElement> {
+    const fixture: ComponentFixture<ContainerHost> = TestBed.createComponent(ContainerHost);
+    fixture.autoDetectChanges();
+    await fixture.whenStable();
+    const frame: HTMLElement | null = (fixture.nativeElement as HTMLElement).querySelector(
+      'cw-table-container',
+    );
+    if (!frame) throw new Error('Table container missing');
+    return frame;
+  }
+
+  it('is focusable in server rendering, before any measurement', async () => {
+    TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
+    const frame: HTMLElement = await renderFrame();
+
+    expect(frame.getAttribute('tabindex')).toBe('0');
+  });
+
+  it('leaves the tab order once measured as fitting', async () => {
+    vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(320);
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(320);
+    const frame: HTMLElement = await renderFrame();
+
+    expect(frame.hasAttribute('tabindex')).toBe(false);
+  });
+
+  it('stays focusable once measured as overflowing', async () => {
+    vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(640);
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(320);
+    const frame: HTMLElement = await renderFrame();
+
+    expect(frame.getAttribute('tabindex')).toBe('0');
   });
 });
