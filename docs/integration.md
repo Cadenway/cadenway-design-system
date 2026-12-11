@@ -18,6 +18,18 @@ Source: `cw-tokens-and-theme` ([Claude](../.claude/skills/cw-tokens-and-theme/SK
 - Primary action `bg-foreground text-background`; amethyst (`primary`) as text, icon or focus ring only; hover `bg-accent`, selection `bg-selected`.
 - Plus the mockup's 8 hues (cornaline, indigo, azur, lagon, olive, rose, fuchsia, ardoise), absent from the artifact.
 - The integration guide's color table and the mockup's compiled `app.css` predate tokens version 17: the artifact wins.
+- Light and dark switch: call `cwThemeTransition(document, change, { origin, reducedMotion })` from `@cadenway/ui/core`, where `change` sets `data-theme`. It reveals the new theme by a circle growing from `origin` (viewport pixels, bottom center by default) with an 8 px blur that clears, in 700 ms on `cubic-bezier(0.4, 0, 0.2, 1)` (mockup `App.dc.html`, `themeTransition`). Without View Transitions, on the server, or with reduced motion (`reducedMotion`, `prefers-reduced-motion: reduce` or `data-reduced-motion`), `change` runs at once. `change` applies its effect synchronously and may return a promise only to say when the new theme is rendered: the browser captures the new view once it resolves, so an Angular change that sets a signal resolves it after the next render (`afterNextRender` with the injector), while a change that sets the root attribute itself can stay synchronous. Changes start once each, in call order, the next one as soon as the synchronous part of the previous one has returned, and only the latest one animates. A call made during the synchronous part of a change is rejected at once with an `Error` and changes nothing: apply the new theme in the same change. A call from the change's asynchronous part queues like any other. It needs `@import '@cadenway/tokens/theme.css'` (tokens 0.6.0 or later), whose rules stop the default cross-fade of the root snapshots while the root carries `data-cw-theme-transition`.
+
+```ts
+import { DOCUMENT, inject } from '@angular/core';
+import { cwThemeTransition } from '@cadenway/ui/core';
+
+const document: Document = inject(DOCUMENT);
+const toggle = (event: MouseEvent, theme: 'light' | 'dark'): Promise<void> =>
+  cwThemeTransition(document, () => document.documentElement.setAttribute('data-theme', theme), {
+    origin: { x: event.clientX, y: event.clientY },
+  });
+```
 
 ## Texts and locale
 

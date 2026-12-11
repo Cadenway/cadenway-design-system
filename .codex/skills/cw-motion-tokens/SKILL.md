@@ -23,7 +23,7 @@ bounce, reveal by mask and blur.
 | Select label that changes | `CwSwap`: 6 px slide up, fade, 3 px blur | 280 ms, `cubic-bezier(.2, .9, .25, 1)` |
 | Task moving to another group | `row-out` then `row-in`, 460 ms after the click | 240 / 460 ms |
 | Status and priority icons | layer morphs; delays 0.12 to 0.26 s (status), 60 and 120 ms (priority bars) | `ease-snap` and `--ease-spring` (`linear()` spring of the mockup) |
-| Light / dark switch | View Transition, circle from the button, 8 px blur | 700 ms |
+| Light / dark switch | `cwThemeTransition` (`@cadenway/ui/core`): View Transition, circle from the button, 8 px blur | 700 ms, `cubic-bezier(0.4, 0, 0.2, 1)` |
 | Stacked toasts | folded stack (−8 px, 96 % per rank), unfolds on hover | 300 ms, `ease-snap` |
 
 - Animate `transform` and `opacity` only; a shadow changes level at once.

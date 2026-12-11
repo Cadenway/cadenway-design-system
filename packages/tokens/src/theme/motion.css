@@ -225,3 +225,14 @@
     }
   }
 }
+
+/* Light and dark switch (mockup `App.dc.html`, `themeTransition`, and `styles/app.css`,
+   `html[data-cw-vt=circle-blur]`): `cwThemeTransition` from `@cadenway/ui/core` marks the root with
+   `data-cw-theme-transition` while the reveal runs and animates the new snapshot itself. These rules
+   remove the default cross-fade under that attribute only, so the old theme stays opaque behind the
+   growing circle, while other view transitions (the router's, the application's) keep their own. */
+:root[data-cw-theme-transition]::view-transition-old(root),
+:root[data-cw-theme-transition]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
