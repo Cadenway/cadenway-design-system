@@ -1,4 +1,10 @@
-import type { CwBadgeLabels, CwBadgeSize, CwBadgeVariant } from './badge.types';
+import type {
+  CwBadgeLabels,
+  CwBadgeShape,
+  CwBadgeSize,
+  CwBadgeTone,
+  CwBadgeVariant,
+} from './badge.types';
 
 /**
  * Constant BADGE_BASE
@@ -35,17 +41,75 @@ export const BADGE_VARIANTS: Record<CwBadgeVariant, string> = {
 };
 
 /**
+ * Constant BADGE_TONES
+ *
+ * @description
+ * Literal classes for each semantic tone; they replace the variant's colours. Success and error sit
+ * on the opaque soft tokens, so their text keeps at least 4.79:1 (light) and 7.56:1 (dark) whatever
+ * the surface below. Balise has no text token and fails as text (1.9:1, Badge sheet), so a warning
+ * keeps ink on a 10 % balise tint, which is also what the mockup's goal pill renders (its
+ * `text-balise-text` class matches no token).
+ *
+ * @type {Record<CwBadgeTone, string>}
+ */
+export const BADGE_TONES: Record<CwBadgeTone, string> = {
+  success: 'border-transparent bg-jade-soft text-jade-text',
+  warning: 'border-transparent bg-balise/10 text-foreground',
+  error: 'border-transparent bg-grenat-soft text-grenat-text',
+};
+
+/**
+ * Constant BADGE_DOTS
+ *
+ * @description
+ * Literal fill of the leading dot for each tone, the vivid hue of the mockup's health pills; a dot
+ * without a tone takes the text colour.
+ *
+ * @type {Record<CwBadgeTone, string>}
+ */
+export const BADGE_DOTS: Record<CwBadgeTone, string> = {
+  success: 'bg-jade',
+  warning: 'bg-balise',
+  error: 'bg-grenat',
+};
+
+/**
+ * Constant BADGE_DOT_BASE
+ *
+ * @description
+ * Literal classes of the leading dot: 6 pixels, round, and 2 pixels more than the badge gap so the
+ * dot stands 6 pixels from the label as in the mockup (`gap-1.5`).
+ *
+ * @type {string}
+ */
+export const BADGE_DOT_BASE: string = 'mr-0.5 size-1.5 shrink-0 rounded-full';
+
+/**
  * Constant BADGE_SIZES
  *
  * @description
- * Literal classes for badge dimensions and icon sizes. The `sm` counter supplies its own radius,
- * as in the Badge sheet preview.
+ * Literal classes for badge dimensions and icon sizes. The radius comes from `BADGE_RADII`.
  *
  * @type {Record<CwBadgeSize, string>}
  */
 export const BADGE_SIZES: Record<CwBadgeSize, string> = {
-  default: 'rounded-md px-2 py-0.5 text-xs [&>svg]:size-3 [&_ng-icon]:[--ng-icon__size:0.75rem]',
+  default: 'px-2 py-0.5 text-xs [&>svg]:size-3 [&_ng-icon]:[--ng-icon__size:0.75rem]',
   sm: 'h-[18px] px-1.5 text-[11px] leading-none [&>svg]:size-2.5 [&_ng-icon]:[--ng-icon__size:0.625rem]',
+};
+
+/**
+ * Constant BADGE_RADII
+ *
+ * @description
+ * Literal radius for each shape and size, kept apart from the sizes so that a pill never carries
+ * two competing radius utilities. The default `sm` badge stays square, as in the Badge sheet
+ * preview, where the counter rounds itself.
+ *
+ * @type {Record<CwBadgeShape, Record<CwBadgeSize, string>>}
+ */
+export const BADGE_RADII: Record<CwBadgeShape, Record<CwBadgeSize, string>> = {
+  default: { default: 'rounded-md', sm: '' },
+  pill: { default: 'rounded-full', sm: 'rounded-full' },
 };
 
 /**

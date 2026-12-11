@@ -68,7 +68,7 @@ tasks beyond the display contracts of `cw-status-icon` and `cw-priority-icon`"):
 | Kbd | `kbd` | `kbd[cwKbd]`, `kbd[cwKbdGroup]`, `cw-shortcut` | `size`: sm, default, lg; `variant`: default, inverse; `keys` (shortcut) | — |
 | Label | `label` | `label[cwLabel]` | — | native |
 | Separator | `separator` | `cw-separator` | `orientation`; `decorative` = true | — |
-| Badge | `badge` | `span`, `a` or `button[cwBadge]`, `cw-status-badge`, `cw-priority-badge` | `variant`: default, secondary, destructive, outline, ghost, link; `size`: default, sm; `status` / `priority` (product keys); `showLabel` | — |
+| Badge | `badge` | `span`, `a` or `button[cwBadge]`, `cw-status-badge`, `cw-priority-badge` | `variant`: default, secondary, destructive, outline, ghost, link; `size`: default, sm; `tone`: success, warning, error (soft tint and readable text, replaces the variant's colours); `shape`: default, pill; `dot` (decorative leading dot, the mockup's goal health pill); `status` / `priority` (product keys); `showLabel` | — |
 | Avatar | `avatar` | `cw-avatar`, `cw-avatar-group`, `button[cwAvatarAdd]` | `name`, `src`, `size`: xs, sm, default, lg; `presence`: online, away, dnd, invisible; group `max` = 3; out `imageError` | — |
 | Skeleton | `skeleton` | `div[cwSkeleton]` | `animation`: pulse, shimmer, none | — |
 | Card | `card` | `cw-card`, `-header`, `-title`, `-description`, `-action`, `-content`, `-footer` | `size`: default, sm; `interactive`; `selected` | — |

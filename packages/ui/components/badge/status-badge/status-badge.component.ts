@@ -9,7 +9,7 @@ import {
 } from '@cadenway/ui/components/status-icon';
 import { CwSwap } from '@cadenway/ui/core';
 
-import { BADGE_BASE, BADGE_SIZES, BADGE_VARIANTS } from '../badge.constants';
+import { BADGE_BASE, BADGE_RADII, BADGE_SIZES, BADGE_VARIANTS } from '../badge.constants';
 import type { CwBadgeSize } from '../badge.types';
 
 /**
@@ -131,7 +131,8 @@ export class CwStatusBadge {
    * @type {Signal<string>}
    */
   protected readonly classes: Signal<string> = computed(
-    () => `${BADGE_BASE} ${BADGE_VARIANTS.outline} ${BADGE_SIZES[this.size()]}`,
+    () =>
+      `${BADGE_BASE} ${BADGE_VARIANTS.outline} ${BADGE_SIZES[this.size()]} ${BADGE_RADII.default[this.size()]}`,
   );
 
   /**

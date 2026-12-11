@@ -65,7 +65,7 @@ export const Variants: Story = {
   }),
 };
 
-/** `default` (22 px) and `sm` (18 px); the counter is `secondary` `sm`, its number doubled for screen readers. */
+/** `default` (22 px) and `sm` (18 px); the counter is a `secondary` `sm` pill, its number doubled for screen readers. */
 export const Sizes: Story = {
   render: () => ({
     template: `
@@ -75,15 +75,63 @@ export const Sizes: Story = {
       </div>
       <div class="mt-3 flex flex-wrap items-center gap-5 text-sm">
         <span class="flex items-center gap-1.5 font-medium">Comments
-          <span cwBadge variant="secondary" size="sm" class="min-w-[18px] rounded-full tabular-nums">
+          <span cwBadge variant="secondary" size="sm" shape="pill" class="min-w-[18px] tabular-nums">
             <span aria-hidden="true">12</span><span class="sr-only">comments</span>
           </span>
         </span>
         <span class="flex items-center gap-1.5">Tasks
-          <span cwBadge variant="secondary" size="sm" class="min-w-[18px] rounded-full tabular-nums">
+          <span cwBadge variant="secondary" size="sm" shape="pill" class="min-w-[18px] tabular-nums">
             <span aria-hidden="true">99+</span><span class="sr-only">more than 99 tasks</span>
           </span>
         </span>
+      </div>`,
+  }),
+};
+
+/** `tone`: success, warning and error, alone, with the leading dot, as pills, small, and clickable. */
+export const Tones: Story = {
+  render: () => ({
+    template: `
+      <div class="flex flex-wrap items-center gap-2">
+        <span cwBadge tone="success">Analysis ready</span>
+        <span cwBadge tone="warning">Changes requested</span>
+        <span cwBadge tone="error">Failed</span>
+      </div>
+      <div class="mt-3 flex flex-wrap items-center gap-2">
+        <span cwBadge tone="success" dot>Ready</span>
+        <span cwBadge tone="warning" dot>Waiting</span>
+        <span cwBadge tone="error" dot>Blocked</span>
+        <span cwBadge variant="outline" dot>Draft</span>
+      </div>
+      <div class="mt-3 flex flex-wrap items-center gap-2">
+        <span cwBadge tone="success" size="sm" shape="pill">Live</span>
+        <span cwBadge tone="error" size="sm" shape="pill">3 errors</span>
+        <a cwBadge tone="success" href="#report">Report</a>
+        <button cwBadge tone="warning">Review</button>
+      </div>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    const scope: HTMLElement = light(canvasElement);
+    const ready: HTMLElement | undefined = Array.from(
+      scope.querySelectorAll<HTMLElement>('[data-tone="success"]'),
+    ).find((badge) => badge.textContent.trim() === 'Ready');
+    await expect(ready?.firstElementChild).toHaveAttribute('aria-hidden', 'true');
+    await expect(within(scope).getByRole('button', { name: 'Review' })).toHaveAttribute(
+      'data-tone',
+      'warning',
+    );
+  },
+};
+
+/** Goal health pills of the mockup (`App.dc.html`, goals): a tone, the leading dot and the pill shape. */
+export const HealthPills: Story = {
+  render: () => ({
+    template: `
+      <div class="flex flex-wrap items-center gap-2">
+        <span cwBadge tone="success" shape="pill" dot>Achieved</span>
+        <span cwBadge tone="success" shape="pill" dot>On track</span>
+        <span cwBadge tone="warning" shape="pill" dot>At risk</span>
+        <span cwBadge tone="error" shape="pill" dot>Behind</span>
       </div>`,
   }),
 };
