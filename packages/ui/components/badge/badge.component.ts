@@ -12,8 +12,19 @@ import {
 } from '@angular/core';
 import { ɵFOCUS } from '@cadenway/ui/core';
 
-import { BADGE_BASE, BADGE_SIZES, BADGE_VARIANTS } from './badge.constants';
-import type { CwBadgeSize, CwBadgeVariant } from './badge.types';
+import {
+  BADGE_DECORATIONS,
+  BADGE_DOT_BASE,
+  BADGE_DOTS,
+  BADGE_LAYOUT,
+  BADGE_RADII,
+  BADGE_SIZES,
+  BADGE_TONE_HOVERS,
+  BADGE_TONES,
+  BADGE_VARIANTS,
+  BADGE_VEIL,
+} from './badge.constants';
+import type { CwBadgeShape, CwBadgeSize, CwBadgeTone, CwBadgeVariant } from './badge.types';
 
 /**
  * Class CwBadge
@@ -28,6 +39,13 @@ import type { CwBadgeSize, CwBadgeVariant } from './badge.types';
  * no type is given. `disabled` is native on `<button>`; on `<a>` it sets `aria-disabled`, removes the
  * link from the tab order and swallows clicks. A counter doubles its number with a visually hidden
  * text (“12 comments”). Listen to the native `(click)`. No animation (sheet, "Motion").
+ *
+ * A badge that reports a state takes a `tone` (`success`, `warning`, `error`): a soft tinted
+ * background and a readable text in both themes replace the variant's colours, and `data-tone`
+ * reflects it. `dot` adds a small decorative dot before the label, in the tone's vivid hue, and
+ * `shape="pill"` rounds the ends; together they draw the goal health pill of the mockup
+ * (`App.dc.html`, goals). The dot is hidden from assistive technologies: the label carries the
+ * meaning.
  */
 @Component({
   selector: 'span[cwBadge], a[cwBadge], button[cwBadge]',
@@ -39,6 +57,8 @@ import type { CwBadgeSize, CwBadgeVariant } from './badge.types';
     '[attr.tabindex]': 'isLink && disabled() ? -1 : null',
     '[attr.data-variant]': 'variant()',
     '[attr.data-size]': 'size()',
+    '[attr.data-tone]': 'tone()',
+    '[attr.data-shape]': 'shape()',
   },
   templateUrl: './badge.component.html',
 })
@@ -67,6 +87,48 @@ export class CwBadge {
    * @default 'default'
    */
   public readonly size: InputSignal<CwBadgeSize> = input<CwBadgeSize>('default');
+
+  /**
+   * Property tone
+   * @readonly
+   *
+   * @description
+   * Input giving the badge a semantic colour; when set, its tinted background and text replace the
+   * variant's colours and border, while the variant's other styling (the `link` underline) stays.
+   * On a link or a button the hover cue is a border in the tone's hue instead of the veil. Null keeps
+   * the variant's appearance.
+   *
+   * @type {InputSignal<CwBadgeTone | null>}
+   * @default null
+   */
+  public readonly tone: InputSignal<CwBadgeTone | null> = input<CwBadgeTone | null>(null);
+
+  /**
+   * Property shape
+   * @readonly
+   *
+   * @description
+   * Input selecting the corners: the size's radius by default, fully rounded ends for `pill`.
+   *
+   * @type {InputSignal<CwBadgeShape>}
+   * @default 'default'
+   */
+  public readonly shape: InputSignal<CwBadgeShape> = input<CwBadgeShape>('default');
+
+  /**
+   * Property dot
+   * @readonly
+   *
+   * @description
+   * Input adding a 6 pixel decorative dot before the label, filled with the tone's hue or, without
+   * a tone, with the text colour. It is `aria-hidden`.
+   *
+   * @type {InputSignalWithTransform<boolean, unknown>}
+   * @default false
+   */
+  public readonly dot: InputSignalWithTransform<boolean, unknown> = input(false, {
+    transform: booleanAttribute,
+  });
 
   /**
    * Property disabled
@@ -133,13 +195,44 @@ export class CwBadge {
    * @readonly
    *
    * @description
-   * Computed appearance and size classes, including a focus ring for interactive hosts.
+   * Computed appearance, size and shape classes, including a focus ring for interactive hosts. A
+   * tone replaces the variant's colour classes rather than adding to them, so that no two
+   * background or text utilities compete, and swaps the hover veil for a border in its hue so the
+   * text keeps its contrast on hover.
    *
    * @type {Signal<string>}
    */
   protected readonly classes: Signal<string> = computed(() => {
-    const focus: string = this.isButton || this.isLink ? ` ${ɵFOCUS}` : '';
-    return `${BADGE_BASE} ${BADGE_VARIANTS[this.variant()]} ${BADGE_SIZES[this.size()]}${focus}`;
+    const tone: CwBadgeTone | null = this.tone();
+    const variant: CwBadgeVariant = this.variant();
+    const colours: string = tone ? BADGE_TONES[tone] : BADGE_VARIANTS[variant];
+    const hover: string = tone ? BADGE_TONE_HOVERS[tone] : BADGE_VEIL;
+    const radius: string = BADGE_RADII[this.shape()][this.size()];
+    return [
+      BADGE_LAYOUT,
+      hover,
+      colours,
+      BADGE_DECORATIONS[variant],
+      BADGE_SIZES[this.size()],
+      radius,
+      this.isButton || this.isLink ? ɵFOCUS : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
+  });
+
+  /**
+   * Property dotClasses
+   * @readonly
+   *
+   * @description
+   * Computed classes of the leading dot: the tone's hue, or the text colour without a tone.
+   *
+   * @type {Signal<string>}
+   */
+  protected readonly dotClasses: Signal<string> = computed(() => {
+    const tone: CwBadgeTone | null = this.tone();
+    return `${BADGE_DOT_BASE} ${tone ? BADGE_DOTS[tone] : 'bg-current'}`;
   });
   // #endregion
 
