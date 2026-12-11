@@ -492,5 +492,23 @@ export class CwRadioGroupItem {
   public isControl(target: EventTarget | null): boolean {
     return !!target && this.control()?.nativeElement === target;
   }
+
+  /**
+   * Method contains
+   * @method contains
+   *
+   * @description
+   * Checks whether an event target is this option's radio control or lies inside it, so the group
+   * can resolve the option a click replayed after hydration was made on.
+   * @internal
+   *
+   * @param {EventTarget | null} target - Target of the click.
+   *
+   * @returns {boolean} Whether the target is in this option's radio control.
+   */
+  public contains(target: EventTarget | null): boolean {
+    const control: HTMLButtonElement | undefined = this.control()?.nativeElement;
+    return !!control && target instanceof Node && control.contains(target);
+  }
   // #endregion
 }

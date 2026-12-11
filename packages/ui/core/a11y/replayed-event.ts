@@ -33,9 +33,9 @@ export function ɵisReplayedEvent(event: Event): boolean {
  * Function ɵfocusFollowsKey
  *
  * @description
- * Tells whether a navigation key may move the focus. A live key always may. A replayed key (pressed
- * before hydration) may only while the focus is still on one of the items it navigates or on its
- * own target: by the time it is replayed, the user may have moved on to another control, inside the
+ * Tells whether a navigation key, or a click on an item, may move the focus. A live event always
+ * may. A replayed one (made before hydration) may only while the focus is still on one of the items
+ * of its group or on its own target: by the time it is replayed, the user may have moved on to another control, inside the
  * group (a field in an accordion panel, a button in an item) or outside it, which keeps the focus;
  * the key may still select or activate. Shared across the entry points of `@cadenway/ui`; not
  * public API (`ɵ` prefix).

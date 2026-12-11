@@ -13,7 +13,13 @@ import {
 } from '@angular/core';
 import { FocusKeyManager, type FocusableOption } from '@angular/cdk/a11y';
 import { Directionality } from '@angular/cdk/bidi';
-import { ɵcancelKey, ɵfocusFollowsKey, ɵnavigateList, ɵReplayedKeyStart } from '@cadenway/ui/core';
+import {
+  ɵcancelKey,
+  ɵfocusFollowsKey,
+  ɵisReplayedEvent,
+  ɵnavigateList,
+  ɵReplayedKeyStart,
+} from '@cadenway/ui/core';
 
 import type { CwTab } from '../tab/tab.component';
 import type { CwTabPanel } from '../tab-panel/tab-panel.component';
@@ -93,7 +99,7 @@ const INDICATORS: Record<CwTabsLayout, string> = {
     '[attr.aria-orientation]': 'isNav() ? null : orientation()',
     '[attr.data-orientation]': 'orientation()',
     '(keydown)': 'onKeydown($event)',
-    '(click)': 'onClick()',
+    '(click)': 'onClick($event)',
   },
   templateUrl: './tabs-list.component.html',
 })
@@ -355,10 +361,28 @@ export class CwTabsList {
    *
    * @description
    * Ends the chain of replayed keys: a click selects outside the key navigation, so the next key
-   * starts from the item it was pressed on.
+   * starts from the item it was pressed on. A click replayed after hydration also gives its tab
+   * the focus while the focus is still on one of the group's tabs (a replayed key may have moved
+   * it there), so the selection, the focus and the Tab stop agree; a focus elsewhere stays put,
+   * except in a panel the click hides, which hands the focus to the panel it shows, as for keys.
+   *
+   * @param {MouseEvent} event - Click in the group.
    */
-  protected onClick(): void {
+  protected onClick(event: MouseEvent): void {
     this.keyStart.reset();
+    if (!ɵisReplayedEvent(event)) return;
+    const target: EventTarget | null = event.target;
+    const tab: CwTab | undefined = this.root
+      .tabs()
+      .find((each) => target instanceof Node && each.element.contains(target));
+    if (!tab || tab.disabled()) return;
+    if (ɵfocusFollowsKey(event, (element) => this.isTab(element))) {
+      tab.focus({ preventScroll: true });
+      return;
+    }
+    // The tab's own click has selected it: the panel holding the focus may be about to hide.
+    const holder: CwTabPanel | undefined = this.focusedPanel();
+    if (holder) this.keepPanelFocus(holder, tab);
   }
 
   /**
