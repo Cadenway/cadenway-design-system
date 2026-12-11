@@ -2,6 +2,7 @@ import { isPlatformBrowser } from '@angular/common';
 import {
   Component,
   DOCUMENT,
+  DestroyRef,
   ElementRef,
   PLATFORM_ID,
   afterNextRender,
@@ -306,6 +307,17 @@ export class CwAccordionContent {
   );
 
   /**
+   * Property revealWatch
+   *
+   * @description
+   * Observer armed by `beforematch` until the browser removes `hidden`, to hide the panel again
+   * when the model kept the section closed; undefined when nothing is watched.
+   *
+   * @type {MutationObserver | undefined}
+   */
+  private revealWatch: MutationObserver | undefined;
+
+  /**
    * Property regionClasses
    * @readonly
    *
@@ -330,6 +342,10 @@ export class CwAccordionContent {
    * @constructor
    */
   public constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      this.revealWatch?.disconnect();
+    });
+
     // The section's inputs are not set while the brick is built: open it after the first render.
     if (this.revealing()) {
       afterNextRender(() => {
@@ -362,7 +378,9 @@ export class CwAccordionContent {
    * @param {Event} event - `beforematch` event fired by the browser.
    */
   protected onBeforeMatch(event: Event): void {
-    if (event.target === this.element) this.reveal();
+    if (event.target !== this.element) return;
+    this.watchReveal();
+    this.reveal();
   }
 
   /**
@@ -377,6 +395,30 @@ export class CwAccordionContent {
    */
   protected onTransitionEnd(event: TransitionEvent): void {
     if (event.target === this.element && event.propertyName === FOLD_PROPERTY) this.collapse();
+  }
+
+  /**
+   * Method watchReveal
+   * @method watchReveal
+   *
+   * @description
+   * Waits for the browser to remove `hidden` after `beforematch`, then puts
+   * `hidden="until-found"` back when the section is still closed: a synchronous `valueChange`
+   * subscriber may restore the previous value (a controlled selection), and Angular then sees no
+   * change to re-apply. A section that opened, or that started folding, is left to its bindings.
+   */
+  private watchReveal(): void {
+    this.revealWatch?.disconnect();
+    const view: (Window & typeof globalThis) | null = this.document.defaultView;
+    if (!view) return;
+    const watch: MutationObserver = new view.MutationObserver(() => {
+      if (this.element.hasAttribute('hidden')) return;
+      watch.disconnect();
+      this.revealWatch = undefined;
+      if (this.untilFound()) this.element.setAttribute('hidden', 'until-found');
+    });
+    watch.observe(this.element, { attributes: true, attributeFilter: ['hidden'] });
+    this.revealWatch = watch;
   }
 
   /**

@@ -395,6 +395,27 @@ describe('CwAccordion searchable panels', () => {
     );
   });
 
+  it('hides the panel again when a value change subscriber keeps the section closed', async () => {
+    const faq: CwAccordion = fixture.debugElement
+      .query(By.directive(CwAccordion))
+      .injector.get(CwAccordion);
+    // A controlled selection: the consumer puts the previous value back as soon as it changes.
+    faq.value.subscribe(() => {
+      faq.value.set('backup');
+    });
+    const matched: HTMLElement = content(host, 'Can I import from another tool?');
+
+    beforeMatch(matched);
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.faq()).toBe('backup');
+    expect(trigger(host, 'Can I import from another tool?').getAttribute('aria-expanded')).toBe(
+      'false',
+    );
+    expect(matched.getAttribute('hidden')).toBe('until-found');
+    expect(content(host, 'How do I back up my instance?').hasAttribute('hidden')).toBe(false);
+  });
+
   it('opens each matched section in multiple mode', async () => {
     beforeMatch(content(host, 'Custom fields'));
     await fixture.whenStable();

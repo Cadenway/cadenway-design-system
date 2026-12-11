@@ -13,6 +13,8 @@ of the tab order and the accessibility tree.
 - A section the browser revealed before hydration stays open and opens in the model as the page
   hydrates.
 - A panel is `inert` while it folds away, then hidden until found.
+- When a `valueChange` subscriber puts the previous value back (a controlled selection), the matched
+  panel is hidden until found again rather than left revealed under a closed trigger.
 - A disabled section stays `inert` while closed, so its text cannot be found.
 - The panel sets no display of its own while `hidden`, so a browser without `hidden="until-found"`
   hides the server-rendered panel with its own `[hidden]` style until hydration. Once hydrated,
