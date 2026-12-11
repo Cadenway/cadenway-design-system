@@ -79,6 +79,39 @@ describe('ɵReplayedKeyStart', () => {
     });
   });
 
+  it('forgets the chain once reset, as a click in the group does', () => {
+    const start: ɵReplayedKeyStart<string> = new ɵReplayedKeyStart<string>();
+    key(first, 'queued', (event: KeyboardEvent): void => {
+      start.startOf(event, 'a');
+      start.reached(event, 'b');
+    });
+
+    start.reset();
+
+    key(first, 'queued', (event: KeyboardEvent): void => {
+      expect(start.startOf(event, 'a')).toBe('a');
+    });
+  });
+
+  it('keeps the chain when the focus lands on the item it reached, and forgets it elsewhere', () => {
+    const start: ɵReplayedKeyStart<string> = new ɵReplayedKeyStart<string>();
+    key(first, 'queued', (event: KeyboardEvent): void => {
+      start.startOf(event, 'a');
+      start.reached(event, 'b');
+    });
+
+    start.moved('b');
+    key(first, 'queued', (event: KeyboardEvent): void => {
+      expect(start.startOf(event, 'a')).toBe('b');
+      start.reached(event, 'c');
+    });
+
+    start.moved('x');
+    key(first, 'queued', (event: KeyboardEvent): void => {
+      expect(start.startOf(event, 'a')).toBe('a');
+    });
+  });
+
   it('forgets the chain on a live key', () => {
     const start: ɵReplayedKeyStart<string> = new ɵReplayedKeyStart<string>();
     key(first, 'queued', (event: KeyboardEvent): void => {

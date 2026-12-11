@@ -138,6 +138,7 @@ const SEGMENTED: string =
     '[attr.data-spacing]': 'spacing()',
     '[attr.data-disabled]': 'isDisabled() ? "" : null',
     '(keydown)': 'onKeydown($event)',
+    '(click)': 'onClick()',
     '(focusout)': 'onFocusOut($event)',
   },
   templateUrl: './toggle-group.component.html',
@@ -617,7 +618,20 @@ export class CwToggleGroup implements FormValueControl<CwToggleGroupValue>, Cont
    */
   public focused(item: CwToggleGroupItem): void {
     this.lastFocused.set(item);
+    this.keyStart.moved(item);
     this.keyManager.updateActiveItem(item.keyOption);
+  }
+
+  /**
+   * Method onClick
+   * @method onClick
+   *
+   * @description
+   * Ends the chain of replayed keys: a click selects outside the key navigation, so the next key
+   * starts from the item it was pressed on.
+   */
+  protected onClick(): void {
+    this.keyStart.reset();
   }
 
   /**

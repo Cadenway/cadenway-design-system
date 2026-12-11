@@ -104,6 +104,21 @@ function queued(target: HTMLElement, key: string, keyCode: number): void {
 }
 
 /**
+ * Function queuedClick
+ *
+ * @description
+ * Delivers a click as incremental hydration hands it over once its `@defer` block hydrated: after
+ * its browser dispatch ended, so its phase reads `Event.NONE` (0).
+ *
+ * @param {HTMLElement} target - Element that was clicked.
+ */
+function queuedClick(target: HTMLElement): void {
+  const event: MouseEvent = new MouseEvent('click', { bubbles: true, cancelable: true });
+  Object.defineProperty(event, 'eventPhase', { value: 0 });
+  target.dispatchEvent(event);
+}
+
+/**
  * Function press
  *
  * @description
@@ -551,6 +566,19 @@ describe('CwRadioGroup', () => {
 
       expect(component.view()).toBe('calendar');
       expect(document.activeElement).toBe(radio(host, 'Calendar'));
+    });
+
+    it('starts a queued key from its option again after a queued click on that option', async () => {
+      // Right, a click on the same option, Right: the click ends the chain of the first key.
+      const list: HTMLButtonElement = radio(host, 'List');
+      list.focus();
+
+      queued(list, 'ArrowRight', 39);
+      queuedClick(list);
+      queued(list, 'ArrowRight', 39);
+      await fixture.whenStable();
+
+      expect(component.view()).toBe('board');
     });
 
     it('applies a key queued by incremental hydration from its option after the focus moved', async () => {

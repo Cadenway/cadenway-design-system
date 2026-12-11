@@ -161,6 +161,21 @@ function queued(target: HTMLElement, key: string): void {
 }
 
 /**
+ * Function queuedClick
+ *
+ * @description
+ * Delivers a click as incremental hydration hands it over once its `@defer` block hydrated: after
+ * its browser dispatch ended, so its phase reads `Event.NONE` (0).
+ *
+ * @param {HTMLElement} target - Element that was clicked.
+ */
+function queuedClick(target: HTMLElement): void {
+  const event: MouseEvent = new MouseEvent('click', { bubbles: true, cancelable: true });
+  Object.defineProperty(event, 'eventPhase', { value: 0 });
+  target.dispatchEvent(event);
+}
+
+/**
  * Class SectionsHost
  *
  * @description
@@ -511,6 +526,19 @@ describe('CwTabs', () => {
 
       expect(fixture.componentInstance.section()).toBe('activity');
       expect(document.activeElement).toBe(byRole(host, 'tab', 'Activity'));
+    });
+
+    it('starts a queued key from its tab again after a queued click on that tab', async () => {
+      // Right, a click on the same tab, Right: the click ends the chain of the first key.
+      const details: HTMLElement = byRole(host, 'tab', 'Details');
+      details.focus();
+
+      queued(details, 'ArrowRight');
+      queuedClick(details);
+      queued(details, 'ArrowRight');
+      await fixture.whenStable();
+
+      expect(fixture.componentInstance.section()).toBe('subtasks');
     });
 
     it('applies a key queued by incremental hydration from its tab after the focus moved', async () => {

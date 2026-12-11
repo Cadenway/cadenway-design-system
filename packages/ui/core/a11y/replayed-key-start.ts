@@ -42,8 +42,10 @@ function isReplayed(event: Event): boolean {
  * the time a key is replayed, the user may have moved the focus elsewhere. Before hydration the
  * focus cannot follow the arrows, so several keys pressed in a row share one target; a replayed key
  * whose target is the same as the previous replayed key's therefore starts from the item that key
- * reached. A live key press clears that memory. Shared across the entry points of `@cadenway/ui`;
- * not public API (`ɵ` prefix).
+ * reached. A live key press clears that memory, and so does anything else that moves the starting
+ * point between two keys: a click in the group (`reset`), or the focus landing on another item than
+ * the one the chain reached (`moved`). Shared across the entry points of `@cadenway/ui`; not public
+ * API (`ɵ` prefix).
  */
 export class ɵReplayedKeyStart<T> {
   // #region Properties
@@ -51,7 +53,8 @@ export class ɵReplayedKeyStart<T> {
    * Property last
    *
    * @description
-   * Target of the previous replayed key and the item it reached, or null after a live key.
+   * Target of the previous replayed key and the item it reached, or null after a live key or an
+   * interruption.
    *
    * @type {{ readonly target: EventTarget | null; readonly reached: T } | null}
    */
@@ -93,6 +96,32 @@ export class ɵReplayedKeyStart<T> {
    */
   public reached(event: Event, item: T | null | undefined): void {
     this.last = isReplayed(event) && item ? { target: event.target, reached: item } : null;
+  }
+
+  /**
+   * Method reset
+   * @method reset
+   *
+   * @description
+   * Ends the chain: called when the group is clicked, since a click (replayed or not) selects or
+   * activates an item outside the key navigation, and the next key starts from its own target.
+   */
+  public reset(): void {
+    this.last = null;
+  }
+
+  /**
+   * Method moved
+   * @method moved
+   *
+   * @description
+   * Ends the chain when the focus lands on another item than the one the chain reached; the focus
+   * a chained key gives to the item it reaches keeps it.
+   *
+   * @param {T | null | undefined} item - Item that received the focus, if any.
+   */
+  public moved(item: T | null | undefined): void {
+    if (this.last && this.last.reached !== item) this.last = null;
   }
   // #endregion
 }

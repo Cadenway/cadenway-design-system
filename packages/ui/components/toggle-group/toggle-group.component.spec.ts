@@ -98,6 +98,21 @@ function queued(target: HTMLElement, key: string, keyCode: number): void {
   target.dispatchEvent(event);
 }
 
+/**
+ * Function queuedClick
+ *
+ * @description
+ * Delivers a click as incremental hydration hands it over once its `@defer` block hydrated: after
+ * its browser dispatch ended, so its phase reads `Event.NONE` (0).
+ *
+ * @param {HTMLElement} target - Element that was clicked.
+ */
+function queuedClick(target: HTMLElement): void {
+  const event: MouseEvent = new MouseEvent('click', { bubbles: true, cancelable: true });
+  Object.defineProperty(event, 'eventPhase', { value: 0 });
+  target.dispatchEvent(event);
+}
+
 // The CDK key manager still reads the legacy `keyCode`, which a synthetic event does not derive.
 /**
  * Constant KEY_CODES
@@ -620,6 +635,20 @@ describe('CwToggleGroup', () => {
 
       expect(component.groupBy()).toBe('status');
       expect(document.activeElement).toBe(status);
+    });
+
+    it('starts a queued key from its item again after a queued click on that item', async () => {
+      // Right, a click on the same item, Right: the click ends the chain of the first key.
+      const groupBy: HTMLElement = group(host, 'Group by');
+      const status: HTMLButtonElement = item(groupBy, 'Status');
+      status.focus();
+
+      queued(status, 'ArrowRight', 39);
+      queuedClick(status);
+      queued(status, 'ArrowRight', 39);
+      await fixture.whenStable();
+
+      expect(component.groupBy()).toBe('assignee');
     });
 
     it('applies a key queued by incremental hydration from its item after the focus moved', async () => {
