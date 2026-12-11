@@ -80,6 +80,30 @@ function replay(target: HTMLElement, key: string, keyCode: number): Mock<() => v
 }
 
 /**
+ * Function queued
+ *
+ * @description
+ * Delivers a key press as incremental hydration hands it over once its `@defer` block hydrated:
+ * the browser dispatched it on the dehydrated markup, then the listener receives that same event
+ * after the dispatch ended. Its phase reads `Event.NONE` (0), not `EventPhase.REPLAY`, and its
+ * `preventDefault` does not throw (`hydrateAndInvokeBlockListeners`, `invokeListeners`).
+ *
+ * @param {HTMLElement} target - Element the key press was pressed on.
+ * @param {string} key - Key pressed.
+ * @param {number} keyCode - Legacy key code the CDK key manager reads.
+ */
+function queued(target: HTMLElement, key: string, keyCode: number): void {
+  const event: KeyboardEvent = new KeyboardEvent('keydown', {
+    key,
+    keyCode,
+    bubbles: true,
+    cancelable: true,
+  });
+  Object.defineProperty(event, 'eventPhase', { value: 0 });
+  target.dispatchEvent(event);
+}
+
+/**
  * Function press
  *
  * @description
@@ -513,6 +537,30 @@ describe('CwRadioGroup', () => {
       await fixture.whenStable();
 
       expect(cancel).not.toHaveBeenCalled();
+      expect(component.view()).toBe('board');
+    });
+
+    it('applies two keys queued by incremental hydration on the same option one after the other', async () => {
+      // Both keys are pressed on the prerendered option, then replayed back to back after hydration.
+      const list: HTMLButtonElement = radio(host, 'List');
+      list.focus();
+
+      queued(list, 'ArrowRight', 39);
+      queued(list, 'ArrowRight', 39);
+      await fixture.whenStable();
+
+      expect(component.view()).toBe('calendar');
+      expect(document.activeElement).toBe(radio(host, 'Calendar'));
+    });
+
+    it('applies a key queued by incremental hydration from its option after the focus moved', async () => {
+      const list: HTMLButtonElement = radio(host, 'List');
+      list.focus();
+      radio(host, 'Calendar').focus();
+
+      queued(list, 'ArrowRight', 39);
+      await fixture.whenStable();
+
       expect(component.view()).toBe('board');
     });
 

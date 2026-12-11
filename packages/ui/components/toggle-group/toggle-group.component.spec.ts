@@ -74,6 +74,30 @@ function replay(target: HTMLElement, key: string, keyCode: number): Mock<() => v
   return cancel;
 }
 
+/**
+ * Function queued
+ *
+ * @description
+ * Delivers a key press as incremental hydration hands it over once its `@defer` block hydrated:
+ * the browser dispatched it on the dehydrated markup, then the listener receives that same event
+ * after the dispatch ended. Its phase reads `Event.NONE` (0), not `EventPhase.REPLAY`, and its
+ * `preventDefault` does not throw (`hydrateAndInvokeBlockListeners`, `invokeListeners`).
+ *
+ * @param {HTMLElement} target - Element the key press was pressed on.
+ * @param {string} key - Key pressed.
+ * @param {number} keyCode - Legacy key code the CDK key manager reads.
+ */
+function queued(target: HTMLElement, key: string, keyCode: number): void {
+  const event: KeyboardEvent = new KeyboardEvent('keydown', {
+    key,
+    keyCode,
+    bubbles: true,
+    cancelable: true,
+  });
+  Object.defineProperty(event, 'eventPhase', { value: 0 });
+  target.dispatchEvent(event);
+}
+
 // The CDK key manager still reads the legacy `keyCode`, which a synthetic event does not derive.
 /**
  * Constant KEY_CODES
@@ -582,6 +606,32 @@ describe('CwToggleGroup', () => {
       replay(status, 'ArrowRight', 39);
       await fixture.whenStable();
       expect(component.groupBy()).toBe('status');
+    });
+
+    it('applies two keys queued by incremental hydration on the same item one after the other', async () => {
+      // Both keys are pressed on the prerendered item, then replayed back to back after hydration.
+      const groupBy: HTMLElement = group(host, 'Group by');
+      const status: HTMLButtonElement = item(groupBy, 'Status');
+      status.focus();
+
+      queued(status, 'ArrowRight', 39);
+      queued(status, 'ArrowRight', 39);
+      await fixture.whenStable();
+
+      expect(component.groupBy()).toBe('status');
+      expect(document.activeElement).toBe(status);
+    });
+
+    it('applies a key queued by incremental hydration from its item after the focus moved', async () => {
+      const groupBy: HTMLElement = group(host, 'Group by');
+      const status: HTMLButtonElement = item(groupBy, 'Status');
+      status.focus();
+      item(groupBy, 'Assignee').focus();
+
+      queued(status, 'ArrowRight', 39);
+      await fixture.whenStable();
+
+      expect(component.groupBy()).toBe('assignee');
     });
 
     it('gives one Tab stop and selects as the arrows move, skipping disabled items', async () => {
