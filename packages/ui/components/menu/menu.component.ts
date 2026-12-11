@@ -858,6 +858,8 @@ export class CwMenu {
       clearTimeout(this.typeaheadTimer);
       this.positionSubscription?.unsubscribe();
       this.stopContentWatch();
+      // Disposing below skips `ɵclose`, which would otherwise drop the document listener.
+      this.forgetOpeningRelease();
       this.release(this.state()?.parent ?? null);
       // Forget the open state first: disposing detaches the pane, which must not emit `closed`.
       this.state.set(null);
