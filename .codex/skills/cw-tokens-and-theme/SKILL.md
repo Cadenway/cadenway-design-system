@@ -30,7 +30,7 @@ Source of truth: the [Design System artifact](https://claude.ai/artifact/Xrfx4cc
 | `focus` | `#7c3aed` | `#a78bfa` | keyboard focus (`ring`, `sidebar-ring`) |
 | `line` | `#1118270b` | `#e6e8ff0c` | separators, cards, menus (`border`) |
 | `line-strong` | `#11182719` | `#e6e8ff18` | field and `outline` button borders (`input`) |
-| `line-control` | `#11182734` | `#e6e8ff2c` | checkbox, radio, switch off |
+| `line-control` | `#11182734` | `#e6e8ff2c` | checkbox and radio borders |
 | `track` | `#1118272d` | `#e6e8ff27` | Progress, Slider, scrollbar thumb |
 | `shadow-contact` | `#11182714` | `#00000073` | short contact shadow |
 | `shadow-ambient` | `#1118270d` | `#00000059` | wide ambient shadow |
@@ -69,7 +69,7 @@ Mockup extension, absent from `tokens.json` (status "In review" and priority "Hi
 - Hover: `hover:bg-accent` on a transparent element, `hover:bg-linear-to-b hover:from-hover
   hover:to-hover` on a filled one; never a solid gray, never a border that appears.
 - Selected, current, open: `bg-selected` (plus `border-foreground/40` on a card or a choice).
-- Small controls (checkbox, radio, switch): border or track `line-control`; checked or on in ink.
+- Small controls: checkbox and radio border `line-control`; switch off track `foreground/50` (`foreground/40` dark) for 3:1 non-text contrast (WCAG 1.4.11); checked or on in ink.
 - Focus, always `focus-visible`, amethyst: `FOCUS` `ring-2 ring-ring ring-offset-2
   ring-offset-background` (standalone controls), `FOCUS_INSET` `ring-2 ring-inset ring-ring` (rows,
   sidebar items, segmented tabs), `FOCUS_FIELD` `border-ring ring-3 ring-ring/20` (fields).
