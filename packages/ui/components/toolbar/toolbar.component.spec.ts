@@ -165,6 +165,28 @@ function button(host: HTMLElement, name: string): HTMLButtonElement {
   return found;
 }
 
+/**
+ * Function queued
+ *
+ * @description
+ * Delivers a key press as incremental hydration hands it over once its `@defer` block hydrated:
+ * after its browser dispatch ended, so its phase reads `Event.NONE` (0).
+ *
+ * @param {HTMLElement} target - Element the key was pressed on.
+ * @param {string} key - Key pressed.
+ * @param {number} keyCode - Legacy key code the CDK key manager reads.
+ */
+function queued(target: HTMLElement, key: string, keyCode: number): void {
+  const event: KeyboardEvent = new KeyboardEvent('keydown', {
+    key,
+    keyCode,
+    bubbles: true,
+    cancelable: true,
+  });
+  Object.defineProperty(event, 'eventPhase', { value: 0 });
+  target.dispatchEvent(event);
+}
+
 describe('CwToolbar', () => {
   let fixture: ComponentFixture<Host>;
   let host: HTMLElement;
@@ -224,6 +246,24 @@ describe('CwToolbar', () => {
     expect(document.activeElement).toBe(filter);
     key(filter, 'End');
     expect(document.activeElement).toBe(button(host, 'Create a task'));
+  });
+
+  it('leaves the focus on another control when a key queued before hydration replays', () => {
+    const filter: HTMLButtonElement = button(host, 'Filter');
+    filter.focus();
+    const outside: HTMLInputElement = document.body.appendChild(document.createElement('input'));
+    outside.focus();
+    try {
+      queued(filter, 'ArrowRight', 39);
+      expect(document.activeElement).toBe(outside);
+
+      // While the focus is still in the group, a queued key moves it as a live one does.
+      filter.focus();
+      queued(filter, 'ArrowRight', 39);
+      expect(document.activeElement).toBe(button(host, 'Sort'));
+    } finally {
+      outside.remove();
+    }
   });
 
   it('keeps the last focused control as the Tab stop', async () => {

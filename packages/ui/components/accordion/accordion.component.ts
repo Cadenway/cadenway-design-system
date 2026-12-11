@@ -1,6 +1,7 @@
 import { FocusKeyManager } from '@angular/cdk/a11y';
 import {
   Component,
+  ElementRef,
   Injector,
   booleanAttribute,
   computed,
@@ -13,7 +14,7 @@ import {
   type ModelSignal,
   type Signal,
 } from '@angular/core';
-import { ɵcancelKey, ɵnavigateList } from '@cadenway/ui/core';
+import { ɵcancelKey, ɵfocusFollowsKey, ɵnavigateList } from '@cadenway/ui/core';
 
 import { ACCORDION_TRIGGER } from './accordion-trigger.token';
 import type { CwAccordionTrigger } from './accordion-trigger/accordion-trigger.component';
@@ -152,6 +153,17 @@ export class CwAccordion {
   );
 
   /**
+   * Property host
+   * @readonly
+   *
+   * @description
+   * Host element, which must still hold the focus for a replayed key to move it.
+   *
+   * @type {HTMLElement}
+   */
+  private readonly host: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+  /**
    * Property keyManager
    * @readonly
    *
@@ -228,6 +240,8 @@ export class CwAccordion {
       (each) => each.element === event.target,
     );
     if (!trigger || !['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+    // A key replayed once the user has moved on to another control leaves the focus there.
+    if (!ɵfocusFollowsKey(event, this.host)) return;
     this.keyManager.updateActiveItem(trigger);
     if (ɵnavigateList(this.keyManager, event, 'vertical')) ɵcancelKey(event);
   }

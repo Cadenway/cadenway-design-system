@@ -512,6 +512,21 @@ export class CwRadioGroup implements FormValueControl<string | null>, ControlVal
   }
 
   /**
+   * Method holdsFocus
+   * @method holdsFocus
+   *
+   * @description
+   * Tells the items' focus adapters to leave the focus where it is: true while a key replayed after
+   * hydration navigates and the focus has left the group (`ɵReplayedKeyStart.navigate`).
+   * @internal
+   *
+   * @returns {boolean} True when the key manager must not focus the item it reaches.
+   */
+  public holdsFocus(): boolean {
+    return this.keyStart.holdsFocus;
+  }
+
+  /**
    * Method onClick
    * @method onClick
    *
@@ -564,8 +579,11 @@ export class CwRadioGroup implements FormValueControl<string | null>, ControlVal
     if (current < 0) return;
     // The key manager owns the wrap and skips the disabled options; the focus selects.
     this.keyManager.updateActiveItem(current);
-    if (forward) this.keyManager.setNextItemActive();
-    else this.keyManager.setPreviousItemActive();
+    // A key replayed once the user has moved on to another control leaves the focus there.
+    this.keyStart.navigate(event, this.element, () => {
+      if (forward) this.keyManager.setNextItemActive();
+      else this.keyManager.setPreviousItemActive();
+    });
     const active: CwRadioGroupItem | undefined = items.at(this.keyManager.activeItemIndex ?? -1);
     if (active) this.select(active);
     this.keyStart.reached(event, active);

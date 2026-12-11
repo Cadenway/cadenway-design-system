@@ -23,7 +23,7 @@ import { FocusKeyManager, type FocusableOption } from '@angular/cdk/a11y';
 import { Directionality } from '@angular/cdk/bidi';
 import { type ControlValueAccessor, NgControl } from '@angular/forms';
 import type { FormValueControl } from '@angular/forms/signals';
-import { ɵcancelKey, ɵnavigateList, ɵReplayedKeyStart } from '@cadenway/ui/core';
+import { ɵcancelKey, ɵfocusFollowsKey, ɵnavigateList, ɵReplayedKeyStart } from '@cadenway/ui/core';
 
 import type { CwToggleGroupItem } from './toggle-group-item/toggle-group-item.component';
 import { TOGGLE_GROUP_ITEM } from './toggle-group-item.token';
@@ -608,6 +608,21 @@ export class CwToggleGroup implements FormValueControl<CwToggleGroupValue>, Cont
   }
 
   /**
+   * Method holdsFocus
+   * @method holdsFocus
+   *
+   * @description
+   * Tells the items' focus adapters to leave the focus where it is: true while a key replayed after
+   * hydration navigates and the focus has left the group (`ɵReplayedKeyStart.navigate`).
+   * @internal
+   *
+   * @returns {boolean} True when the key manager must not focus the item it reaches.
+   */
+  public holdsFocus(): boolean {
+    return this.keyStart.holdsFocus;
+  }
+
+  /**
    * Method focused
    * @method focused
    *
@@ -655,12 +670,19 @@ export class CwToggleGroup implements FormValueControl<CwToggleGroupValue>, Cont
     const before: FocusableOption | null = this.keyManager.activeItem;
     const orientation: 'horizontal' | 'vertical' =
       this.orientation() === 'vertical' ? 'vertical' : 'horizontal';
-    if (!ɵnavigateList(this.keyManager, event, orientation, this.dir?.value === 'rtl')) return;
+    // A key replayed once the user has moved on to another control leaves the focus there.
+    const follows: boolean = ɵfocusFollowsKey(event, this.host);
+    const handled: boolean = this.keyStart.navigate(event, this.host, () =>
+      ɵnavigateList(this.keyManager, event, orientation, this.dir?.value === 'rtl'),
+    );
+    if (!handled) return;
     const after: FocusableOption | null = this.keyManager.activeItem;
     const item: CwToggleGroupItem | undefined = this.items().find(
       (candidate) => candidate.keyOption === after,
     );
     this.keyStart.reached(event, item);
+    // Without the focus, the item reached still becomes the group's Tab stop.
+    if (!follows && item) this.lastFocused.set(item);
     // Single choice follows the focus, as a native radio group does (Toggle Group sheet, "Keyboard").
     if (this.type() === 'single' && item && after !== before) this.activate(item);
     // After the selection: a key replayed after hydration must still select (`ɵcancelKey`).

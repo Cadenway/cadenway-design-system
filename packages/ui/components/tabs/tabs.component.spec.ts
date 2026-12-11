@@ -541,6 +541,24 @@ describe('CwTabs', () => {
       expect(fixture.componentInstance.section()).toBe('subtasks');
     });
 
+    it('selects with a queued key but leaves the focus on the control the user moved to', async () => {
+      const details: HTMLElement = byRole(host, 'tab', 'Details');
+      details.focus();
+      const outside: HTMLInputElement = document.body.appendChild(document.createElement('input'));
+      outside.focus();
+      try {
+        queued(details, 'ArrowRight');
+        queued(details, 'ArrowRight');
+        await fixture.whenStable();
+
+        expect(fixture.componentInstance.section()).toBe('activity');
+        expect(document.activeElement).toBe(outside);
+        expect(byRole(host, 'tab', 'Activity').tabIndex).toBe(0);
+      } finally {
+        outside.remove();
+      }
+    });
+
     it('applies a key queued by incremental hydration from its tab after the focus moved', async () => {
       const details: HTMLElement = byRole(host, 'tab', 'Details');
       details.focus();

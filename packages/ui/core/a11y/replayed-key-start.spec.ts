@@ -112,6 +112,34 @@ describe('ɵReplayedKeyStart', () => {
     });
   });
 
+  it('holds the focus while a queued key navigates a group the focus has left', () => {
+    const start: ɵReplayedKeyStart<string> = new ɵReplayedKeyStart<string>();
+    const group: HTMLDivElement = document.body.appendChild(document.createElement('div'));
+    const item: HTMLButtonElement = group.appendChild(document.createElement('button'));
+    const outside: HTMLInputElement = document.body.appendChild(document.createElement('input'));
+    try {
+      const during: boolean[] = [];
+      outside.focus();
+      key(item, 'queued', (event: KeyboardEvent): void => {
+        expect(start.navigate(event, group, () => during.push(start.holdsFocus))).toBe(1);
+      });
+      item.focus();
+      key(item, 'queued', (event: KeyboardEvent): void => {
+        start.navigate(event, group, () => during.push(start.holdsFocus));
+      });
+      outside.focus();
+      key(item, 'live', (event: KeyboardEvent): void => {
+        start.navigate(event, group, () => during.push(start.holdsFocus));
+      });
+
+      expect(during).toEqual([true, false, false]);
+      expect(start.holdsFocus).toBe(false);
+    } finally {
+      group.remove();
+      outside.remove();
+    }
+  });
+
   it('forgets the chain on a live key', () => {
     const start: ɵReplayedKeyStart<string> = new ɵReplayedKeyStart<string>();
     key(first, 'queued', (event: KeyboardEvent): void => {
