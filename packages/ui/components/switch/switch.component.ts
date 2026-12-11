@@ -28,10 +28,16 @@ import type { CwSwitchSize } from './switch.types';
  * @description
  * Literal Switch sheet track, interaction and focus classes; a disabled parent field is not dimmed twice.
  *
+ * Off, the track is translucent ink (50 % light, 40 % dark) rather than `line-control`: WCAG 1.4.11
+ * asks 3:1 for the track against the surfaces it sits on (background, card, popover, canvas,
+ * muted) and for the thumb against the track, and `line-control` reached about 1.55:1. These
+ * strengths keep a grey track and clear 3.3:1 on every surface in both themes (the `Contrast`
+ * story measures them); `line-control` stays with the checkbox and radio borders.
+ *
  * @type {string}
  */
 const TRACK: string =
-  'peer inline-flex shrink-0 items-center rounded-full p-0.5 transition-colors outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 group-data-[disabled=true]/field:disabled:opacity-100 aria-invalid:ring-1 aria-invalid:ring-destructive data-[state=checked]:bg-foreground data-[state=unchecked]:bg-line-control motion-reduce:transition-none';
+  'peer inline-flex shrink-0 items-center rounded-full p-0.5 transition-colors outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 group-data-[disabled=true]/field:disabled:opacity-100 aria-invalid:ring-1 aria-invalid:ring-destructive data-[state=checked]:bg-foreground data-[state=unchecked]:bg-foreground/50 dark:data-[state=unchecked]:bg-foreground/40 motion-reduce:transition-none';
 
 /**
  * Constant THUMB
@@ -65,8 +71,8 @@ const SIZES: Record<CwSwitchSize, { track: string; thumb: string }> = {
  * A switch with an immediate effect: turns a setting on or off without a Save button (Switch sheet
  * of the Design System artifact). In a form validated by a button, use a checkbox.
  *
- * Renders a `button role="switch"`: on, an ink track with the knob on the right; off, a
- * `line-control` track. `[(checked)]` is a model (`checkedChange` on each toggle); the switch works
+ * Renders a `button role="switch"`: on, an ink track with the knob on the right; off, a track
+ * of translucent ink (3:1 at least against the surface and the knob, WCAG 1.4.11). `[(checked)]` is a model (`checkedChange` on each toggle); the switch works
  * with Signal Forms (`[formField]`, it is a `FormCheckboxControl`) and with Reactive or
  * template-driven forms (`formControlName`, `[formControl]`, `ngModel`: it is the control's value
  * accessor). `aria-invalid` is set when the form control is invalid and touched: when the effect

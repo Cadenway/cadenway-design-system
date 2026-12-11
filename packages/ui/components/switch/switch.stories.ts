@@ -59,6 +59,78 @@ function light(canvasElement: HTMLElement): HTMLElement {
   return scope;
 }
 
+/**
+ * Function paint
+ *
+ * @description
+ * Paints CSS colours on top of each other in a one-pixel canvas and reads the result, so that
+ * any computed colour syntax (`rgb`, `oklab`, `color-mix`) and its alpha are resolved.
+ *
+ * @param {string[]} layers - Computed colours, bottom first.
+ * @returns {number[]} Red, green and blue channels, 0 to 255.
+ */
+function paint(layers: string[]): number[] {
+  const canvas: HTMLCanvasElement = document.createElement('canvas');
+  canvas.width = 1;
+  canvas.height = 1;
+  const context: CanvasRenderingContext2D | null = canvas.getContext('2d');
+  if (!context) throw new Error('Canvas 2D context missing');
+  for (const layer of layers) {
+    context.fillStyle = layer;
+    context.fillRect(0, 0, 1, 1);
+  }
+  return Array.from(context.getImageData(0, 0, 1, 1).data.slice(0, 3));
+}
+
+/**
+ * Function luminance
+ *
+ * @description
+ * Relative luminance of an sRGB colour (WCAG 2.2).
+ *
+ * @param {number[]} rgb - Red, green and blue channels, 0 to 255.
+ * @returns {number} Relative luminance, 0 to 1.
+ */
+function luminance(rgb: number[]): number {
+  const linear: number[] = rgb.map((channel: number): number => {
+    const value: number = channel / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * (linear[0] ?? 0) + 0.7152 * (linear[1] ?? 0) + 0.0722 * (linear[2] ?? 0);
+}
+
+/**
+ * Function contrast
+ *
+ * @description
+ * Contrast ratio of two sRGB colours (WCAG 2.2).
+ *
+ * @param {number[]} a - First colour.
+ * @param {number[]} b - Second colour.
+ * @returns {number} Contrast ratio, 1 to 21.
+ */
+function contrast(a: number[], b: number[]): number {
+  const high: number = Math.max(luminance(a), luminance(b));
+  const low: number = Math.min(luminance(a), luminance(b));
+  return (high + 0.05) / (low + 0.05);
+}
+
+/**
+ * Function backgroundOf
+ *
+ * @description
+ * Reads the computed background colour of an element the story expects to exist.
+ *
+ * @param {Element | null} element - Surface, track or thumb.
+ * @returns {string} Computed `background-color`.
+ *
+ * @throws {Error} When the element is missing.
+ */
+function backgroundOf(element: Element | null): string {
+  if (!element) throw new Error('Element missing');
+  return getComputedStyle(element).backgroundColor;
+}
+
 /** Off, on, disabled off and on, in error. */
 export const States: Story = {
   render: () => ({
@@ -138,6 +210,51 @@ export const Settings: Story = {
 
     await expect(sync).toHaveAttribute('aria-invalid', 'true');
     await expect(sync).toHaveAccessibleDescription('Connection expired: reconnect your account.');
+  },
+};
+
+/**
+ * Off and on, on every surface a switch sits on, in both themes: the track keeps 3:1 against the
+ * surface and the thumb 3:1 against the track (WCAG 1.4.11 non-text contrast).
+ */
+export const Contrast: Story = {
+  render: () => ({
+    template: `
+      <div class="flex flex-wrap gap-2">
+        @for (surface of ['bg-background', 'bg-card', 'bg-popover', 'bg-canvas', 'bg-muted']; track surface) {
+          <div [class]="surface + ' flex items-center gap-3 rounded-lg border p-3'" data-surface>
+            <cw-switch ariaLabel="Off" />
+            <cw-switch ariaLabel="On" [checked]="true" />
+          </div>
+        }
+      </div>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    for (const theme of ['light', 'dark']) {
+      const scope: HTMLElement | null = canvasElement.querySelector<HTMLElement>(
+        `[data-theme="${theme}"]`,
+      );
+      if (!scope) throw new Error(`${theme} theme scope missing`);
+      for (const surface of Array.from(scope.querySelectorAll<HTMLElement>('[data-surface]'))) {
+        const ground: string = backgroundOf(surface);
+        for (const track of Array.from(surface.querySelectorAll<HTMLElement>('[role="switch"]'))) {
+          const trackColor: number[] = paint([ground, backgroundOf(track)]);
+          const thumbColor: number[] = paint([
+            ground,
+            backgroundOf(track),
+            backgroundOf(track.querySelector('span')),
+          ]);
+          const name: string = `${theme} ${surface.className.split(' ')[0] ?? ''} ${track.getAttribute('aria-label') ?? ''}`;
+          const boundary: number = contrast(trackColor, paint([ground]));
+          const thumb: number = contrast(thumbColor, trackColor);
+          await expect({ name, boundary: boundary >= 3, thumb: thumb >= 3 }).toEqual({
+            name,
+            boundary: true,
+            thumb: true,
+          });
+        }
+      }
+    }
   },
 };
 
