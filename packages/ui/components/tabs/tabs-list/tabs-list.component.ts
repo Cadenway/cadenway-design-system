@@ -11,6 +11,7 @@ import {
   type InputSignal,
   type Signal,
 } from '@angular/core';
+import { EventPhase } from '@angular/core/primitives/event-dispatch';
 import { FocusKeyManager, type FocusableOption } from '@angular/cdk/a11y';
 import { Directionality } from '@angular/cdk/bidi';
 import { ɵnavigateList } from '@cadenway/ui/core';
@@ -313,7 +314,9 @@ export class CwTabsList {
    * @method onKeydown
    *
    * @description
-   * Moves focus and optionally activates a tab for keyboard navigation.
+   * Moves focus and optionally activates a tab for keyboard navigation, then cancels the key's
+   * default scrolling. A key replayed by Angular event replay (pressed before hydration) is handled
+   * the same way, without that cancellation.
    *
    * @param {KeyboardEvent} event - Keyboard event from the tab list.
    */
@@ -322,13 +325,16 @@ export class CwTabsList {
     if (!ɵnavigateList(this.keyManager, event, this.orientation(), this.dir?.value === 'rtl')) {
       return;
     }
-    event.preventDefault();
     const after: FocusableOption | null = this.keyManager.activeItem;
-    if (this.root.activation() !== 'automatic' || !after || after === before) return;
-    this.root
-      .tabs()
-      .find((tab) => tab.keyOption === after)
-      ?.activate();
+    if (this.root.activation() === 'automatic' && after && after !== before) {
+      this.root
+        .tabs()
+        .find((tab) => tab.keyOption === after)
+        ?.activate();
+    }
+    // A replayed event was dispatched by the browser before the app booted, so cancelling it has no
+    // effect, and Angular's replay makes `preventDefault` throw: activate first, then skip it.
+    if (event.eventPhase !== EventPhase.REPLAY) event.preventDefault();
   }
 
   /**
