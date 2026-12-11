@@ -1,5 +1,6 @@
 import { Component, signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { CwMenu, CwMenuItem, CwMenuSeparator } from '@cadenway/ui/components/menu';
 import { type Mock, vi } from 'vitest';
 
@@ -269,6 +270,38 @@ describe('CwContextMenuTriggerFor', () => {
     await fixture.whenStable();
     fixture.destroy();
     document.body.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, button: 2 }));
+    expect(outside).toHaveBeenCalledTimes(1);
+    document.body.removeEventListener('auxclick', outside, true);
+  });
+
+  it('keeps holding back the opening release when another pointer touches the screen', async () => {
+    const outside: Mock<(event: MouseEvent) => void> = vi.fn<(event: MouseEvent) => void>();
+    document.body.addEventListener('auxclick', outside, true);
+    contextMenu(card);
+    await fixture.whenStable();
+    document.body.dispatchEvent(
+      new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch' }),
+    );
+    document.body.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, button: 2 }));
+    await fixture.whenStable();
+
+    expect(outside).not.toHaveBeenCalled();
+    expect(panel()).not.toBeNull();
+    document.body.removeEventListener('auxclick', outside, true);
+  });
+
+  it('holds back nothing when the trigger is removed while it reports the opening', () => {
+    const outside: Mock<(event: MouseEvent) => void> = vi.fn<(event: MouseEvent) => void>();
+    document.body.addEventListener('auxclick', outside, true);
+    const trigger: CwContextMenuTriggerFor = fixture.debugElement
+      .query(By.directive(CwContextMenuTriggerFor))
+      .injector.get(CwContextMenuTriggerFor);
+    trigger.opened.subscribe((): void => {
+      fixture.destroy();
+    });
+    contextMenu(card);
+    document.body.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, button: 2 }));
+
     expect(outside).toHaveBeenCalledTimes(1);
     document.body.removeEventListener('auxclick', outside, true);
   });

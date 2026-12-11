@@ -254,6 +254,18 @@ export class CwContextMenuTriggerFor {
    * @type {(() => void) | null}
    */
   private stopOpeningRelease: (() => void) | null = null;
+
+  /**
+   * Property destroyRef
+   * @readonly
+   *
+   * @description
+   * Lifetime of the trigger: a consumer that removes it while handling `opened` must not leave
+   * document listeners behind.
+   *
+   * @type {DestroyRef}
+   */
+  private readonly destroyRef: DestroyRef = inject(DestroyRef);
   // #endregion
 
   // #region Constructor
@@ -265,7 +277,7 @@ export class CwContextMenuTriggerFor {
    * Cleans up pending holds and the open menu when destroyed.
    */
   public constructor() {
-    inject(DestroyRef).onDestroy(() => {
+    this.destroyRef.onDestroy(() => {
       this.forgetOpeningRelease();
       this.cancelLongPress();
       this.closing?.unsubscribe();
@@ -291,7 +303,11 @@ export class CwContextMenuTriggerFor {
     if (performance.now() < this.swallowUntil) return;
     this.pressOpened = event instanceof PointerEvent && event.pointerType === 'touch';
     this.open({ x: event.clientX, y: event.clientY }, this.element, 'panel');
-    if (event.button === 2 && !this.pressOpened) this.awaitOpeningRelease();
+    if (event.button === 2 && !this.pressOpened) {
+      this.awaitOpeningRelease(
+        event instanceof PointerEvent && event.pointerType ? event.pointerType : 'mouse',
+      );
+    }
   }
 
   /**
@@ -304,17 +320,25 @@ export class CwContextMenuTriggerFor {
    * the document, before the outside-click listeners of the overlays. A new press anywhere ends
    * the opening gesture, so a later secondary-button release still closes the menu (Firefox's
    * Shift + right click sends no `contextmenu` to the page); where `contextmenu` fires on the
-   * release (Windows), the next press ends the wait.
+   * release (Windows), the next press ends the wait. Only the kind of pointer that opened the menu
+   * counts: a touch or a pen while the mouse button is still down neither ends the wait nor has its
+   * own release held back. A trigger destroyed while its `opened` output runs waits for nothing.
+   *
+   * @param {string} pointerType - Kind of pointer whose right click opened the menu (`mouse` when
+   * the browser does not say).
    */
-  private awaitOpeningRelease(): void {
+  private awaitOpeningRelease(pointerType: string): void {
     this.forgetOpeningRelease();
+    if (this.destroyRef.destroyed) return;
+    const samePointer: (event: MouseEvent) => boolean = (event: MouseEvent): boolean =>
+      !(event instanceof PointerEvent) || !event.pointerType || event.pointerType === pointerType;
     const release: (event: MouseEvent) => void = (event: MouseEvent): void => {
-      if (event.button !== 2) return;
+      if (event.button !== 2 || !samePointer(event)) return;
       event.stopPropagation();
       this.forgetOpeningRelease();
     };
-    const press: () => void = (): void => {
-      this.forgetOpeningRelease();
+    const press: (event: PointerEvent) => void = (event: PointerEvent): void => {
+      if (samePointer(event)) this.forgetOpeningRelease();
     };
     this.document.addEventListener('auxclick', release, true);
     this.document.addEventListener('pointerdown', press, true);
@@ -442,7 +466,6 @@ export class CwContextMenuTriggerFor {
       data: this.cwContextMenuData(),
     });
     this.isOpen.set(true);
-    this.opened.emit();
     this.closing?.unsubscribe();
     this.closing = menu.closed.subscribe(() => {
       this.closing?.unsubscribe();
@@ -450,6 +473,9 @@ export class CwContextMenuTriggerFor {
       this.isOpen.set(false);
       this.closed.emit();
     });
+    // Emitted last: a consumer may destroy the trigger from `opened`, and the destroy hook must then
+    // find the close subscription to drop and the menu to close.
+    this.opened.emit();
   }
   // #endregion
 }
