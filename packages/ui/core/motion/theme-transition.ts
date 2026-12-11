@@ -113,8 +113,9 @@ const THEME_TRANSITION_DEFAULT_ORIGIN: string = '50% 100%';
  * Type CwThemeChange
  *
  * @description
- * Applies a theme to the document. It may return a promise that resolves once the new theme is
- * rendered: the reveal captures the new view only then, and later changes wait for it.
+ * Applies a theme to the document. Its synchronous part applies the theme (sets the root attribute,
+ * or the signal that drives it); it may return a promise that resolves once the new theme is
+ * rendered, and its reveal captures the new view only then.
  *
  * @type {() => void | Promise<void>}
  */
@@ -199,9 +200,9 @@ interface ThemeTransitionState {
    * Property running
    *
    * @description
-   * Whether a change of this document is executing: its synchronous part, or the promise it
-   * returned until it settles. `drain` starts nothing meanwhile, and `cwThemeTransition` rejects a
-   * call made then, since a nested call that the change awaits could never run before it ends.
+   * Whether the synchronous part of a change of this document is executing. `cwThemeTransition`
+   * rejects a call made then, which could only run after the change that requested it; a call
+   * made once that part has returned, even while the promise it returned is pending, queues.
    *
    * @type {boolean}
    */
@@ -269,10 +270,10 @@ function isPromiseLike(value: unknown): value is PromiseLike<void> {
  * Function drain
  *
  * @description
- * Runs the queued changes of a document in call order, each once, until the queue is empty or its
- * head waits for its reveal. Synchronous changes run synchronously; an asynchronous change is
- * awaited before the next one starts. Does nothing while a change is running: the drain that
- * started it continues once it settles.
+ * Starts the queued changes of a document in call order, each once, until the queue is empty or
+ * its head waits for its reveal. The next change starts as soon as the synchronous part of the
+ * previous one has returned, since that part applies the theme: the promise a change returns only
+ * tells when it is rendered, and settles that change's caller and reveal, never the queue.
  *
  * @param {ThemeTransitionState} state - State of the document whose queue runs.
  */
@@ -290,26 +291,19 @@ function drain(state: ThemeTransitionState): void {
       entry.settle(asError(error));
       continue;
     }
+    state.running = false;
     if (isPromiseLike(result)) {
-      // `running` drops before the caller's promise settles, so a call made once it has settled
-      // queues normally.
-      const next: (error?: Error) => void = (error?: Error): void => {
-        state.running = false;
-        entry.settle(error);
-        drain(state);
-      };
       void Promise.resolve(result).then(
         () => {
-          next();
+          entry.settle();
         },
         (error: unknown) => {
-          next(asError(error));
+          entry.settle(asError(error));
         },
       );
-      return;
+    } else {
+      entry.settle();
     }
-    state.running = false;
-    entry.settle();
   }
 }
 
@@ -327,11 +321,11 @@ function drain(state: ThemeTransitionState): void {
  * until the transition ends. The consumer stylesheet must import `@cadenway/tokens/theme.css`,
  * whose rules turn the default cross-fade of the root snapshots off under that attribute.
  *
- * The browser captures the new view once `change` returns, or once the promise it returns
- * resolves. In Angular, either apply the DOM change synchronously in `change` (set the root
- * attribute there) or, when a signal drives the rendered theme, return a promise that resolves
- * after the next render: `new Promise((resolve) => { theme.set(next); afterNextRender(() =>
- * resolve(), { injector }); })`.
+ * `change` applies its effect synchronously and may return a promise only to say when the new
+ * theme is rendered: the browser captures the new view once `change` returns, or once that
+ * promise resolves. In Angular, either set the root attribute in `change`, or set the signal that
+ * drives the rendered theme and return a promise that resolves after the next render:
+ * `new Promise((resolve) => { theme.set(next); afterNextRender(() => resolve(), { injector }); })`.
  *
  * `change` runs without any animation, synchronously when nothing runs before it, when the
  * document has no View Transitions (older browsers, server rendering), when
@@ -340,13 +334,14 @@ function drain(state: ThemeTransitionState): void {
  * cannot start (the page is hidden, another transition replaced it) only loses its animation: that
  * rejection is swallowed.
  *
- * Calls on the same document run their changes in call order, each after the previous one has
- * finished. A call made while one of the document's changes is executing (its synchronous part,
- * or the promise it returned until it settles) is rejected at once and changes nothing: apply the
- * new theme in the same change. A call made while an earlier reveal is
- * still running releases the earlier change if the browser has not run it yet, so it runs first,
- * and skips that reveal: only the latest change animates, and the final state is the result of
- * every change, so relative updates (`theme.update((dark) => !dark)`) are never lost.
+ * Calls on the same document start their changes in call order, each once the synchronous part
+ * of the previous one has returned; a pending promise does not hold the next change back. A call
+ * made during the synchronous part of a change of the same document is rejected at once and
+ * changes nothing: apply the new theme in the same change. A call made from the change's
+ * asynchronous part queues like any other. A call made while an earlier reveal is still running
+ * releases the earlier change if the browser has not run it yet, so it starts first, and skips
+ * that reveal: only the latest change animates, and the final state is the result of every
+ * change, so relative updates (`theme.update((dark) => !dark)`) are never lost.
  *
  * @param {Document} document - Document whose theme changes, usually Angular's `DOCUMENT`.
  * @param {CwThemeChange} change - Applies the new theme to the document.
@@ -355,7 +350,8 @@ function drain(state: ThemeTransitionState): void {
  * @returns {Promise<void>} Settles once this call's `change` has run and the promise it returned
  * has settled: resolves when it succeeds, rejects with its own error otherwise (a non-`Error`
  * value becomes the `cause` of an `Error`). It does not wait for the animation. Rejects at once,
- * without running `change`, when called from inside a change of the same document.
+ * without running `change`, when called during the synchronous part of a change of the same
+ * document.
  */
 export function cwThemeTransition(
   document: Document,

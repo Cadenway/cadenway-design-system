@@ -409,23 +409,21 @@ describe('cwThemeTransition', () => {
     expect(document.documentElement.getAttribute('data-theme')).toBe('a');
   });
 
-  it('rejects an awaited nested call at once, and a later call still runs', async () => {
+  it('queues a call awaited from the asynchronous part of a change, without deadlock', async () => {
     const calls: string[] = [];
-    const outer: Promise<void> = cwThemeTransition(
+    await cwThemeTransition(
       document,
       async (): Promise<void> => {
-        await cwThemeTransition(document, named(calls, 'nested')).catch(() => {
-          calls.push('rejected');
-        });
         named(calls, 'a')();
+        await Promise.resolve();
+        await cwThemeTransition(document, named(calls, 'b'), { reducedMotion: true });
+        calls.push('after b');
       },
       { reducedMotion: true },
     );
-    await outer;
-    expect(calls).toEqual(['rejected', 'a']);
-    await cwThemeTransition(document, named(calls, 'b'), { reducedMotion: true });
-    expect(calls).toEqual(['rejected', 'a', 'b']);
-    expect(document.documentElement.getAttribute('data-theme')).toBe('b');
+    expect(calls).toEqual(['a', 'b', 'after b']);
+    await cwThemeTransition(document, named(calls, 'c'), { reducedMotion: true });
+    expect(document.documentElement.getAttribute('data-theme')).toBe('c');
   });
 
   it('rejects a call made from inside an update callback without starting a reveal', async () => {
@@ -445,33 +443,75 @@ describe('cwThemeTransition', () => {
     expect(calls).toEqual(['a']);
   });
 
-  it('captures the new view only once an asynchronous change resolves, and waits for it', async () => {
-    const calls: string[] = [];
+  it('captures the new view only once an asynchronous change resolves', async () => {
     let rendered: () => void = (): void => undefined;
     const updated: Mock<() => void> = vi.fn<() => void>();
+    const settled: Mock<() => void> = vi.fn<() => void>();
+    capture.mode = 'later';
+    const done: Promise<void> = cwThemeTransition(
+      document,
+      () =>
+        new Promise<void>((resolve) => {
+          rendered = resolve;
+        }),
+    );
+    void done.then(settled);
+    transitions[0].capture();
+    void transitions[0].transition.updateCallbackDone.then(updated);
+    await flush();
+    expect(updated).not.toHaveBeenCalled();
+    expect(settled).not.toHaveBeenCalled();
+    rendered();
+    await done;
+    await flush();
+    expect(updated).toHaveBeenCalledTimes(1);
+    expect(settled).toHaveBeenCalledTimes(1);
+  });
+
+  it('starts a call made while an asynchronous change is pending, in call order', async () => {
+    const calls: string[] = [];
+    let rendered: () => void = (): void => undefined;
+    const settled: Mock<() => void> = vi.fn<() => void>();
+    const first: Promise<void> = cwThemeTransition(
+      document,
+      () =>
+        new Promise<void>((resolve) => {
+          named(calls, 'a')();
+          rendered = resolve;
+        }),
+      { reducedMotion: true },
+    );
+    void first.then(settled);
+    await flush();
+    await cwThemeTransition(document, named(calls, 'b'), { reducedMotion: true });
+    expect(calls).toEqual(['a', 'b']);
+    expect(document.documentElement.getAttribute('data-theme')).toBe('b');
+    expect(settled).not.toHaveBeenCalled();
+    rendered();
+    await first;
+    expect(settled).toHaveBeenCalledTimes(1);
+  });
+
+  it('starts the next change once an animated asynchronous change has applied its effect', async () => {
+    const calls: string[] = [];
+    let rendered: () => void = (): void => undefined;
     capture.mode = 'later';
     const first: Promise<void> = cwThemeTransition(
       document,
       () =>
         new Promise<void>((resolve) => {
-          calls.push('a');
+          named(calls, 'a')();
           rendered = resolve;
         }),
     );
-    const second: Promise<void> = cwThemeTransition(document, named(calls, 'b'), {
-      reducedMotion: true,
-    });
-    transitions[0].capture();
-    void transitions[0].transition.updateCallbackDone.then(updated);
-    await flush();
-    expect(updated).not.toHaveBeenCalled();
+    const second: Promise<void> = cwThemeTransition(document, named(calls, 'b'));
     expect(calls).toEqual(['a']);
+    transitions[1].capture();
+    await second;
+    expect(calls).toEqual(['a', 'b']);
     rendered();
     await first;
-    await second;
-    await flush();
-    expect(updated).toHaveBeenCalledTimes(1);
-    expect(calls).toEqual(['a', 'b']);
+    expect(document.documentElement.getAttribute('data-theme')).toBe('b');
   });
 
   it('waits for an asynchronous change without View Transitions and rejects with its error', async () => {
