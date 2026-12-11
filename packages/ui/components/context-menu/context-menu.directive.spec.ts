@@ -203,6 +203,32 @@ describe('CwContextMenuTriggerFor', () => {
     expect(component.events()).toEqual(['opened', 'closed']);
   });
 
+  it('closes on a later secondary-button release outside, without a contextmenu', async () => {
+    contextMenu(card);
+    await fixture.whenStable();
+    document.body.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, button: 2 }));
+    await fixture.whenStable();
+    // Firefox's Shift + right click: a new press, then a release with no `contextmenu`.
+    document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 2 }));
+    document.body.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, button: 2 }));
+    await fixture.whenStable();
+
+    expect(panel()).toBeNull();
+    expect(component.events()).toEqual(['opened', 'closed']);
+  });
+
+  it('closes when a secondary press inside the menu is released outside', async () => {
+    contextMenu(card);
+    await fixture.whenStable();
+    const opened: HTMLElement | null = panel();
+    if (!opened) throw new Error('Panel missing');
+    opened.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 2 }));
+    document.body.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, button: 2 }));
+    await fixture.whenStable();
+
+    expect(panel()).toBeNull();
+  });
+
   it('closes on a middle click outside', async () => {
     contextMenu(card);
     await fixture.whenStable();

@@ -778,6 +778,27 @@ export class CwMenu {
   private positionSubscription: Subscription | null = null;
 
   /**
+   * Property openingRelease
+   *
+   * @description
+   * Whether the secondary-button release of the gesture that opened the menu may still arrive.
+   * A new press anywhere ends that gesture.
+   *
+   * @type {boolean}
+   */
+  private openingRelease: boolean = false;
+
+  /**
+   * Property stopOpeningRelease
+   *
+   * @description
+   * Removes the listener that ends the opening gesture on the next press.
+   *
+   * @type {(() => void) | null}
+   */
+  private stopOpeningRelease: (() => void) | null = null;
+
+  /**
    * Property child
    *
    * @description
@@ -879,6 +900,7 @@ export class CwMenu {
     } else this.stack.open(this.stacked, options.trigger);
     // The panel is named by its trigger (`aria-labelledby`), which therefore needs an id.
     options.trigger.id ||= this.ids.getId('cw-menu-trigger-');
+    this.awaitOpeningRelease();
     this.state.set({
       origin: options.origin,
       trigger: options.trigger,
@@ -972,6 +994,7 @@ export class CwMenu {
     this.child?.ɵclose('none');
     clearTimeout(this.hoverTimer);
     this.release(state.parent);
+    this.forgetOpeningRelease();
     this.state.set(null);
     this.keyManager.updateActiveItem(-1);
     this.ɵactive.set(null);
@@ -1501,11 +1524,15 @@ export class CwMenu {
   private onOutsidePointer(event: MouseEvent): void {
     const state: OpenState | null = this.state();
     if (!state) return;
-    // The release of the secondary button never closes a menu by itself. Where `contextmenu`
-    // fires on the press (Linux, macOS), the `auxclick` of the same right click follows the
-    // opening of a context menu and would close it at once; every right click also fires
-    // `contextmenu`, which closes the menu when it lands outside.
-    if (event.type === 'auxclick' && event.button === 2) return;
+    // Where `contextmenu` fires on the press (Linux, macOS), the `auxclick` of the same right
+    // click follows the opening of a context menu and would close it at once. Only that release
+    // is ignored: any other secondary-button gesture starts with a press, which ends the opening
+    // one, so its release still closes the menu (Firefox's Shift + right click sends no
+    // `contextmenu` to the page).
+    if (event.type === 'auxclick' && event.button === 2 && this.openingRelease) {
+      this.forgetOpeningRelease();
+      return;
+    }
     const target: Node | null = _getEventTarget<Node>(event);
     // A click on the trigger element belongs to the trigger, which toggles the menu itself.
     if (state.origin instanceof HTMLElement && target && state.origin.contains(target)) return;
@@ -1521,6 +1548,36 @@ export class CwMenu {
       }
     }
     this.root().ɵclose('auto');
+  }
+
+  /**
+   * Method awaitOpeningRelease
+   *
+   * @description
+   * Marks the release of the opening gesture as pending until the next press anywhere.
+   */
+  private awaitOpeningRelease(): void {
+    this.forgetOpeningRelease();
+    const forget: () => void = (): void => {
+      this.forgetOpeningRelease();
+    };
+    this.document.addEventListener('pointerdown', forget, true);
+    this.openingRelease = true;
+    this.stopOpeningRelease = (): void => {
+      this.document.removeEventListener('pointerdown', forget, true);
+    };
+  }
+
+  /**
+   * Method forgetOpeningRelease
+   *
+   * @description
+   * Ends the opening gesture: a later secondary-button release closes the menu again.
+   */
+  private forgetOpeningRelease(): void {
+    this.openingRelease = false;
+    this.stopOpeningRelease?.();
+    this.stopOpeningRelease = null;
   }
 
   /**
