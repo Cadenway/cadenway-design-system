@@ -363,7 +363,8 @@ export class CwTabsList {
    * Ends the chain of replayed keys: a click selects outside the key navigation, so the next key
    * starts from the item it was pressed on. A click replayed after hydration also gives its tab
    * the focus while the focus is still on one of the group's tabs (a replayed key may have moved
-   * it there), so the selection, the focus and the Tab stop agree; a focus elsewhere stays put.
+   * it there), so the selection, the focus and the Tab stop agree; a focus elsewhere stays put,
+   * except in a panel the click hides, which hands the focus to the panel it shows, as for keys.
    *
    * @param {MouseEvent} event - Click in the group.
    */
@@ -377,7 +378,11 @@ export class CwTabsList {
     if (!tab || tab.disabled()) return;
     if (ɵfocusFollowsKey(event, (element) => this.isTab(element))) {
       tab.focus({ preventScroll: true });
+      return;
     }
+    // The tab's own click has selected it: the panel holding the focus may be about to hide.
+    const holder: CwTabPanel | undefined = this.focusedPanel();
+    if (holder) this.keepPanelFocus(holder, tab);
   }
 
   /**

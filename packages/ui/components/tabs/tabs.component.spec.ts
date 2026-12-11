@@ -543,6 +543,19 @@ describe('CwTabs', () => {
       expect(byRole(host, 'tab', 'Subtasks, 5').tabIndex).toBe(-1);
     });
 
+    it('hands the focus to the panel a queued click shows when it hides the focused panel', async () => {
+      // A click on a tab before hydration, then the focus moved into the panel shown at the time.
+      const subtasks: HTMLElement = byRole(host, 'tab', 'Subtasks, 5');
+      byRole(host, 'tab', 'Details').focus();
+      byRole(host, 'tabpanel', 'Details').focus();
+
+      queuedClick(subtasks);
+      await fixture.whenStable();
+
+      expect(fixture.componentInstance.section()).toBe('subtasks');
+      expect(document.activeElement).toBe(byRole(host, 'tabpanel', 'Subtasks, 5'));
+    });
+
     it('leaves the focus on another control when a queued click replays', async () => {
       const activity: HTMLElement = byRole(host, 'tab', 'Activity');
       byRole(host, 'tab', 'Details').focus();
