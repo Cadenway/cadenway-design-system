@@ -22,7 +22,7 @@ import { FocusKeyManager, type FocusableOption } from '@angular/cdk/a11y';
 import { Directionality } from '@angular/cdk/bidi';
 import { type ControlEvent, type ControlValueAccessor, NgControl } from '@angular/forms';
 import type { FormValueControl } from '@angular/forms/signals';
-import { ɵcancelKey } from '@cadenway/ui/core';
+import { ɵcancelKey, ɵReplayedKeyStart } from '@cadenway/ui/core';
 import type { Observable, Subscription } from 'rxjs';
 
 import type { CwRadioGroupItem } from './radio-group-item/radio-group-item.component';
@@ -304,6 +304,19 @@ export class CwRadioGroup implements FormValueControl<string | null>, ControlVal
     ).withWrap();
 
   /**
+   * Property keyStart
+   * @readonly
+   *
+   * @description
+   * Resolves the item a key press starts from: its event target, chained across keys replayed
+   * after hydration (`ɵReplayedKeyStart`).
+   *
+   * @type {ɵReplayedKeyStart<CwRadioGroupItem>}
+   */
+  private readonly keyStart: ɵReplayedKeyStart<CwRadioGroupItem> =
+    new ɵReplayedKeyStart<CwRadioGroupItem>();
+
+  /**
    * Property onChange
    *
    * @description
@@ -514,7 +527,13 @@ export class CwRadioGroup implements FormValueControl<string | null>, ControlVal
     if (rtl && horizontal) forward = !forward;
 
     const items: readonly CwRadioGroupItem[] = this.items();
-    const current: number = items.findIndex((item) => item.hasFocus());
+    // The option the key was pressed on, not the current focus: a key replayed after hydration may
+    // arrive once the focus has moved elsewhere.
+    const start: CwRadioGroupItem | undefined = this.keyStart.startOf(
+      event,
+      items.find((item) => item.isControl(event.target)),
+    );
+    const current: number = start ? items.indexOf(start) : -1;
     if (current < 0) return;
     // The key manager owns the wrap and skips the disabled options; the focus selects.
     this.keyManager.updateActiveItem(current);
@@ -522,6 +541,7 @@ export class CwRadioGroup implements FormValueControl<string | null>, ControlVal
     else this.keyManager.setPreviousItemActive();
     const active: CwRadioGroupItem | undefined = items.at(this.keyManager.activeItemIndex ?? -1);
     if (active) this.select(active);
+    this.keyStart.reached(event, active);
     // After the selection: a key replayed after hydration must still select (`ɵcancelKey`).
     ɵcancelKey(event);
   }

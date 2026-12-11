@@ -19,6 +19,7 @@ describe('@cadenway/ui/core public API', () => {
       'ɵLOCALE',
       'ɵModalOverlay',
       'ɵPanelStack',
+      'ɵReplayedKeyStart',
       'ɵaddDays',
       'ɵaddMonths',
       'ɵafterExitAnimation',

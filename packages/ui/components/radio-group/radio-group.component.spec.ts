@@ -488,6 +488,34 @@ describe('CwRadioGroup', () => {
       expect(document.activeElement).toBe(radio(host, 'Board'));
     });
 
+    it('applies replayed keys from the option they were pressed on after the focus moved to another option', async () => {
+      const list: HTMLButtonElement = radio(host, 'List');
+      list.focus();
+      radio(host, 'Calendar').focus();
+
+      replay(list, 'ArrowRight', 39);
+      await fixture.whenStable();
+      expect(component.view()).toBe('board');
+      expect(document.activeElement).toBe(radio(host, 'Board'));
+
+      // A second key pressed on the same option before hydration continues from where the first went.
+      replay(list, 'ArrowRight', 39);
+      await fixture.whenStable();
+      expect(component.view()).toBe('calendar');
+    });
+
+    it('applies a replayed key from the option it was pressed on after the focus left the group', async () => {
+      const list: HTMLButtonElement = radio(host, 'List');
+      list.focus();
+      radio(host, 'Public').focus();
+
+      const cancel: Mock<() => void> = replay(list, 'ArrowRight', 39);
+      await fixture.whenStable();
+
+      expect(cancel).not.toHaveBeenCalled();
+      expect(component.view()).toBe('board');
+    });
+
     it('selects with the arrows, skipping the disabled option and wrapping around', async () => {
       radio(host, 'List').focus();
 

@@ -568,6 +568,22 @@ describe('CwToggleGroup', () => {
       expect(component.groupBy()).toBe('assignee');
     });
 
+    it('applies replayed keys from the item they were pressed on after the focus moved to another item', async () => {
+      const groupBy: HTMLElement = group(host, 'Group by');
+      const status: HTMLButtonElement = item(groupBy, 'Status');
+      status.focus();
+      item(groupBy, 'Assignee').focus();
+
+      replay(status, 'ArrowRight', 39);
+      await fixture.whenStable();
+      expect(component.groupBy()).toBe('assignee');
+
+      // A second key pressed on the same item before hydration continues from where the first went.
+      replay(status, 'ArrowRight', 39);
+      await fixture.whenStable();
+      expect(component.groupBy()).toBe('status');
+    });
+
     it('gives one Tab stop and selects as the arrows move, skipping disabled items', async () => {
       const groupBy: HTMLElement = group(host, 'Group by');
       const status: HTMLButtonElement = item(groupBy, 'Status');

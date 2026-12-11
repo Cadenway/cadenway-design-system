@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { FocusKeyManager, type FocusableOption } from '@angular/cdk/a11y';
 import { Directionality } from '@angular/cdk/bidi';
-import { ɵcancelKey, ɵnavigateList } from '@cadenway/ui/core';
+import { ɵcancelKey, ɵnavigateList, ɵReplayedKeyStart } from '@cadenway/ui/core';
 
 import type { CwTab } from '../tab/tab.component';
 import { CwTabs } from '../tabs.component';
@@ -180,6 +180,18 @@ export class CwTabsList {
       .withHomeAndEnd();
 
   /**
+   * Property keyStart
+   * @readonly
+   *
+   * @description
+   * Resolves the item a key press starts from: its event target, chained across keys replayed
+   * after hydration (`ɵReplayedKeyStart`).
+   *
+   * @type {ɵReplayedKeyStart<CwTab>}
+   */
+  private readonly keyStart: ɵReplayedKeyStart<CwTab> = new ɵReplayedKeyStart<CwTab>();
+
+  /**
    * Property isNav
    * @readonly
    *
@@ -320,17 +332,21 @@ export class CwTabsList {
    * @param {KeyboardEvent} event - Keyboard event from the tab list.
    */
   protected onKeydown(event: KeyboardEvent): void {
+    // The tab the key was pressed on, not the last focused one: a key replayed after hydration may
+    // arrive once the focus has moved elsewhere.
+    const start: CwTab | undefined = this.keyStart.startOf(
+      event,
+      this.root.tabs().find((tab) => tab.element === event.target),
+    );
+    if (start) this.keyManager.updateActiveItem(start.keyOption);
     const before: FocusableOption | null = this.keyManager.activeItem;
     if (!ɵnavigateList(this.keyManager, event, this.orientation(), this.dir?.value === 'rtl')) {
       return;
     }
     const after: FocusableOption | null = this.keyManager.activeItem;
-    if (this.root.activation() === 'automatic' && after && after !== before) {
-      this.root
-        .tabs()
-        .find((tab) => tab.keyOption === after)
-        ?.activate();
-    }
+    const reached: CwTab | undefined = this.root.tabs().find((tab) => tab.keyOption === after);
+    this.keyStart.reached(event, reached);
+    if (this.root.activation() === 'automatic' && reached && after !== before) reached.activate();
     // After the activation: a key replayed after hydration must still activate (`ɵcancelKey`).
     ɵcancelKey(event);
   }
