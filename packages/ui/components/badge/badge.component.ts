@@ -14,6 +14,7 @@ import { ɵFOCUS } from '@cadenway/ui/core';
 
 import {
   BADGE_BASE,
+  BADGE_DECORATIONS,
   BADGE_DOT_BASE,
   BADGE_DOTS,
   BADGE_RADII,
@@ -91,7 +92,8 @@ export class CwBadge {
    *
    * @description
    * Input giving the badge a semantic colour; when set, its tinted background and text replace the
-   * variant's colours and border. Null keeps the variant's appearance.
+   * variant's colours and border, while the variant's other styling (the `link` underline) stays.
+   * Null keeps the variant's appearance.
    *
    * @type {InputSignal<CwBadgeTone | null>}
    * @default null
@@ -198,11 +200,13 @@ export class CwBadge {
    */
   protected readonly classes: Signal<string> = computed(() => {
     const tone: CwBadgeTone | null = this.tone();
-    const appearance: string = tone ? BADGE_TONES[tone] : BADGE_VARIANTS[this.variant()];
+    const variant: CwBadgeVariant = this.variant();
+    const colours: string = tone ? BADGE_TONES[tone] : BADGE_VARIANTS[variant];
     const radius: string = BADGE_RADII[this.shape()][this.size()];
     return [
       BADGE_BASE,
-      appearance,
+      colours,
+      BADGE_DECORATIONS[variant],
       BADGE_SIZES[this.size()],
       radius,
       this.isButton || this.isLink ? ɵFOCUS : '',

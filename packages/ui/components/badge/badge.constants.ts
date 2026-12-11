@@ -26,7 +26,8 @@ export const BADGE_BASE: string =
  * Constant BADGE_VARIANTS
  *
  * @description
- * Literal classes for each supported badge appearance.
+ * Literal colour and border classes for each supported badge appearance; the non-colour classes are
+ * in `BADGE_DECORATIONS`.
  *
  * @type {Record<CwBadgeVariant, string>}
  */
@@ -37,24 +38,45 @@ export const BADGE_VARIANTS: Record<CwBadgeVariant, string> = {
     'border-transparent bg-destructive text-destructive-foreground dark:bg-grenat-soft dark:text-grenat-text',
   outline: 'text-foreground',
   ghost: 'border-transparent text-foreground',
-  link: 'border-transparent text-foreground underline underline-offset-4',
+  link: 'border-transparent text-foreground',
+};
+
+/**
+ * Constant BADGE_DECORATIONS
+ *
+ * @description
+ * Literal non-colour classes of each variant, kept apart from its colours so that a `tone`, which
+ * replaces the colours, leaves them in place: a toned `link` badge stays underlined.
+ *
+ * @type {Record<CwBadgeVariant, string>}
+ */
+export const BADGE_DECORATIONS: Record<CwBadgeVariant, string> = {
+  default: '',
+  secondary: '',
+  destructive: '',
+  outline: '',
+  ghost: '',
+  link: 'underline underline-offset-4',
 };
 
 /**
  * Constant BADGE_TONES
  *
  * @description
- * Literal classes for each semantic tone; they replace the variant's colours. Success and error sit
- * on the opaque soft tokens, so their text keeps at least 4.79:1 (light) and 7.56:1 (dark) whatever
- * the surface below. Balise has no text token and fails as text (1.9:1, Badge sheet), so a warning
- * keeps ink on a 10 % balise tint, which is also what the mockup's goal pill renders (its
- * `text-balise-text` class matches no token).
+ * Literal classes for each semantic tone; they replace the variant's colours and border. Every tone
+ * sits on an opaque background, so its text keeps its contrast whatever the surface below: success
+ * and error on the soft tokens (4.79:1 and 5.56:1 light, 9.56:1 and 7.56:1 dark). Balise has no
+ * soft or text token and fails as text (1.9:1, Badge sheet), so a warning keeps ink on 10 % balise
+ * mixed into `surface` (16.7:1 light, 13.1:1 dark): the look of the mockup's goal pill
+ * (`bg-balise/10`, its `text-balise-text` class matching no token), without the translucency that
+ * would let a contrasting panel show through.
  *
  * @type {Record<CwBadgeTone, string>}
  */
 export const BADGE_TONES: Record<CwBadgeTone, string> = {
   success: 'border-transparent bg-jade-soft text-jade-text',
-  warning: 'border-transparent bg-balise/10 text-foreground',
+  warning:
+    'border-transparent bg-[color-mix(in_oklab,var(--balise)_10%,var(--surface))] text-foreground',
   error: 'border-transparent bg-grenat-soft text-grenat-text',
 };
 

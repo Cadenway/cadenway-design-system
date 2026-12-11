@@ -19,6 +19,7 @@ import type { CwBadgeShape, CwBadgeTone } from './badge.types';
       <button cwBadge variant="ghost" (click)="clicks.set(clicks() + 1)">Filter</button>
       <a cwBadge variant="outline" href="/list" [disabled]="linkDisabled()">Design</a>
       <span cwBadge variant="ghost" [tone]="tone()" [shape]="shape()" [dot]="dot()">On track</span>
+      <a cwBadge variant="link" tone="success" href="/report">Report</a>
     </form>
   `,
 })
@@ -191,5 +192,14 @@ describe('CwBadge', () => {
     expect(dot?.getAttribute('aria-hidden')).toBe('true');
     expect(dot?.textContent).toBe('');
     expect(health.textContent.trim()).toBe('On track');
+  });
+
+  it('keeps the link underline when a tone replaces the colours', () => {
+    const report: HTMLElement = byText('a', 'Report');
+
+    expect(report.dataset['tone']).toBe('success');
+    expect(report.classList).toContain('underline');
+    expect(report.classList).toContain('underline-offset-4');
+    expect(report.classList).not.toContain('text-foreground');
   });
 });
