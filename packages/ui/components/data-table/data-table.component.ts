@@ -6566,6 +6566,7 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
       located.trigger,
       'panel',
       located.entry,
+      event,
     );
   }
 
@@ -6685,17 +6686,20 @@ export class CwDataTable<T> implements ɵCwDataTableContext {
    * @param {HTMLElement} trigger - Element that gets the focus back when the menu closes.
    * @param {CwMenuFocus} focus - Initial focus target within the menu.
    * @param {RowEntry<T>} entry - Row the menu acts on.
+   * @param {MouseEvent} [event] - The `contextmenu` event of a right click, whose release the menu
+   * holds back.
    */
   private openRowMenu(
     point: CwMenuPoint,
     trigger: HTMLElement,
     focus: CwMenuFocus,
     entry: RowEntry<T>,
+    event?: MouseEvent,
   ): void {
     const menu: CwMenu | null = this.rowContextMenu();
     if (!menu) return;
     // Opening again (another point, another row) closes the previous session first.
-    menu.open({ origin: point, trigger, focus, positions: MENU_POSITIONS, data: entry.row });
+    menu.open({ origin: point, trigger, focus, positions: MENU_POSITIONS, data: entry.row, event });
     this.menuRow.set(entry.key);
     this.menuClosing?.unsubscribe();
     this.menuClosing = menu.closed.subscribe(() => {

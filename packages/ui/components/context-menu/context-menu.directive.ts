@@ -1,6 +1,5 @@
 import type { ConnectedPosition } from '@angular/cdk/overlay';
 import {
-  DOCUMENT,
   DestroyRef,
   Directive,
   ElementRef,
@@ -232,40 +231,6 @@ export class CwContextMenuTriggerFor {
    * @type {{ timer: ReturnType<typeof setTimeout>; x: number; y: number } | null}
    */
   private longPress: { timer: ReturnType<typeof setTimeout>; x: number; y: number } | null = null;
-
-  /**
-   * Property document
-   *
-   * @description
-   * Document that receives the release of the right click that opened the menu.
-   *
-   * @type {Document}
-   * @readonly
-   */
-  private readonly document: Document = inject(DOCUMENT);
-
-  /**
-   * Property stopOpeningRelease
-   *
-   * @description
-   * Removes the listeners that wait for the release of the right click that opened the menu, or
-   * null when none waits.
-   *
-   * @type {(() => void) | null}
-   */
-  private stopOpeningRelease: (() => void) | null = null;
-
-  /**
-   * Property destroyRef
-   * @readonly
-   *
-   * @description
-   * Lifetime of the trigger: a consumer that removes it while handling `opened` must not leave
-   * document listeners behind.
-   *
-   * @type {DestroyRef}
-   */
-  private readonly destroyRef: DestroyRef = inject(DestroyRef);
   // #endregion
 
   // #region Constructor
@@ -277,8 +242,7 @@ export class CwContextMenuTriggerFor {
    * Cleans up pending holds and the open menu when destroyed.
    */
   public constructor() {
-    this.destroyRef.onDestroy(() => {
-      this.forgetOpeningRelease();
+    inject(DestroyRef).onDestroy(() => {
       this.cancelLongPress();
       this.closing?.unsubscribe();
       if (this.isOpen()) this.cwContextMenuTriggerFor().close();
@@ -302,61 +266,7 @@ export class CwContextMenuTriggerFor {
     this.cancelLongPress();
     if (performance.now() < this.swallowUntil) return;
     this.pressOpened = event instanceof PointerEvent && event.pointerType === 'touch';
-    this.open({ x: event.clientX, y: event.clientY }, this.element, 'panel');
-    if (event.button === 2 && !this.pressOpened) {
-      this.awaitOpeningRelease(
-        event instanceof PointerEvent && event.pointerType ? event.pointerType : 'mouse',
-      );
-    }
-  }
-
-  /**
-   * Method awaitOpeningRelease
-   *
-   * @description
-   * Where `contextmenu` fires on the press (Chromium and Firefox on Linux and macOS), the
-   * `auxclick` of the same right click follows the opening and would read as a click outside:
-   * it would close the menu, and any overlay below it, at once. That one release is stopped at
-   * the document, before the outside-click listeners of the overlays. A new press anywhere ends
-   * the opening gesture, so a later secondary-button release still closes the menu (Firefox's
-   * Shift + right click sends no `contextmenu` to the page); where `contextmenu` fires on the
-   * release (Windows), the next press ends the wait. Only the kind of pointer that opened the menu
-   * counts: a touch or a pen while the mouse button is still down neither ends the wait nor has its
-   * own release held back. A trigger destroyed while its `opened` output runs waits for nothing.
-   *
-   * @param {string} pointerType - Kind of pointer whose right click opened the menu (`mouse` when
-   * the browser does not say).
-   */
-  private awaitOpeningRelease(pointerType: string): void {
-    this.forgetOpeningRelease();
-    if (this.destroyRef.destroyed) return;
-    const samePointer: (event: MouseEvent) => boolean = (event: MouseEvent): boolean =>
-      !(event instanceof PointerEvent) || !event.pointerType || event.pointerType === pointerType;
-    const release: (event: MouseEvent) => void = (event: MouseEvent): void => {
-      if (event.button !== 2 || !samePointer(event)) return;
-      event.stopPropagation();
-      this.forgetOpeningRelease();
-    };
-    const press: (event: PointerEvent) => void = (event: PointerEvent): void => {
-      if (samePointer(event)) this.forgetOpeningRelease();
-    };
-    this.document.addEventListener('auxclick', release, true);
-    this.document.addEventListener('pointerdown', press, true);
-    this.stopOpeningRelease = (): void => {
-      this.document.removeEventListener('auxclick', release, true);
-      this.document.removeEventListener('pointerdown', press, true);
-    };
-  }
-
-  /**
-   * Method forgetOpeningRelease
-   *
-   * @description
-   * Stops waiting for the release of the right click that opened the menu.
-   */
-  private forgetOpeningRelease(): void {
-    this.stopOpeningRelease?.();
-    this.stopOpeningRelease = null;
+    this.open({ x: event.clientX, y: event.clientY }, this.element, 'panel', event);
   }
 
   /**
@@ -454,8 +364,15 @@ export class CwContextMenuTriggerFor {
    * @param {CwMenuPoint} point - Coordinates used as the menu origin.
    * @param {HTMLElement} trigger - Element used to restore focus.
    * @param {CwMenuFocus} focus - Initial focus target within the menu.
+   * @param {MouseEvent} [event] - The `contextmenu` event of a right click, whose release the menu
+   * holds back.
    */
-  private open(point: CwMenuPoint, trigger: HTMLElement, focus: CwMenuFocus): void {
+  private open(
+    point: CwMenuPoint,
+    trigger: HTMLElement,
+    focus: CwMenuFocus,
+    event?: MouseEvent,
+  ): void {
     const menu: CwMenu = this.cwContextMenuTriggerFor();
     // Opening again (another point, another row) closes the previous session first.
     menu.open({
@@ -464,6 +381,7 @@ export class CwContextMenuTriggerFor {
       focus,
       positions: AT_POINT,
       data: this.cwContextMenuData(),
+      event,
     });
     this.isOpen.set(true);
     this.closing?.unsubscribe();

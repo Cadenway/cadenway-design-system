@@ -290,6 +290,24 @@ describe('CwContextMenuTriggerFor', () => {
     document.body.removeEventListener('auxclick', outside, true);
   });
 
+  it('lets another pointer release its secondary button outside before the opening one', async () => {
+    const outside: Mock<(event: MouseEvent) => void> = vi.fn<(event: MouseEvent) => void>();
+    document.body.addEventListener('auxclick', outside, true);
+    contextMenu(card);
+    await fixture.whenStable();
+    // A pen releases first; its `auxclick` carries no pointer, its `pointerup` does.
+    document.body.dispatchEvent(
+      new PointerEvent('pointerup', { bubbles: true, button: 2, pointerType: 'pen' }),
+    );
+    document.body.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, button: 2 }));
+    await fixture.whenStable();
+
+    // The pen's release is its own click outside: it reaches the overlays and closes the menu.
+    expect(outside).toHaveBeenCalledTimes(1);
+    expect(panel()).toBeNull();
+    document.body.removeEventListener('auxclick', outside, true);
+  });
+
   it('holds back nothing when the trigger is removed while it reports the opening', () => {
     const outside: Mock<(event: MouseEvent) => void> = vi.fn<(event: MouseEvent) => void>();
     document.body.addEventListener('auxclick', outside, true);

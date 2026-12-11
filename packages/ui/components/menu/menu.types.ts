@@ -149,6 +149,18 @@ export interface CwMenuOpenOptions {
   readonly data?: unknown;
 
   /**
+   * Property event
+   *
+   * @description
+   * The `contextmenu` event of the right click that opened the menu, if any: the menu holds back
+   * the release of that click, which would otherwise read as a click outside and close it at once.
+   *
+   * @type {MouseEvent | undefined}
+   * @readonly
+   */
+  readonly event?: MouseEvent;
+
+  /**
    * Property parent
    *
    * @description

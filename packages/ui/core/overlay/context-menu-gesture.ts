@@ -104,6 +104,18 @@ export interface ɵContextMenuRequest {
    * @readonly
    */
   readonly positions: readonly ConnectedPosition[];
+
+  /**
+   * Property event
+   *
+   * @description
+   * The `contextmenu` event of a pointer gesture, which the menu uses to hold back the release of
+   * the right click that opened it; absent after a key.
+   *
+   * @type {MouseEvent | undefined}
+   * @readonly
+   */
+  readonly event?: MouseEvent;
   // #endregion
 }
 
@@ -206,6 +218,7 @@ export class ɵContextMenuGesture {
       trigger,
       focus: 'panel',
       positions: ɵAT_POINT,
+      event,
     };
   }
   // #endregion

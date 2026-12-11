@@ -45,6 +45,7 @@ import {
 import {
   ɵafterExitAnimation,
   ɵfold,
+  ɵholdOpeningRelease,
   ɵmenuFrom,
   ɵcancelKey,
   ɵnavigateList,
@@ -643,6 +644,17 @@ export class CwMenu {
   private readonly document: Document = inject(DOCUMENT);
 
   /**
+   * Property stopOpeningRelease
+   *
+   * @description
+   * Stops holding back the release of the right click that opened the menu (`ɵholdOpeningRelease`);
+   * called when the menu opens again, closes or is destroyed.
+   *
+   * @type {(() => void) | null}
+   */
+  private stopOpeningRelease: (() => void) | null = null;
+
+  /**
    * Property directionality
    *
    * @description
@@ -835,6 +847,7 @@ export class CwMenu {
       changes.unsubscribe();
       clearTimeout(this.hoverTimer);
       clearTimeout(this.typeaheadTimer);
+      this.forgetOpeningRelease();
       this.positionSubscription?.unsubscribe();
       this.stopContentWatch();
       this.release(this.state()?.parent ?? null);
@@ -877,6 +890,11 @@ export class CwMenu {
       parent.overlayRef?.updatePosition();
       parent.adoptChild(this);
     } else this.stack.open(this.stacked, options.trigger);
+    // Every right-click entry point (the context-menu directive, a data table row, a board card or
+    // column, a calendar day) passes its event here, so the release is held back for each of them.
+    this.stopOpeningRelease = options.event
+      ? ɵholdOpeningRelease(this.document, options.event)
+      : null;
     // The panel is named by its trigger (`aria-labelledby`), which therefore needs an id.
     options.trigger.id ||= this.ids.getId('cw-menu-trigger-');
     this.state.set({
@@ -969,6 +987,7 @@ export class CwMenu {
       return;
     }
     const focusInside: boolean = this.containsFocus();
+    this.forgetOpeningRelease();
     this.child?.ɵclose('none');
     clearTimeout(this.hoverTimer);
     this.release(state.parent);
@@ -978,6 +997,17 @@ export class CwMenu {
     if (restore === 'trigger' || (restore === 'auto' && focusInside)) state.trigger.focus();
     this.animateOut();
     this.closed.emit();
+  }
+
+  /**
+   * Method forgetOpeningRelease
+   *
+   * @description
+   * Stops holding back the release of the right click that opened the menu.
+   */
+  private forgetOpeningRelease(): void {
+    this.stopOpeningRelease?.();
+    this.stopOpeningRelease = null;
   }
 
   /**

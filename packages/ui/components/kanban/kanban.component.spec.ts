@@ -997,6 +997,28 @@ describe('CwKanban planning hooks', () => {
     expect(component.picked).toEqual([CARDS[2], CARDS[0]]);
   });
 
+  it('keeps a card menu open through the release of the right click that opened it', async () => {
+    card(host, 'CAD-482').dispatchEvent(
+      new MouseEvent('contextmenu', {
+        bubbles: true,
+        cancelable: true,
+        button: 2,
+        clientX: 10,
+        clientY: 10,
+      }),
+    );
+    await fixture.whenStable();
+    // Linux and macOS fire `contextmenu` on the press: the release comes after the opening.
+    document.body.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, button: 2 }));
+    await fixture.whenStable();
+    expect(document.querySelector('[role="menu"][aria-label="Card actions"]')).not.toBeNull();
+
+    document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 2 }));
+    document.body.dispatchEvent(new MouseEvent('auxclick', { bubbles: true, button: 2 }));
+    await fixture.whenStable();
+    expect(document.querySelector('[role="menu"][aria-label="Card actions"]')).toBeNull();
+  });
+
   it('still opens the menu of another card right clicked just after a keyboard opening', async () => {
     const first: HTMLElement = card(host, 'CAD-482');
     first.focus();
