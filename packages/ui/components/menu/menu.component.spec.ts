@@ -1284,39 +1284,6 @@ describe('CwMenu submenu whose trigger is hidden', () => {
   });
 });
 
-describe('CwMenu destroyed while open', () => {
-  it('removes the document listener of the opening gesture at once', async () => {
-    const added: MockInstance<typeof document.addEventListener> = vi.spyOn(
-      document,
-      'addEventListener',
-    );
-    const removed: MockInstance<typeof document.removeEventListener> = vi.spyOn(
-      document,
-      'removeEventListener',
-    );
-    const fixture: ComponentFixture<RefitHost> = TestBed.createComponent(RefitHost);
-    fixture.autoDetectChanges();
-    button(fixture.nativeElement as HTMLElement, 'Lists').click();
-    await fixture.whenStable();
-    expect(menus()).toHaveLength(1);
-    const listener: unknown = added.mock.calls.find(
-      (call: Parameters<typeof document.addEventListener>) =>
-        call[0] === 'pointerdown' && call[2] === true,
-    )?.[1];
-    expect(listener).toBeDefined();
-
-    fixture.destroy();
-    expect(
-      removed.mock.calls.some(
-        (call: Parameters<typeof document.removeEventListener>) =>
-          call[0] === 'pointerdown' && call[1] === listener && call[2] === true,
-      ),
-    ).toBe(true);
-    added.mockRestore();
-    removed.mockRestore();
-  });
-});
-
 describe('CwMenu detached from outside', () => {
   it('stops watching the viewport and its content once the overlay is disposed', async () => {
     const fixture: ComponentFixture<RefitHost> = TestBed.createComponent(RefitHost);

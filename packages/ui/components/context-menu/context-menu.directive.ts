@@ -1,5 +1,6 @@
 import type { ConnectedPosition } from '@angular/cdk/overlay';
 import {
+  DOCUMENT,
   DestroyRef,
   Directive,
   ElementRef,
@@ -231,6 +232,28 @@ export class CwContextMenuTriggerFor {
    * @type {{ timer: ReturnType<typeof setTimeout>; x: number; y: number } | null}
    */
   private longPress: { timer: ReturnType<typeof setTimeout>; x: number; y: number } | null = null;
+
+  /**
+   * Property document
+   *
+   * @description
+   * Document that receives the release of the right click that opened the menu.
+   *
+   * @type {Document}
+   * @readonly
+   */
+  private readonly document: Document = inject(DOCUMENT);
+
+  /**
+   * Property stopOpeningRelease
+   *
+   * @description
+   * Removes the listeners that wait for the release of the right click that opened the menu, or
+   * null when none waits.
+   *
+   * @type {(() => void) | null}
+   */
+  private stopOpeningRelease: (() => void) | null = null;
   // #endregion
 
   // #region Constructor
@@ -243,6 +266,7 @@ export class CwContextMenuTriggerFor {
    */
   public constructor() {
     inject(DestroyRef).onDestroy(() => {
+      this.forgetOpeningRelease();
       this.cancelLongPress();
       this.closing?.unsubscribe();
       if (this.isOpen()) this.cwContextMenuTriggerFor().close();
@@ -267,6 +291,48 @@ export class CwContextMenuTriggerFor {
     if (performance.now() < this.swallowUntil) return;
     this.pressOpened = event instanceof PointerEvent && event.pointerType === 'touch';
     this.open({ x: event.clientX, y: event.clientY }, this.element, 'panel');
+    if (event.button === 2 && !this.pressOpened) this.awaitOpeningRelease();
+  }
+
+  /**
+   * Method awaitOpeningRelease
+   *
+   * @description
+   * Where `contextmenu` fires on the press (Chromium and Firefox on Linux and macOS), the
+   * `auxclick` of the same right click follows the opening and would read as a click outside:
+   * it would close the menu, and any overlay below it, at once. That one release is stopped at
+   * the document, before the outside-click listeners of the overlays. A new press anywhere ends
+   * the opening gesture, so a later secondary-button release still closes the menu (Firefox's
+   * Shift + right click sends no `contextmenu` to the page); where `contextmenu` fires on the
+   * release (Windows), the next press ends the wait.
+   */
+  private awaitOpeningRelease(): void {
+    this.forgetOpeningRelease();
+    const release: (event: MouseEvent) => void = (event: MouseEvent): void => {
+      if (event.button !== 2) return;
+      event.stopPropagation();
+      this.forgetOpeningRelease();
+    };
+    const press: () => void = (): void => {
+      this.forgetOpeningRelease();
+    };
+    this.document.addEventListener('auxclick', release, true);
+    this.document.addEventListener('pointerdown', press, true);
+    this.stopOpeningRelease = (): void => {
+      this.document.removeEventListener('auxclick', release, true);
+      this.document.removeEventListener('pointerdown', press, true);
+    };
+  }
+
+  /**
+   * Method forgetOpeningRelease
+   *
+   * @description
+   * Stops waiting for the release of the right click that opened the menu.
+   */
+  private forgetOpeningRelease(): void {
+    this.stopOpeningRelease?.();
+    this.stopOpeningRelease = null;
   }
 
   /**
