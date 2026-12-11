@@ -321,6 +321,13 @@ function drain(state: ThemeTransitionState): void {
  * until the transition ends. The consumer stylesheet must import `@cadenway/tokens/theme.css`,
  * whose rules turn the default cross-fade of the root snapshots off under that attribute.
  *
+ * While the reveal runs, about 700 ms, the page does not receive pointer input: the reveal captures
+ * the root element, and the browser takes a captured element and its contents out of hit-testing
+ * (css-view-transitions-1, section 4.2), so a click, a tap or a hover meant for the page in that
+ * window, a second press on the toggle included, reaches the root element and is lost.
+ * `pointer-events` on `::view-transition` does not change it. This is accepted (owner decision of
+ * 2026-12-12), as in the webapp.
+ *
  * `change` applies its effect synchronously and may return a promise only to say when the new
  * theme is rendered: the browser captures the new view once `change` returns, or once that
  * promise resolves. In Angular, either set the root attribute in `change`, or set the signal that
