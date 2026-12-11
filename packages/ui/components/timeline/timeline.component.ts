@@ -35,6 +35,7 @@ import {
   ɵdaysInMonth,
   ɵisoWeek,
   ɵcancelKey,
+  ɵfocusFollowsKey,
   ɵnavigateList,
   ɵsameDay,
   ɵstartOfDay,
@@ -3042,6 +3043,12 @@ export class CwTimeline {
     const row: Row | undefined = this.visibleRows().find((candidate) => candidate.key === key);
     if (!row) return;
     if (['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) {
+      // A key replayed once the user has moved on to another control leaves the focus there.
+      const isRow: (element: Element) => boolean = (element) =>
+        element instanceof HTMLElement &&
+        element.dataset['focusKey'] !== undefined &&
+        this.host.contains(element);
+      if (!ɵfocusFollowsKey(event, isRow)) return;
       const option: RowOption | undefined = this.options().find(
         (candidate) => candidate.key === key,
       );

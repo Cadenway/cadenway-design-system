@@ -218,7 +218,7 @@ export class CwToggleGroupItem {
    *
    * @type {FocusableOption}
    */
-  public readonly keyOption: FocusableOption = optionOf(this);
+  public readonly keyOption: FocusableOption = optionOf(this, this.group);
 
   /**
    * Property initialized
@@ -349,13 +349,14 @@ export class CwToggleGroupItem {
  * Adapts the item to the focus manager with its current disabled state.
  *
  * @param {CwToggleGroupItem} item - Item represented by the focus option.
+ * @param {CwToggleGroup} group - Group whose replayed keys may hold the focus.
  *
  * @returns {FocusableOption} Focus option delegating to the item.
  */
-function optionOf(item: CwToggleGroupItem): FocusableOption {
+function optionOf(item: CwToggleGroupItem, group: CwToggleGroup): FocusableOption {
   return {
     focus: () => {
-      item.focus();
+      if (!group.holdsFocus()) item.focus();
     },
     get disabled(): boolean {
       return item.isDisabled();

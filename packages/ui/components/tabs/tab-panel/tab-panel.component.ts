@@ -1,5 +1,6 @@
 import {
   Component,
+  ElementRef,
   computed,
   forwardRef,
   inject,
@@ -61,6 +62,18 @@ const VERTICAL: string = `block min-w-0 flex-1 rounded-md data-[state=inactive]:
 })
 export class CwTabPanel {
   // #region Properties
+  /**
+   * Property element
+   * @readonly
+   *
+   * @description
+   * Panel host, which the tab list focuses when a replayed key hides the panel holding the focus.
+   * @internal
+   *
+   * @type {HTMLElement}
+   */
+  public readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
   /**
    * Property value
    * @readonly

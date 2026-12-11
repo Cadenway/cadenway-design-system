@@ -13,7 +13,7 @@ import {
   type WritableSignal,
 } from '@angular/core';
 
-import { ɵcancelKey, ɵnavigateList } from '@cadenway/ui/core';
+import { ɵcancelKey, ɵfocusFollowsKey, ɵnavigateList } from '@cadenway/ui/core';
 
 import type { CwItem } from '../item.component';
 import { ITEM_GROUP_ITEM } from '../item.token';
@@ -234,6 +234,8 @@ export class CwItemGroup {
   protected onKeydown(event: KeyboardEvent): void {
     const option: KeyOption | undefined = this.optionOf(event.target);
     if (!option || !['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+    // A key replayed once the user has moved on to another control leaves the focus there.
+    if (!ɵfocusFollowsKey(event, (element) => this.optionOf(element) !== undefined)) return;
     this.keyManager.updateActiveItem(option);
     const handled: boolean = ɵnavigateList(this.keyManager, event, 'vertical');
     this.active.set(this.keyManager.activeItem?.item ?? null);

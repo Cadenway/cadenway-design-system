@@ -190,6 +190,28 @@ function key(target: Element, value: string): void {
   );
 }
 
+/**
+ * Function queued
+ *
+ * @description
+ * Delivers a key press as incremental hydration hands it over once its `@defer` block hydrated:
+ * after its browser dispatch ended, so its phase reads `Event.NONE` (0).
+ *
+ * @param {HTMLElement} target - Element the key was pressed on.
+ * @param {string} key - Key pressed.
+ * @param {number} keyCode - Legacy key code the CDK key manager reads.
+ */
+function queued(target: HTMLElement, key: string, keyCode: number): void {
+  const event: KeyboardEvent = new KeyboardEvent('keydown', {
+    key,
+    keyCode,
+    bubbles: true,
+    cancelable: true,
+  });
+  Object.defineProperty(event, 'eventPhase', { value: 0 });
+  target.dispatchEvent(event);
+}
+
 describe('CwStepper', () => {
   let fixture: ComponentFixture<Host>;
   let host: HTMLElement;
@@ -322,6 +344,25 @@ describe('CwStepper', () => {
     expect(document.activeElement).toBe(first);
     key(first, 'End');
     expect(document.activeElement).toBe(second);
+  });
+
+  it('leaves the focus on another control when a key queued before hydration replays', () => {
+    const ol: HTMLElement = list(host, 'First setup');
+    const first: HTMLButtonElement = stepButton(ol, 'Instance');
+    first.focus();
+    const outside: HTMLInputElement = document.body.appendChild(document.createElement('input'));
+    outside.focus();
+    try {
+      queued(first, 'ArrowRight', 39);
+      expect(document.activeElement).toBe(outside);
+
+      // While the focus is still in the group, a queued key moves it as a live one does.
+      first.focus();
+      queued(first, 'ArrowRight', 39);
+      expect(document.activeElement).toBe(stepButton(ol, 'Administrator account'));
+    } finally {
+      outside.remove();
+    }
   });
 
   it('shows an error as an alert under the row', async () => {

@@ -31,6 +31,7 @@ describe('@cadenway/ui/core public API', () => {
       'ɵdaysInMonth',
       'ɵenterDelay',
       'ɵextensionOf',
+      'ɵfocusFollowsKey',
       'ɵfold',
       'ɵformatFileSize',
       'ɵformatFileSizeIn',

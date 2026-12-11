@@ -196,6 +196,28 @@ class GroupSelectionHost {
   // #endregion
 }
 
+/**
+ * Function queued
+ *
+ * @description
+ * Delivers a key press as incremental hydration hands it over once its `@defer` block hydrated:
+ * after its browser dispatch ended, so its phase reads `Event.NONE` (0).
+ *
+ * @param {HTMLElement} target - Element the key was pressed on.
+ * @param {string} key - Key pressed.
+ * @param {number} keyCode - Legacy key code the CDK key manager reads.
+ */
+function queued(target: HTMLElement, key: string, keyCode: number): void {
+  const event: KeyboardEvent = new KeyboardEvent('keydown', {
+    key,
+    keyCode,
+    bubbles: true,
+    cancelable: true,
+  });
+  Object.defineProperty(event, 'eventPhase', { value: 0 });
+  target.dispatchEvent(event);
+}
+
 describe('CwDataTable group selection template', () => {
   it('projects each group key outside its independent disclosure button', async () => {
     const fixture: ComponentFixture<GroupSelectionHost> =
@@ -2194,6 +2216,29 @@ describe('CwDataTable', () => {
       await stable();
       expect(component.selection()).toEqual([]);
       expect(byRole(host, 'toolbar', 'Selection actions')).toHaveLength(0);
+    });
+
+    it('leaves the focus on another control when a key queued before hydration replays', async () => {
+      one(host, 'checkbox', 'Select CAD-482').click();
+      await stable();
+      const bar: HTMLElement = one(host, 'toolbar', 'Selection actions');
+      const status: HTMLButtonElement = button(bar, 'Status');
+      status.focus();
+      const outside: HTMLInputElement = document.body.appendChild(document.createElement('input'));
+      outside.focus();
+      try {
+        queued(status, 'ArrowRight', 39);
+        await stable();
+        expect(document.activeElement).toBe(outside);
+
+        // While the focus is still in the group, a queued key moves it as a live one does.
+        status.focus();
+        queued(status, 'ArrowRight', 39);
+        await stable();
+        expect(document.activeElement).toBe(button(bar, 'Delete'));
+      } finally {
+        outside.remove();
+      }
     });
   });
 

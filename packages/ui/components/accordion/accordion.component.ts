@@ -13,7 +13,7 @@ import {
   type ModelSignal,
   type Signal,
 } from '@angular/core';
-import { ɵcancelKey, ɵnavigateList } from '@cadenway/ui/core';
+import { ɵcancelKey, ɵfocusFollowsKey, ɵnavigateList } from '@cadenway/ui/core';
 
 import { ACCORDION_TRIGGER } from './accordion-trigger.token';
 import type { CwAccordionTrigger } from './accordion-trigger/accordion-trigger.component';
@@ -228,6 +228,13 @@ export class CwAccordion {
       (each) => each.element === event.target,
     );
     if (!trigger || !['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return;
+    // A key replayed once the user has moved on to another control leaves the focus there.
+    if (
+      !ɵfocusFollowsKey(event, (element) =>
+        this.triggers().some((each) => each.element === element),
+      )
+    )
+      return;
     this.keyManager.updateActiveItem(trigger);
     if (ɵnavigateList(this.keyManager, event, 'vertical')) ɵcancelKey(event);
   }

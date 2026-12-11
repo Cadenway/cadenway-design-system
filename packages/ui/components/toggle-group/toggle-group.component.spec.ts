@@ -651,6 +651,25 @@ describe('CwToggleGroup', () => {
       expect(component.groupBy()).toBe('assignee');
     });
 
+    it('selects with a queued key but leaves the focus on the control the user moved to', async () => {
+      const groupBy: HTMLElement = group(host, 'Group by');
+      const status: HTMLButtonElement = item(groupBy, 'Status');
+      status.focus();
+      const outside: HTMLInputElement = document.body.appendChild(document.createElement('input'));
+      outside.focus();
+      try {
+        queued(status, 'ArrowRight', 39);
+        await fixture.whenStable();
+
+        expect(component.groupBy()).toBe('assignee');
+        expect(document.activeElement).toBe(outside);
+        expect(item(groupBy, 'Assignee').tabIndex).toBe(0);
+        expect(status.tabIndex).toBe(-1);
+      } finally {
+        outside.remove();
+      }
+    });
+
     it('applies a key queued by incremental hydration from its item after the focus moved', async () => {
       const groupBy: HTMLElement = group(host, 'Group by');
       const status: HTMLButtonElement = item(groupBy, 'Status');

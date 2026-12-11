@@ -581,6 +581,24 @@ describe('CwRadioGroup', () => {
       expect(component.view()).toBe('board');
     });
 
+    it('selects with a queued key but leaves the focus on the control the user moved to', async () => {
+      const list: HTMLButtonElement = radio(host, 'List');
+      list.focus();
+      const outside: HTMLInputElement = document.body.appendChild(document.createElement('input'));
+      outside.focus();
+      try {
+        queued(list, 'ArrowRight', 39);
+        queued(list, 'ArrowRight', 39);
+        await fixture.whenStable();
+
+        expect(component.view()).toBe('calendar');
+        expect(document.activeElement).toBe(outside);
+        expect(radio(host, 'Calendar').tabIndex).toBe(0);
+      } finally {
+        outside.remove();
+      }
+    });
+
     it('applies a key queued by incremental hydration from its option after the focus moved', async () => {
       const list: HTMLButtonElement = radio(host, 'List');
       list.focus();
