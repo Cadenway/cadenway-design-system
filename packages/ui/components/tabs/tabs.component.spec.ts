@@ -528,6 +528,37 @@ describe('CwTabs', () => {
       expect(document.activeElement).toBe(byRole(host, 'tab', 'Activity'));
     });
 
+    it('gives the focus back to the tab of a queued click after a queued key moved it', async () => {
+      // Right, then a click on the same tab: the key moves the focus on, the click brings it back.
+      const details: HTMLElement = byRole(host, 'tab', 'Details');
+      details.focus();
+
+      queued(details, 'ArrowRight');
+      queuedClick(details);
+      await fixture.whenStable();
+
+      expect(fixture.componentInstance.section()).toBe('details');
+      expect(document.activeElement).toBe(details);
+      expect(details.tabIndex).toBe(0);
+      expect(byRole(host, 'tab', 'Subtasks, 5').tabIndex).toBe(-1);
+    });
+
+    it('leaves the focus on another control when a queued click replays', async () => {
+      const activity: HTMLElement = byRole(host, 'tab', 'Activity');
+      byRole(host, 'tab', 'Details').focus();
+      const outside: HTMLInputElement = document.body.appendChild(document.createElement('input'));
+      outside.focus();
+      try {
+        queuedClick(activity);
+        await fixture.whenStable();
+
+        expect(fixture.componentInstance.section()).toBe('activity');
+        expect(document.activeElement).toBe(outside);
+      } finally {
+        outside.remove();
+      }
+    });
+
     it('starts a queued key from its tab again after a queued click on that tab', async () => {
       // Right, a click on the same tab, Right: the click ends the chain of the first key.
       const details: HTMLElement = byRole(host, 'tab', 'Details');

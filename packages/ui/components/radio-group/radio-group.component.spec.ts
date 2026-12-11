@@ -568,6 +568,38 @@ describe('CwRadioGroup', () => {
       expect(document.activeElement).toBe(radio(host, 'Calendar'));
     });
 
+    it('gives the focus back to the option of a queued click after a queued key moved it', async () => {
+      // Right, then a click on the same option: the key moves the focus on, the click brings it back.
+      const list: HTMLButtonElement = radio(host, 'List');
+      list.focus();
+
+      queued(list, 'ArrowRight', 39);
+      queuedClick(list);
+      await fixture.whenStable();
+
+      expect(component.view()).toBe('list');
+      expect(document.activeElement).toBe(list);
+      expect(list.tabIndex).toBe(0);
+      expect(radio(host, 'Board').tabIndex).toBe(-1);
+    });
+
+    it('leaves the focus on another control when a queued click replays', async () => {
+      const board: HTMLButtonElement = radio(host, 'Board');
+      radio(host, 'List').focus();
+      const outside: HTMLInputElement = document.body.appendChild(document.createElement('input'));
+      outside.focus();
+      try {
+        queuedClick(board);
+        await fixture.whenStable();
+
+        expect(component.view()).toBe('board');
+        expect(document.activeElement).toBe(outside);
+        expect(board.tabIndex).toBe(0);
+      } finally {
+        outside.remove();
+      }
+    });
+
     it('starts a queued key from its option again after a queued click on that option', async () => {
       // Right, a click on the same option, Right: the click ends the chain of the first key.
       const list: HTMLButtonElement = radio(host, 'List');

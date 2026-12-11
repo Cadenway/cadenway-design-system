@@ -637,6 +637,40 @@ describe('CwToggleGroup', () => {
       expect(document.activeElement).toBe(status);
     });
 
+    it('gives the focus back to the item of a queued click after a queued key moved it', async () => {
+      // Right, then a click on the same item: the key moves the focus on, the click brings it back.
+      const groupBy: HTMLElement = group(host, 'Group by');
+      const status: HTMLButtonElement = item(groupBy, 'Status');
+      status.focus();
+
+      queued(status, 'ArrowRight', 39);
+      queuedClick(status);
+      await fixture.whenStable();
+
+      expect(component.groupBy()).toBe('status');
+      expect(document.activeElement).toBe(status);
+      expect(status.tabIndex).toBe(0);
+      expect(item(groupBy, 'Assignee').tabIndex).toBe(-1);
+    });
+
+    it('leaves the focus on another control when a queued click replays', async () => {
+      const groupBy: HTMLElement = group(host, 'Group by');
+      const assignee: HTMLButtonElement = item(groupBy, 'Assignee');
+      item(groupBy, 'Status').focus();
+      const outside: HTMLInputElement = document.body.appendChild(document.createElement('input'));
+      outside.focus();
+      try {
+        queuedClick(assignee);
+        await fixture.whenStable();
+
+        expect(component.groupBy()).toBe('assignee');
+        expect(document.activeElement).toBe(outside);
+        expect(assignee.tabIndex).toBe(0);
+      } finally {
+        outside.remove();
+      }
+    });
+
     it('starts a queued key from its item again after a queued click on that item', async () => {
       // Right, a click on the same item, Right: the click ends the chain of the first key.
       const groupBy: HTMLElement = group(host, 'Group by');
