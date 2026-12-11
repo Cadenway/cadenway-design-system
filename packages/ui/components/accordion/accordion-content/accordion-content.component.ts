@@ -1,4 +1,19 @@
-import { Component, computed, inject, type Signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import {
+  Component,
+  DOCUMENT,
+  ElementRef,
+  PLATFORM_ID,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  linkedSignal,
+  signal,
+  type Signal,
+  type WritableSignal,
+} from '@angular/core';
+import { ɵprefersReducedMotion } from '@cadenway/ui/core';
 
 import { CwAccordionItem } from '../accordion-item/accordion-item.component';
 import type { CwAccordionVariant } from '../accordion.types';
@@ -14,7 +29,8 @@ import type { CwAccordionVariant } from '../accordion.types';
  */
 const CONTENT: string =
   'grid transition-[grid-template-rows,opacity] duration-300 ease-snap motion-reduce:transition-none ' +
-  'data-[state=closed]:grid-rows-[0fr] data-[state=closed]:opacity-0 data-[state=open]:grid-rows-[1fr]';
+  'data-[state=closed]:grid-rows-[0fr] data-[state=closed]:opacity-0 data-[state=open]:grid-rows-[1fr] ' +
+  'data-[found]:transition-none';
 
 /**
  * Constant REGIONS
@@ -30,6 +46,85 @@ const REGIONS: Record<CwAccordionVariant, string> = {
 };
 
 /**
+ * Constant FOLD_PROPERTY
+ *
+ * @description
+ * The transitioned property whose `transitionend` means the panel has folded away.
+ *
+ * @type {string}
+ */
+const FOLD_PROPERTY: string = 'grid-template-rows';
+
+/**
+ * Constant FOLD_MARGIN
+ *
+ * @description
+ * Milliseconds added to the fold transition before the panel is hidden without a `transitionend`
+ * (a background tab, an accordion hidden by an ancestor, where the transition never runs).
+ *
+ * @type {number}
+ */
+const FOLD_MARGIN: number = 50;
+
+/**
+ * Type FoldPhase
+ *
+ * @description
+ * Where a panel stands between open and searchable-hidden: `open`, `closing` while it folds away
+ * (inert, so nothing in it takes the focus mid-fold), `collapsed` once folded.
+ *
+ * @type {'open' | 'closing' | 'collapsed'}
+ */
+type FoldPhase = 'open' | 'closing' | 'collapsed';
+
+/**
+ * Function milliseconds
+ *
+ * @description
+ * Reads one CSS time (`0.3s`, `300ms`) in milliseconds.
+ *
+ * @param {string} time - Computed CSS time.
+ *
+ * @returns {number} Milliseconds, 0 when the value cannot be read.
+ */
+function milliseconds(time: string): number {
+  const value: number = Number.parseFloat(time);
+  if (Number.isNaN(value)) return 0;
+  return time.trim().endsWith('ms') ? value : value * 1000;
+}
+
+/**
+ * Function foldDuration
+ *
+ * @description
+ * Reads how long the fold transition of `element` lasts, delay included, from its computed style.
+ * Only the timing is read: `data-found` drops the transitioned properties of a section opened by a
+ * match, and the fold that closes it still plays once that attribute goes. Reduced motion and a test
+ * DOM without styles count as no transition.
+ *
+ * @param {HTMLElement} element - Folding content element.
+ * @param {Document} document - Document the element belongs to.
+ *
+ * @returns {number} Milliseconds until the fold ends, 0 when nothing is to be waited for.
+ */
+function foldDuration(element: HTMLElement, document: Document): number {
+  const view: Window | null = document.defaultView;
+  if (!view || ɵprefersReducedMotion(document)) return 0;
+  const style: CSSStyleDeclaration = view.getComputedStyle(element);
+  const durations: string[] = style.transitionDuration.split(',');
+  const delays: string[] = style.transitionDelay.split(',');
+  const total: number = Math.max(
+    0,
+    ...durations.map(
+      (duration, index) =>
+        milliseconds(duration) + milliseconds(delays[index % delays.length] ?? ''),
+    ),
+  );
+  // The reduced-motion rule of @cadenway/tokens shortens transitions to 0.01 ms.
+  return total >= 1 ? total : 0;
+}
+
+/**
  * Class CwAccordionContent
  * @class CwAccordionContent
  *
@@ -37,15 +132,29 @@ const REGIONS: Record<CwAccordionVariant, string> = {
  * The folding content of a `cw-accordion-item` (Accordion sheet of the Design System artifact).
  *
  * Renders a `role="region"` named by its trigger (`aria-labelledby`) and referenced by the
- * trigger's `aria-controls`. Closed, it is `inert` and its rows shrink to zero; its content stays
- * rendered.
+ * trigger's `aria-controls`. Its content stays rendered while closed, and closed sections remain
+ * searchable like a native `<details>`: once folded, the panel carries `hidden="until-found"`, which
+ * keeps it out of the tab order and the accessibility tree yet lets find in page and text fragment
+ * links (`#:~:text=`) match its text. On a match the browser fires `beforematch` and the section
+ * opens through the accordion's own path (`[(value)]` updates; single mode closes the other one),
+ * at once rather than over 300 ms so the browser scrolls to the final position. The server render
+ * carries `hidden="until-found"` as well, and a section the browser revealed before hydration
+ * opens as it hydrates.
+ *
+ * While it folds away the panel is `inert`. A disabled section, or a browser without
+ * `hidden="until-found"` (no `onbeforematch`), keeps it `inert` while closed instead, so its text
+ * cannot be found. The rows shrink to zero in every case.
  */
 @Component({
   selector: 'cw-accordion-content',
   host: {
     class: CONTENT,
     '[attr.data-state]': 'item.state()',
-    '[attr.inert]': 'item.expanded() ? null : ""',
+    '[attr.data-found]': 'found() ? "" : null',
+    '[attr.hidden]': 'untilFound() ? "until-found" : null',
+    '[attr.inert]': 'inert() ? "" : null',
+    '(beforematch)': 'onBeforeMatch($event)',
+    '(transitionend)': 'onTransitionEnd($event)',
   },
   templateUrl: './accordion-content.component.html',
 })
@@ -63,6 +172,140 @@ export class CwAccordionContent {
   protected readonly item: CwAccordionItem = inject(CwAccordionItem);
 
   /**
+   * Property element
+   * @readonly
+   *
+   * @description
+   * Host element that carries `hidden="until-found"` and receives `beforematch`.
+   *
+   * @type {HTMLElement}
+   */
+  private readonly element: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+  /**
+   * Property document
+   * @readonly
+   *
+   * @description
+   * Document used to read reduced motion and the computed fold transition.
+   *
+   * @type {Document}
+   */
+  private readonly document: Document = inject(DOCUMENT);
+
+  /**
+   * Property browser
+   * @readonly
+   *
+   * @description
+   * Whether the brick runs in a browser rather than in a server render.
+   *
+   * @type {boolean}
+   */
+  private readonly browser: boolean = isPlatformBrowser(inject(PLATFORM_ID));
+
+  /**
+   * Property searchableSupported
+   * @readonly
+   *
+   * @description
+   * Whether closed panels can be searchable. The server render assumes so, so that text fragment
+   * links resolve before hydration; a browser without `onbeforematch` falls back to `inert`, since
+   * there `hidden="until-found"` would leave the panel focusable under the grid display.
+   *
+   * @type {boolean}
+   */
+  private readonly searchableSupported: boolean = !this.browser || 'onbeforematch' in this.element;
+
+  /**
+   * Property searchable
+   * @readonly
+   *
+   * @description
+   * Whether this panel hides as `until-found` when folded; a disabled section stays unfindable.
+   *
+   * @type {Signal<boolean>}
+   */
+  private readonly searchable: Signal<boolean> = computed(
+    () => this.searchableSupported && !this.item.disabled(),
+  );
+
+  /**
+   * Property phase
+   * @readonly
+   *
+   * @description
+   * Fold phase following the section's expansion: a section closed from the start is collapsed
+   * at once, a section that closes later folds away first unless there is no transition to wait for.
+   *
+   * @type {WritableSignal<FoldPhase>}
+   */
+  private readonly phase: WritableSignal<FoldPhase> = linkedSignal<boolean, FoldPhase>({
+    source: this.item.expanded,
+    computation: (expanded: boolean, previous?: { source: boolean; value: FoldPhase }) => {
+      if (expanded) return 'open';
+      if (!previous || !this.browser) return 'collapsed';
+      return foldDuration(this.element, this.document) > 0 ? 'closing' : 'collapsed';
+    },
+  });
+
+  /**
+   * Property found
+   * @readonly
+   *
+   * @description
+   * Whether the section was last opened by a find in page or text fragment match, which opens it
+   * without the transition; reset whenever the section closes.
+   *
+   * @type {WritableSignal<boolean>}
+   */
+  protected readonly found: WritableSignal<boolean> = linkedSignal<boolean, boolean>({
+    source: this.item.expanded,
+    computation: () => false,
+  });
+
+  /**
+   * Property revealing
+   * @readonly
+   *
+   * @description
+   * Whether hydration reuses a panel the browser already revealed for a match, until the section
+   * opens after the first render; meanwhile the panel is neither hidden again nor `inert`, so the
+   * match stays shown and highlighted.
+   *
+   * @type {WritableSignal<boolean>}
+   */
+  private readonly revealing: WritableSignal<boolean> = signal(
+    this.browser && this.revealedBeforeHydration(),
+  );
+
+  /**
+   * Property untilFound
+   * @readonly
+   *
+   * @description
+   * Whether the folded panel carries `hidden="until-found"`.
+   *
+   * @type {Signal<boolean>}
+   */
+  protected readonly untilFound: Signal<boolean> = computed(
+    () => this.searchable() && this.phase() === 'collapsed' && !this.revealing(),
+  );
+
+  /**
+   * Property inert
+   * @readonly
+   *
+   * @description
+   * Whether the closed panel is `inert`: while it folds away, or when it cannot be searchable.
+   *
+   * @type {Signal<boolean>}
+   */
+  protected readonly inert: Signal<boolean> = computed(
+    () => !this.item.expanded() && !this.untilFound() && !this.revealing(),
+  );
+
+  /**
    * Property regionClasses
    * @readonly
    *
@@ -74,5 +317,112 @@ export class CwAccordionContent {
   protected readonly regionClasses: Signal<string> = computed(
     () => REGIONS[this.item.accordion.variant()],
   );
+  // #endregion
+
+  // #region Constructor
+  /**
+   * Constructor
+   *
+   * @description
+   * Opens a section that the browser revealed before hydration, and hides a folding panel after
+   * its transition when no `transitionend` comes.
+   *
+   * @constructor
+   */
+  public constructor() {
+    // The section's inputs are not set while the brick is built: open it after the first render.
+    if (this.revealing()) {
+      afterNextRender(() => {
+        this.reveal();
+      });
+    }
+
+    effect((onCleanup) => {
+      if (this.phase() !== 'closing') return;
+      const wait: number = foldDuration(this.element, this.document) + FOLD_MARGIN;
+      const timer: ReturnType<typeof setTimeout> = setTimeout(() => {
+        this.collapse();
+      }, wait);
+      onCleanup(() => {
+        clearTimeout(timer);
+      });
+    });
+  }
+  // #endregion
+
+  // #region Methods
+  /**
+   * Method onBeforeMatch
+   * @method onBeforeMatch
+   *
+   * @description
+   * Opens the section when find in page or a text fragment matches text in its folded panel; the
+   * event of a nested accordion's panel is left to that panel.
+   *
+   * @param {Event} event - `beforematch` event fired by the browser.
+   */
+  protected onBeforeMatch(event: Event): void {
+    if (event.target === this.element) this.reveal();
+  }
+
+  /**
+   * Method onTransitionEnd
+   * @method onTransitionEnd
+   *
+   * @description
+   * Hides the panel as `until-found` once its rows have folded; transitions of its content and of
+   * its opacity are ignored.
+   *
+   * @param {TransitionEvent} event - Transition end event bubbling to the host.
+   */
+  protected onTransitionEnd(event: TransitionEvent): void {
+    if (event.target === this.element && event.propertyName === FOLD_PROPERTY) this.collapse();
+  }
+
+  /**
+   * Method reveal
+   * @method reveal
+   *
+   * @description
+   * Opens a closed section through the accordion's model, without the transition.
+   */
+  private reveal(): void {
+    this.revealing.set(false);
+    if (this.item.expanded() || this.item.disabled()) return;
+    this.item.toggle();
+    this.found.set(true);
+  }
+
+  /**
+   * Method collapse
+   * @method collapse
+   *
+   * @description
+   * Ends the fold of a closing panel; a panel reopened meanwhile is left open.
+   */
+  private collapse(): void {
+    if (this.phase() === 'closing') this.phase.set('collapsed');
+  }
+
+  /**
+   * Method revealedBeforeHydration
+   * @method revealedBeforeHydration
+   *
+   * @description
+   * Tells whether hydration reuses a server-rendered closed panel that the browser has already
+   * revealed for a match: a closed, enabled panel is rendered with `hidden="until-found"` and
+   * without `inert`, and the browser removes that `hidden` when it reveals the panel. An element
+   * created on the client has no `data-state` yet when the brick is built.
+   *
+   * @returns {boolean} Whether the panel was revealed before hydration.
+   */
+  private revealedBeforeHydration(): boolean {
+    return (
+      this.searchableSupported &&
+      this.element.getAttribute('data-state') === 'closed' &&
+      !this.element.hasAttribute('hidden') &&
+      !this.element.hasAttribute('inert')
+    );
+  }
   // #endregion
 }

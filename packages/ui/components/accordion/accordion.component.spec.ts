@@ -1,5 +1,6 @@
-import { Component, signal, type WritableSignal } from '@angular/core';
+import { Component, PLATFORM_ID, signal, type WritableSignal } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 
 import { CwAccordionContent } from './accordion-content/accordion-content.component';
 import { CwAccordionItem } from './accordion-item/accordion-item.component';
@@ -195,7 +196,7 @@ describe('CwAccordion', () => {
     expect(backup.getAttribute('aria-expanded')).toBe('true');
     expect(content.getAttribute('role')).toBe('region');
     expect(content.getAttribute('aria-labelledby')).toBe(backup.id);
-    expect(region(host, 'Can I import from another tool?').closest('[inert]')).not.toBe(null);
+    expect(region(host, 'Can I import from another tool?').closest('[hidden]')).not.toBe(null);
   });
 
   it('keeps one section open in single mode and closes it when collapsible', async () => {
@@ -288,5 +289,219 @@ describe('CwAccordion', () => {
     await fixture.whenStable();
 
     expect(document.activeElement).toBe(client);
+  });
+});
+
+/**
+ * Function content
+ *
+ * @description
+ * Finds the folding content element (`cw-accordion-content`) controlled by the named trigger.
+ *
+ * @param {HTMLElement} host - Fixture containing the sections.
+ * @param {string} name - Visible text of the controlling trigger.
+ *
+ * @returns {HTMLElement} Folding content element of that section.
+ */
+function content(host: HTMLElement, name: string): HTMLElement {
+  const found: HTMLElement | null = region(host, name).closest<HTMLElement>('cw-accordion-content');
+  if (!found) throw new Error(`No content for ${name}`);
+  return found;
+}
+
+/**
+ * Function beforeMatch
+ *
+ * @description
+ * Dispatches the `beforematch` event a browser fires on a `hidden="until-found"` element when find
+ * in page or a text fragment matches text inside it.
+ *
+ * @param {HTMLElement} target - Element the match was found in.
+ */
+function beforeMatch(target: HTMLElement): void {
+  target.dispatchEvent(new Event('beforematch', { bubbles: true }));
+}
+
+/**
+ * Function transitionEnd
+ *
+ * @description
+ * Dispatches the end of a transition, as a browser does when a folding panel has collapsed.
+ *
+ * @param {HTMLElement} target - Element whose transition ended.
+ * @param {string} propertyName - Transitioned property.
+ */
+function transitionEnd(target: HTMLElement, propertyName: string): void {
+  const event: Event = new Event('transitionend', { bubbles: true });
+  Object.defineProperty(event, 'propertyName', { value: propertyName });
+  target.dispatchEvent(event);
+}
+
+describe('CwAccordion searchable panels', () => {
+  let fixture: ComponentFixture<Host>;
+  let host: HTMLElement;
+
+  beforeEach(async () => {
+    // jsdom exposes `onbeforematch`, as a browser supporting `hidden="until-found"` does.
+    expect('onbeforematch' in HTMLElement.prototype).toBe(true);
+    fixture = TestBed.createComponent(Host);
+    host = fixture.nativeElement as HTMLElement;
+    document.body.appendChild(host);
+    await fixture.whenStable();
+  });
+
+  afterEach(() => {
+    host.remove();
+    document.documentElement.removeAttribute('data-reduced-motion');
+  });
+
+  it('hides a closed panel until found instead of making it inert', () => {
+    const closed: HTMLElement = content(host, 'Can I import from another tool?');
+    const open: HTMLElement = content(host, 'How do I back up my instance?');
+
+    expect(closed.getAttribute('hidden')).toBe('until-found');
+    expect(closed.hasAttribute('inert')).toBe(false);
+    expect(open.hasAttribute('hidden')).toBe(false);
+    expect(open.hasAttribute('inert')).toBe(false);
+  });
+
+  it('keeps a disabled section inert, so its text cannot be found', () => {
+    const disabled: HTMLElement = content(host, 'Automations');
+
+    expect(disabled.hasAttribute('inert')).toBe(true);
+    expect(disabled.hasAttribute('hidden')).toBe(false);
+  });
+
+  it('opens the matched section in single mode and closes the other one', async () => {
+    const valueChanges: CwAccordionValue[] = [];
+    const faq: CwAccordion = fixture.debugElement
+      .query(By.directive(CwAccordion))
+      .injector.get(CwAccordion);
+    faq.value.subscribe((value: CwAccordionValue) => valueChanges.push(value));
+    const matched: HTMLElement = content(host, 'Can I import from another tool?');
+
+    beforeMatch(matched);
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.faq()).toBe('import');
+    expect(valueChanges).toEqual(['import']);
+    expect(trigger(host, 'Can I import from another tool?').getAttribute('aria-expanded')).toBe(
+      'true',
+    );
+    expect(matched.hasAttribute('hidden')).toBe(false);
+    expect(matched.hasAttribute('data-found')).toBe(true);
+    expect(content(host, 'How do I back up my instance?').getAttribute('hidden')).toBe(
+      'until-found',
+    );
+  });
+
+  it('opens each matched section in multiple mode', async () => {
+    beforeMatch(content(host, 'Custom fields'));
+    await fixture.whenStable();
+    beforeMatch(content(host, 'History'));
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.sections()).toEqual(['fields', 'history']);
+  });
+
+  it('leaves a match inside the panel to the panel it belongs to', async () => {
+    beforeMatch(region(host, 'Can I import from another tool?'));
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.faq()).toBe('backup');
+  });
+
+  it('plays the fold again when a section opened by a match closes', async () => {
+    const matched: HTMLElement = content(host, 'Custom fields');
+    beforeMatch(matched);
+    await fixture.whenStable();
+    matched.style.transitionDuration = '300ms';
+
+    trigger(host, 'Custom fields').click();
+    await fixture.whenStable();
+
+    expect(matched.hasAttribute('data-found')).toBe(false);
+    expect(matched.hasAttribute('inert')).toBe(true);
+    expect(matched.hasAttribute('hidden')).toBe(false);
+
+    transitionEnd(matched, 'opacity');
+    await fixture.whenStable();
+    expect(matched.hasAttribute('hidden')).toBe(false);
+
+    transitionEnd(matched, 'grid-template-rows');
+    await fixture.whenStable();
+    expect(matched.getAttribute('hidden')).toBe('until-found');
+    expect(matched.hasAttribute('inert')).toBe(false);
+  });
+
+  it('hides a folding panel after its transition when no transition end comes', async () => {
+    vi.useFakeTimers();
+    try {
+      const folding: HTMLElement = content(host, 'How do I back up my instance?');
+      folding.style.transitionDuration = '300ms';
+
+      trigger(host, 'How do I back up my instance?').click();
+      await vi.advanceTimersByTimeAsync(0);
+      fixture.detectChanges();
+      expect(folding.hasAttribute('inert')).toBe(true);
+
+      await vi.advanceTimersByTimeAsync(400);
+      fixture.detectChanges();
+      expect(folding.getAttribute('hidden')).toBe('until-found');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('hides a closing panel at once under reduced motion', async () => {
+    document.documentElement.setAttribute('data-reduced-motion', '');
+    const folding: HTMLElement = content(host, 'How do I back up my instance?');
+    folding.style.transitionDuration = '300ms';
+
+    trigger(host, 'How do I back up my instance?').click();
+    await fixture.whenStable();
+
+    expect(folding.getAttribute('hidden')).toBe('until-found');
+    expect(folding.hasAttribute('inert')).toBe(false);
+  });
+});
+
+describe('CwAccordion closed panels without hidden="until-found"', () => {
+  let handler: PropertyDescriptor | undefined;
+
+  beforeEach(() => {
+    handler = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'onbeforematch');
+  });
+
+  afterEach(() => {
+    if (handler) Object.defineProperty(HTMLElement.prototype, 'onbeforematch', handler);
+  });
+
+  it('keeps closed panels inert in a browser without beforematch', async () => {
+    // A browser without `hidden="until-found"` has no `onbeforematch` handler.
+    Reflect.deleteProperty(HTMLElement.prototype, 'onbeforematch');
+    const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
+    await fixture.whenStable();
+    const host: HTMLElement = fixture.nativeElement as HTMLElement;
+    const closed: HTMLElement = content(host, 'Can I import from another tool?');
+
+    expect(closed.hasAttribute('inert')).toBe(true);
+    expect(closed.hasAttribute('hidden')).toBe(false);
+  });
+
+  it('renders closed panels hidden until found on the server, for text fragment links', async () => {
+    // The server cannot tell the browser's support: it renders what a supporting browser needs.
+    Reflect.deleteProperty(HTMLElement.prototype, 'onbeforematch');
+    TestBed.configureTestingModule({ providers: [{ provide: PLATFORM_ID, useValue: 'server' }] });
+    const fixture: ComponentFixture<Host> = TestBed.createComponent(Host);
+    await fixture.whenStable();
+    const host: HTMLElement = fixture.nativeElement as HTMLElement;
+
+    expect(content(host, 'Can I import from another tool?').getAttribute('hidden')).toBe(
+      'until-found',
+    );
+    expect(content(host, 'Can I import from another tool?').hasAttribute('inert')).toBe(false);
+    expect(content(host, 'How do I back up my instance?').hasAttribute('hidden')).toBe(false);
+    expect(content(host, 'Automations').hasAttribute('inert')).toBe(true);
   });
 });
