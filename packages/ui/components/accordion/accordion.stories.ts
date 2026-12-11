@@ -284,8 +284,8 @@ function contentOf(trigger: HTMLElement): HTMLElement {
 }
 
 /**
- * Closed answers stay searchable: find in page and text fragment links (`#:~:text=`) reach them
- * through `hidden="until-found"`, and a match (`beforematch`) opens its section at once.
+ * Closed answers stay searchable once hydrated: find in page and text fragment links (`#:~:text=`)
+ * reach them through `hidden="until-found"`, and a match (`beforematch`) opens its section at once.
  */
 export const FindInPage: Story = {
   render: () => ({
@@ -361,10 +361,20 @@ export const FindInPage: Story = {
     await expect(folded).not.toHaveAttribute('inert');
 
     // The panel sets no display of its own under `hidden`: a browser without `hidden="until-found"`
-    // applies its `[hidden] { display: none }` to the server-rendered panel, as to a plain `hidden`.
+    // applies its `[hidden] { display: none }`, as to a plain `hidden`.
     folded.setAttribute('hidden', '');
     await expect(getComputedStyle(folded).display).toBe('none');
+
+    // The server renders a closed panel `inert`; a supporting browser swaps it for
+    // `hidden="until-found"` on hydration, without a transition or a change of height.
+    folded.removeAttribute('hidden');
+    folded.setAttribute('inert', '');
+    const rendered: number = folded.getBoundingClientRect().height;
+    folded.removeAttribute('inert');
     folded.setAttribute('hidden', 'until-found');
+    await expect(rendered).toBe(0);
+    await expect(folded.getBoundingClientRect().height).toBe(0);
+    await expect(folded.getAnimations().length).toBe(0);
 
     // Opened by a click, a folded section still plays its 300 ms transition.
     await userEvent.click(backup);
