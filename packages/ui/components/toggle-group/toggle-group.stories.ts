@@ -279,6 +279,141 @@ export const Segmented: Story = {
   },
 };
 
+/**
+ * `tile`: the text size tiles of the mockup's accessibility settings (`Vitrine.dc.html`), 76 px
+ * tiles in equal columns 8 px apart that fill the group's width, each a decorative sample over its
+ * label; the chosen one is `border-primary`, ringed in violet over a `primary/6` fill. The arrows
+ * move and select, as in every single choice group.
+ */
+export const Tiles: Story = {
+  render: () => ({
+    props: {
+      size: '100',
+      sizes: [
+        { value: '100', label: '100%', px: 15 },
+        { value: '115', label: '115%', px: 17 },
+        { value: '130', label: '130%', px: 20 },
+      ],
+    },
+    template: `
+      <cw-toggle-group variant="tile" class="w-full max-w-sm" ariaLabel="Text size" [(value)]="size">
+        @for (z of sizes; track z.value) {
+          <button cwToggleGroupItem [value]="z.value">
+            <span aria-hidden="true" class="font-semibold leading-none tracking-tight text-foreground" [style.font-size.px]="z.px">Aa</span>
+            <span>{{ z.label }}</span>
+          </button>
+        }
+      </cw-toggle-group>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    for (const theme of ['light', 'dark']) {
+      const section: HTMLElement | null = canvasElement.querySelector<HTMLElement>(
+        `[data-theme="${theme}"]`,
+      );
+      if (!section) throw new Error(`${theme} theme scope missing`);
+      const scope: { getByRole(role: string, options?: { name?: string }): HTMLElement } =
+        within(section);
+      const group: HTMLElement = scope.getByRole('radiogroup', { name: 'Text size' });
+      const tiles: HTMLElement[] = ['100%', '115%', '130%'].map((name) =>
+        scope.getByRole('radio', { name }),
+      );
+      const widths: number[] = tiles.map((tile) => Math.round(tile.getBoundingClientRect().width));
+      const primary: string = tokenColor(section, 'primary');
+
+      await expect(Math.round(tiles[0].getBoundingClientRect().height)).toBe(76);
+      await expect(new Set(widths).size).toBe(1);
+      await expect(
+        Math.round(tiles[1].getBoundingClientRect().left - tiles[0].getBoundingClientRect().right),
+      ).toBe(8);
+      await expect(Math.round(group.getBoundingClientRect().width)).toBe(
+        Math.round(tiles[2].getBoundingClientRect().right - tiles[0].getBoundingClientRect().left),
+      );
+      // The chosen tile: a violet border ringed by a 1 px violet box shadow, in either theme.
+      await expect(tiles[0]).toHaveAttribute('aria-checked', 'true');
+      await expect(getComputedStyle(tiles[0]).borderTopColor).toBe(primary);
+      await expect(getComputedStyle(tiles[0]).boxShadow).toContain(`${primary} 0px 0px 0px 1px`);
+      await expect(getComputedStyle(tiles[1]).boxShadow).not.toContain(primary);
+    }
+
+    const scope: {
+      getByRole(role: string, options?: { name?: string }): HTMLElement;
+    } = within(light(canvasElement));
+    const hundred: HTMLElement = scope.getByRole('radio', { name: '100%' });
+    const more: HTMLElement = scope.getByRole('radio', { name: '115%' });
+    const most: HTMLElement = scope.getByRole('radio', { name: '130%' });
+    await userEvent.tab();
+    await expect(hundred).toHaveFocus();
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(more).toHaveFocus();
+    await expect(more).toHaveAttribute('aria-checked', 'true');
+    await expect(hundred).toHaveAttribute('aria-checked', 'false');
+    await userEvent.keyboard('{End}');
+    await expect(most).toHaveFocus();
+    await expect(most).toHaveAttribute('aria-checked', 'true');
+    await userEvent.keyboard('{ArrowRight}');
+    await expect(hundred).toHaveFocus();
+    await expect(hundred).toHaveAttribute('aria-checked', 'true');
+    await userEvent.click(more);
+    await expect(more).toHaveAttribute('aria-checked', 'true');
+    await expect(more).toHaveAttribute('data-state', 'on');
+  },
+};
+
+/**
+ * `tile` in a 320 px column with long labels: the tiles keep 88 px at least, move onto a second row
+ * and grow, and each label wraps inside its tile instead of overflowing it.
+ */
+export const TilesNarrow: Story = {
+  render: () => ({
+    props: {
+      size: 'system',
+      sizes: [
+        { value: 'system', label: 'Use system setting' },
+        { value: 'small', label: 'Smaller text' },
+        { value: 'default', label: 'Default text' },
+        { value: 'large', label: 'Larger text everywhere' },
+      ],
+    },
+    template: `
+      <div class="w-80">
+        <cw-toggle-group variant="tile" class="w-full" ariaLabel="Text size" [(value)]="size">
+          @for (z of sizes; track z.value) {
+            <button cwToggleGroupItem [value]="z.value">
+              <span aria-hidden="true" class="text-base font-semibold leading-none text-foreground">Aa</span>
+              <span>{{ z.label }}</span>
+            </button>
+          }
+        </cw-toggle-group>
+      </div>`,
+  }),
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    for (const theme of ['light', 'dark']) {
+      const section: HTMLElement | null = canvasElement.querySelector<HTMLElement>(
+        `[data-theme="${theme}"]`,
+      );
+      if (!section) throw new Error(`${theme} theme scope missing`);
+      const group: HTMLElement = within(section).getByRole('radiogroup', { name: 'Text size' });
+      const tiles: HTMLElement[] = within(group).getAllByRole('radio');
+      const rows: Set<number> = new Set<number>(
+        tiles.map((tile) => Math.round(tile.getBoundingClientRect().top)),
+      );
+
+      await expect(Math.round(group.getBoundingClientRect().width)).toBe(320);
+      await expect(rows.size).toBeGreaterThan(1);
+      for (const tile of tiles) {
+        await expect(tile.getBoundingClientRect().height).toBeGreaterThanOrEqual(76);
+        await expect(tile.scrollWidth).toBeLessThanOrEqual(tile.clientWidth);
+        for (const part of Array.from(tile.children)) {
+          await expect(part.scrollWidth).toBeLessThanOrEqual(part.clientWidth);
+          await expect(part.getBoundingClientRect().right).toBeLessThanOrEqual(
+            tile.getBoundingClientRect().right,
+          );
+        }
+      }
+    }
+  },
+};
+
 /** The three sizes; `sm` items keep `rounded-md` corners. */
 export const Sizes: Story = {
   render: () => ({

@@ -18,11 +18,16 @@ export type CwToggleGroupType = 'single' | 'multiple';
  * wrapping (8 px), whatever `size` and `spacing`; `segmented` the compact value switch of the mockup
  * (`App.dc.html`, the Gantt time scale): a 28 px track (`bg-muted`, a bordered `bg-canvas` in dark)
  * holding 24 px `text-xs` items, the chosen one a raised `bg-background` pill (`bg-secondary` in
- * dark). Its look is fixed, whatever `size`, `spacing` and `orientation`.
+ * dark). Its look is fixed, whatever `size`, `spacing` and `orientation`; `tile` the choice tiles of
+ * the mockup (`Vitrine.dc.html`, the text size of the accessibility settings): `rounded-xl`
+ * tiles stacking their content (a sample over a label), bordered `line` on the background, chosen
+ * ones `border-primary` ringed in violet over a `primary/6` fill, 76 px high at least (a long label
+ * wraps), in equal columns of 88 px at least, 8 px apart, that fill the group's width and wrap onto
+ * more rows when it is narrow. Its look is fixed, whatever `size` and `spacing`.
  *
- * @type {'default' | 'outline' | 'swatch' | 'segmented'}
+ * @type {'default' | 'outline' | 'swatch' | 'segmented' | 'tile'}
  */
-export type CwToggleGroupVariant = 'default' | 'outline' | 'swatch' | 'segmented';
+export type CwToggleGroupVariant = 'default' | 'outline' | 'swatch' | 'segmented' | 'tile';
 
 /**
  * Type CwToggleGroupSize

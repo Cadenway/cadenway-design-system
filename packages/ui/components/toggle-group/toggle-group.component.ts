@@ -108,6 +108,23 @@ const SWATCHES: Record<CwToggleGroupOrientation, string> = {
 const SEGMENTED: string =
   'inline-flex h-7 items-center gap-0.5 rounded-lg bg-muted p-0.5 dark:border dark:border-border dark:bg-canvas';
 
+// Mockup Vitrine.dc.html, accessibility settings: the text size tiles share the panel's width in
+// equal columns, 8 px apart. A narrow group moves tiles onto more rows rather than clip labels.
+/**
+ * Constant TILES
+ *
+ * @description
+ * Layout classes of a `tile` group by orientation, always spaced: a horizontal group is a grid as
+ * wide as its container, of as many equal columns of 88 px at least as fit, a vertical one a single
+ * column.
+ *
+ * @type {Record<CwToggleGroupOrientation, string>}
+ */
+const TILES: Record<CwToggleGroupOrientation, string> = {
+  horizontal: 'grid grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))] [:where(&)]:gap-2',
+  vertical: 'grid grid-cols-1 [:where(&)]:gap-2',
+};
+
 /**
  * Class CwToggleGroup
  * @class CwToggleGroup
@@ -125,7 +142,10 @@ const SEGMENTED: string =
  * welds them on one line, any other value spaces them by `gap-1` and, horizontally, wraps them onto
  * further lines when the column is too narrow. `variant="segmented"` is the mockup's compact
  * value switch (the Gantt time scale): a single choice in a muted track, words only, with a fixed
- * look that ignores `size`, `spacing` and `orientation`.
+ * look that ignores `size`, `spacing` and `orientation`. `variant="tile"` is the mockup's choice
+ * tiles (`Vitrine.dc.html`, the text size): tiles 76 px high at least, in equal columns of 88 px at
+ * least that fill the group's width and wrap onto more rows when it is narrow,
+ * 8 px apart, whatever `size` and `spacing`; the keyboard and the selection are those of every variant.
  *
  * `[(value)]` is a model (`string | null` in single, `string[]` in multiple); the group works with
  * Signal Forms (`[formField]`, it is a `FormValueControl`) and with Reactive or template-driven forms
@@ -486,6 +506,7 @@ export class CwToggleGroup implements FormValueControl<CwToggleGroupValue>, Cont
     const orientation: CwToggleGroupOrientation = this.orientation();
     if (this.variant() === 'swatch') return SWATCHES[orientation];
     if (this.variant() === 'segmented') return SEGMENTED;
+    if (this.variant() === 'tile') return TILES[orientation];
     if (this.spacing() > 0) return SPACED[orientation];
     const size: CwToggleGroupSize = this.size();
     return ATTACHED[orientation][size === 'sm' || size === 'xs' ? 'sm' : 'other'];

@@ -345,6 +345,98 @@ class SegmentedHost {
 }
 
 /**
+ * Class TileHost
+ *
+ * @description
+ * Hosts a single choice `tile` group (the text size of the mockup's accessibility settings), sized
+ * `lg` and spaced to check that the tile look ignores both, with a disabled tile, and a multiple
+ * choice vertical `tile` group. Each tile holds a decorative sample over its label.
+ */
+@Component({
+  imports: [CwToggleGroup, CwToggleGroupItem],
+  template: `
+    <cw-toggle-group variant="tile" size="lg" spacing="1" ariaLabel="Text size" [(value)]="size">
+      <button cwToggleGroupItem value="100">
+        <span aria-hidden="true">Aa</span><span>100 %</span>
+      </button>
+      <button cwToggleGroupItem value="115">
+        <span aria-hidden="true">Aa</span><span>115 %</span>
+      </button>
+      <button cwToggleGroupItem value="130" disabled>
+        <span aria-hidden="true">Aa</span><span>130 %</span>
+      </button>
+      <button cwToggleGroupItem value="145">
+        <span aria-hidden="true">Aa</span><span>145 %</span>
+      </button>
+    </cw-toggle-group>
+    <cw-toggle-group
+      type="multiple"
+      variant="tile"
+      orientation="vertical"
+      ariaLabel="Aids"
+      [(value)]="aids"
+    >
+      <button cwToggleGroupItem value="contrast">Contrast</button>
+      <button cwToggleGroupItem value="links">Links</button>
+      <button cwToggleGroupItem value="motion">Motion</button>
+    </cw-toggle-group>
+  `,
+})
+class TileHost {
+  // #region Properties
+  /**
+   * Property size
+   * @readonly
+   *
+   * @description
+   * Chosen text size, 100 % first.
+   *
+   * @type {WritableSignal<CwToggleGroupValue>}
+   */
+  public readonly size: WritableSignal<CwToggleGroupValue> = signal<CwToggleGroupValue>('100');
+
+  /**
+   * Property aids
+   * @readonly
+   *
+   * @description
+   * Reading aids that are on, the contrast first.
+   *
+   * @type {WritableSignal<CwToggleGroupValue>}
+   */
+  public readonly aids: WritableSignal<CwToggleGroupValue> = signal<CwToggleGroupValue>([
+    'contrast',
+  ]);
+  // #endregion
+}
+
+/**
+ * Function tile
+ *
+ * @description
+ * Finds a tile by its accessible text: the text of its content without the decorative sample.
+ *
+ * @param {HTMLElement} scope - Group containing the tile.
+ * @param {string} name - Accessible text of the tile.
+ *
+ * @returns {HTMLButtonElement} Matching tile.
+ */
+function tile(scope: HTMLElement, name: string): HTMLButtonElement {
+  const found: HTMLButtonElement | undefined = Array.from(
+    scope.querySelectorAll<HTMLButtonElement>('button'),
+  ).find(
+    (button) =>
+      Array.from(button.childNodes)
+        .filter((node) => !(node instanceof Element && node.getAttribute('aria-hidden') === 'true'))
+        .map((node) => node.textContent ?? '')
+        .join('')
+        .trim() === name,
+  );
+  if (!found) throw new Error(`No tile named ${name}`);
+  return found;
+}
+
+/**
  * Class LayoutHost
  *
  * @description
@@ -455,6 +547,7 @@ describe('CwToggleGroup', () => {
         expect(week.classList).toContain(token);
       }
       expect(week.classList).not.toContain('h-9');
+      expect(week.classList).toContain('whitespace-nowrap');
 
       month.click();
       await fixture.whenStable();
@@ -484,6 +577,123 @@ describe('CwToggleGroup', () => {
       press(day, 'ArrowLeft');
       await fixture.whenStable();
       expect(fixture.componentInstance.scale()).toBe('month');
+    });
+  });
+
+  describe('as tiles', () => {
+    it('is a radio group of wrapping 76 px tiles 8 px apart whatever its size and spacing', async () => {
+      const fixture: ComponentFixture<TileHost> = TestBed.createComponent(TileHost);
+      fixture.autoDetectChanges();
+      await fixture.whenStable();
+      const sizes: HTMLElement = group(fixture.nativeElement as HTMLElement, 'Text size');
+      const hundred: HTMLButtonElement = tile(sizes, '100 %');
+      const more: HTMLButtonElement = tile(sizes, '115 %');
+
+      expect(sizes.getAttribute('role')).toBe('radiogroup');
+      for (const token of [
+        'grid',
+        'grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))]',
+        '[:where(&)]:gap-2',
+      ]) {
+        expect(sizes.classList).toContain(token);
+      }
+      expect(sizes.classList).not.toContain('w-fit');
+      expect(sizes.classList).not.toContain('[:where(&)]:gap-1');
+      expect(hundred.getAttribute('role')).toBe('radio');
+      expect(hundred.getAttribute('aria-checked')).toBe('true');
+      expect(hundred.dataset['state']).toBe('on');
+      for (const token of [
+        'min-h-19',
+        'w-full',
+        'flex-col',
+        'gap-1',
+        'rounded-xl',
+        'text-center',
+        'whitespace-normal',
+        '[overflow-wrap:anywhere]',
+        'border',
+        'border-line',
+        'bg-background',
+        'text-xs',
+        'tabular-nums',
+        'text-muted-foreground',
+        'hover:border-line-strong',
+        'data-[state=on]:border-primary',
+        'data-[state=on]:bg-primary/6',
+        'data-[state=on]:not-focus-visible:ring-1',
+        'data-[state=on]:not-focus-visible:ring-primary',
+        'focus-visible:ring-2',
+        'focus-visible:ring-offset-2',
+        'disabled:opacity-50',
+        'motion-reduce:transition-none',
+      ]) {
+        expect(hundred.classList).toContain(token);
+      }
+      expect(hundred.classList).not.toContain('h-9');
+      expect(hundred.classList).not.toContain('rounded-lg');
+      expect(hundred.classList).not.toContain('whitespace-nowrap');
+
+      more.click();
+      await fixture.whenStable();
+      expect(fixture.componentInstance.size()).toBe('115');
+      expect(more.getAttribute('aria-checked')).toBe('true');
+      expect(hundred.getAttribute('aria-checked')).toBe('false');
+    });
+
+    it('moves and selects with the arrows, skipping the disabled tile and wrapping', async () => {
+      const fixture: ComponentFixture<TileHost> = TestBed.createComponent(TileHost);
+      fixture.autoDetectChanges();
+      await fixture.whenStable();
+      const sizes: HTMLElement = group(fixture.nativeElement as HTMLElement, 'Text size');
+      const hundred: HTMLButtonElement = tile(sizes, '100 %');
+      const more: HTMLButtonElement = tile(sizes, '115 %');
+      const most: HTMLButtonElement = tile(sizes, '145 %');
+
+      expect(hundred.tabIndex).toBe(0);
+      expect(more.tabIndex).toBe(-1);
+      expect(tile(sizes, '130 %').disabled).toBe(true);
+      hundred.focus();
+      press(hundred, 'ArrowRight');
+      await fixture.whenStable();
+      expect(document.activeElement).toBe(more);
+      expect(fixture.componentInstance.size()).toBe('115');
+      press(more, 'ArrowRight');
+      await fixture.whenStable();
+      expect(document.activeElement).toBe(most);
+      expect(fixture.componentInstance.size()).toBe('145');
+      press(most, 'ArrowRight');
+      await fixture.whenStable();
+      expect(document.activeElement).toBe(hundred);
+      expect(fixture.componentInstance.size()).toBe('100');
+      press(hundred, 'End');
+      await fixture.whenStable();
+      expect(fixture.componentInstance.size()).toBe('145');
+      expect(most.tabIndex).toBe(0);
+    });
+
+    it('flips each tile alone in multiple choice and only moves the focus with the arrows', async () => {
+      const fixture: ComponentFixture<TileHost> = TestBed.createComponent(TileHost);
+      fixture.autoDetectChanges();
+      await fixture.whenStable();
+      const aids: HTMLElement = group(fixture.nativeElement as HTMLElement, 'Aids');
+      const contrast: HTMLButtonElement = item(aids, 'Contrast');
+      const links: HTMLButtonElement = item(aids, 'Links');
+
+      expect(aids.getAttribute('role')).toBe('group');
+      expect(aids.dataset['orientation']).toBe('vertical');
+      expect(aids.classList).toContain('grid-cols-1');
+      expect(contrast.getAttribute('aria-pressed')).toBe('true');
+
+      links.click();
+      contrast.click();
+      await fixture.whenStable();
+      expect(fixture.componentInstance.aids()).toEqual(['links']);
+
+      links.focus();
+      press(links, 'End');
+      await fixture.whenStable();
+      expect(document.activeElement).toBe(item(aids, 'Motion'));
+      expect(fixture.componentInstance.aids()).toEqual(['links']);
     });
   });
 
