@@ -36,7 +36,7 @@ import type { CwToggleGroupSize, CwToggleGroupVariant } from '../toggle-group.ty
  * @type {string}
  */
 const ITEM_BASE: string =
-  'relative isolate overflow-hidden inline-flex items-center justify-center font-medium whitespace-nowrap ' +
+  'relative isolate overflow-hidden inline-flex items-center justify-center font-medium ' +
   'transition-[color,background-color,border-color,box-shadow] motion-reduce:transition-none ' +
   'disabled:pointer-events-none disabled:opacity-50 ' +
   '[&_ng-icon]:pointer-events-none [&_ng-icon]:shrink-0 ' +
@@ -87,9 +87,11 @@ const ITEM_VARIANTS: Record<CwToggleGroupVariant, string> = {
     'h-6 rounded-md border border-transparent px-2 text-xs text-muted-foreground hover:bg-background/50 hover:text-foreground ' +
     'data-[state=on]:border-border data-[state=on]:bg-background data-[state=on]:text-foreground dark:data-[state=on]:bg-secondary',
   // Mockup Vitrine.dc.html, the text size tiles: 76 px, the content stacked, the chosen one ringed.
+  // A long label wraps, even inside a word, and the tile grows rather than clip it.
   // The ring of the on tile yields to the focus ring, which uses the same box shadow.
   tile:
-    'h-19 w-full min-w-0 flex-col gap-1 rounded-xl border border-line bg-background px-3 text-xs tabular-nums text-muted-foreground ' +
+    'min-h-19 w-full min-w-0 flex-col gap-1 rounded-xl border border-line bg-background px-3 py-2 text-center text-xs tabular-nums text-muted-foreground ' +
+    'whitespace-normal [overflow-wrap:anywhere] ' +
     'hover:border-line-strong hover:text-foreground ' +
     'data-[state=on]:border-primary data-[state=on]:bg-primary/6 data-[state=on]:text-foreground ' +
     'data-[state=on]:not-focus-visible:ring-1 data-[state=on]:not-focus-visible:ring-primary',
@@ -122,9 +124,10 @@ const ITEM_SIZES: Record<CwToggleGroupSize, string> = {
  * stop. Sets `type="button"` when no type is given. An icon-only item needs an `aria-label`. Every
  * press draws the ripple (`CwRipple`), except under reduced motion. In a `swatch` group the item is
  * a 32 px circle whose projected child (a colored span, a check inside it when on) fills it; it
- * needs an `aria-label`, the color's name. In a `tile` group the item is a 76 px tile that
- * stacks its projected content, centered and 4 px apart, such as a decorative sample over a label;
- * the text is `text-xs` with tabular numbers, and the sample sets its own size. Items may come from
+ * needs an `aria-label`, the color's name. In a `tile` group the item is a tile 76 px high at least
+ * that stacks its projected content, centered and 4 px apart, such as a decorative sample over a
+ * label; the text is centered `text-xs` with tabular numbers and wraps, even inside a word, rather
+ * than overflow the tile, which grows; the sample sets its own size. Items may come from
  * a `@for`: until Angular has set an item's `value`, the group treats it as off (`hasValue`).
  */
 @Component({
@@ -291,12 +294,14 @@ export class CwToggleGroupItem {
    */
   protected readonly classes: Signal<string> = computed(() => {
     const variant: CwToggleGroupVariant = this.group.variant();
-    // A swatch is a fixed 32 px circle, a segmented item a fixed 24 px pill and a tile 76 px high:
-    // the group's size does not apply to them.
+    // A swatch is a fixed 32 px circle, a segmented item a fixed 24 px pill and a tile 76 px high
+    // at least: the group's size does not apply to them.
     const fixed: boolean = variant === 'swatch' || variant === 'segmented' || variant === 'tile';
     const size: string = fixed ? '' : ITEM_SIZES[this.group.size()];
     const focus: string = ITEM_FOCUS[variant === 'segmented' ? 'inset' : 'offset'];
-    return `${ITEM_BASE} ${focus} ${ITEM_VARIANTS[variant]} ${size}`;
+    // A tile wraps its label onto more lines; every other item keeps its text on one line.
+    const wrap: string = variant === 'tile' ? '' : 'whitespace-nowrap';
+    return `${ITEM_BASE} ${focus} ${ITEM_VARIANTS[variant]} ${size} ${wrap}`;
   });
   // #endregion
 

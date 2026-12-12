@@ -547,6 +547,7 @@ describe('CwToggleGroup', () => {
         expect(week.classList).toContain(token);
       }
       expect(week.classList).not.toContain('h-9');
+      expect(week.classList).toContain('whitespace-nowrap');
 
       month.click();
       await fixture.whenStable();
@@ -580,7 +581,7 @@ describe('CwToggleGroup', () => {
   });
 
   describe('as tiles', () => {
-    it('is a radio group of equal 76 px tiles 8 px apart whatever its size and spacing', async () => {
+    it('is a radio group of wrapping 76 px tiles 8 px apart whatever its size and spacing', async () => {
       const fixture: ComponentFixture<TileHost> = TestBed.createComponent(TileHost);
       fixture.autoDetectChanges();
       await fixture.whenStable();
@@ -589,7 +590,11 @@ describe('CwToggleGroup', () => {
       const more: HTMLButtonElement = tile(sizes, '115 %');
 
       expect(sizes.getAttribute('role')).toBe('radiogroup');
-      for (const token of ['grid', 'grid-flow-col', 'auto-cols-fr', '[:where(&)]:gap-2']) {
+      for (const token of [
+        'grid',
+        'grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))]',
+        '[:where(&)]:gap-2',
+      ]) {
         expect(sizes.classList).toContain(token);
       }
       expect(sizes.classList).not.toContain('w-fit');
@@ -598,11 +603,14 @@ describe('CwToggleGroup', () => {
       expect(hundred.getAttribute('aria-checked')).toBe('true');
       expect(hundred.dataset['state']).toBe('on');
       for (const token of [
-        'h-19',
+        'min-h-19',
         'w-full',
         'flex-col',
         'gap-1',
         'rounded-xl',
+        'text-center',
+        'whitespace-normal',
+        '[overflow-wrap:anywhere]',
         'border',
         'border-line',
         'bg-background',
@@ -623,6 +631,7 @@ describe('CwToggleGroup', () => {
       }
       expect(hundred.classList).not.toContain('h-9');
       expect(hundred.classList).not.toContain('rounded-lg');
+      expect(hundred.classList).not.toContain('whitespace-nowrap');
 
       more.click();
       await fixture.whenStable();

@@ -109,18 +109,19 @@ const SEGMENTED: string =
   'inline-flex h-7 items-center gap-0.5 rounded-lg bg-muted p-0.5 dark:border dark:border-border dark:bg-canvas';
 
 // Mockup Vitrine.dc.html, accessibility settings: the text size tiles share the panel's width in
-// equal columns, 8 px apart.
+// equal columns, 8 px apart. A narrow group moves tiles onto more rows rather than clip labels.
 /**
  * Constant TILES
  *
  * @description
- * Layout classes of a `tile` group by orientation, always spaced: a horizontal group is a grid of
- * equal columns as wide as its container, a vertical one a single column.
+ * Layout classes of a `tile` group by orientation, always spaced: a horizontal group is a grid as
+ * wide as its container, of as many equal columns of 88 px at least as fit, a vertical one a single
+ * column.
  *
  * @type {Record<CwToggleGroupOrientation, string>}
  */
 const TILES: Record<CwToggleGroupOrientation, string> = {
-  horizontal: 'grid grid-flow-col auto-cols-fr [:where(&)]:gap-2',
+  horizontal: 'grid grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))] [:where(&)]:gap-2',
   vertical: 'grid grid-cols-1 [:where(&)]:gap-2',
 };
 
@@ -142,7 +143,8 @@ const TILES: Record<CwToggleGroupOrientation, string> = {
  * further lines when the column is too narrow. `variant="segmented"` is the mockup's compact
  * value switch (the Gantt time scale): a single choice in a muted track, words only, with a fixed
  * look that ignores `size`, `spacing` and `orientation`. `variant="tile"` is the mockup's choice
- * tiles (`Vitrine.dc.html`, the text size): 76 px tiles in equal columns that fill the group's width,
+ * tiles (`Vitrine.dc.html`, the text size): tiles 76 px high at least, in equal columns of 88 px at
+ * least that fill the group's width and wrap onto more rows when it is narrow,
  * 8 px apart, whatever `size` and `spacing`; the keyboard and the selection are those of every variant.
  *
  * `[(value)]` is a model (`string | null` in single, `string[]` in multiple); the group works with
