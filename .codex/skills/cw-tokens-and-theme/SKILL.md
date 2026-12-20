@@ -6,9 +6,10 @@ description: "The color, typography, radius and shadow tokens of the Design Syst
 # Tokens and theme
 
 Source of truth: the [Design System artifact](https://claude.ai/artifact/Xrfx4ccwixnRpFgVYvrCcZ),
-`project/tokens.json` (version 17) and `project/tailwind/cadenway.css`. The mockup embeds the same
-`tokens.json`, but its compiled `docs/maquette/source/styles/app.css` predates version 17 (zinc
-`#18181b` neutrals): when the two disagree on a value, the artifact wins.
+`project/tokens.json` (version 17) and `project/tailwind/cadenway.css`, except the neutrals and the
+primary: those follow the mockup's Linear-like palette (`styles/app.css`), cool neutrals on a single
+hue (about 264.5 in OKLCH), a darker dark theme and the `#6857e0` / `#9a8ffb` primary. For any other
+value, when the artifact and the mockup disagree, the artifact wins.
 
 ## Theme
 
@@ -20,28 +21,29 @@ Source of truth: the [Design System artifact](https://claude.ai/artifact/Xrfx4cc
 
 | Token | Light | Dark | Role |
 | --- | --- | --- | --- |
-| `canvas` | `#f3f4f6` | `#0d0d10` | app background behind panels, Kanban columns |
-| `surface` | `#ffffff` | `#151518` | panels, cards, sidebar (`background`, `card`, `sidebar`) |
-| `surface-muted` | `#eff1f4` | `#1d1d22` | hollows: Kbd, Skeleton, read-only field (`muted`) |
-| `surface-overlay` | `#ffffff` | `#1e1e23` | menus, Select, Command, toasts, dialogs (`popover`) |
-| `stone` | `#e1e4e8` | `#27272d` | neutral fill: secondary button, initials (`secondary`) |
-| `hover` | `#1118270a` | `#e6e8ff0b` | hover veil (`accent`, `sidebar-accent`) |
-| `selected` | `#11182717` | `#e6e8ff18` | selected or active veil |
-| `focus` | `#7c3aed` | `#a78bfa` | keyboard focus (`ring`, `sidebar-ring`) |
-| `line` | `#1118270b` | `#e6e8ff0c` | separators, cards, menus (`border`) |
-| `line-strong` | `#11182719` | `#e6e8ff18` | field and `outline` button borders (`input`) |
-| `line-control` | `#11182734` | `#e6e8ff2c` | checkbox and radio borders |
-| `track` | `#1118272d` | `#e6e8ff27` | Progress, Slider, scrollbar thumb |
-| `shadow-contact` | `#11182714` | `#00000073` | short contact shadow |
-| `shadow-ambient` | `#1118270d` | `#00000059` | wide ambient shadow |
+| `canvas` | `#eceef1` | `#08090b` | app background behind panels, Kanban columns |
+| `surface` | `#ffffff` | `#0e0f11` | panels, cards, sidebar (`background`, `card`, `sidebar`) |
+| `surface-muted` | `#f3f4f6` | `#17181a` | hollows: Kbd, Skeleton, read-only field (`muted`) |
+| `surface-overlay` | `#ffffff` | `#131416` | menus, Select, Command, toasts, dialogs (`popover`) |
+| `stone` | `#dcdfe5` | `#222428` | neutral fill: secondary button, initials (`secondary`) |
+| `hover` | `#1217210a` | `#e9ecf20b` | hover veil (`accent`, `sidebar-accent`) |
+| `selected` | `#12172117` | `#e9ecf217` | selected or active veil |
+| `focus` | `#6857e0` | `#9a8ffb` | keyboard focus (`ring`, `sidebar-ring`) |
+| `line` | `#1217210d` | `#e9ecf20e` | separators, cards, menus (`border`) |
+| `line-strong` | `#1217211a` | `#e9ecf21a` | field and `outline` button borders (`input`) |
+| `line-control` | `#12172136` | `#e9ecf22c` | checkbox and radio borders |
+| `track` | `#1217212d` | `#e9ecf227` | Progress, Slider, scrollbar thumb |
+| `shadow-contact` | `#12172114` | `#00000073` | short contact shadow |
+| `shadow-ambient` | `#1217210d` | `#00000059` | wide ambient shadow |
 | `shadow-edge` | `#ffffff00` | `#ffffff0f` | inner top edge of raised surfaces |
-| `ink` | `#18181b` | `#ececee` | text (`foreground`) |
-| `ink-muted` | `#5f616a` | `#9c9ea6` | secondary text (`muted-foreground`) |
+| `ink` | `#16181d` | `#f3f4f6` | text (`foreground`) |
+| `ink-muted` | `#5e636c` | `#8b8f98` | secondary text (`muted-foreground`) |
 | `grenat` | `#d92d33` | `#ff5c61` | Blocked, urgent, destructive, errors (`destructive`) |
-| `grenat-soft` | `#fde8e8` | `#3b1517` | error alert background, removed diff lines |
+| `grenat-soft` | `#fde8e8` | `#3b1517` | error badge and banner background, removed diff lines |
 | `grenat-text` | `#b4232b` | `#ff9396` | error text on `canvas` and `surface-muted` |
-| `amethyste` | `#7c3aed` | `#a78bfa` | `primary`: links, active icon, today, chart 1 |
+| `amethyste` | `#6857e0` | `#9a8ffb` | `primary`: links, active icon, today, chart 1 |
 | `balise` | `#f5b000` | `#ffc21a` | In progress icon, chart 3 |
+| `balise-text` | `#8f6200` | `#ffd466` | amber text |
 | `jade` | `#10964a` | `#33d17a` | Done, progress, diff additions |
 | `jade-soft` | `#dcf7e5` | `#0f2e1d` | added diff lines |
 | `jade-text` | `#0d7a39` | `#7ee5a8` | green text |
@@ -65,15 +67,19 @@ Mockup extension, absent from `tokens.json` (status "In review" and priority "Hi
 ## Usage rules
 
 - The primary action is ink: `bg-foreground text-background`. `amethyste` (`primary`) only as text,
-  icon or focus ring: never a fill, never a surface border.
+  icon, focus ring or the outline of a checked choice: never a fill, never a surface border.
 - Hover: `hover:bg-accent` on a transparent element, `hover:bg-linear-to-b hover:from-hover
   hover:to-hover` on a filled one; never a solid gray, never a border that appears.
-- Selected, current, open: `bg-selected` (plus `border-foreground/40` on a card or a choice).
+- Selected, current, open: `bg-selected` in the text color (plus `border-foreground/40` on a card,
+  `border-line-control` on an outline chip or toggle). A checked choice card and an accepted drop
+  zone take a `border-primary` outline instead, without a fill.
 - Small controls: checkbox and radio border `line-control`; switch off track `foreground/50` (`foreground/40` dark) for 3:1 non-text contrast (WCAG 1.4.11); checked or on in ink.
 - Focus, always `focus-visible`, amethyst: `FOCUS` `ring-2 ring-ring ring-offset-2
   ring-offset-background` (standalone controls), `FOCUS_INSET` `ring-2 ring-inset ring-ring` (rows,
   sidebar items, segmented tabs), `FOCUS_FIELD` `border-ring ring-3 ring-ring/20` (fields).
 - Error text: `text-destructive` on `surface`, `text-grenat-text` on `canvas` and `surface-muted`.
+- Hover is the translucent `accent` veil, never `bg-muted`; a 1 px divider is a border on a
+  zero-size box (`h-0 border-t border-border`, `w-0 border-l border-border`), never `h-px bg-border`.
 
 ## Type, spacing, radii, shadows
 

@@ -36,15 +36,14 @@ const VARIANTS: Record<CwKbdVariant, string> = {
  * @description
  * Classes that turn a `default` key into an inverse key when it sits inside a solid `cwButton`
  * (`data-variant` `default` or `destructive`, the button being the `group/button`), so a consumer
- * writes the same markup in a button as anywhere else. The destructive button is solid in the
- * light theme only; in dark it is a soft garnet tint whose own ink carries the key.
+ * writes the same markup in a button as anywhere else. The destructive button is solid in both
+ * themes.
  *
  * @type {string}
  */
 const ON_SOLID_BUTTON: string =
   'group-data-[variant=default]/button:border-0 group-data-[variant=default]/button:bg-background/15 group-data-[variant=default]/button:text-background ' +
-  'group-data-[variant=destructive]/button:border-0 group-data-[variant=destructive]/button:bg-foreground/15 group-data-[variant=destructive]/button:text-destructive-foreground ' +
-  'dark:group-data-[variant=destructive]/button:bg-grenat-text/15 dark:group-data-[variant=destructive]/button:text-grenat-text';
+  'group-data-[variant=destructive]/button:border-0 group-data-[variant=destructive]/button:bg-foreground/15 group-data-[variant=destructive]/button:text-destructive-foreground';
 
 /**
  * Constant ON_SOLID_BUTTON_SIZES

@@ -10,7 +10,7 @@ import { Component } from '@angular/core';
   selector: 'cw-menu-separator',
   host: {
     role: 'separator',
-    class: '-mx-1 my-1 block h-px bg-border',
+    class: '-mx-1 my-1 block h-0 border-t border-border',
   },
   templateUrl: './menu-separator.component.html',
 })

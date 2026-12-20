@@ -49,13 +49,14 @@ const PANEL: string =
  * Constant BACKDROP
  *
  * @description
- * Classes for the modal veil and entrance animation.
+ * Classes for the modal veil and entrance animation: the mockup's palette scrim
+ * (`App.dc.html`, `bg-black/30 dark:bg-black/60`), the same as the other modal backdrops.
  *
  * @type {string[]}
  */
 const BACKDROP: string[] = [
-  'bg-ink/35',
-  'dark:bg-canvas/70',
+  'bg-black/30',
+  'dark:bg-black/60',
   'animate-fade-in',
   'motion-reduce:animate-none',
 ];

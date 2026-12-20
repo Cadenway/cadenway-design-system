@@ -49,9 +49,9 @@ const PRIORITY_ICON_SIZES: Record<CwBadgeSize, CwPriorityIconSize> = { default: 
  * @class CwPriorityBadge
  *
  * @description
- * The priority of a task as a `ghost` badge: the animated priority bars and their word, the
- * word in `text-destructive` for `urgente` (Badge sheet, "Cadenway compositions", with the product
- * keys of `@cadenway/ui/components/priority-icon`).
+ * The priority of a task as a `ghost` badge: the animated priority bars and their word, the word
+ * in the text color at every level, `urgente` included (Badge sheet, "Cadenway compositions", with
+ * the product keys of `@cadenway/ui/components/priority-icon`; mockup `PrioriteTache.dc.html`).
  *
  * `priority` is one of the four `CwPriorityKey`; an unknown key reads `moyenne`. `from` forwards a
  * previous priority so the bars morph after mounting. `label` replaces the word (`CW_PRIORITY_LABELS`
@@ -192,13 +192,12 @@ export class CwPriorityBadge {
    * @readonly
    *
    * @description
-   * Ghost badge and size classes, with the destructive text color for urgent priority.
+   * Ghost badge and size classes, in the text color whatever the priority.
    *
    * @type {Signal<string>}
    */
   protected readonly classes: Signal<string> = computed(() => {
-    const tone: string = this.current() === 'urgente' ? 'text-destructive' : 'text-foreground';
-    return `${BADGE_BASE} border-transparent ${PRIORITY_SIZES[this.size()]} ${tone}`;
+    return `${BADGE_BASE} border-transparent ${PRIORITY_SIZES[this.size()]} text-foreground`;
   });
 
   /**

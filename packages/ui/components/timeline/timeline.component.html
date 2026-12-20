@@ -98,7 +98,7 @@
               <div
                 [class]="columnCell()"
                 [class.border-l]="column.separator"
-                [class.bg-muted]="column.weekend"
+                [class.bg-muted/50]="column.weekend"
                 [attr.data-weekend]="column.weekend ? '' : null"
                 [attr.aria-current]="column.today ? 'date' : null"
                 [style.left.px]="column.x"
@@ -154,16 +154,25 @@
           [style.left.px]="nameWidth"
           [style.width.px]="ax.width"
         >
-          @for (column of ax.columns; track column.key) {
+          @for (column of ax.columns; track column.key; let first = $first) {
             @if (column.weekend) {
               <div
-                class="absolute inset-y-0 bg-muted"
+                class="absolute inset-y-0 bg-muted/50"
                 [style.left.px]="column.x"
                 [style.width.px]="column.width"
               ></div>
             }
             @if (column.separator) {
-              <div class="absolute inset-y-0 w-px bg-border" [style.left.px]="column.x"></div>
+              <div
+                data-timeline-separator
+                class="absolute inset-y-0 w-0 border-l border-border/60"
+                [style.left.px]="column.x"
+              ></div>
+            } @else if (ax.scale === 'day' && !first) {
+              <div
+                class="absolute inset-y-0 w-0 border-l border-border/30"
+                [style.left.px]="column.x"
+              ></div>
             }
           }
         </div>

@@ -1,35 +1,37 @@
 /* @cadenway/tokens: the dark theme (imported by tokens.css). */
 
-/* Dark theme: cold grays lightly tinted with indigo; elevation reads through lightness. */
+/* Dark theme: near-black cool neutrals on the light theme's hue (about 264.5 in OKLCH); elevation
+   reads through lightness. */
 [data-theme='dark'] {
   color-scheme: dark;
 
-  --canvas: #0d0d10;
-  --surface: #151518;
-  --surface-muted: #1d1d22;
-  --surface-overlay: #1e1e23;
-  --stone: #27272d;
+  --canvas: #08090b;
+  --surface: #0e0f11;
+  --surface-muted: #17181a;
+  --surface-overlay: #131416;
+  --stone: #222428;
 
-  --hover: #e6e8ff0b;
-  --selected: #e6e8ff18;
-  --focus: #a78bfa;
-  --line: #e6e8ff0c;
-  --line-strong: #e6e8ff18;
-  --line-control: #e6e8ff2c;
-  --track: #e6e8ff27;
+  --hover: #e9ecf20b;
+  --selected: #e9ecf217;
+  --focus: #9a8ffb;
+  --line: #e9ecf20e;
+  --line-strong: #e9ecf21a;
+  --line-control: #e9ecf22c;
+  --track: #e9ecf227;
 
   --shadow-contact: #00000073;
   --shadow-ambient: #00000059;
   --shadow-edge: #ffffff0f;
 
-  --ink: #ececee;
-  --ink-muted: #9c9ea6;
+  --ink: #f3f4f6;
+  --ink-muted: #8b8f98;
 
   --grenat: #ff5c61;
   --grenat-soft: #3b1517;
   --grenat-text: #ff9396;
-  --amethyste: #a78bfa;
+  --amethyste: #9a8ffb;
   --balise: #ffc21a;
+  --balise-text: #ffd466;
   --jade: #33d17a;
   --jade-soft: #0f2e1d;
   --jade-text: #7ee5a8;

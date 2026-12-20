@@ -11,7 +11,8 @@ import { Component } from '@angular/core';
 @Component({
   selector: 'cw-app-rail-separator',
   host: {
-    class: 'my-1 h-px w-6 shrink-0 bg-border max-md:group-data-[phone-layout=tab-bar]/rail:hidden',
+    class:
+      'my-1 h-0 w-6 shrink-0 border-t border-border max-md:group-data-[phone-layout=tab-bar]/rail:hidden',
     'aria-hidden': 'true',
   },
   templateUrl: './app-rail-separator.component.html',

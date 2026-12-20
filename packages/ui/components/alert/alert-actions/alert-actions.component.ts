@@ -8,7 +8,7 @@ import { CwAlert } from '../alert.component';
  *
  * @description
  * The actions of an alert: one or two `outline` or `ghost` `sm` buttons, under the text, or at the
- * right in a `compact` alert. In a `destructive` alert their text inherits the error color.
+ * right in a `compact` alert. Their text inherits the alert's text color.
  */
 @Component({
   selector: 'cw-alert-actions',

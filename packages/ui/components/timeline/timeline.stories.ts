@@ -1502,7 +1502,7 @@ export const ScrolledRulers: Story = {
       const firstPeriod: HTMLElement = within(ruler).getByTitle(index === 0 ? 'Nov 2026' : '2026');
       const firstPeriodLabel: Element | null = firstPeriod.firstElementChild;
       const separators: NodeListOf<HTMLElement> = grid.querySelectorAll(
-        '[data-timeline-columns] .bg-border',
+        '[data-timeline-columns] [data-timeline-separator]',
       );
       const ticks: Element[] = Array.from(firstLabel.parentElement?.parentElement?.children ?? []);
       if (!firstPeriodLabel || separators.length === 0) throw new Error('Ruler geometry missing');

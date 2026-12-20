@@ -1,6 +1,7 @@
 <ng-template #panel>
   <div
-    class="flex size-full flex-col bg-black/90 text-white outline-none animate-fade-in motion-reduce:animate-none data-[state=closed]:animate-fade-out motion-reduce:data-[state=closed]:animate-none"
+    data-theme="dark"
+    class="flex size-full flex-col bg-canvas/90 text-white outline-none animate-fade-in motion-reduce:animate-none data-[state=closed]:animate-fade-out motion-reduce:data-[state=closed]:animate-none"
     [attr.data-state]="state()"
   >
     <span [id]="labelId" class="sr-only">{{ text().preview }} {{ current()?.name }}</span>

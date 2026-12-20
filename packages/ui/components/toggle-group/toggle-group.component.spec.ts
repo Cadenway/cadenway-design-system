@@ -522,10 +522,10 @@ describe('CwToggleGroup', () => {
         'p-0.5',
         'dark:border',
         'dark:border-border',
-        'dark:bg-canvas',
       ]) {
         expect(track.classList).toContain(token);
       }
+      expect(track.classList).not.toContain('dark:bg-canvas');
       expect(track.classList).not.toContain('gap-1');
       expect(week.getAttribute('role')).toBe('radio');
       expect(week.getAttribute('aria-checked')).toBe('true');

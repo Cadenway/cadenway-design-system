@@ -40,16 +40,17 @@ type Shape = 'open' | 'target' | 'folded' | 'header' | 'headerFolded';
  * Constant HOSTS
  *
  * @description
- * Classes for column states.
+ * Classes for column states. A column sits on `muted`; a drop target layers the `selected` veil
+ * over it (mockup `App.dc.html`, the board).
  *
  * @type {Record<Shape, string>}
  */
 const HOSTS: Record<Shape, string> = {
-  open: 'flex min-h-0 shrink-0 flex-col gap-2 rounded-xl bg-canvas p-2 transition-[width] duration-300 ease-snap motion-reduce:transition-none',
+  open: 'flex min-h-0 shrink-0 flex-col gap-2 rounded-xl bg-muted p-2 transition-[width] duration-300 ease-snap motion-reduce:transition-none',
   target:
-    'flex min-h-0 shrink-0 flex-col gap-2 rounded-xl bg-canvas bg-linear-to-b from-selected to-selected p-2 transition-[width] duration-300 ease-snap motion-reduce:transition-none',
+    'flex min-h-0 shrink-0 flex-col gap-2 rounded-xl bg-muted bg-linear-to-b from-selected to-selected p-2 transition-[width] duration-300 ease-snap motion-reduce:transition-none',
   folded:
-    'flex shrink-0 rounded-xl bg-canvas transition-[width] duration-300 ease-snap motion-reduce:transition-none',
+    'flex shrink-0 rounded-xl bg-muted transition-[width] duration-300 ease-snap motion-reduce:transition-none',
   header: 'flex h-9 shrink-0 items-center gap-2 pr-1.5 pl-3',
   headerFolded: 'flex h-9 shrink-0 items-center justify-center',
 };
@@ -58,7 +59,7 @@ const HOSTS: Record<Shape, string> = {
  * Constant FOLDED_BUTTON
  *
  * @description
- * The folded column's button: the `hover` token veil over the column canvas, at once, as on the
+ * The folded column's button: the `hover` token veil over the `muted` column, at once, as on the
  * mockup's folded column (`App.dc.html`, `hover:bg-accent`); colours never transition.
  *
  * @type {string}

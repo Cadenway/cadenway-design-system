@@ -87,7 +87,7 @@ export const Variants: Story = {
   }),
 };
 
-/** An outline toggle: pressed (`aria-pressed="true"`), it turns violet (mockup `App.dc.html`, the
+/** An outline toggle: pressed (`aria-pressed="true"`), it takes the `selected` veil (mockup `App.dc.html`, the
  *  “Milestones” filter of a list); a click flips it. */
 export const PressedOutline: Story = {
   render: () => ({

@@ -119,7 +119,7 @@ export const COUNTER_OVER: string =
  * Constant HEADER_BUTTON
  *
  * @description
- * The `ghost` `icon-xs` buttons of a column header, on `canvas`.
+ * The `ghost` `icon-xs` buttons of a column header, on the `muted` column.
  *
  * @type {string}
  */

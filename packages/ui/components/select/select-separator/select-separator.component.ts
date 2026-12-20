@@ -12,7 +12,7 @@ import { Component } from '@angular/core';
  */
 @Component({
   selector: 'cw-select-separator',
-  host: { class: '-mx-1 my-1 block h-px bg-border', 'aria-hidden': 'true' },
+  host: { class: '-mx-1 my-1 block h-0 border-t border-border', 'aria-hidden': 'true' },
   templateUrl: './select-separator.component.html',
 })
 export class CwSelectSeparator {}

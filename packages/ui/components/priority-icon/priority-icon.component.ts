@@ -88,7 +88,8 @@ function toSize(value: CwPriorityIconSize | number | null | undefined): CwPriori
  * previous priority first, then switches to `priority` two animation frames after the first render,
  * so a freshly mounted icon still plays its morph. Under `prefers-reduced-motion` every change is
  * immediate. The bars sit in a group that is nudged up per priority, so the visible ink (ghost bars
- * included) is vertically centred in the box and lines up with the adjacent text. Style hooks: `data-priority` (the priority drawn right now) and `data-size` on the host.
+ * included) is vertically centred in the box; the drawing sits 1 px higher (`relative -top-px`) so it
+ * lines up with the cap height of the adjacent word (mockup `PrioriteTache.dc.html`). Style hooks: `data-priority` (the priority drawn right now) and `data-size` on the host.
  */
 @Component({
   selector: 'cw-priority-icon',

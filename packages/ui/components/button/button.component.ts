@@ -41,18 +41,19 @@ const BASE: string =
  *
  * @description
  * Literal classes for each supported button appearance. A pressed outline toggle
- * (`aria-pressed="true"`) turns violet (mockup App.dc.html, the “Milestones” filter:
- * `border-primary/50 bg-primary/10 text-primary`).
+ * (`aria-pressed="true"`) takes the `selected` veil and a `line-control` border, in the text color
+ * (mockup App.dc.html, the “Milestones” filter:
+ * `border-line-control bg-selected text-foreground`). The destructive fill stays solid in both
+ * themes, without the soft dark-theme tint (mockup App.dc.html, the destructive buttons).
  *
  * @type {Record<CwButtonVariant, string>}
  */
 const VARIANTS: Record<CwButtonVariant, string> = {
   default: 'bg-foreground text-background hover:bg-foreground/90',
-  destructive:
-    'bg-destructive text-destructive-foreground hover:bg-grenat-text dark:bg-grenat-soft dark:text-grenat-text dark:hover:bg-grenat-soft/70',
+  destructive: 'bg-destructive text-destructive-foreground hover:bg-grenat-text',
   outline:
     'border border-input bg-transparent hover:bg-accent hover:text-accent-foreground ' +
-    'aria-pressed:border-primary/50 aria-pressed:bg-primary/10 aria-pressed:text-primary aria-pressed:hover:bg-primary/10 aria-pressed:hover:text-primary',
+    'aria-pressed:border-line-control aria-pressed:bg-selected aria-pressed:text-foreground aria-pressed:hover:bg-selected aria-pressed:hover:text-foreground',
   secondary:
     'bg-secondary text-secondary-foreground hover:bg-linear-to-b hover:from-hover hover:to-hover',
   ghost: 'hover:bg-accent hover:text-accent-foreground',

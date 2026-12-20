@@ -11,7 +11,7 @@ import { CommandState } from '../command-state/command-state.service';
 @Component({
   selector: 'cw-command-separator',
   host: {
-    class: '-mx-1 my-1 block h-px bg-border',
+    class: '-mx-1 my-1 block h-0 border-t border-border',
     'aria-hidden': 'true',
     '[attr.hidden]': 'state.search().trim() ? "" : null',
   },

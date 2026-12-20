@@ -52,13 +52,14 @@ const ROOT: Record<CwDropzoneSize, string> = {
  * Constant STATES
  *
  * @description
- * Classes for idle, accepted and rejected drag states.
+ * Classes for idle, accepted and rejected drag states. An accepted drag outlines the zone in
+ * `primary` over the `selected` veil (mockup `App.dc.html`, the attachments drop zone).
  *
  * @type {Record<CwDropzoneState, string>}
  */
 const STATES: Record<CwDropzoneState, string> = {
   idle: '',
-  over: 'bg-selected hover:bg-selected',
+  over: 'border-primary bg-selected hover:bg-selected',
   reject: 'border-destructive/50 bg-grenat-soft text-grenat-text hover:bg-grenat-soft',
 };
 
