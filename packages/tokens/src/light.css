@@ -4,37 +4,41 @@
 [data-theme='light'] {
   color-scheme: light;
 
-  /* Surfaces: Tailwind's gray scale, panels and menus in white. */
-  --canvas: #f3f4f6;
+  /* Surfaces: cool neutrals on a single hue (about 264.5 in OKLCH), panels and menus in white. */
+  --canvas: #eceef1;
   --surface: #ffffff;
-  --surface-muted: #eff1f4;
+  --surface-muted: #f3f4f6;
   --surface-overlay: #ffffff;
-  --stone: #e1e4e8;
+  --stone: #dcdfe5;
 
-  /* Veils and rules, translucent gray 900 so they keep the same relief on every surface. */
-  --hover: #1118270a;
-  --selected: #11182717;
-  --focus: #7c3aed;
-  --line: #1118270b;
-  --line-strong: #11182719;
-  --line-control: #11182734;
-  --track: #1118272d;
+  /* Veils and rules, a translucent near-black of the same hue so they keep the same relief on
+     every surface. */
+  --hover: #1217210a;
+  --selected: #12172117;
+  --focus: #6857e0;
+  --line: #1217210d;
+  --line-strong: #1217211a;
+  --line-control: #12172136;
+  --track: #1217212d;
 
   /* Shadow colors (the `shadow-*` levels of theme.css combine them). */
-  --shadow-contact: #11182714;
-  --shadow-ambient: #1118270d;
+  --shadow-contact: #12172114;
+  --shadow-ambient: #1217210d;
   --shadow-edge: #ffffff00;
 
-  /* Text. */
-  --ink: #18181b;
-  --ink-muted: #5f616a;
+  /* Text. `ink-muted` is one step darker than the mockup's #5f646d, which reaches 4.45:1 on
+     `stone` (the secondary fill under segmented tabs and avatar overflow counts): #5e636c keeps
+     the hue and reaches 4.5:1 (WCAG 1.4.3). */
+  --ink: #16181d;
+  --ink-muted: #5e636c;
 
   /* The four vivid hues, each with a fixed role. */
   --grenat: #d92d33;
   --grenat-soft: #fde8e8;
   --grenat-text: #b4232b;
-  --amethyste: #7c3aed;
+  --amethyste: #6857e0;
   --balise: #f5b000;
+  --balise-text: #8f6200;
   --jade: #10964a;
   --jade-soft: #dcf7e5;
   --jade-text: #0d7a39;

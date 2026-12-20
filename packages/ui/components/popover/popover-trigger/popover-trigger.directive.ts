@@ -22,8 +22,8 @@ import type { CwPopover } from '../popover.component';
  * carries `aria-haspopup="dialog"`, `aria-expanded`, `aria-controls` (while open) and
  * `data-state="open|closed"`; while open it takes the selected veil (`bg-selected`). The veil is a
  * fallback: it outranks a button's plain background (`bg-transparent` of `outline`) but yields to
- * any state style of the host, such as the violet tint of an expanded `cwAppRailItem`
- * (`aria-expanded:bg-primary/10`, mockup App.dc.html, the inbox rail button).
+ * any state style of the host, such as the expanded state of a `cwAppRailItem`
+ * (`aria-expanded:bg-selected`, mockup App.dc.html, the inbox rail button).
  */
 @Directive({
   selector: '[cwPopoverTrigger]',

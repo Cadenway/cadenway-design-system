@@ -45,9 +45,9 @@ const TRIGGER: string =
   'relative isolate col-span-2 col-start-1 row-start-1 grid h-8 min-w-0 grid-cols-subgrid items-center gap-x-2 overflow-hidden rounded-md px-2 text-left text-sm transition-colors hover:bg-accent [&_ng-icon]:shrink-0 ' +
   ɵFOCUS_INSET;
 
-/* In the rail a space is one 32 px button; when it holds the current page it takes the violet
-   tint of a current item, `bg-primary/5` (Sidebar sheet, states: current in a collapsed space;
-   mockup App.dc.html: selected is violet). */
+/* In the rail a space is one 32 px button; when it holds the current page it takes the `selected`
+   veil of a current item (Sidebar sheet, states: current in a collapsed space; mockup
+   App.dc.html, the current list: `bg-selected`). */
 /**
  * Constant RAIL
  *
@@ -57,7 +57,7 @@ const TRIGGER: string =
  * @type {string}
  */
 const RAIL: string =
-  'relative isolate flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md transition-colors hover:bg-accent data-[active=true]:bg-primary/5 data-[active=true]:hover:bg-primary/10 ' +
+  'relative isolate flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md transition-colors hover:bg-accent data-[active=true]:bg-selected ' +
   ɵFOCUS;
 
 /* Sidebar sheet, "Motion": grid rows from 0fr to 1fr with a fade, 300 ms `ease-snap`. */

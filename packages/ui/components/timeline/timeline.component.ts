@@ -1782,7 +1782,8 @@ function arrowHead(x: number, y: number): DependencySegment {
  * named by the `loading` text. The name column, durations included, stays pinned at the same width
  * in the header and every row while the grid scrolls sideways. The grid fills the height of the
  * timeline: day columns, weekends, week lines, milestone lines and the today line run down to the
- * bottom whatever the number of rows. With no row, an empty state is centred over the grid under the ruler: `emptyTemplate`
+ * bottom whatever the number of rows; period lines are `border-border/60`, day lines of the day
+ * scale `border-border/30`, weekends `bg-muted/50` (mockup `App.dc.html`, the Gantt grid). With no row, an empty state is centred over the grid under the ruler: `emptyTemplate`
  * (a `cw-empty` with its way out), or a `cw-empty` titled with the `empty` text. Its centring is
  * safe: on a grid shorter than the empty state, it starts under the ruler and the grid scrolls
  * natively (touch, wheel, keyboard) to its way out instead of cutting it off.

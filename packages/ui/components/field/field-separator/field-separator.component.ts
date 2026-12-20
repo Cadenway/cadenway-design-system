@@ -8,7 +8,7 @@ import { Component } from '@angular/core';
  */
 @Component({
   selector: 'cw-field-separator',
-  host: { role: 'separator', class: 'block h-px w-full shrink-0 bg-border' },
+  host: { role: 'separator', class: 'block h-0 w-full shrink-0 border-t border-border' },
   templateUrl: './field-separator.component.html',
 })
 export class CwFieldSeparator {}

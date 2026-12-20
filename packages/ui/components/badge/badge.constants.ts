@@ -87,10 +87,10 @@ export const BADGE_DECORATIONS: Record<CwBadgeVariant, string> = {
  * Literal classes for each semantic tone; they replace the variant's colours and border. Every tone
  * sits on an opaque background, so its text keeps its contrast whatever the surface below: success
  * and error on the soft tokens (4.79:1 and 5.56:1 light, 9.56:1 and 7.56:1 dark). Balise has no
- * soft or text token and fails as text (1.9:1, Badge sheet), so a warning keeps ink on 10 % balise
- * mixed into `surface` (16.7:1 light, 13.1:1 dark): the look of the mockup's goal pill
- * (`bg-balise/10`, its `text-balise-text` class matching no token), without the translucency that
- * would let a contrasting panel show through.
+ * soft token and fails as text (1.9:1, Badge sheet), so a warning keeps ink on 10 % balise mixed
+ * into `surface` (16.7:1 light, 13.1:1 dark): the look of the mockup's former goal pill
+ * (`bg-balise/10 text-balise-text`), without the translucency that would let a contrasting panel
+ * show through.
  *
  * @type {Record<CwBadgeTone, string>}
  */

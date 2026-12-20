@@ -12,15 +12,16 @@ import type { CwSeparatorOrientation } from './separator.types';
  * Constant ORIENTATIONS
  *
  * @description
- * Literal classes from the Separator sheet. Horizontal pseudo-elements surround projected text;
+ * Literal classes from the Separator sheet, drawn as borders like the mockup's dividers
+ * (`App.dc.html`, `h-0 border-t border-border`). Horizontal pseudo-elements surround projected text;
  * an empty separator becomes one continuous line. Both orientations stretch to their container.
  *
  * @type {Record<CwSeparatorOrientation, string>}
  */
 const ORIENTATIONS: Record<CwSeparatorOrientation, string> = {
   horizontal:
-    'flex shrink-0 items-center gap-3 self-stretch text-xs text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border empty:gap-0',
-  vertical: 'block w-px shrink-0 self-stretch bg-border',
+    'flex shrink-0 items-center gap-3 self-stretch text-xs text-muted-foreground before:h-0 before:flex-1 before:border-t before:border-border after:h-0 after:flex-1 after:border-t after:border-border empty:gap-0',
+  vertical: 'block w-0 shrink-0 self-stretch border-l border-border',
 };
 
 /**
@@ -28,8 +29,9 @@ const ORIENTATIONS: Record<CwSeparatorOrientation, string> = {
  * @class CwSeparator
  *
  * @description
- * A 1 px line between groups of content, horizontal or vertical, in `bg-border` (Separator sheet of
- * the Design System artifact).
+ * A 1 px line between groups of content, horizontal or vertical, in the `border` color (Separator
+ * sheet of the Design System artifact). The line is a border on a zero-size box, as in the mockup
+ * (`h-0 border-t`, `w-0 border-l`): a 1 px filled box can render 2 px at fractional zoom.
  *
  * Decorative by default (`role="none"`): most lines separate content that headings or lists already
  * separate. With `decorative` false it is a `role="separator"` (and `aria-orientation` when

@@ -341,7 +341,7 @@ export const Flush: Story = {
           </div>
           <ul class="flex max-h-[26rem] flex-col gap-px overflow-y-auto p-1">
             @for (item of ['Hugo commented on CAD-482', 'Léa assigned you CAD-479', 'CAD-471 is blocked']; track item) {
-              <li><button type="button" class="flex w-full rounded-md px-2.5 py-2.5 text-left text-sm hover:bg-muted">{{ item }}</button></li>
+              <li><button type="button" class="flex w-full rounded-md px-2.5 py-2.5 text-left text-sm hover:bg-accent">{{ item }}</button></li>
             }
           </ul>
           <div class="border-t p-1">

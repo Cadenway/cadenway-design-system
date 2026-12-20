@@ -4,13 +4,13 @@
   <div
     role="status"
     aria-busy="true"
-    class="flex items-stretch gap-2 overflow-hidden"
+    class="flex items-stretch gap-2 overflow-hidden dark:[--card:var(--surface-muted)]"
     [attr.aria-label]="texts().loading"
   >
     @for (column of skeletonColumns(); track $index) {
       <div
         aria-hidden="true"
-        class="flex shrink-0 flex-col gap-2 rounded-xl bg-canvas p-2"
+        class="flex shrink-0 flex-col gap-2 rounded-xl bg-muted p-2"
         [style.width.px]="columnWidth()"
       >
         <div class="flex h-7 items-center gap-2 px-1.5">
@@ -36,7 +36,7 @@
   <div
     role="region"
     cdkDropListGroup
-    class="relative flex min-h-0 flex-1 items-stretch gap-2 overflow-x-auto"
+    class="relative flex min-h-0 flex-1 items-stretch gap-2 overflow-x-auto dark:[--card:var(--surface-muted)]"
     [attr.aria-label]="ariaLabel()"
   >
     @if (swimlanes()) {
@@ -44,7 +44,7 @@
         <div aria-hidden="true" class="absolute inset-0 flex gap-2">
           @for (column of columnViews(); track column.column.id) {
             <div
-              class="shrink-0 rounded-xl bg-canvas"
+              class="shrink-0 rounded-xl bg-muted"
               [style.width.px]="column.collapsed ? 36 : column.width"
             ></div>
           }

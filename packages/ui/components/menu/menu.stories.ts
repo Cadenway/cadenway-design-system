@@ -855,8 +855,8 @@ export const LongDark: Story = {
     try {
       const trigger: HTMLElement = within(canvasElement).getByRole('button', { name: 'Lists' });
       const menu: HTMLElement = await openByKeyboard(trigger, 'Lists');
-      // `surface-overlay` in the dark theme, #1e1e23 (cw-tokens-and-theme).
-      await expect(getComputedStyle(menu).backgroundColor).toBe('rgb(30, 30, 35)');
+      // `surface-overlay` in the dark theme, #131416 (cw-tokens-and-theme).
+      await expect(getComputedStyle(menu).backgroundColor).toBe('rgb(19, 20, 22)');
       // Capped below its trigger, never pushed over it.
       await expect(menu.getBoundingClientRect().top).toBeGreaterThanOrEqual(
         trigger.getBoundingClientRect().bottom,

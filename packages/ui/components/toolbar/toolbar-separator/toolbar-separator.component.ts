@@ -12,8 +12,8 @@ import type { CwToolbarSize } from '../toolbar.types';
  * @type {Record<CwToolbarSize, string>}
  */
 const SIZES: Record<CwToolbarSize, string> = {
-  default: 'mx-1 h-5 w-px shrink-0 bg-border',
-  sm: 'mx-1 h-4 w-px shrink-0 bg-border',
+  default: 'mx-1 h-5 w-0 shrink-0 border-l border-border',
+  sm: 'mx-1 h-4 w-0 shrink-0 border-l border-border',
 };
 
 /**

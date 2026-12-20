@@ -157,7 +157,7 @@ export const SingleOutline: Story = {
 
 /**
  * Multiple choice, `outline`, `xs`, spaced and wrapping: the activity type chips of the mockup
- * (`App.dc.html`). A chosen chip is violet, its icon in the primary color.
+ * (`App.dc.html`). A chosen chip takes the `selected` veil, its icon in the primary color.
  */
 export const Chips: Story = {
   render: () => ({
@@ -226,7 +226,7 @@ export const Swatches: Story = {
 /**
  * `segmented`: the compact value switch of the mockup (`App.dc.html`, the Gantt "Time scale"),
  * a 28 px muted track of 24 px `text-xs` radios, the chosen one a raised pill. The track is a
- * bordered canvas in dark. The arrows move and select, wrapping at the ends.
+ * bordered in dark. The arrows move and select, wrapping at the ends.
  */
 export const Segmented: Story = {
   render: () => ({
@@ -249,13 +249,8 @@ export const Segmented: Story = {
 
     await expect(Math.round(track.getBoundingClientRect().height)).toBe(28);
     await expect(Math.round(week.getBoundingClientRect().height)).toBe(24);
-    await expect(track).toHaveClass(
-      'bg-muted',
-      'rounded-lg',
-      'p-0.5',
-      'dark:border',
-      'dark:bg-canvas',
-    );
+    await expect(track).toHaveClass('bg-muted', 'rounded-lg', 'p-0.5', 'dark:border');
+    await expect(track).not.toHaveClass('dark:bg-canvas');
     await expect(week).toHaveClass(
       'text-xs',
       'rounded-md',

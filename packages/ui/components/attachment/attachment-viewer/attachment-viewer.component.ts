@@ -85,10 +85,11 @@ const PANE: {
  * ends. `download` emits the shown item from both download actions; with an item `href` they are
  * also links with the `download` attribute. No network call.
  *
- * The surface is the mockup's dark layer (`bg-[#09090b]/90 text-white`), written with the `black`
- * and `white` keywords the modal backdrop already uses in place of the hex value. It stays dark in
- * both themes, so its texts and focus rings are white over it, as in the mockup (the amethyst ring
- * of the light theme reads poorly on it). It fades in and out, not under reduced motion.
+ * The surface is the mockup's dark layer (`bg-[#08090b]/90 text-white`, the dark `canvas` at
+ * 90 %): the panel scopes the dark theme (`data-theme="dark"`) and draws `bg-canvas/90`, so the
+ * value comes from the tokens rather than a hex or pure black. It stays dark in both themes, so
+ * its texts and focus rings are white over it, as in the mockup (the amethyst ring of the light
+ * theme reads poorly on it). It fades in and out, not under reduced motion.
  */
 @Component({
   selector: 'cw-attachment-viewer',

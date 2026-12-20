@@ -197,8 +197,8 @@ export const Invalid: Story = {
   },
 };
 
-/** Choice cards: the whole card names its radio; selected, it turns violet (`bg-primary/5`,
- *  `border-primary/50`). */
+/** Choice cards: the whole card names its radio; selected, it is outlined in `primary`
+ *  (`border-primary`, no fill). */
 export const ChoiceCards: Story = {
   render: () => ({
     template: `

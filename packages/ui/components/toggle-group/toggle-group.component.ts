@@ -95,8 +95,8 @@ const SWATCHES: Record<CwToggleGroupOrientation, string> = {
   vertical: 'flex w-fit flex-col [:where(&)]:gap-2',
 };
 
-// Mockup App.dc.html, Gantt "Time scale": the compact value switch, a muted track (a bordered
-// canvas track in dark) around 24 px items.
+// Mockup App.dc.html, Gantt "Time scale": the compact value switch, a muted track (bordered in
+// dark) around 24 px items.
 /**
  * Constant SEGMENTED
  *
@@ -106,7 +106,7 @@ const SWATCHES: Record<CwToggleGroupOrientation, string> = {
  * @type {string}
  */
 const SEGMENTED: string =
-  'inline-flex h-7 items-center gap-0.5 rounded-lg bg-muted p-0.5 dark:border dark:border-border dark:bg-canvas';
+  'inline-flex h-7 items-center gap-0.5 rounded-lg bg-muted p-0.5 dark:border dark:border-border';
 
 // Mockup Vitrine.dc.html, accessibility settings: the text size tiles share the panel's width in
 // equal columns, 8 px apart. A narrow group moves tiles onto more rows rather than clip labels.

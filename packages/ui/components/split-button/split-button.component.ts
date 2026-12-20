@@ -27,12 +27,12 @@ import { SPLIT_BUTTON_LABELS } from './split-button-labels.token';
  *
  * @description
  * Mockup `App.dc.html` (task status): the main half carries the current value in 12 px medium text,
- * lit `bg-muted` on hover, and takes the free width when the split button is stretched (fields
+ * lit by the `accent` hover veil, and takes the free width when the split button is stretched (fields
  * panel); the focus ring stays inside the welded block.
  *
  * @type {string}
  */
-const MAIN: string = `group/main relative isolate flex min-w-0 flex-1 items-center gap-1.5 rounded-l-[5px] px-2 text-left text-xs font-medium transition-colors hover:bg-muted aria-expanded:bg-selected disabled:pointer-events-none motion-reduce:transition-none ${ɵFOCUS_INSET}`;
+const MAIN: string = `group/main relative isolate flex min-w-0 flex-1 items-center gap-1.5 rounded-l-[5px] px-2 text-left text-xs font-medium transition-colors hover:bg-accent aria-expanded:bg-selected disabled:pointer-events-none motion-reduce:transition-none ${ɵFOCUS_INSET}`;
 
 /**
  * Constant TOGGLE
@@ -43,7 +43,7 @@ const MAIN: string = `group/main relative isolate flex min-w-0 flex-1 items-cent
  *
  * @type {string}
  */
-const TOGGLE: string = `group/toggle relative isolate inline-flex w-6 shrink-0 items-center justify-center rounded-r-[5px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground aria-expanded:bg-selected aria-expanded:text-foreground disabled:pointer-events-none motion-reduce:transition-none ${ɵFOCUS_INSET}`;
+const TOGGLE: string = `group/toggle relative isolate inline-flex w-6 shrink-0 items-center justify-center rounded-r-[5px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground aria-expanded:bg-selected aria-expanded:text-foreground disabled:pointer-events-none motion-reduce:transition-none ${ɵFOCUS_INSET}`;
 
 /**
  * Component CwSplitButton

@@ -43,7 +43,9 @@ const BASE: string = 'flex [:where(&)]:w-full gap-3 rounded-lg border px-4 text-
  * Constant VARIANTS
  *
  * @description
- * Background and text classes for each alert tone.
+ * Background and text classes for each alert tone. A destructive alert is neutral, `muted` with
+ * the regular border and text, and only its icon is red (mockup `Bureau.dc.html`, the sign-in
+ * failure).
  *
  * @type {Record<CwAlertVariant, string>}
  */
@@ -51,7 +53,7 @@ const VARIANTS: Record<CwAlertVariant, string> = {
   info: 'bg-card text-card-foreground',
   success: 'bg-card text-card-foreground',
   warning: 'bg-card text-card-foreground',
-  destructive: 'border-transparent bg-grenat-soft text-grenat-text',
+  destructive: 'bg-muted text-foreground',
 };
 
 /**
@@ -346,10 +348,8 @@ export class CwAlert {
    *
    * @type {Signal<string>}
    */
-  protected readonly closeClasses: Signal<string> = computed(() =>
-    this.variant() === 'destructive'
-      ? '-my-0.5 -mr-1.5 text-grenat-text'
-      : '-my-0.5 -mr-1.5 text-muted-foreground hover:text-foreground',
+  protected readonly closeClasses: Signal<string> = computed(
+    () => '-my-0.5 -mr-1.5 text-muted-foreground hover:text-foreground',
   );
   // #endregion
 

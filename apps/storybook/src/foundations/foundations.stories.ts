@@ -40,10 +40,11 @@ const PRIMITIVES: readonly Swatch[] = [
   { name: 'ink', utility: 'bg-ink', role: 'Text' },
   { name: 'ink-muted', utility: 'bg-ink-muted', role: 'Secondary text' },
   { name: 'grenat', utility: 'bg-grenat', role: 'Blocked, urgent, destructive' },
-  { name: 'grenat-soft', utility: 'bg-grenat-soft', role: 'Error alert background' },
+  { name: 'grenat-soft', utility: 'bg-grenat-soft', role: 'Error badge and banner background' },
   { name: 'grenat-text', utility: 'bg-grenat-text', role: 'Error text on canvas' },
   { name: 'amethyste', utility: 'bg-amethyste', role: 'Primary: links, active icon' },
   { name: 'balise', utility: 'bg-balise', role: 'In progress icon' },
+  { name: 'balise-text', utility: 'bg-balise-text', role: 'Amber text' },
   { name: 'jade', utility: 'bg-jade', role: 'Done, progress' },
   { name: 'jade-soft', utility: 'bg-jade-soft', role: 'Added diff lines' },
   { name: 'jade-text', utility: 'bg-jade-text', role: 'Green text' },
@@ -104,9 +105,9 @@ export const Colors: Story = {
     template: inBothThemes(SWATCH_LIST('primitives')),
   }),
   play: async ({ canvasElement }) => {
-    // tokens.json v17: canvas #f3f4f6 in light, #0d0d10 in dark.
-    await expect(swatchColor(canvasElement, 'light', 'canvas')).toBe('rgb(243, 244, 246)');
-    await expect(swatchColor(canvasElement, 'dark', 'canvas')).toBe('rgb(13, 13, 16)');
+    // Mockup styles/app.css: canvas #eceef1 in light, #08090b in dark.
+    await expect(swatchColor(canvasElement, 'light', 'canvas')).toBe('rgb(236, 238, 241)');
+    await expect(swatchColor(canvasElement, 'dark', 'canvas')).toBe('rgb(8, 9, 11)');
   },
 };
 

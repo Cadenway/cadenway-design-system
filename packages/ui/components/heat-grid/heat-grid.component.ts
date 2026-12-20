@@ -1160,7 +1160,7 @@ export class CwHeatGrid<T> {
    * Method cellClasses
    *
    * @description
-   * Builds classes for a day cell: its border (thicker at a group start), the tint of the current column and the open state.
+   * Builds classes for a day cell: its border (thicker at a group start), the `accent` veil of the current column (mockup `App.dc.html`, the workload view) and the open state.
    *
    * @param {CwHeatGridColumn} column - Column of the cell.
    * @returns {string} Classes for the cell.
@@ -1168,7 +1168,7 @@ export class CwHeatGrid<T> {
   protected cellClasses(column: CwHeatGridColumn): string {
     return `${CELL} w-28 min-w-28 cursor-pointer scroll-ms-36 p-1.5 align-top transition-colors hover:bg-accent data-[state=open]:bg-selected data-drop-target:bg-selected motion-reduce:transition-none md:scroll-ms-52 @min-[34rem]/heat-grid:scroll-me-48 ${
       column.groupStart ? 'border-s-2' : 'border-s'
-    }${column.current ? ' bg-muted/60' : ''}`;
+    }${column.current ? ' bg-accent' : ''}`;
   }
 
   /**

@@ -50,16 +50,16 @@ const TAB_BAR_ITEM: string =
  * Constant VARIANTS
  *
  * @description
- * Mockup `App.dc.html`: an application is muted, accented on hover, tinted violet when it is the
- * current page or when the panel it opens is expanded (the inbox); the organization switcher is a
- * filled square of initials.
+ * Mockup `App.dc.html`: an application is muted, accented on hover, and takes the `selected` veil
+ * in the text color when it is the current page or when the panel it opens is expanded (the
+ * inbox); the organization switcher is a filled square of initials.
  *
  * @type {Record<CwAppRailItemVariant, string>}
  */
 const VARIANTS: Record<CwAppRailItemVariant, string> = {
   default:
     'text-muted-foreground hover:bg-accent hover:text-foreground ' +
-    'aria-[current=page]:bg-primary/10 aria-[current=page]:text-primary aria-expanded:bg-primary/10 aria-expanded:text-primary',
+    'aria-[current=page]:bg-selected aria-[current=page]:text-foreground aria-expanded:bg-selected aria-expanded:text-foreground',
   primary:
     'bg-sidebar-primary text-xs font-semibold text-sidebar-primary-foreground hover:bg-sidebar-primary/90',
 };
@@ -84,12 +84,12 @@ function filled(icon: string): string {
  *
  * @description
  * An icon button or link of `nav[cwAppRail]` (mockup `App.dc.html`). Put it on an `<a>` for a page
- * or on a `<button>` for a panel or a menu (it then gets `type="button"`, and it is tinted while
+ * or on a `<button>` for a panel or a menu (it then gets `type="button"`, and it is selected while
  * `aria-expanded` is true). Its content is its label (“Home”): hidden on screen, it names the
  * item and is its tooltip, shown on the right on hover and keyboard focus (`tooltip` replaces the
  * bubble text, `shortcut` adds keys to it). `icon` is an ng-icons name of the Bold weight; the item
  * marked `current` shows `activeIcon` (by default the Fill weight of `icon`: register both with
- * `provideIcons`) in `text-primary` on a violet tint, and carries `aria-current="page"`; bind
+ * `provideIcons`) in the text color on the `selected` veil, and carries `aria-current="page"`; bind
  * `current` to the router (`routerLinkActive`), which `@cadenway/ui` does not depend on. Without
  * `icon`, an element marked `cwAppRailItemMedia` is shown instead (initials, an avatar), hidden from
  * assistive technologies. A projected image, directly or inside the marked element, follows the
@@ -143,7 +143,7 @@ export class CwAppRailItem {
    * Property current
    *
    * @description
-   * Whether the item leads to the current page: `aria-current="page"`, the violet tint and the
+   * Whether the item leads to the current page: `aria-current="page"`, the `selected` veil and the
    * active icon.
    *
    * @type {InputSignalWithTransform<boolean, unknown>}

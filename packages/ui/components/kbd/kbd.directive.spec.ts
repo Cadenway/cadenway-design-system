@@ -136,7 +136,7 @@ describe('CwKbd', () => {
     expect(keys[0].classList).toContain('group-data-[variant=default]/button:rounded-[4px]');
     expect(keys[1].classList).toContain('group-data-[variant=destructive]/button:bg-foreground/15');
     expect(keys[1].classList).toContain(
-      'dark:group-data-[variant=destructive]/button:text-grenat-text',
+      'group-data-[variant=destructive]/button:text-destructive-foreground',
     );
     expect(buttons[2].getAttribute('data-variant')).toBe('outline');
   });

@@ -3,8 +3,9 @@
  *
  * Source: the Design System artifact (https://claude.ai/artifact/Xrfx4ccwixnRpFgVYvrCcZ),
  * `project/tokens.json` version 17, plus the eight hues the mockup adds for statuses, priorities,
- * spaces and labels (cornaline … ardoise), with the mockup's values. This file is the only source of
- * those values: bricks and applications read the variables, they never repeat a value.
+ * spaces and labels (cornaline … ardoise), with the mockup's values. The neutrals, the primary and
+ * `balise-text` follow the mockup's Linear-like palette (`styles/app.css`). This file is the only
+ * source of those values: bricks and applications read the variables, they never repeat a value.
  *
  * The theme is selected by `data-theme="light|dark"` on the root element, never by a class
  * (.claude/skills/cw-tokens-and-theme). Light is also the default without the attribute.
