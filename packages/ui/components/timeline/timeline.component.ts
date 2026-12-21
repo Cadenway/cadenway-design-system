@@ -53,8 +53,9 @@ import {
   phosphorCaretDownBold,
   phosphorCaretLeftBold,
   phosphorCaretRightBold,
+  phosphorDiamondBold,
+  phosphorWarningCircleBold,
 } from '@ng-icons/phosphor-icons/bold';
-import { phosphorDiamondFill, phosphorWarningCircleFill } from '@ng-icons/phosphor-icons/fill';
 
 import { CwTimelineBarDef } from './timeline-bar/timeline-bar.directive';
 import { CW_TIMELINE_LABELS } from './timeline.constants';
@@ -1818,8 +1819,8 @@ function arrowHead(x: number, y: number): DependencySegment {
       phosphorCaretDownBold,
       phosphorCaretLeftBold,
       phosphorCaretRightBold,
-      phosphorDiamondFill,
-      phosphorWarningCircleFill,
+      phosphorDiamondBold,
+      phosphorWarningCircleBold,
     }),
   ],
   host: {

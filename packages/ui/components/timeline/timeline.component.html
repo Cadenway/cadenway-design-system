@@ -91,7 +91,7 @@
                 [attr.title]="line.label"
                 [style.left.px]="line.x"
               >
-                <ng-icon name="phosphorDiamondFill" aria-hidden="true" />
+                <ng-icon name="phosphorDiamondBold" aria-hidden="true" />
               </span>
             }
             @for (column of ax.columns; track column.key) {
@@ -416,7 +416,7 @@
                               />
                             } @else {
                               <ng-icon
-                                name="phosphorDiamondFill"
+                                name="phosphorDiamondBold"
                                 aria-hidden="true"
                                 class="shrink-0 [--ng-icon__size:1rem]"
                               />
@@ -518,7 +518,7 @@
                               <span
                                 class="flex shrink-0 items-center gap-1 text-grenat-text [&_ng-icon]:[--ng-icon__size:0.875rem]"
                               >
-                                <ng-icon name="phosphorWarningCircleFill" />{{ bar.late }}
+                                <ng-icon name="phosphorWarningCircleBold" />{{ bar.late }}
                               </span>
                             }
                             @if (barLabelTemplate(); as label) {
@@ -579,7 +579,7 @@
                         <cw-status-icon [status]="row.milestone.status" milestone />
                       } @else {
                         <ng-icon
-                          name="phosphorDiamondFill"
+                          name="phosphorDiamondBold"
                           aria-hidden="true"
                           class="shrink-0 [--ng-icon__color:var(--foreground)] [--ng-icon__size:1rem]"
                         />
@@ -609,7 +609,7 @@
                             <cw-status-icon [status]="row.milestone.status" milestone />
                           } @else {
                             <ng-icon
-                              name="phosphorDiamondFill"
+                              name="phosphorDiamondBold"
                               aria-hidden="true"
                               class="shrink-0 [--ng-icon__color:var(--foreground)] [--ng-icon__size:1rem]"
                             />
