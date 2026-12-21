@@ -38,8 +38,7 @@ import { CwPopover } from '@cadenway/ui/components/popover';
 import { CwSkeleton } from '@cadenway/ui/components/skeleton';
 import { ɵFOCUS, ɵFOCUS_INSET, ɵLOCALE, ɵperLocale } from '@cadenway/ui/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { phosphorUserBold } from '@ng-icons/phosphor-icons/bold';
-import { phosphorWarningCircleFill } from '@ng-icons/phosphor-icons/fill';
+import { phosphorUserBold, phosphorWarningCircleBold } from '@ng-icons/phosphor-icons/bold';
 
 import { CwHeatGridChipDef } from './heat-grid-chip/heat-grid-chip.directive';
 import { HEAT_GRID_LABELS } from './heat-grid-labels.token';
@@ -469,7 +468,7 @@ const CELL: string = `border-b border-border ${ɵFOCUS_INSET}`;
     NgIcon,
     NgTemplateOutlet,
   ],
-  providers: [provideIcons({ phosphorUserBold, phosphorWarningCircleFill })],
+  providers: [provideIcons({ phosphorUserBold, phosphorWarningCircleBold })],
   host: {
     class: '@container/heat-grid flex min-h-0 max-w-full min-w-0 flex-col',
     '[attr.aria-busy]': 'loading() ? "true" : null',

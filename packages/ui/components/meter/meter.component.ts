@@ -17,10 +17,10 @@ import { _IdGenerator } from '@angular/cdk/a11y';
 import { ɵLOCALE, ɵperLocale } from '@cadenway/ui/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
-  phosphorCheckCircleFill,
-  phosphorWarningCircleFill,
-  phosphorWarningFill,
-} from '@ng-icons/phosphor-icons/fill';
+  phosphorCheckCircleBold,
+  phosphorWarningCircleBold,
+  phosphorWarningBold,
+} from '@ng-icons/phosphor-icons/bold';
 
 import { METER_LABELS } from './meter-labels.token';
 import type {
@@ -103,9 +103,9 @@ const NOTE_TEXTS: Record<CwMeterZone, string> = {
  */
 const NOTE_ICONS: Record<CwMeterZone, { name: string; tone: string } | null> = {
   normal: null,
-  high: { name: 'phosphorWarningFill', tone: 'mt-px shrink-0 [--ng-icon__color:var(--balise)]' },
-  critical: { name: 'phosphorWarningCircleFill', tone: 'mt-px shrink-0' },
-  optimum: { name: 'phosphorCheckCircleFill', tone: 'mt-px shrink-0' },
+  high: { name: 'phosphorWarningBold', tone: 'mt-px shrink-0 [--ng-icon__color:var(--balise)]' },
+  critical: { name: 'phosphorWarningCircleBold', tone: 'mt-px shrink-0' },
+  optimum: { name: 'phosphorCheckCircleBold', tone: 'mt-px shrink-0' },
 };
 
 /**
@@ -272,7 +272,7 @@ const PERCENT_FORMAT: (locale: string) => (share: number) => string = ɵperLocal
   selector: 'cw-meter',
   imports: [NgIcon, NgTemplateOutlet],
   providers: [
-    provideIcons({ phosphorCheckCircleFill, phosphorWarningCircleFill, phosphorWarningFill }),
+    provideIcons({ phosphorCheckCircleBold, phosphorWarningCircleBold, phosphorWarningBold }),
   ],
   host: {
     class: 'block',

@@ -34,7 +34,6 @@ import {
   phosphorPlusBold,
   phosphorStopBold,
 } from '@ng-icons/phosphor-icons/bold';
-import { phosphorPlayFill, phosphorStopFill } from '@ng-icons/phosphor-icons/fill';
 
 import { TIME_TRACKER_LABELS } from './time-tracker-labels.token';
 import { formatDuration } from './duration';
@@ -142,10 +141,8 @@ const CLOCK: (locale: string) => Intl.DateTimeFormat = ɵperLocale(
       phosphorCurrencyEurBold,
       phosphorPauseBold,
       phosphorPlayBold,
-      phosphorPlayFill,
       phosphorPlusBold,
       phosphorStopBold,
-      phosphorStopFill,
     }),
   ],
   host: {

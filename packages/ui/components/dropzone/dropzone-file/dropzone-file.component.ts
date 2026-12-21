@@ -19,6 +19,7 @@ import { CwSpinner } from '@cadenway/ui/components/spinner';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   phosphorArrowCounterClockwiseBold,
+  phosphorCheckCircleBold,
   phosphorFileBold,
   phosphorFileCsvBold,
   phosphorFileImageBold,
@@ -27,7 +28,6 @@ import {
   phosphorWarningCircleBold,
   phosphorXBold,
 } from '@ng-icons/phosphor-icons/bold';
-import { phosphorCheckCircleFill } from '@ng-icons/phosphor-icons/fill';
 
 import { DROPZONE_FILE_LABELS } from '../dropzone-file-labels.token';
 import { fileIcon } from '../dropzone.format';
@@ -68,7 +68,7 @@ const PERCENT: (locale: string) => Intl.NumberFormat = ɵperLocale(
   providers: [
     provideIcons({
       phosphorArrowCounterClockwiseBold,
-      phosphorCheckCircleFill,
+      phosphorCheckCircleBold,
       phosphorFileBold,
       phosphorFileCsvBold,
       phosphorFileImageBold,
