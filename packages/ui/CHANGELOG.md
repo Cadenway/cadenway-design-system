@@ -1,5 +1,11 @@
 # @cadenway/ui
 
+## 0.35.1
+
+### Patch Changes
+
+- 8cbae6f: Use outline icons for meter feedback, upload completion, workload warnings, timeline milestones and time tracker controls.
+
 ## 0.35.0
 
 ### Minor Changes

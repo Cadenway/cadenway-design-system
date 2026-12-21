@@ -1,5 +1,11 @@
 # @cadenway/icons
 
+## 0.5.0
+
+### Minor Changes
+
+- 8cbae6f: Register the outline Play, Stop and MinusCircle icons for timer controls and void invoices.
+
 ## 0.4.1
 
 ### Patch Changes
